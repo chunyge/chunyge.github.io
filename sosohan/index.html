@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>소소한 시간 원고 아카이브</title>
+<meta property="og:title" content="2027 하루를 담을 소소한 시간 · 원고 모집">
+<meta property="og:description" content="말씀 묵상 1편 + 장소·사람·사물·자유 주제 중 2편, 12월 19일(토) 마감">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 늦은 밤 책상 위에 남겨 둔 편지처럼 조용하고 다정하게
+   IDEA: 스탠드 불빛 아래 펼쳐 둔 원고 노트. 칸마다 한 장의 노트 페이지
+   PICTURE: 밤빛 초록 바탕, 오른쪽 위 따뜻한 불빛, 크림색 줄노트 카드, 자줏빛 마감 띠
+   COLOUR and TYPE: 초록 #23332B, 크림 #FBF4E4, 자주 #7B2E2B, 호박빛 #F2C46D / Gowun Batang, Gowun Dodum, Nanum Pen Script
+   LAYOUT: 머리 글귀 → 마감 띠 → 연도 탭 → 칸별 노트 → 참여 현황 → 안내 */
+:root{--night:#23332B;--night2:#2C3F35;--paper:#FBF4E4;--rule:#E9DDC3;--wine:#7B2E2B;--amber:#F2C46D;--cream:#FBF1DD;--ink:#2B2A24;--sub:#6B6455}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--night);color:var(--cream);font:17px/1.65 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.hand{font-family:"Nanum Pen Script",cursive}
+.serif{font-family:"Gowun Batang",serif}
+.hero{background:radial-gradient(circle at 82% 0,rgba(255,196,110,.5) 0,rgba(255,196,110,.16) 22%,rgba(35,51,43,0) 48%),var(--night);padding:clamp(40px,7vw,80px) max(5vw,18px) 36px}
+.wrap{max-width:900px;margin:0 auto}
+.hero .hand{font-size:clamp(28px,5vw,38px);color:var(--amber);line-height:1.2}
+.hero blockquote{margin:14px 0 10px;font-family:"Gowun Batang",serif;font-weight:700;font-size:clamp(28px,5.4vw,44px);line-height:1.42;color:#FFF6E4;text-wrap:balance}
+.hero cite{font-style:normal;font-size:15px;color:#CFC3A6}
+.title{margin:34px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+.title h1{margin:0;font-family:"Gowun Batang",serif;font-size:clamp(30px,5vw,44px);line-height:1.1;color:var(--cream)}
+.title span{color:#CFC3A6}
+.band{background:var(--wine);padding:22px max(5vw,18px)}
+.band .wrap{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between}
+.band b{font-family:"Gowun Batang",serif;font-size:clamp(26px,4.4vw,36px);line-height:1.1;color:var(--cream);white-space:nowrap}
+.band small{display:block;color:#EBC9C2;font-size:15px}
+.rule{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:rgba(251,241,221,.12);border:1px solid rgba(251,241,221,.3);border-radius:999px;padding:4px 14px;font-size:15px;white-space:nowrap}
+main{padding:28px max(5vw,18px) 70px}
+.tabs{display:flex;gap:8px;margin:0 0 22px;flex-wrap:wrap}
+.tab{min-height:44px;border-radius:999px;padding:8px 20px;border:1px solid rgba(251,241,221,.35);background:transparent;color:var(--cream);font-size:16px}
+.tab[aria-selected=true]{background:var(--amber);border-color:var(--amber);color:var(--ink)}
+.status{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px;color:#CFC3A6;font-size:15px}
+.status button{min-height:40px;border-radius:999px;border:1px solid rgba(251,241,221,.35);background:transparent;color:var(--cream);padding:6px 16px;font-size:15px}
+.shelf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 26px}
+.shelf div{background:var(--night2);border-radius:12px;padding:12px 8px;text-align:center}
+.shelf b{display:block;font-family:"Gowun Batang",serif;font-size:28px;line-height:1.1;color:var(--amber)}
+.shelf span{font-size:14px;color:#CFC3A6}
+.note{background:var(--paper);background-image:repeating-linear-gradient(var(--paper) 0,var(--paper) 35px,var(--rule) 36px);color:var(--ink);border-radius:6px;margin:0 0 22px;box-shadow:0 18px 40px rgba(0,0,0,.3);overflow:hidden}
+.note summary{list-style:none;display:flex;gap:14px;align-items:center;padding:20px 22px;cursor:pointer;min-height:64px}
+.note summary::-webkit-details-marker{display:none}
+.tag{flex:none;background:var(--night);color:var(--cream);border-radius:999px;padding:4px 14px;font-size:15px;white-space:nowrap}
+.note.must .tag{background:var(--wine)}
+.st{flex:1}
+.st h2{margin:0;font-family:"Gowun Batang",serif;font-size:clamp(21px,3.4vw,26px);line-height:1.25}
+.st p{margin:2px 0 0;color:var(--sub);font-size:15px}
+.cnt{flex:none;font-family:"Gowun Batang",serif;font-size:22px;color:var(--wine);white-space:nowrap}
+.body{padding:0 22px 22px}
+.item{display:flex;gap:12px;align-items:baseline;padding:8px 0;border-top:1px dashed #D8CBAE}
+.item:first-child{border-top:0}
+.who{flex:none;font-weight:700;min-width:5em}
+.item small{color:var(--sub);font-size:14px}
+.empty{color:var(--sub);margin:4px 0 10px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:9px 20px;border-radius:999px;text-decoration:none;font-size:16px;border:1.5px solid var(--night);color:var(--night);background:var(--paper)}
+.btn.fill{background:var(--night);color:var(--cream)}
+.note.must .btn.fill{background:var(--wine);border-color:var(--wine)}
+.hint{margin:10px 0 0;font-size:14px;color:var(--sub)}
+.people{background:var(--night2);border-radius:14px;padding:20px 22px;margin:8px 0 26px}
+.people h2,.guide h2{margin:0 0 10px;font-family:"Gowun Batang",serif;font-size:22px}
+.plist{display:flex;flex-wrap:wrap;gap:8px}
+.p{background:rgba(251,241,221,.08);border:1px solid rgba(251,241,221,.22);border-radius:999px;padding:5px 14px;font-size:15px}
+.p.done{background:var(--amber);color:var(--ink);border-color:var(--amber)}
+.guide{border-top:1px solid rgba(251,241,221,.2);padding-top:22px}
+.guide dt{font-weight:700;margin-top:12px}
+.guide dd{margin:2px 0 0;color:#D9CFB8}
+.close{margin:36px 0 0;font-size:clamp(26px,4.6vw,34px);line-height:1.3;color:var(--amber)}
+footer{padding:0 max(5vw,18px) 40px;color:#9FB0A3;font-size:14px}
+@media(max-width:600px){.shelf{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.shelf b{font-size:22px}.shelf span{font-size:12px}.note summary{flex-wrap:wrap}.item{flex-direction:column;gap:0}}
+@media(prefers-reduced-motion:no-preference){.note{transition:transform .2s}.note:hover{transform:translateY(-2px)}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="hand">수업코칭연구소 선생님들께 보내는 겨울 편지</div>
+    <blockquote>“소소한 일상이 글이 되는 순간, 흔들려도 묵묵히 살아온 당신의 삶, 책이 되다!”</blockquote>
+    <cite>김태현, 『내 삶은 어떻게 콘텐츠가 되는가』 중에서</cite>
+    <div class="title"><h1 id="yTitle">2027 하루를 담을 소소한 시간</h1><span id="ySub">원고 아카이브</span></div>
+  </div>
+</header>
+<div class="band"><div class="wrap">
+  <div><small>말씀 1 + 주제 2 = 총 3편 · 마감</small><b>12월 19일 토요일</b></div>
+  <div class="rule"><span class="chip">말씀 묵상 필수</span><span class="chip">장소·사람·사물·자유 중 2개</span><span class="chip">반 페이지 ~ 한 페이지 반</span><span class="chip">글 끝 질문 하나</span></div>
+</div></div>
+
+<main><div class="wrap">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-y="2027" aria-selected="true">2027 원고 모으기</button>
+    <button class="tab" role="tab" data-y="2026" aria-selected="false">2026 원고 (예시)</button>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="shelf" id="shelf" aria-label="칸별 원고 수"></div>
+  <div id="notes"></div>
+  <section class="people" id="people"></section>
+  <section class="guide">
+    <h2>어떻게 쓰고 알리나요?</h2>
+    <dl>
+      <dt>1. 칸 고르기</dt><dd>말씀 묵상 1편은 필수예요. 장소·사람·사물·자유 주제 가운데 두 가지를 골라 모두 3편을 써 주세요.</dd>
+      <dt>2. 구글 문서에 바로 쓰기</dt><dd>칸마다 ‘구글 문서 열어 쓰기’를 누르면 모든 선생님이 함께 쓰는 문서가 열려요. 맨 앞의 2026년 예시 원고를 읽고, 맨 아래 ‘나의 원고’ 칸을 복사해 이어 붙인 뒤 써 주세요. 로그인 없이도 쓸 수 있어요.</dd>
+      <dt>3. 다 썼다면 한 줄 남기기</dt><dd>‘다 썼어요’를 누르면 제출 현황 시트가 열려요. 노란 칸에 이름·주제·글 제목을 한 줄 적으면 이 페이지의 편수와 참여 현황에 바로 반영돼요.</dd>
+      <dt>4. 글 끝 질문</dt><dd>글을 읽은 선생님들이 자기 이야기로 이어 쓸 수 있도록, 글 끝에 질문을 하나 남겨 주세요.</dd>
+    </dl>
+    <p class="close hand">잘 쓰려 하지 않으셔도 괜찮아요.<br>올해 마음에 남은 장면 하나면 충분합니다.</p>
+  </section>
+</div></main>
+<footer><div class="wrap">좋은교사 수업코칭연구소 · 하루를 담을 소소한 시간 · 문의: 이영춘</div></footer>
+
+<script>
+{
+const SHEET_ID='1J76_Z38YkXrS2xJA2Uht0i1pVMB1JEoe1IjnC8OjOSY';
+const SHEET_URL='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/edit';
+const PADLET='https://padlet.com/ilovesuwon/2026-fwazghlzyq0gjum';
+const D=id=>'https://docs.google.com/document/d/'+id+'/edit';
+const SECS=[
+  {key:'말씀',tag:'말씀 묵상 · 필수',name:'나의 말씀 묵상',desc:'마음에 머문 말씀 한 구절과 그 말씀이 닿은 나의 하루',doc:D('1VBzDKP0Oeb1AfMHXOcZAGjJzQNB9yZ4au9XGx1xLBTs'),must:true},
+  {key:'장소',tag:'장소',name:'내 마음이 머무는 곳',desc:'자꾸 발길이 가는 곳, 그곳에서 생긴 이야기',doc:D('1VffEbKuUcYf16g6_9vpi53CEKLkJZBOFKh1ZQ40D0ZQ')},
+  {key:'사람',tag:'사람',name:'올해 오래 바라본 한 사람',desc:'별칭이나 이니셜로, 그 사람을 바라보게 된 계기부터',doc:D('19iVbgDQvwYcgYSIgPllX6KfmSWomsMuTDhqdXhZ1P7s')},
+  {key:'사물',tag:'사물',name:'내 곁의 작은 물건 하나',desc:'그 물건이 내게 들려준 이야기',doc:D('13p4OoPBdvMIzJblGhszqthO8XTXj_RXNMXpZC8Jsvt4')},
+  {key:'자유 주제',tag:'자유 주제',name:'마음 가는 대로',desc:'조약돌을 줍듯, 글감은 가볍게',doc:D('12L3y7ONMyU__su5GyGfvkz1DHlCEOS-NJ3Vx9tThWHw')}
+];
+const Y2026=[
+  {tag:'글감 1',name:'복있는 사람, 나의 말씀 묵상',posts:[['김태현','물맷돌 다섯 개','안양 백영고 국어 교사, 수코연 수도권',SECS[0].doc],['이을순','감사로 천국을 경험하고 천국을 전파하자','태봉초등학교, 호수연'],['최경진',"'감추어진 시간'을 지나는 OO이와 함께",'수원 창현고 영어교사, 수도권']]},
+  {tag:'글감 2',name:'수업의 본질, 자존부터 공동체까지',posts:[['이가영','수업의 본질','광명 온신초 교사, 수도권'],['이을순','자존_슬픈 와중에도 틈틈이 함께 웃자~!','태봉초등학교, 호수연'],['최성은','수업_아이들에게 건네는 말없는 응원','구리 갈매고 윤리교사, 수도권',SECS[1].doc]]},
+  {tag:'글감 3',name:'관찰 잘 하는 사람',posts:[['김현숙','탁구는 인생입니다','속초초등학교, 강수연',SECS[4].doc],['이을순','관찰_쓰는 사람','태봉초등학교, 호수연',SECS[3].doc],['이가영','“책 펴!” — 오소리 관찰','광명 온신초, 수수연',SECS[2].doc]]},
+  {tag:'글감 4',name:'자유 주제, 글감은 조약돌을 줍듯하는거래요',posts:[]}
+];
+let year='2027',rows=[],state='loading',lastAt=null,open=new Set([0]);
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function statusHtml(){
+  if(year==='2026')return `<span>2026년에 모인 원고예요. ‘구글 문서로 읽기’는 2027 문서 첫머리의 예시 원고로, 나머지는 패들릿 원본으로 연결돼요.</span><a class="btn" style="border-color:var(--cream);color:var(--cream);background:transparent" href="${PADLET}" target="_blank" rel="noopener">2026 패들릿 열기</a>`;
+  const msg=state==='loading'?'제출 현황을 불러오는 중이에요…':state==='error'?'제출 현황을 불러오지 못했어요. 시트에서 직접 확인해 주세요.':`제출 현황 시트 기준 · ${lastAt.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})} 업데이트`;
+  return `<span>${msg}</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button id="reload">새로고침</button><a class="btn" style="border-color:var(--cream);color:var(--cream);background:transparent;min-height:40px;padding:6px 16px;font-size:15px" href="${SHEET_URL}" target="_blank" rel="noopener">제출 현황 시트</a></span>`;
+}
+
+function render(){
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.y===year)));
+  $('#yTitle').textContent=year==='2026'?'2026 하루를 담을 소소한 시간':'2027 하루를 담을 소소한 시간';
+  $('#ySub').textContent=year==='2026'?'부드러운 용기, 작은 추동을 일으키는 바람, 따뜻한 격려':'원고 아카이브';
+  $('#status').innerHTML=statusHtml();
+  const secs=year==='2026'
+    ?Y2026.map(s=>({tag:s.tag,name:s.name,desc:'',items:s.posts.map(p=>({who:p[0],title:p[1],aff:p[2],link:p[3]}))}))
+    :SECS.map(s=>({...s,items:rows.filter(r=>r.topic===s.key).map(r=>({who:r.name,title:r.title,aff:[r.aff,r.date].filter(Boolean).join(' · ')}))}));
+  $('#shelf').innerHTML=secs.map(s=>`<div><b>${s.items.length}</b><span>${esc(s.tag.replace(' · 필수',''))}</span></div>`).join('');
+  $('#notes').innerHTML=secs.map((s,i)=>{
+    const items=s.items.length?s.items.map(p=>`<div class="item"><span class="who">${esc(p.who)}</span><span><b class="serif">${esc(p.title)}</b>${p.aff?` <small>${esc(p.aff)}</small>`:''}${year==='2026'?` · <a href="${esc(p.link||PADLET)}" target="_blank" rel="noopener">${p.link?'구글 문서로 읽기':'패들릿 원본'}</a>`:''}</span></div>`).join('')
+      :`<p class="empty">${year==='2026'?'이 칸에 모인 원고는 없어요.':state==='loading'?'불러오는 중…':'아직 제출된 원고가 없어요. 첫 글의 주인공이 되어 주세요.'}</p>`;
+    const acts=year==='2027'?`<div class="acts"><a class="btn fill" href="${s.doc}" target="_blank" rel="noopener">구글 문서 열어 쓰기</a><a class="btn" href="${SHEET_URL}" target="_blank" rel="noopener">다 썼어요 · 제출 현황에 적기</a></div><p class="hint">문서 맨 앞 2026년 예시를 읽고, 맨 아래 ‘나의 원고’ 칸을 복사해 이어 써 주세요.</p>`:'';
+    return `<details class="note${s.must?' must':''}" ${open.has(i)?'open':''} data-i="${i}"><summary><span class="tag">${esc(s.tag)}</span><span class="st"><h2>${esc(s.name)}</h2>${s.desc?`<p>${esc(s.desc)}</p>`:''}</span><span class="cnt">${s.items.length}편</span></summary><div class="body">${items}${acts}</div></details>`;
+  }).join('');
+  // people progress
+  const by=new Map();
+  secs.forEach(s=>s.items.forEach(p=>{if(!p.who)return;if(!by.has(p.who))by.set(p.who,{w:0,t:0,keys:[]});const o=by.get(p.who);if(year==='2027'&&s.key==='말씀')o.w++;else o.t++;o.keys.push(s.tag.replace(' · 필수',''))}));
+  const list=[...by].map(([n,o])=>{const prog=Math.min(o.w,1)+Math.min(o.t,2);const done=year==='2027'&&prog>=3;return `<span class="p${done?' done':''}">${esc(n)} · ${esc(o.keys.join(', '))}${year==='2027'?` (${prog}/3${done?' 완료':''})`:''}</span>`}).join('');
+  $('#people').innerHTML=`<h2>${year}년 참여한 선생님 ${by.size?`(${by.size}명)`:''}</h2>${by.size?`<div class="plist">${list}</div>`:`<p class="empty" style="color:#CFC3A6;margin:0">아직 제출한 선생님이 없어요.</p>`}`;
+}
+
+// load sheet via gviz JSONP
+let seq=0;
+function load(){
+  state=rows.length?state:'loading';render();
+  const cb='__sheet'+(++seq);
+  const s=document.createElement('script');
+  const timer=setTimeout(()=>{if(state==='loading'){state='error';render()}},12000);
+  window[cb]=res=>{
+    clearTimeout(timer);delete window[cb];s.remove();
+    try{
+      if(res.status==='error')throw 0;
+      rows=(res.table.rows||[]).map(r=>{const c=r.c||[];const v=i=>c[i]&&c[i].v!=null?String(c[i].f??c[i].v).trim():'';return{name:v(0),topic:v(1),title:v(2),aff:v(3),date:v(4)}}).filter(r=>r.name&&r.topic);
+      state='ok';lastAt=new Date();
+    }catch(e){state='error'}
+    render();
+  };
+  s.onerror=()=>{clearTimeout(timer);state='error';render()};
+  s.src='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=responseHandler:'+cb+'&headers=0&range=A5:E&sheet='+encodeURIComponent('제출 현황')+'&t='+Date.now();
+  document.body.appendChild(s);
+}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('.tab,#reload');if(!t)return;
+  if(t.id==='reload'){load();return}
+  location.hash='y'+t.dataset.y;
+});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.note')){const i=+d.dataset.i;d.open?open.add(i):open.delete(i)}},true);
+function fromHash(){year=location.hash==='#y2026'?'2026':'2027';open=new Set([0]);render()}
+window.addEventListener('hashchange',fromHash);
+fromHash();load();
+setInterval(()=>{if(year==='2027'&&!document.hidden)load()},60000);
+}
+</script>
+</body>
+</html>
