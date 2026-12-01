@@ -74,6 +74,7 @@
 <script src="topics.js"></script>
 <script src="../top10.js"></script>
 <script>TOPICS.forEach(t => t.keywords = withTop10(t.id, t.keywords));</script>
+<script src="../submit.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
 const app = document.getElementById("app");
@@ -268,6 +269,7 @@ function finish(){
   const o = readSheet();
   if (!["a1","a2","a3"].every(k => (o[k]||"").trim().length >= 5)) { toast("1·2·3차 답변을 조금 더 채워 주세요!"); return; }
   const r = grade(o); store.set(T.id+":done", r.badge.split(" · ")[1]);
+  window.LAST = { app:"챗봇과 토론", lec:T.no+" "+T.lecture, name:o.name||"", grade:r.badge, score:r.score+"/"+r.max, topic:T.motion+" (나의 입장: "+sideName(side)+")" };
   const q = Q(); const tc = ["","#c99700","#7b4fd6","#8d6e63"][r.tier];
   const tips = r.items.filter(x => x[1] < x[2]).map(x => x[3]);
   window.scrollTo(0,0);
@@ -295,6 +297,7 @@ function finish(){
       <p style="margin:12px 0 0;font-size:.78rem;color:#999">역사는 삶이다! · 춘쌤의 한국사 · 챗봇과 토론하기</p>
     </div>
     <div class="row" style="justify-content:center">
+      ${submitButton()}
       <button class="btn" onclick="saveImg()">🖼️ 카드 이미지로 저장</button>
       <button class="btn ghost" onclick="home()">🏠 처음으로</button>
     </div>

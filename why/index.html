@@ -56,6 +56,7 @@
 </header>
 <main class="wrap" id="app"></main>
 
+<script src="../submit.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
 const app = document.getElementById("app");
@@ -266,6 +267,7 @@ function grade(){
 function finish(){
   if ((S.rc||"").length < 10) { toast("근본 원인을 한 문장으로 정리해 주세요!"); return; }
   const r = grade(), tc = ["","#c99700","#7b4fd6","#8d6e63"][r.tier];
+  window.LAST = { app:"3why", lec:S.lec, name:S.name, grade:r.badge, score:r.score+"/"+r.max, topic:S.q0 };
   const tips = r.items.filter(x => x[1] < x[2]).map(x => x[3]);
   window.scrollTo(0,0);
   app.innerHTML = `
@@ -293,6 +295,7 @@ function finish(){
       <p style="margin:12px 0 0;font-size:.78rem;color:#999">역사는 삶이다! · 춘쌤의 한국사 · 3why 근본 질문 탐구</p>
     </div>
     <div class="row" style="justify-content:center">
+      ${submitButton()}
       <button class="btn" onclick="saveImg()">🖼️ 카드 이미지로 저장</button>
       <button class="btn ghost" onclick="home()">🌱 새 질문 탐구</button>
     </div>

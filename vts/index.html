@@ -49,6 +49,7 @@
 </header>
 <main class="wrap" id="app"></main>
 
+<script src="../submit.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
 const app = document.getElementById("app");
@@ -181,6 +182,7 @@ function finish(){
   if ((S.real||"").length < 10) { toast("선생님 설명을 듣고 실제 장면을 한두 문장 써 주세요!"); return; }
   store.set("ans:"+S.id, S);
   const r = grade(), tc = ["","#c99700","#7b4fd6","#8d6e63"][r.tier];
+  window.LAST = { app:"역사 돋보기", lec:S.lec, name:S.name, grade:r.badge, score:r.score+"/"+r.max, topic:S.q3||"" };
   const tips = r.items.filter(x => x[1] < x[2]).map(x => x[3]);
   window.scrollTo(0,0);
   app.innerHTML = `
@@ -210,6 +212,7 @@ function finish(){
       <p style="margin:12px 0 0;font-size:.78rem;color:#999">역사는 삶이다! · 춘쌤의 한국사 · 역사 돋보기</p>
     </div>
     <div class="row" style="justify-content:center">
+      ${submitButton()}
       <button class="btn" onclick="saveImg()">🖼️ 카드 이미지로 저장</button>
       <button class="btn ghost" onclick="home()">🔍 다른 그림 보기</button>
     </div>
