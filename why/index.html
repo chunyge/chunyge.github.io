@@ -275,7 +275,7 @@ function finish(){
     <div class="panel" style="text-align:center;border-color:${tc}">
       <div style="font-size:3rem">${r.badge.split(" ")[0]}</div>
       <div style="font-size:1.6rem;font-weight:900;color:${tc}">${r.badge.split(" ").slice(1).join(" ")}</div>
-      <div style="color:#777;margin-top:4px">점수 ${r.score} / ${r.max}점 · 8점 이상 역사왕, 5~7점 역사귀족, 4점 이하 역사노비</div>
+      <div style="color:#777;margin-top:4px">점수 ${r.score} / ${r.max}점 · 7점 이상 역사왕, 4~6점 역사귀족, 3점 이하 역사노비</div>
       <div style="text-align:left;margin-top:14px">${r.items.map(x=>`<div style="padding:5px 0;border-bottom:1px dashed #eee">${x[1]>=x[2]?"✅":x[1]>0?"🔸":"⬜"} ${x[0]} <span style="float:right;color:#888">${x[1]}/${x[2]}</span></div>`).join("")}</div>
       ${tips.length ? `<div style="text-align:left;background:#fff8e1;border-radius:12px;padding:10px 12px;margin-top:12px"><b>⬆️ 등급을 올리려면</b><br>${tips.map(t=>"· "+esc(t)).join("<br>")}</div>` : `<p style="font-weight:800;color:${tc}">완벽해요! 진정한 역사왕 👑</p>`}
       ${r.tier > 1 ? `<div class="row" style="justify-content:center"><button class="btn ghost" onclick="step(0)">✏️ 왜 사슬 고치기</button><button class="btn ghost" onclick="root()">✏️ 뿌리 확인 고치기</button></div>` : ""}
