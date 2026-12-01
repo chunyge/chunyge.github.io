@@ -1,6 +1,6 @@
 /* 📤 선생님께 제출 — 결과 카드를 선생님 구글 시트에 한 줄로 보내요.
    SUBMIT_URL 은 선생님 Apps Script 웹 앱 주소예요. 비워 두면 제출 단추가 숨겨져요. */
-window.SUBMIT_URL = "";
+window.SUBMIT_URL = "https://script.google.com/macros/s/AKfycbwrqSl-hCqdOIYzJW3UtzlzzEzRbg2OFEZ8UH9bBmv83isaP9JMGxfX2XQYh0oEyO3u/exec";
 
 window.submitButton = function () {
   return window.SUBMIT_URL
