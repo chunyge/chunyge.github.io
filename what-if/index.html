@@ -81,6 +81,7 @@
 <script src="scenarios.js"></script>
 <script src="../top10.js"></script>
 <script>SCENARIOS.forEach(s => s.keywords = withTop10(s.id, s.keywords));</script>
+<script src="../evidence.js"></script>
 <script src="../submit.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
@@ -212,6 +213,7 @@ function dream(){
       <div class="fixed">내가 고른 길 : ${esc(choiceLabel())}</div>
       <div class="fixed" style="margin-top:6px;background:#fff8e1">💭 내 이유 : ${esc(myReason)}</div>
       ${c ? `<div class="dream" style="margin-top:12px"><span class="tag dream-tag">🔮 상상 속 역사 (실제로 일어난 일이 아니에요)</span><br>${esc(c.story)}
+        ${evidenceHTML(evidenceLine((cur.scene||"") + " " + (cur.real||""), cur.keywords, cur.id).replace("📜 근거", "📜 이 갈림길의 실제 근거"))}
         <div class="think">🤔 생각해 볼 점 : ${esc(c.think)}</div></div>`
           : `<div class="dream" style="margin-top:12px"><span class="tag dream-tag">🔮 내가 만든 상상</span><br>${esc(myOther)}
         <div class="think">🤔 생각해 볼 점 : 내 상상이 실제로 일어나려면 당시 어떤 조건이 필요했을까?</div></div>`}
@@ -225,7 +227,7 @@ function real(){
   app.innerHTML = `
     ${steps(3)}
     <div class="panel">
-      <div class="real"><span class="tag real-tag">📜 실제 역사</span><br>${esc(cur.real)}</div>
+      <div class="real"><span class="tag real-tag">📜 실제 역사</span><br>${esc(cur.real)}${evidenceHTML(evidenceLine(cur.real, cur.keywords, cur.id))}</div>
       <div class="compare">
         <div style="background:#fbf6ff;border:2px dashed #b39ddb"><b>🔮 내가 상상한 역사</b><br>${esc(choiceLabel())}</div>
         <div style="background:#eef6ff;border:2px solid #90caf9"><b>📜 실제로 일어난 역사</b><br>${esc(cur.real.split(". ")[0])}.</div>
