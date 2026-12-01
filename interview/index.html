@@ -65,6 +65,7 @@
   .typing{align-self:flex-start;color:#999;font-size:.85rem}
   .pick{display:block;width:100%;text-align:left;background:#f7f9fd;border:2px solid var(--line);border-radius:12px;padding:9px 12px;margin:6px 0;font-family:inherit;font-size:.92rem;line-height:1.55;cursor:pointer}
   .pick.on{border-color:var(--c);background:#e8f0fc;font-weight:700}
+  .ev{display:block;margin-top:8px;padding:6px 9px;background:#f4f7fc;border-left:3px solid var(--c);border-radius:6px;font-size:.8rem;color:#555;line-height:1.5}
   .chk{padding:7px 0;border-bottom:1px dashed #eee;text-align:left}
   @media (max-width:560px){.msg{max-width:95%}}
 </style>
@@ -127,6 +128,21 @@ const SAY = {
     next:{hao:"또 궁금한 것이 있으면 물어보시오.",hae:"또 궁금한 것이 있으면 물어보거라.",yo:"또 궁금한 게 있으면 물어봐요."}
   }
 };
+/* 강좌별 교과서 쪽 (학습지 목차 기준) */
+const PAGES = {"h1-01":"8~17","h1-02":"18~21","h1-03":"22~25","h1-04":"26~28","h1-05":"28~33","h1-06":"34~37","h1-07":"38~49","h1-08":"50~53, 109","h1-09":"110~120","h1-10":"122~131","h1-11":"132~135","h1-12":"136~139","h1-13":"140~147","h1-14":"60~105",
+  "h2-01":"8~9, 20~23, 44~49","h2-02":"10~15","h2-03":"16~19, 52~55","h2-04":"24~27, 50~51","h2-05":"28~43","h2-06":"50~59","h2-07":"62~83","h2-08":"84~117","h2-09":"120~149"};
+/* 대답 속 역사적 근거 : 연도 + 핵심 낱말 + 교과서 쪽 */
+function evidence(text){
+  if (P.src) return `📚 근거: 위키백과 「${P.name}」 기록`;
+  const years = [...new Set((text.match(/(?:기원전\s*)?\d{3,4}년/g) || []))].slice(0, 2);
+  const GENERIC = ["백성","나라","농민","왕","임금","조선","고려","사람","정부","군사","일본","청","외국"];
+  const hit = k => kwNorm(text).includes(kwNorm(k)) || (/\s/.test(k) && k.split(/\s+/)[0].length >= 2 && text.includes(k.split(/\s+/)[0]));
+  const kws = P.keywords.filter(k => k !== P.name && !GENERIC.includes(k) && hit(k)).slice(0, 3);
+  const bits = [...years, ...kws];
+  const page = PAGES[P.id] ? `교과서 ${PAGES[P.id]}쪽` : "";
+  if (!bits.length && !page) return "";
+  return "📜 근거: " + [bits.join(" · "), page].filter(Boolean).join("  |  ");
+}
 const pickOne = a => a[Math.floor(Math.random()*a.length)];
 const TYPE_WORDS = {
   why:["왜","이유","까닭","무엇 때문","어째서","목적"],
@@ -203,7 +219,7 @@ function talk(){
     <div class="panel">
       <div class="head"><div class="ava">${P.emoji}</div><div><b>${esc(P.name)}</b><span>${P.custom ? `📚 위키백과 기록으로 대답해요 · <a href="${P.url}" target="_blank" rel="noopener">원문</a>` : esc(P.years) + " · " + esc(P.no) + " " + esc(P.lecture)}</span></div></div>
       <div class="chat">${log.map(m => m.who === "them"
-        ? `<div class="msg them"><span class="who">${P.emoji} ${esc(P.name)}</span>${esc(m.text)}</div>`
+        ? `<div class="msg them"><span class="who">${P.emoji} ${esc(P.name)}</span>${esc(m.text)}${m.ev ? `<span class="ev">${esc(m.ev)}</span>` : ""}${m.back ? `<div style="margin-top:9px;font-weight:700">${esc(m.back)}</div>` : ""}</div>`
         : `<div class="msg me"><span class="who">나</span>${esc(m.text)}</div>`).join("")}</div>
       <div class="composer">
         <div class="prog"><span>💬 내가 한 말 ${n}번 ${n < 3 ? "· 3번 이상 이야기해요" : "· 이제 마무리할 수 있어요"}</span>
@@ -282,18 +298,20 @@ function reply(q){
     if (!body && t) { body = tell(t) || SAY.done[st]; type = t; }
     if (!body) return SAY.lost[st];
   }
+  window.__ev = evidence(body);
   const back = SAY.back[type] ? SAY.back[type][st] : SAY.back.kw[st];
-  const already = log.some(m => m.who === "them" && m.text.includes(back));
-  if (!already) pending = type;
-  return `${type === "hard" ? SAY.sad[st] : pickOne(SAY.lead[st])} ${body}${already ? "" : "\n\n" + back}`;
+  const already = log.some(m => m.who === "them" && m.back === back);
+  if (!already) { pending = type; window.__back = back; }
+  return `${type === "hard" ? SAY.sad[st] : pickOne(SAY.lead[st])} ${body}`;
 }
 function say(){
   const qi = document.getElementById("q"); const q = (qi.value || "").trim();
   if (q.length < 2) { toast("하고 싶은 말을 써 주세요!"); return; }
   if (mine().some(m => m.text === q)) { toast("같은 말은 이미 했어요. 다르게 써 볼까요?"); return; }
   log.push({ who:"me", text:q, asked: isQuestion(q) || !pending });
+  window.__ev = ""; window.__back = "";
   const a = reply(q);
-  log.push({ who:"them", text:a });
+  log.push({ who:"them", text:a, ev: window.__ev || "", back: window.__back || "" });
   if (!P.custom) store.set(P.id+":log", log);
   talk();
 }
