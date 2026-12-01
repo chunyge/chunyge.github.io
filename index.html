@@ -92,6 +92,18 @@
     .bubble{margin-left:0}.bubble::before{display:none}
     .info{grid-template-columns:1fr}
   }
+  .quick{position:sticky;top:0;z-index:50;display:flex;gap:5px;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;background:rgba(255,251,242,.96);backdrop-filter:blur(6px);border-bottom:2px solid #e8d8bc;padding:7px 8px;-webkit-overflow-scrolling:touch}
+  .quick a{flex:0 0 auto;font-weight:800;font-size:.9rem;color:var(--ink);background:#fff;border:2px solid #e0cba6;border-radius:20px;padding:5px 12px;white-space:nowrap}
+  .quick a:first-child{margin-left:auto}.quick a:last-child{margin-right:auto}
+  @media(max-width:480px){.quick a{font-size:.8rem;padding:4px 9px}}
+  .quick a.hot{background:#e65100;border-color:#e65100;color:#fff}
+  .today{background:linear-gradient(135deg,#fff3e0,#fffde7);border:4px solid #e65100;border-radius:20px;padding:14px 16px;margin:4px 0 20px;scroll-margin-top:60px}
+  .today h2{margin:0 0 2px;font-size:1.3rem}
+  .today p{margin:0 0 12px;color:#5d4037;font-size:.95rem;line-height:1.5}
+  .today .q3 a{padding:12px 14px}
+  .today .q3 .ic{font-size:1.6rem}
+  .today .q3 em{margin-top:6px}
+  #activity,.tabs{scroll-margin-top:60px}
 </style>
 </head>
 <body>
@@ -105,8 +117,17 @@
   <p class="tl-cap">⏳ 시대를 누르면 그 시대 강좌로 이동해요</p>
 </header>
 
+<nav class="quick">
+  <a href="#today" class="hot" id="qToday">⭐ 오늘</a>
+  <a href="#lectures">📚 강좌</a>
+  <a href="#activity">🧩 활동</a>
+  <a href="https://padlet.com/Baeumdure/2026-quvtiam1f6ljc5l7" target="_blank" rel="noopener">📌 패들렛</a>
+  <a href="https://notebooklm.google.com/notebook/d63ebb68-5f6b-48a2-8524-3945a4921eb6" target="_blank" rel="noopener">💬 챗쌤</a>
+</nav>
+
 <main class="wrap">
-  <div class="tabs">
+  <section class="today" id="today" hidden></section>
+  <div class="tabs" id="lectures">
     <button class="on" data-p="p1">한국사 1 · 고대~근대</button>
     <button data-p="p2">한국사 2 · 일제강점기~현대</button>
   </div>
@@ -138,6 +159,14 @@
         <div class="ic">🔍</div><b>역사 돋보기 <small style="background:#ffd54f;color:#333;border-radius:8px;padding:1px 6px;font-size:.7rem">NEW</small></b><span>무슨 일이? → 무엇을 보고? → 제목을 붙인다면?</span><em>시작하기 ▶</em></a>
       <a href="why/" target="_blank" rel="noopener" style="background:#2e7d32">
         <div class="ic">🌱</div><b>3why 근본 질문 탐구 <small style="background:#ffd54f;color:#333;border-radius:8px;padding:1px 6px;font-size:.7rem">NEW</small></b><span>내 답이 그대로 다음 '왜?'가 돼요 · 세 번 물어 근본 원인 찾기</span><em>시작하기 ▶</em></a>
+    </div>
+    <h3 style="margin:10px 0 4px">Quest 1 · AI로 배우기</h3>
+    <p class="lead">챗쌤에게 오늘의 핵심 질문을 묻고, 답을 내 말로 학습지에 정리해요.</p>
+    <div class="q3" style="margin-bottom:22px">
+      <a href="https://notebooklm.google.com/notebook/d63ebb68-5f6b-48a2-8524-3945a4921eb6" target="_blank" rel="noopener" style="background:#1565c0">
+        <div class="ic">💬</div><b>춘쌤의 동료 챗쌤</b><span>교과서·학습지를 바탕으로 답하는 AI 튜터에게 질문해요</span><em>시작하기 ▶</em></a>
+      <a href="https://padlet.com/Baeumdure/2026-quvtiam1f6ljc5l7" target="_blank" rel="noopener" style="background:#5b4636">
+        <div class="ic">📌</div><b>춘쌤의 역사 발자국</b><span>패들렛 · 활동 결과 카드와 소감을 올리는 곳이에요</span><em>열기 ▶</em></a>
     </div>
     <h3 style="margin:10px 0 4px">Quest 2 · 챗봇과 함께 역사 속으로 (택1)</h3>
     <p class="lead">학습지의 Quest 2 QR과 같은 활동이에요. 셋 중 하나를 골라 1·2·3차 질문을 정리해요.</p>
@@ -178,6 +207,7 @@
   </div>
 </div>
 
+<script src="today.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 /* ── 시대별 안내 캐릭터 ── */
@@ -383,6 +413,31 @@ function openQR(){
   document.getElementById("qrModal").classList.add("on");
 }
 function closeQR(){ document.getElementById("qrModal").classList.remove("on"); }
+
+/* ⭐ 오늘의 활동 (today.js 에서 설정) */
+(function renderToday(){
+  const T = window.TODAY || {}, list = (T["활동"] || []).filter(Boolean);
+  const box = document.getElementById("today"), qt = document.getElementById("qToday");
+  if (!list.length) { box.hidden = true; if (qt) qt.remove(); return; }
+  const lec = T["강좌"] || "";
+  const PAD = "https://padlet.com/Baeumdure/2026-quvtiam1f6ljc5l7";
+  const A = {
+    "vts":["🔍","역사 돋보기","그림 보고 제목 붙이기","vts/","#e65100"],
+    "why":["🌱","3why 근본 질문","왜?를 세 번, 뿌리 찾기","why/","#2e7d32"],
+    "interview":["🎤","역사 인물 가상 인터뷰","인물에게 직접 질문","interview/"+(lec?"#"+lec:""),"#1565c0"],
+    "what-if":["🔀","만약에 한국사","역사의 갈림길 바꿔 보기","what-if/"+(lec?"#"+lec:""),"#7b4fd6"],
+    "debate":["⚖️","챗봇과 토론하기","내 주장 vs AI 반박","debate/"+(lec?"#"+lec:""),"#00897b"],
+    "chat":["💬","챗쌤","AI로 배우기 · 핵심 질문","https://notebooklm.google.com/notebook/d63ebb68-5f6b-48a2-8524-3945a4921eb6","#1565c0"],
+    "mentor":["🤖","AI 멘토링","AI를 가르치기","https://chunyge1.my.canva.site/","#7b5cc4"],
+    "detective":["🕵️","한국사 명탐정","AI 글 팩트체크","https://script.google.com/macros/s/AKfycbzwyQ7Hiem3rFEXW1uIIo_6sf7l8NHHDie1PZcCC00030dSrVvl4_l-TUOffEKKl3ZG/exec","#d84315"],
+    "mentoring":["📝","한국사 멘토링","문제 풀며 점검","https://m.site.naver.com/2btB4","#2e7d32"],
+    "padlet":["📌","패들렛에 올리기","결과 카드와 소감 올리기",PAD,"#5b4636"]
+  };
+  const cards = list.filter(k => A[k]).map((k,i) => { const [ic,t,d,u,c] = A[k];
+    return `<a href="${u}" target="_blank" rel="noopener" style="background:${c}"><div class="ic">${ic}</div><b>${i+1}. ${t}</b><span>${d}</span><em>시작하기 ▶</em></a>`; }).join("");
+  box.innerHTML = `<h2>⭐ 오늘의 활동</h2><p>${(T["안내"]||"오늘 수업에서 쓸 활동이에요. 순서대로 눌러 보세요!").replace(/</g,"&lt;")}</p><div class="q3">${cards}</div>`;
+  box.hidden = false;
+})();
 </script>
 </body>
 </html>
