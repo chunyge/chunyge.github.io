@@ -147,6 +147,18 @@ h2{font-family:var(--serif);font-size:clamp(28px,4vw,40px);line-height:1.2;margi
 .drawer.idea .face{border-top:6px solid #2d5bd7}
 .drawer.afternoon .face{border-top:6px solid #8c1c13}
 
+/* 오늘의 신문 */
+.papers-band{background:var(--paper2);padding-top:clamp(36px,6vw,64px)}
+.ptabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.ptab{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;min-height:44px;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+.ptab i{width:10px;height:10px;border-radius:50%;background:var(--c);display:inline-block}
+.ptab[aria-selected=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.ptab small{opacity:.75;font-size:13px}
+.pbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;color:var(--mute);font-size:15px}
+.sheet{display:grid;gap:14px;justify-items:center;max-height:min(1100px,86vh);overflow:auto;padding:14px;background:color-mix(in srgb,var(--ink) 8%,var(--paper2));border-radius:10px;border:1px solid var(--line)}
+.sheet canvas{width:100%;max-width:820px;height:auto;background:#fff;box-shadow:0 10px 24px -14px #0008;border-radius:2px}
+.sheet iframe{width:100%;max-width:860px;height:min(1050px,80vh);border:0;background:#fff}
+.sheet .msg{padding:40px 10px;color:var(--mute);text-align:center}
 /* 지난 공작소 */
 .days{display:flex;gap:10px;flex-wrap:wrap}
 .days a{text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:10px 14px;min-height:44px;font-size:15px}
@@ -171,7 +183,7 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:14px;text-align:center;bo
   :root{color-scheme:light}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body{background:#fff;color:#222;font-size:9pt;line-height:1.45}
-  .top,.hero .acts,.window,.env .closed,.env .hint,.days-band,footer,.noprint,.deck,.music .btn,.srcs,.look,.head .no,.kick,#spinBtn,.rx label,.drawer .sd,.label #pStory p+p,.epi{display:none!important}
+  .top,.hero .acts,.papers-band,.window,.env .closed,.env .hint,.days-band,footer,.noprint,.deck,.music .btn,.srcs,.look,.head .no,.kick,#spinBtn,.rx label,.drawer .sd,.label #pStory p+p,.epi{display:none!important}
   .hero{background:#fff;color:#222}
   .hero .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;padding:0 0 2.5mm;border-bottom:2px solid #222}
   .hero h1{font-size:20pt;margin:0}.hero h1 small{color:#9a7a3a;font-size:8.5pt;margin:0}
@@ -208,7 +220,7 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:14px;text-align:center;bo
 <div class="top"><div class="wrap">
   <span class="nm">춘쌤의 아이디어 공작소</span>
   <nav aria-label="바로 가기">
-    <a href="#painting">명화</a><a href="#quote">명언</a><a href="#word">어원</a><a href="#challenge">도전</a><a href="#music">음악</a><a href="#drawers">신문 서랍</a>
+    <a href="#papers">오늘의 신문</a><a href="#painting">명화</a><a href="#quote">명언</a><a href="#word">어원</a><a href="#challenge">도전</a><a href="#music">음악</a><a href="#drawers">신문 서랍</a>
   </nav>
   <button class="btn" type="button" id="printTop">인쇄하기</button>
 </div></div>
@@ -220,7 +232,8 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:14px;text-align:center;bo
     <div class="date" id="date">불러오는 중이에요…</div>
     <div class="theme" id="theme"></div>
     <div class="acts">
-      <a class="btn fill" href="#painting">오늘의 작업대 보기</a>
+      <a class="btn fill" href="#papers">오늘의 신문 펼치기</a>
+      <a class="btn" href="#painting">오늘의 작업대 보기</a>
       <button class="btn" type="button" id="printHero">오늘 것 인쇄하기</button>
     </div>
   </div>
@@ -228,6 +241,13 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:14px;text-align:center;bo
 </div></header>
 
 <main>
+<section class="band papers-band" id="papers"><div class="wrap">
+  <div class="head"><span class="kick">Today's papers</span></div>
+  <h2>오늘의 신문</h2>
+  <div class="ptabs" id="ptabs" role="tablist" aria-label="신문 고르기"></div>
+  <div class="pbar"><span id="pnote"></span><span class="pacts"><a class="btn" id="pOpen" target="_blank" rel="noopener">크게 보기 ↗</a></span></div>
+  <div class="sheet" id="sheet" aria-live="polite"></div>
+</div></section>
 <section class="band" id="painting"><div class="wrap">
   <div class="head"><span class="no">하나</span><span class="kick">Painting of the day</span></div>
   <h2>오늘의 명화</h2>
@@ -412,7 +432,7 @@ function renderIssues(issues, today){
     face.append(mk('p','sn',s.name), mk('p','sd',`${s.desc} · ${list.length}호`));
     const ul = mk('ul');
     list.forEach((it, i) => {
-      const a = mk('a'); a.href = it.url; a.target = '_blank'; a.rel = 'noopener';
+      const a = mk('a'); a.href = it.pdf || it.url; a.target = '_blank'; a.rel = 'noopener';
       const b = mk('b', null, fmt(it.date).replace(/^\d+년 /,'')); if (it.date === today) b.append(mk('span','new','오늘'));
       a.append(b, mk('small', null, it.note || ''));
       const li = mk('li'); li.append(a); ul.append(li);
@@ -422,12 +442,70 @@ function renderIssues(issues, today){
   }
 }
 
+
+/* 오늘의 신문: 그날(또는 그 전) 가장 최근 호를 바로 펼친다 */
+const PCOL = {daily:'#b23a2b', idea:'#2d5bd7', afternoon:'#8c1c13'};
+let pCur = null, pDay = null, pjs = null, pjsTried = false, pToken = 0;
+function loadPdfjs(){
+  if (pjs || pjsTried) return Promise.resolve(pjs);
+  pjsTried = true;
+  return new Promise(res => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+    sc.onload = () => { try { pjs = window.pdfjsLib; pjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'; } catch(e){ pjs = null; } res(pjs); };
+    sc.onerror = () => res(null);
+    document.head.append(sc);
+  });
+}
+function pickIssues(day){
+  const out = {};
+  for (const k of Object.keys(SERIES)) {
+    const l = ISSUES.filter(i => i.series === k && i.date <= day && (i.pdf || i.url)).sort((a,b) => b.date.localeCompare(a.date));
+    if (l.length) out[k] = l[0];
+  }
+  return out;
+}
+function renderPapers(day){
+  pDay = day; const got = pickIssues(day);
+  const keys = Object.keys(got);
+  if (!keys.includes(pCur)) pCur = keys[0] || null;
+  $('ptabs').replaceChildren(...keys.map(k => {
+    const b = mk('button','ptab'); b.type = 'button'; b.setAttribute('role','tab'); b.setAttribute('aria-selected', k === pCur); b.style.setProperty('--c', PCOL[k]);
+    b.append(mk('i'), document.createTextNode(SERIES[k].name), mk('small', null, short(got[k].date)));
+    b.onclick = () => { pCur = k; renderPapers(pDay); }; return b; }));
+  if (!pCur) { $('sheet').replaceChildren(mk('p','msg','아직 펼칠 신문이 없어요.')); txt($('pnote'),''); return; }
+  const it = got[pCur];
+  txt($('pnote'), it.date === day ? `${SERIES[pCur].name} · ${fmt(it.date)} 호` : `${SERIES[pCur].name} · 이날 호가 없어 가장 가까운 ${fmt(it.date)} 호를 펼쳤어요`);
+  $('pOpen').href = it.pdf || it.url;
+  showPdf(it);
+}
+async function showPdf(it){
+  const sheet = $('sheet'); const my = ++pToken;
+  if (!it.pdf) { const a = mk('a','btn fill','드라이브에서 열기 ↗'); a.href = it.url; a.target='_blank'; a.rel='noopener'; const p = mk('p','msg'); p.append('이 호는 사이트에 복사본이 없어요. ', a); sheet.replaceChildren(p); return; }
+  sheet.replaceChildren(mk('p','msg','신문을 펼치는 중이에요…'));
+  const lib = await loadPdfjs();
+  if (my !== pToken) return;
+  if (!lib) { const f = mk('iframe'); f.src = it.pdf; f.title = '신문 보기'; sheet.replaceChildren(f); return; }
+  try {
+    const doc = await lib.getDocument({url: it.pdf, cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/', cMapPacked: true}).promise;
+    if (my !== pToken) return;
+    sheet.replaceChildren();
+    const w = Math.min(sheet.clientWidth - 28, 820), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    for (let n = 1; n <= doc.numPages; n++) {
+      const page = await doc.getPage(n); if (my !== pToken) return;
+      const v1 = page.getViewport({scale:1}); const vp = page.getViewport({scale: (w / v1.width) * dpr});
+      const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; c.setAttribute('aria-label', `${n}쪽`);
+      sheet.append(c);
+      await page.render({canvasContext: c.getContext('2d'), viewport: vp}).promise;
+    }
+  } catch(e) { if (my === pToken) { const f = mk('iframe'); f.src = it.pdf; f.title = '신문 보기'; sheet.replaceChildren(f); } }
+}
 let DAYS = [], ISSUES = [];
 function show(){
   if (!DAYS.length) return;
   const want = location.hash.slice(1);
   const day = DAYS.find(d => d.date === want) || DAYS[0];
-  renderDay(day, DAYS); renderIssues(ISSUES, day.date);
+  renderDay(day, DAYS); renderIssues(ISSUES, day.date); renderPapers(day.date);
 }
 Promise.all([fetch('data/days.json').then(r=>r.json()), fetch('data/issues.json').then(r=>r.json())])
   .then(([d, i]) => { DAYS = d.sort((a,b)=>b.date.localeCompare(a.date)); ISSUES = i; show(); })
