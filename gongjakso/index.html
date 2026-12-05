@@ -73,6 +73,11 @@ h2{font-family:var(--serif);font-size:clamp(28px,4vw,40px);line-height:1.2;margi
 .label .t{font-family:var(--serif);font-size:24px;font-weight:700;margin:0}
 .label .m{color:var(--mute);font-size:15px;margin:2px 0 12px}
 .look{margin-top:14px;padding:12px 14px;background:var(--paper2);border-radius:6px;font-size:16px}
+.epi{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}
+.epi summary{cursor:pointer;font-family:var(--serif);font-weight:700;font-size:19px;color:var(--acc);min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+.epi summary::before{content:"✎";font-size:18px}
+.epi summary::-webkit-details-marker{display:none}
+.epi p{font-size:16px}
 
 /* 편지 */
 .letter-band{background:var(--paper2)}
@@ -166,7 +171,7 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:14px;text-align:center;bo
   :root{color-scheme:light}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body{background:#fff;color:#222;font-size:9pt;line-height:1.45}
-  .top,.hero .acts,.window,.env .closed,.env .hint,.days-band,footer,.noprint,.deck,.music .btn,.srcs,.look,.head .no,.kick,#spinBtn,.rx label,.drawer .sd,.label #pStory p+p{display:none!important}
+  .top,.hero .acts,.window,.env .closed,.env .hint,.days-band,footer,.noprint,.deck,.music .btn,.srcs,.look,.head .no,.kick,#spinBtn,.rx label,.drawer .sd,.label #pStory p+p,.epi{display:none!important}
   .hero{background:#fff;color:#222}
   .hero .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;padding:0 0 2.5mm;border-bottom:2px solid #222}
   .hero h1{font-size:20pt;margin:0}.hero h1 small{color:#9a7a3a;font-size:8.5pt;margin:0}
@@ -233,6 +238,7 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:14px;text-align:center;bo
       <p class="m" id="pMeta"></p>
       <div id="pStory"></div>
       <div class="look" id="pLook"></div>
+      <details class="epi" id="pEpi" open><summary id="pEpiT">화가 이야기</summary><div id="pEpiB"></div></details>
       <p class="noprint" style="margin:14px 0 0"><a class="btn" id="pLink" target="_blank" rel="noopener">그림 크게 보러 가기 ↗</a></p>
     </div>
   </div>
@@ -363,6 +369,8 @@ function renderDay(day, all){
   $('pStory').replaceChildren(...(p.story||[]).map(t => mk('p', null, t)));
   $('pLook').replaceChildren(txt(mk('b'), '이렇게 보세요  '), document.createTextNode(p.look || ''));
   $('pLink').href = p.link || p.img || '#';
+  const ep = p.episode; $('pEpi').hidden = !ep;
+  if (ep) { txt($('pEpiT'), ep.title || '화가 이야기'); $('pEpiB').replaceChildren(...(ep.paras||[]).map(t => mk('p', null, t))); }
 
   const q = day.quote || {};
   $('paper').replaceChildren(
