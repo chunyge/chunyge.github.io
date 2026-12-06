@@ -543,7 +543,7 @@ function show(){
   const day = DAYS.find(d => d.date === want) || DAYS[0];
   renderDay(day, DAYS); renderIssues(ISSUES, day.date); renderPapers(day.date);
 }
-Promise.all([fetch('data/days.json').then(r=>r.json()), fetch('data/issues.json').then(r=>r.json())])
+Promise.all([fetch('data/days.json',{cache:'no-cache'}).then(r=>r.json()), fetch('data/issues.json',{cache:'no-cache'}).then(r=>r.json())])
   .then(([d, i]) => { DAYS = d.sort((a,b)=>b.date.localeCompare(a.date)); ISSUES = i; show(); })
   .catch(() => { txt($('date'), '자료를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.'); });
 addEventListener('hashchange', () => { if (/^#\d{4}-\d{2}-\d{2}$/.test(location.hash)) { show(); scrollTo({top:0,behavior:'smooth'}); } });
