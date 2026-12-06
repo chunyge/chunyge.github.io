@@ -1,5 +1,161 @@
 [
  {
+  "date": "2026-12-07",
+  "theme": {
+   "title": "무릎 꿇은 사과",
+   "line": "1970년 오늘, 빌리 브란트가 바르샤바에서 말없이 무릎을 꿇었어요. 진심으로 사과하는 마음과 그것을 받아 주는 마음을 함께 헤아려 보는 날"
+  },
+  "painting": {
+   "title": "돌아온 탕자",
+   "orig": "The Return of the Prodigal Son",
+   "artist": "렘브란트 판 레인",
+   "year": "1668년 무렵",
+   "museum": "에르미타주 미술관 (상트페테르부르크)",
+   "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt_Harmensz._van_Rijn_-_The_Return_of_the_Prodigal_Son.jpg?width=1400",
+   "link": "https://commons.wikimedia.org/wiki/File:Rembrandt_Harmensz._van_Rijn_-_The_Return_of_the_Prodigal_Son.jpg",
+   "story": [
+    "빛이 고인 왼쪽, 붉은 망토의 늙은 아버지가 무릎 꿇은 아들을 품에 안아요. 머리를 짧게 깎인 아들의 벗겨진 신발에 먼 길을 돌아온 처지가 담겨 있어요.",
+    "오른쪽에는 큰아들이 굳은 얼굴로 내려다봐요. 용서를 비는 사람, 용서하는 사람, 아직 용서하지 못한 사람이 한 화면에 있어요."
+   ],
+   "look": "아버지의 두 손을 먼저 오래 보고, 그다음 오른쪽 큰아들의 얼굴과 번갈아 보세요.",
+   "episode": {
+    "title": "화가 이야기 · 모든 것을 잃은 뒤에 그린 귀향",
+    "paras": [
+     "렘브란트가 세상을 떠나기 얼마 전, 1660년대 후반에 그린 마지막 대작 가운데 하나예요. 한때 암스테르담에서 가장 잘나가던 화가였지만 빚 끝에 파산해 1658년 큰 집을 팔고 셋집으로 옮겼고, 1668년에는 아들 티투스를 먼저 떠나보냈어요. 이듬해 10월 렘브란트도 눈을 감았어요.",
+     "‘돌아온 탕자’는 그가 평생 붙든 이야기였어요. 1636년에 같은 장면을 동판화로 새겼던 화가가, 모든 것을 잃은 말년에 다시 그린 것은 용서받는 귀향이었지요. 그래서 화가 자신의 고백으로 읽는 의견도 있어요.",
+     "그림은 1760년대 후반 파리에서 예카테리나 2세의 소장품이 되어 지금은 에르미타주 미술관에 있어요. 미술사학자 케네스 클라크는 지금까지 그려진 가장 위대한 그림일지도 모른다고 했어요."
+    ],
+    "sources": [
+     [
+      "The Return of the Prodigal Son: 위키백과",
+      "https://en.wikipedia.org/wiki/The_Return_of_the_Prodigal_Son_(Rembrandt)"
+     ],
+     [
+      "렘브란트 말년(1658~69): 브리태니커",
+      "https://www.britannica.com/biography/Rembrandt-van-Rijn/Fourth-Amsterdam-period-1658-69"
+     ]
+    ]
+   }
+  },
+  "quote": {
+   "text": "나는 말이 힘을 잃을 때 사람들이 하는 일을 했을 뿐이다.",
+   "orig": "…tat ich, was Menschen tun, wenn die Sprache versagt.",
+   "who": "빌리 브란트",
+   "src": "『회고록(Erinnerungen)』, 1989",
+   "why": "1970년 오늘, 브란트는 바르샤바 게토 봉기 기념비 앞에서 예정에 없이 무릎을 꿇었어요. 사과는 말보다 태도로 먼저 전해질 때가 있어요."
+  },
+  "word": {
+   "word": "사과",
+   "hanja": "謝過 · 허물을 사죄함",
+   "meaning": "자기의 잘못을 인정하고 용서를 빎 (표준국어대사전)",
+   "story": [
+    "‘사례하다·사죄하다’의 謝(사)와 ‘허물’의 過(과)가 만난 말이에요. ‘감사(感謝)’에도 같은 謝가 들어가니, 고마움과 미안함은 한 뿌리인 셈이에요.",
+    "과일 ‘사과’는 소리만 같은 다른 낱말(沙果)로, 1527년 『훈몽자회』에도 보여요. 지금의 서양 사과는 1892년 무렵 미국인 선교사가 처음 심었어요."
+   ],
+   "src": "표준국어대사전 ‘사과’, 위키낱말사전 ‘사과’, 한국민족문화대백과사전 ‘사과’"
+  },
+  "challenge": {
+   "title": "미뤄 둔 사과 한 통",
+   "time": "15분",
+   "steps": [
+    "마음에 걸린 일 하나를 떠올려요. 작은 일도 좋아요.",
+    "‘미안해요’ + 내가 한 일 + 앞으로의 약속, 세 문장으로 적어요.",
+    "오늘 안에 직접 말하거나 보내요. 반응은 상대의 몫이에요."
+   ],
+   "tip": "말이 막히면, 고개 숙인 진심이 먼저 가 닿아요."
+  },
+  "music": {
+   "title": "마태 수난곡 중 「주여, 불쌍히 여기소서(Erbarme dich)」",
+   "artist": "요한 제바스티안 바흐",
+   "performer": "",
+   "story": "베드로가 예수를 세 번 모른다고 한 뒤 통곡하는 장면 다음의 알토 아리아예요. 흐느끼는 바이올린 위로 ‘불쌍히 여기소서’를 되뇌는 노래가, 바르샤바의 말없는 30초와 겹쳐 들려요.",
+   "youtube": "Zry9dpM1_n4",
+   "links": [
+    {
+     "label": "유튜브에서 듣기",
+     "url": "https://www.youtube.com/watch?v=Zry9dpM1_n4"
+    }
+   ]
+  },
+  "pop": {
+   "title": "약속 (I'll Be Here)",
+   "artist": "규현(KYUHYUN)",
+   "performer": "2026년 11월 11일 · 미니 7집 『CONTINUE』",
+   "story": "약 1년 만의 새 EP 타이틀곡으로, 숨피 K-팝 차트 11월 넷째 주 30위 안에 들었어요. 곁을 지켜 준 사람에게 고마움을 전하고 앞으로도 함께하겠다고 다짐하는 발라드예요. 돌아온 아들을 끌어안는 렘브란트의 아버지처럼, ‘늘 여기 있을게’라는 약속이 사과를 받아 주는 마음과 닮았어요.",
+   "youtube": "5aiDwMOIRQE",
+   "links": [
+    {
+     "label": "유튜브에서 보기",
+     "url": "https://www.youtube.com/watch?v=5aiDwMOIRQE"
+    }
+   ]
+  },
+  "poem": {
+   "title": "독 나무 (A Poison Tree)",
+   "poet": "윌리엄 블레이크(William Blake)",
+   "year": "1794",
+   "stanzas": [
+    [
+     "나는 친구에게 화가 났다.",
+     "화를 말했더니, 화가 끝났다.",
+     "나는 원수에게 화가 났다.",
+     "말 안 했더니, 화가 자랐다."
+    ],
+    [
+     "두려움 속에서 물을 주었다,",
+     "밤에도 아침에도 눈물로.",
+     "미소로 볕을 쬐어 주었다,",
+     "부드러운 속임수로도."
+    ],
+    [
+     "그것은 밤낮으로 자라",
+     "빛나는 사과를 맺었다.",
+     "원수는 그 빛을 보았고",
+     "그것이 내 것임을 알았다."
+    ],
+    [
+     "밤이 북극성을 가리자",
+     "내 정원에 몰래 들었다.",
+     "아침에 나는 기쁘게 본다,",
+     "나무 아래 뻗은 내 원수를."
+    ]
+   ],
+   "story": [
+    "입 밖으로 꺼낸 화는 그 자리에서 끝나지만, 삼킨 화는 눈물과 거짓 미소를 먹고 자라 끝내 반짝이는 열매를 맺어요. 블레이크가 처음 공책에 붙인 제목은 ‘그리스도인의 인내’였다고 해요.",
+    "오늘의 낱말 ‘사과’와 소리가 같은 과일이 여기서는 독이 든 열매로 열려요. 미안하다는 말을 제때 꺼내지 못하면 마음속 나무가 무엇을 맺는지 조용히 묻는 시예요. 우리말 옮김: 공작소"
+   ],
+   "read": "1연의 ‘말했더니’와 ‘말 안 했더니’에 힘을 주어, 두 줄씩 짝지어 소리 내어 읽어 보세요.",
+   "src": "『경험의 노래(Songs of Experience)』(1794) 수록 · 저작권 보호 기간이 끝난 작품",
+   "link": "https://gutenberg.org/cache/epub/1934/pg1934-images.html"
+  },
+  "sources": [
+   [
+    "바르샤바 무릎 꿇기: 독일역사박물관(DHM)",
+    "https://www.dhm.de/blog/2016/12/07/der-kniefall-von-warschau-die-grosse-geste-von-willy-brandt"
+   ],
+   [
+    "Kniefall von Warschau: 위키백과",
+    "https://en.wikipedia.org/wiki/Kniefall_von_Warschau"
+   ],
+   [
+    "돌아온 탕자: 구글 아트 앤 컬처(에르미타주)",
+    "https://artsandculture.google.com/asset/return-of-the-prodigal-son/5QFIEhic3owZ-A"
+   ],
+   [
+    "사과(謝過·沙果): 위키낱말사전",
+    "https://en.wiktionary.com/wiki/%EC%82%AC%EA%B3%BC"
+   ],
+   [
+    "숨피 K-팝 차트 2026년 11월 넷째 주",
+    "https://www.soompi.com/article/1889497wpp/soompis-k-pop-music-chart-2026-november-week-4"
+   ],
+   [
+    "규현 「약속」 발매 기사: 미주중앙일보",
+    "https://www.koreadaily.com/article/20261111010102067"
+   ]
+  ]
+ },
+ {
   "date": "2026-12-06",
   "theme": {
    "title": "세한(歲寒), 추위가 알려 주는 것",
