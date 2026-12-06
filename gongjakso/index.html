@@ -169,6 +169,23 @@ h2{font-family:var(--serif);font-size:clamp(28px,4vw,40px);line-height:1.2;margi
 .sheet canvas{width:100%;max-width:820px;height:auto;background:#fff;box-shadow:0 10px 24px -14px #0008;border-radius:2px}
 .sheet iframe{width:100%;max-width:860px;height:min(1050px,80vh);border:0;background:#fff}
 .sheet .msg{padding:40px 10px;color:var(--mute);text-align:center}
+/* 오늘의 묵상 */
+.mk-band{background:var(--paper)}
+.mkc{max-width:780px;background:var(--card);border:1px solid var(--line);border-top:6px solid #6b4f8a;border-radius:6px;padding:clamp(22px,4vw,44px);box-shadow:8px 8px 0 var(--paper2)}
+.mkc .tag{display:inline-block;font-size:13px;background:#6b4f8a;color:#fff;border-radius:4px;padding:1px 10px;margin-bottom:10px}
+.mkc h3{font-family:var(--serif);font-size:clamp(24px,3.2vw,30px);line-height:1.3;margin:0 0 16px;text-wrap:balance}
+.mkc blockquote{margin:0 0 20px;padding:16px 18px;background:color-mix(in srgb,#6b4f8a 9%,var(--card));border-left:4px solid #6b4f8a;border-radius:0 8px 8px 0}
+.mkc blockquote p{font-family:var(--serif);font-size:clamp(18px,2.4vw,21px);line-height:1.8;margin:0 0 6px}
+.mkc blockquote cite{font-style:normal;color:var(--mute);font-size:14px}
+.mkc .body p{font-size:17px;line-height:1.9;margin:0 0 12px}
+.mkc h4{font-family:var(--serif);font-size:18px;color:#6b4f8a;margin:22px 0 8px}
+.mkc ol{margin:0;padding-left:22px}.mkc ol li{margin:6px 0}
+.mkc .pray{font-family:var(--hand);font-size:25px;line-height:1.35;color:var(--acc);margin:6px 0 0}
+.mkc .act{background:var(--paper2);border-radius:8px;padding:12px 14px;margin:16px 0 0;font-size:16px}
+.mkacts{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;align-items:center}
+.mkacts .kakao{background:#fee500;color:#191919;border-color:#fee500}
+.mkmsg{font-size:14px;color:var(--mute)}
+.cal .mkd,.cal-legend .mkd{color:#6b4f8a;font-size:12px;line-height:1}
 /* 관심의 계절 */
 .gw-band{background:linear-gradient(var(--paper),var(--paper))}
 .gwsub{font-size:.45em;color:var(--mute);font-weight:400;margin-left:8px}
@@ -272,7 +289,7 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:14px;text-align:center;bo
   :root{color-scheme:light}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body{background:#fff;color:#222;font-size:9pt;line-height:1.45}
-  .top,.hero .acts,.papers-band,.gw-band,.tb-band,.window,.env .closed,.env .hint,.days-band,footer,.noprint,.deck,.music .btn,.srcs,.look,.head .no,.kick,#spinBtn,.rx label,.drawer .sd,.label #pStory p+p,.epi{display:none!important}
+  .top,.hero .acts,.papers-band,.mk-band,.gw-band,.tb-band,.window,.env .closed,.env .hint,.days-band,footer,.noprint,.deck,.music .btn,.srcs,.look,.head .no,.kick,#spinBtn,.rx label,.drawer .sd,.label #pStory p+p,.epi{display:none!important}
   .hero{background:#fff;color:#222}
   .hero .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;padding:0 0 2.5mm;border-bottom:2px solid #222}
   .hero h1{font-size:20pt;margin:0}.hero h1 small{color:#9a7a3a;font-size:8.5pt;margin:0}
@@ -315,7 +332,7 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:14px;text-align:center;bo
 <div class="top"><div class="wrap">
   <span class="nm">춘쌤의 아이디어 공작소</span>
   <nav aria-label="바로 가기">
-    <a href="#papers">오늘의 신문</a><a href="#gwansim">관심의 계절</a><a href="#textbook">교과서 노트</a><a href="#painting">작업대</a><a href="#drawers">신문 서랍</a><a href="#calendar">달력</a>
+    <a href="#papers">오늘의 신문</a><a href="#muksang">오늘의 묵상</a><a href="#gwansim">관심의 계절</a><a href="#textbook">교과서 노트</a><a href="#painting">작업대</a><a href="#drawers">신문 서랍</a><a href="#calendar">달력</a>
   </nav>
   <button class="btn" type="button" id="printTop">인쇄하기</button>
 </div></div>
@@ -344,6 +361,11 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:14px;text-align:center;bo
   <div class="ptabs" id="ptabs" role="tablist" aria-label="신문 고르기"></div>
   <div class="pbar"><span id="pnote"></span><span class="pacts"><a class="btn" id="pOpen" target="_blank" rel="noopener">크게 보기 ↗</a></span></div>
   <div class="sheet" id="sheet" aria-live="polite"></div>
+</div></section>
+<section class="band mk-band" id="muksang" hidden><div class="wrap">
+  <div class="head"><span class="kick">A word for the workday</span></div>
+  <h2>오늘의 묵상 <small class="gwsub">일하는 사람을 위한 말씀과 질문</small></h2>
+  <article class="mkc" id="mkCard"></article>
 </div></section>
 <section class="band gw-band" id="gwansim" hidden><div class="wrap">
   <div class="head"><span class="kick">A season of curiosity</span></div>
@@ -468,7 +490,7 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:14px;text-align:center;bo
     <button type="button" class="btn" id="calToday">오늘로</button>
   </div>
   <div class="cal" id="cal" role="grid" aria-label="공작소 달력"></div>
-  <div class="cal-legend"><span><b class="star">✦</b> 작업대</span><span><i style="background:#b23a2b"></i>일상관심사전</span><span><b class="leaf">❦</b> 관심의 계절</span><span><b class="tbm">✎</b> 교과서 노트</span></div>
+  <div class="cal-legend"><span><b class="star">✦</b> 작업대</span><span><i style="background:#b23a2b"></i>일상관심사전</span><span><b class="leaf">❦</b> 관심의 계절</span><span><b class="tbm">✎</b> 교과서 노트</span><span><b class="mkd">✝</b> 묵상</span></div>
   <div class="mlist" id="mlist"></div>
 </div></section>
 </main>
@@ -689,14 +711,47 @@ function renderTb(day){
   const src = mk('p','src'); src.append('자료: '); (it.sources||[]).forEach(([n,u2],i) => { const a = mk('a', null, n); a.href = u2; a.target = '_blank'; a.rel = 'noopener'; if (i) src.append(' · '); src.append(a); });
   $('tbCard').replaceChildren(chips, mk('h3', null, it.title), mk('p','who', it.who), main, side, src);
 }
+/* 오늘의 묵상: 복사하기 · 카카오톡(공유 창)으로 보내기 */
+function mkText(it){
+  const L = [`[오늘의 묵상] ${fmt(it.date)}${it.season ? ' · ' + it.season : ''}`, '', `■ ${it.title}`, '', `“${it.verse.text}”`, `(${it.verse.ref}, ${it.verse.ver})`, '', ...(it.paras||[]).flatMap(p => [p, '']), '■ 생각해 볼 질문', ...(it.questions||[]).map((q,i) => `${i+1}. ${q}`)];
+  if (it.prayer) L.push('', '■ 오늘의 기도', it.prayer);
+  if (it.action) L.push('', '■ 오늘의 한 걸음', it.action);
+  L.push('', `춘쌤의 아이디어 공작소 ${location.origin}${location.pathname}#${it.date}`);
+  return L.join('\n');
+}
+async function copyText(s){
+  try { await navigator.clipboard.writeText(s); return true; } catch(e){}
+  try { const t = document.createElement('textarea'); t.value = s; t.setAttribute('readonly',''); t.style.position = 'fixed'; t.style.opacity = '0'; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok; } catch(e){ return false; }
+}
+function renderMk(day){
+  const it = MK[day]; $('muksang').hidden = !it; if (!it) return;
+  const bq = mk('blockquote'); bq.append(mk('p', null, it.verse.text), mk('cite', null, `${it.verse.ref} · ${it.verse.ver}`));
+  const body = mk('div','body'); (it.paras||[]).forEach(t => body.append(mk('p', null, t)));
+  const ol = mk('ol'); (it.questions||[]).forEach(q => ol.append(mk('li', null, q)));
+  const parts = [mk('span','tag', it.season || '오늘의 말씀'), mk('h3', null, it.title), bq, body, mk('h4', null, '생각해 볼 질문'), ol];
+  if (it.prayer) parts.push(mk('h4', null, '오늘의 기도'), mk('p','pray', it.prayer));
+  if (it.action) { const a = mk('p','act'); a.append(mk('b', null, '오늘의 한 걸음  '), document.createTextNode(it.action)); parts.push(a); }
+  const acts = mk('div','mkacts noprint'), msg = mk('span','mkmsg'); msg.setAttribute('aria-live','polite');
+  const cp = mk('button','btn fill','묵상 복사하기'); cp.type = 'button';
+  cp.onclick = async () => { msg.textContent = (await copyText(mkText(it))) ? '복사했어요. 카카오톡이나 메모에 붙여 넣으세요.' : '복사하지 못했어요. 글을 길게 눌러 직접 복사해 주세요.'; };
+  const ks = mk('button','btn kakao','카카오톡으로 보내기'); ks.type = 'button';
+  ks.onclick = async () => {
+    const text = mkText(it);
+    if (navigator.share) { try { await navigator.share({title: `오늘의 묵상 · ${it.title}`, text}); msg.textContent = ''; return; } catch(e){ if (e && e.name === 'AbortError') return; } }
+    msg.textContent = (await copyText(text)) ? '이 기기에서는 공유 창이 열리지 않아 복사해 두었어요. 카카오톡 대화창에 붙여 넣으세요.' : '공유하지 못했어요. 묵상 복사하기를 눌러 주세요.';
+  };
+  acts.append(cp, ks, msg); parts.push(acts);
+  $('mkCard').replaceChildren(...parts);
+}
 const TODAY = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-let DAYS = {}, GW = {}, TB = {}, GWINFO = null, TBINFO = null, ISSUES = [], MONTHS = [], LOADED = new Set(), calMonth = null, view = TODAY;
+let DAYS = {}, GW = {}, TB = {}, MK = {}, MKINFO = null, GWINFO = null, TBINFO = null, ISSUES = [], MONTHS = [], LOADED = new Set(), calMonth = null, view = TODAY;
 const nc = {cache:'no-cache'};
 const getJSON = u => fetch(u, nc).then(r => r.ok ? r.json() : null).catch(() => null);
 async function loadMonth(m){
   if (LOADED.has(m)) return; LOADED.add(m);
-  const [list, gl, tl] = await Promise.all([getJSON(`data/days/${m}.json`), getJSON(`data/gwansim/${m}.json`), getJSON(`data/textbook/${m}.json`)]);
+  const [list, gl, tl, ml] = await Promise.all([getJSON(`data/days/${m}.json`), getJSON(`data/gwansim/${m}.json`), getJSON(`data/textbook/${m}.json`), getJSON(`data/muksang/${m}.json`)]);
   (tl || []).forEach(d => { TB[d.date] = d; });
+  (ml || []).forEach(d => { MK[d.date] = d; });
   (list || []).forEach(d => { DAYS[d.date] = d; });
   (gl || []).forEach(d => { GW[d.date] = d; });
 }
@@ -718,13 +773,13 @@ function show(){
     document.title = `춘쌤의 아이디어 공작소 · ${short(view)}`;
     txt($('date'), fmt(view) + (view === TODAY ? ' · 오늘' : ''));
     txt($('dnote'), note);
-    renderIssues(ISSUES, view); renderPapers(view); renderGw(view); renderTb(view);
+    renderIssues(ISSUES, view); renderPapers(view); renderMk(view); renderGw(view); renderTb(view);
     calMonth = m; renderCal();
   });
 }
 function monthsAll(){
   const set = new Set(MONTHS);
-  ISSUES.forEach(i => set.add(i.date.slice(0,7))); (GWINFO?.months||[]).forEach(x => set.add(x)); (TBINFO?.months||[]).forEach(x => set.add(x)); set.add(TODAY.slice(0,7));
+  ISSUES.forEach(i => set.add(i.date.slice(0,7))); (GWINFO?.months||[]).forEach(x => set.add(x)); (TBINFO?.months||[]).forEach(x => set.add(x)); (MKINFO?.months||[]).forEach(x => set.add(x)); set.add(TODAY.slice(0,7));
   return [...set].filter(x => x <= TODAY.slice(0,7)).sort();
 }
 async function renderCal(){
@@ -745,7 +800,7 @@ async function renderCal(){
     if (wb) b.classList.add('wb'); if (ds === TODAY) b.classList.add('today');
     b.setAttribute('aria-pressed', ds === view);
     b.disabled = ds > TODAY;
-    const mkr = mk('span','mk'); if (wb) mkr.append(mk('b','star','✦')); if (GW[ds]) mkr.append(mk('b','leaf','❦')); if (TB[ds]) mkr.append(mk('b','tbm','✎'));
+    const mkr = mk('span','mk'); if (wb) mkr.append(mk('b','star','✦')); if (GW[ds]) mkr.append(mk('b','leaf','❦')); if (TB[ds]) mkr.append(mk('b','tbm','✎')); if (MK[ds]) mkr.append(mk('b','mkd','✝'));
     Object.keys(SERIES).forEach(k => { if (iss.some(i => i.series === k)) { const dot = mk('i'); dot.style.background = PCOL[k]; mkr.append(dot); } });
     b.append(mk('span','n',String(d)), mkr);
     b.setAttribute('aria-label', `${fmt(ds)}${wb ? ' · 작업대 ' + (wb.theme?.title||'') : ''}${iss.length ? ' · 신문 ' + iss.length + '개' : ''}`);
@@ -760,8 +815,8 @@ $('calSel').onchange = e => { calMonth = e.target.value; renderCal(); };
 $('calPrev').onclick = () => { const ms = monthsAll(); const i = ms.indexOf(calMonth); if (i > 0) { calMonth = ms[i-1]; renderCal(); } };
 $('calNext').onclick = () => { const ms = monthsAll(); const i = ms.indexOf(calMonth); if (i < ms.length-1) { calMonth = ms[i+1]; renderCal(); } };
 $('calToday').onclick = () => { if (location.hash) location.hash = ''; else show(); scrollTo({top:0,behavior:'smooth'}); };
-Promise.all([getJSON('data/months.json'), getJSON('data/issues.json'), getJSON('data/gwansim/info.json'), getJSON('data/textbook/info.json')])
-  .then(([m, i, g, t]) => { MONTHS = m || []; ISSUES = i || []; GWINFO = g; TBINFO = t; show(); })
+Promise.all([getJSON('data/months.json'), getJSON('data/issues.json'), getJSON('data/gwansim/info.json'), getJSON('data/textbook/info.json'), getJSON('data/muksang/info.json')])
+  .then(([m, i, g, t, k]) => { MONTHS = m || []; ISSUES = i || []; GWINFO = g; TBINFO = t; MKINFO = k; show(); })
   .catch(() => { txt($('date'), '자료를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.'); });
 addEventListener('hashchange', () => { if (!location.hash || /^#\d{4}-\d{2}-\d{2}$/.test(location.hash)) { show(); scrollTo({top:0,behavior:'smooth'}); } });
 
