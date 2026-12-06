@@ -200,6 +200,26 @@ h2{font-family:var(--serif);font-size:clamp(28px,4vw,40px);line-height:1.2;margi
 .gwq p{margin:0}.gwq .l{font-size:13px;color:#5a7d3a;font-weight:700;margin-bottom:4px}
 .gwq .t{font-family:var(--serif);font-size:18px}
 @media (max-width:820px){.gw{grid-template-columns:minmax(0,1fr)}.gwside{position:static}}
+/* 교과서 아이디어 노트 */
+.tb-band{background:var(--paper2)}
+.tb{background:var(--card);border:1px solid var(--line);border-top:6px solid #2f6f6a;border-radius:6px;padding:clamp(20px,3.6vw,40px);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(18px,3vw,40px)}
+.tb .chips{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.tb .chip{font-size:13px;border-radius:999px;padding:2px 10px;border:1px solid var(--line);color:var(--mute)}
+.tb .chip.k{background:#2f6f6a;color:#fff;border-color:#2f6f6a}
+.tb .chip.g{background:color-mix(in srgb,#2f6f6a 14%,var(--card));color:#2f6f6a;border-color:transparent;font-weight:700}
+.tb h3{grid-column:1/-1;font-family:var(--serif);font-size:clamp(24px,3vw,30px);margin:2px 0 0;line-height:1.3;text-wrap:balance}
+.tb .who{grid-column:1/-1;color:var(--mute);margin:-6px 0 0}
+.tb .lead{font-family:var(--serif);font-size:18px;border-left:3px solid #2f6f6a;padding-left:12px;margin:0 0 14px}
+.tb .main p{font-size:16.5px;line-height:1.85;margin:0 0 12px}
+.tb .box{background:var(--paper2);border-radius:8px;padding:14px 16px;margin-bottom:12px}
+.tb .box h4{margin:0 0 6px;font-size:15px;color:#2f6f6a}
+.tb .box ul{margin:0;padding-left:18px}.tb .box li{margin:4px 0;font-size:15px}
+.tb .unit{border:1.5px solid #2f6f6a;background:transparent}
+.tb .unit p{margin:2px 0;font-size:15px}
+.tb .q{font-family:var(--hand);font-size:25px;color:var(--acc);line-height:1.3;margin:6px 0}
+.tb .chk{font-size:14px;color:var(--mute);background:transparent;border:1px dashed var(--line)}
+.tb .src{grid-column:1/-1;font-size:13px;color:var(--mute);margin:0}.tb .src a{color:var(--mute)}
+@media (max-width:820px){.tb{grid-template-columns:minmax(0,1fr)}}
 /* 공작소 달력 */
 .calbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}
 .calbar .btn{min-width:44px;justify-content:center;padding:6px 14px}
@@ -218,6 +238,7 @@ h2{font-family:var(--serif);font-size:clamp(28px,4vw,40px);line-height:1.2;margi
 .cal .mk i,.cal-legend i{width:7px;height:7px;border-radius:50%;display:inline-block}
 .cal .star,.cal-legend .star{color:var(--gold);font-size:12px;line-height:1}
 .cal .leaf,.cal-legend .leaf{color:#5a7d3a;font-size:12px;line-height:1}
+.cal .tbm,.cal-legend .tbm{color:#2f6f6a;font-size:12px;line-height:1}
 .cal-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}
 .cal-legend span{display:inline-flex;align-items:center;gap:5px}
 .mlist{margin-top:18px;display:grid;gap:8px}
@@ -253,7 +274,7 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:14px;text-align:center;bo
   :root{color-scheme:light}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body{background:#fff;color:#222;font-size:9pt;line-height:1.45}
-  .top,.hero .acts,.papers-band,.gw-band,.window,.env .closed,.env .hint,.days-band,footer,.noprint,.deck,.music .btn,.srcs,.look,.head .no,.kick,#spinBtn,.rx label,.drawer .sd,.label #pStory p+p,.epi{display:none!important}
+  .top,.hero .acts,.papers-band,.gw-band,.tb-band,.window,.env .closed,.env .hint,.days-band,footer,.noprint,.deck,.music .btn,.srcs,.look,.head .no,.kick,#spinBtn,.rx label,.drawer .sd,.label #pStory p+p,.epi{display:none!important}
   .hero{background:#fff;color:#222}
   .hero .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;padding:0 0 2.5mm;border-bottom:2px solid #222}
   .hero h1{font-size:20pt;margin:0}.hero h1 small{color:#9a7a3a;font-size:8.5pt;margin:0}
@@ -296,7 +317,7 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:14px;text-align:center;bo
 <div class="top"><div class="wrap">
   <span class="nm">춘쌤의 아이디어 공작소</span>
   <nav aria-label="바로 가기">
-    <a href="#papers">오늘의 신문</a><a href="#gwansim">관심의 계절</a><a href="#painting">명화</a><a href="#quote">명언</a><a href="#word">어원</a><a href="#challenge">도전</a><a href="#music">음악</a><a href="#poem">시</a><a href="#drawers">신문 서랍</a><a href="#calendar">달력</a>
+    <a href="#papers">오늘의 신문</a><a href="#gwansim">관심의 계절</a><a href="#textbook">교과서 노트</a><a href="#painting">작업대</a><a href="#drawers">신문 서랍</a><a href="#calendar">달력</a>
   </nav>
   <button class="btn" type="button" id="printTop">인쇄하기</button>
 </div></div>
@@ -337,6 +358,12 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:14px;text-align:center;bo
       <div class="gwq" id="gwWq"></div>
     </aside>
   </div>
+</div></section>
+
+<section class="band tb-band" id="textbook" hidden><div class="wrap">
+  <div class="head"><span class="kick">Textbook idea note</span></div>
+  <h2>교과서 아이디어 노트 <small class="gwsub">경기형 근현대사 · 노블레스 오블리주</small></h2>
+  <article class="tb" id="tbCard"></article>
 </div></section>
 
 <div class="wrap nowb" id="nowb" hidden></div>
@@ -443,7 +470,7 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:14px;text-align:center;bo
     <button type="button" class="btn" id="calToday">오늘로</button>
   </div>
   <div class="cal" id="cal" role="grid" aria-label="공작소 달력"></div>
-  <div class="cal-legend"><span><b class="star">✦</b> 작업대</span><span><i style="background:#b23a2b"></i>일상관심사전</span><span><i style="background:#2d5bd7"></i>아이디어 톡톡</span><span><i style="background:#8c1c13"></i>오후를 깨우는 이야기</span><span><b class="leaf">❦</b> 관심의 계절</span></div>
+  <div class="cal-legend"><span><b class="star">✦</b> 작업대</span><span><i style="background:#b23a2b"></i>일상관심사전</span><span><i style="background:#2d5bd7"></i>아이디어 톡톡</span><span><i style="background:#8c1c13"></i>오후를 깨우는 이야기</span><span><b class="leaf">❦</b> 관심의 계절</span><span><b class="tbm">✎</b> 교과서 노트</span></div>
   <div class="mlist" id="mlist"></div>
 </div></section>
 </main>
@@ -650,13 +677,30 @@ async function renderGw(day){
     return li; }));
   const wq = $('gwWq'); wq.replaceChildren(); if (it.weekQuestion) wq.append(mk('p','l','이번 주의 질문 · 일요일에 나를 돌아봐요'), mk('p','t', it.weekQuestion));
 }
+function renderTb(day){
+  const it = TB[day]; $('textbook').hidden = !it; if (!it) return;
+  const chips = mk('div','chips');
+  chips.append(mk('span','chip k', it.scope === '경기' ? '경기도' : '전국'), mk('span','chip', it.kind), mk('span','chip', it.era), mk('span','chip', it.region), mk('span','chip', `${it.no}번째 노트`));
+  const main = mk('div','main'); main.append(mk('p','lead', it.lead)); (it.paras||[]).forEach(t => main.append(mk('p', null, t)));
+  const side = mk('div','side');
+  const box = (cls, h, items) => { const b = mk('div','box ' + cls); b.append(mk('h4', null, h)); const ul = mk('ul'); items.forEach(t => ul.append(mk('li', null, t))); b.append(ul); return b; };
+  side.append(box('', '노블레스 오블리주 포인트', it.nob||[]));
+  const u = mk('div','box unit'); u.append(mk('h4', null, '교과서 어디에 쓸까'), mk('p', null, it.unit), mk('p', null, `${it.code} · ${it.frame}`)); side.append(u);
+  side.append(box('', '수업·집필 아이디어', it.ideas||[]));
+  if (it.walk) side.append(box('', '길을 걷다 · 답사지', [it.walk]));
+  side.append(mk('p','q', it.question));
+  if (it.check) { const c = mk('div','box chk'); c.append(mk('h4', null, '사실 확인 메모'), document.createTextNode(it.check)); side.append(c); }
+  const src = mk('p','src'); src.append('자료: '); (it.sources||[]).forEach(([n,u2],i) => { const a = mk('a', null, n); a.href = u2; a.target = '_blank'; a.rel = 'noopener'; if (i) src.append(' · '); src.append(a); });
+  $('tbCard').replaceChildren(chips, mk('h3', null, it.title), mk('p','who', it.who), main, side, src);
+}
 const TODAY = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-let DAYS = {}, GW = {}, GWINFO = null, ISSUES = [], MONTHS = [], LOADED = new Set(), calMonth = null, view = TODAY;
+let DAYS = {}, GW = {}, TB = {}, GWINFO = null, TBINFO = null, ISSUES = [], MONTHS = [], LOADED = new Set(), calMonth = null, view = TODAY;
 const nc = {cache:'no-cache'};
 const getJSON = u => fetch(u, nc).then(r => r.ok ? r.json() : null).catch(() => null);
 async function loadMonth(m){
   if (LOADED.has(m)) return; LOADED.add(m);
-  const [list, gl] = await Promise.all([getJSON(`data/days/${m}.json`), getJSON(`data/gwansim/${m}.json`)]);
+  const [list, gl, tl] = await Promise.all([getJSON(`data/days/${m}.json`), getJSON(`data/gwansim/${m}.json`), getJSON(`data/textbook/${m}.json`)]);
+  (tl || []).forEach(d => { TB[d.date] = d; });
   (list || []).forEach(d => { DAYS[d.date] = d; });
   (gl || []).forEach(d => { GW[d.date] = d; });
 }
@@ -678,13 +722,13 @@ function show(){
     document.title = `춘쌤의 아이디어 공작소 · ${short(view)}`;
     txt($('date'), fmt(view) + (view === TODAY ? ' · 오늘' : ''));
     txt($('dnote'), note);
-    renderIssues(ISSUES, view); renderPapers(view); renderGw(view);
+    renderIssues(ISSUES, view); renderPapers(view); renderGw(view); renderTb(view);
     calMonth = m; renderCal();
   });
 }
 function monthsAll(){
   const set = new Set(MONTHS);
-  ISSUES.forEach(i => set.add(i.date.slice(0,7))); (GWINFO?.months||[]).forEach(x => set.add(x)); set.add(TODAY.slice(0,7));
+  ISSUES.forEach(i => set.add(i.date.slice(0,7))); (GWINFO?.months||[]).forEach(x => set.add(x)); (TBINFO?.months||[]).forEach(x => set.add(x)); set.add(TODAY.slice(0,7));
   return [...set].filter(x => x <= TODAY.slice(0,7)).sort();
 }
 async function renderCal(){
@@ -705,7 +749,7 @@ async function renderCal(){
     if (wb) b.classList.add('wb'); if (ds === TODAY) b.classList.add('today');
     b.setAttribute('aria-pressed', ds === view);
     b.disabled = ds > TODAY;
-    const mkr = mk('span','mk'); if (wb) mkr.append(mk('b','star','✦')); if (GW[ds]) mkr.append(mk('b','leaf','❦'));
+    const mkr = mk('span','mk'); if (wb) mkr.append(mk('b','star','✦')); if (GW[ds]) mkr.append(mk('b','leaf','❦')); if (TB[ds]) mkr.append(mk('b','tbm','✎'));
     Object.keys(SERIES).forEach(k => { if (iss.some(i => i.series === k)) { const dot = mk('i'); dot.style.background = PCOL[k]; mkr.append(dot); } });
     b.append(mk('span','n',String(d)), mkr);
     b.setAttribute('aria-label', `${fmt(ds)}${wb ? ' · 작업대 ' + (wb.theme?.title||'') : ''}${iss.length ? ' · 신문 ' + iss.length + '개' : ''}`);
@@ -720,8 +764,8 @@ $('calSel').onchange = e => { calMonth = e.target.value; renderCal(); };
 $('calPrev').onclick = () => { const ms = monthsAll(); const i = ms.indexOf(calMonth); if (i > 0) { calMonth = ms[i-1]; renderCal(); } };
 $('calNext').onclick = () => { const ms = monthsAll(); const i = ms.indexOf(calMonth); if (i < ms.length-1) { calMonth = ms[i+1]; renderCal(); } };
 $('calToday').onclick = () => { if (location.hash) location.hash = ''; else show(); scrollTo({top:0,behavior:'smooth'}); };
-Promise.all([getJSON('data/months.json'), getJSON('data/issues.json'), getJSON('data/gwansim/info.json')])
-  .then(([m, i, g]) => { MONTHS = m || []; ISSUES = i || []; GWINFO = g; show(); })
+Promise.all([getJSON('data/months.json'), getJSON('data/issues.json'), getJSON('data/gwansim/info.json'), getJSON('data/textbook/info.json')])
+  .then(([m, i, g, t]) => { MONTHS = m || []; ISSUES = i || []; GWINFO = g; TBINFO = t; show(); })
   .catch(() => { txt($('date'), '자료를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.'); });
 addEventListener('hashchange', () => { if (!location.hash || /^#\d{4}-\d{2}-\d{2}$/.test(location.hash)) { show(); scrollTo({top:0,behavior:'smooth'}); } });
 
