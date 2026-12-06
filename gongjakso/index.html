@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>춘쌤의 아이디어 공작소</title>
-<meta name="description" content="일상관심사전 · 아이디어 톡톡 · 오후를 깨우는 이야기, 그리고 오늘의 명화·명언·어원·도전·음악">
+<meta name="description" content="춘쌤의 일상관심사전, 그리고 오늘의 명화·명언·어원·도전·음악">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Nanum+Pen+Script&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
@@ -156,8 +156,6 @@ h2{font-family:var(--serif);font-size:clamp(28px,4vw,40px);line-height:1.2;margi
 .drawer li small{color:var(--mute);font-size:13px;text-align:right}
 .drawer .new{display:inline-block;font-size:12px;background:var(--acc);color:#fff;border-radius:4px;padding:0 6px;margin-left:6px}
 .drawer.daily .face{border-top:6px solid #b23a2b}
-.drawer.idea .face{border-top:6px solid #2d5bd7}
-.drawer.afternoon .face{border-top:6px solid #8c1c13}
 
 /* 오늘의 신문 */
 .papers-band{background:var(--paper2);padding-top:clamp(36px,6vw,64px)}
@@ -470,7 +468,7 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:14px;text-align:center;bo
     <button type="button" class="btn" id="calToday">오늘로</button>
   </div>
   <div class="cal" id="cal" role="grid" aria-label="공작소 달력"></div>
-  <div class="cal-legend"><span><b class="star">✦</b> 작업대</span><span><i style="background:#b23a2b"></i>일상관심사전</span><span><i style="background:#2d5bd7"></i>아이디어 톡톡</span><span><i style="background:#8c1c13"></i>오후를 깨우는 이야기</span><span><b class="leaf">❦</b> 관심의 계절</span><span><b class="tbm">✎</b> 교과서 노트</span></div>
+  <div class="cal-legend"><span><b class="star">✦</b> 작업대</span><span><i style="background:#b23a2b"></i>일상관심사전</span><span><b class="leaf">❦</b> 관심의 계절</span><span><b class="tbm">✎</b> 교과서 노트</span></div>
   <div class="mlist" id="mlist"></div>
 </div></section>
 </main>
@@ -480,9 +478,7 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:14px;text-align:center;bo
 <script>
 {
 const SERIES = {
-  daily:{name:'춘쌤의 일상관심사전',desc:'매일 아침 · 역사와 오늘의 세상'},
-  idea:{name:'아이디어 톡톡',desc:'수·토 아침 · AI와 성장의 자극'},
-  afternoon:{name:'오후를 깨우는 이야기',desc:'매일 오후 · 경기도 독립운동사 한 장'}
+  daily:{name:'춘쌤의 일상관심사전',desc:'매일 아침 통합판 · 역사와 기억 · 오늘의 세상과 성장'}
 };
 const DOW = ['일','월','화','수','목','금','토'];
 const $ = id => document.getElementById(id);
@@ -589,7 +585,7 @@ function renderIssues(issues, today){
 
 
 /* 오늘의 신문: 그날(또는 그 전) 가장 최근 호를 바로 펼친다 */
-const PCOL = {daily:'#b23a2b', idea:'#2d5bd7', afternoon:'#8c1c13'};
+const PCOL = {daily:'#b23a2b'};
 let pWant = null, pCur = null, pDay = null, pjs = null, pjsTried = false, pToken = 0;
 function loadPdfjs(){
   if (pjs || pjsTried) return Promise.resolve(pjs);
