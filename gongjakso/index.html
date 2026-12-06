@@ -129,6 +129,12 @@ h2{font-family:var(--serif);font-size:clamp(28px,4vw,40px);line-height:1.2;margi
 .music .btn{color:#f1ece2}
 .music .btn.fill{background:var(--gold);border-color:var(--gold);color:#1d2742}
 .music p{color:#dfe4ef}
+.mtabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 6px}
+.mtab{border:1.5px solid #ffffff40;background:transparent;color:#f1ece2;border-radius:999px;padding:6px 14px;min-height:44px;font-size:15px}
+.mtab[aria-selected=true]{background:var(--gold);border-color:var(--gold);color:#1d2742}
+.mplayer{margin-top:16px;aspect-ratio:16/9;width:100%;border-radius:10px;overflow:hidden;background:#000}
+.mplayer iframe{width:100%;height:100%;border:0;display:block}
+.mnote{font-size:13px;color:#b9c2d8;margin:8px 0 0}
 
 /* 오늘의 시 */
 .poem-band{background:var(--paper2)}
@@ -454,11 +460,14 @@ footer{padding:36px 0 60px;color:var(--mute);font-size:14px;text-align:center;bo
   </div>
   <div>
     <span class="kick">Record of the day</span>
+    <div class="mtabs noprint" id="mTabs" role="tablist" aria-label="음반 고르기" hidden></div>
     <h2 id="mTitle"></h2>
     <p class="by" id="mBy"></p>
     <p id="mStory"></p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px" id="mLinks"></div>
-    <p class="noprint" style="margin-top:14px;font-size:14px;color:#b9c2d8"><button type="button" class="btn" id="spinBtn" style="min-height:36px;padding:4px 14px">음반 올려 두기</button></p>
+    <p class="noprint" style="margin-top:14px;font-size:14px;color:#b9c2d8"><button type="button" class="btn" id="spinBtn" style="min-height:44px;padding:4px 16px">▶ 음반 올려 두기</button></p>
+    <div class="mplayer noprint" id="mPlayer" hidden></div>
+    <p class="mnote noprint" id="mNote" hidden></p>
   </div>
 </div></section>
 
@@ -569,9 +578,7 @@ function renderDay(day, all){
   const ol = mk('ol'); (c.steps||[]).forEach(t => ol.append(mk('li', null, t)));
   $('rx').replaceChildren(mk('div','seal','步'), mk('div','kick','처방전 · 오늘의 한 걸음'), mk('p','ttl',c.title), mk('div','tm',`걸리는 시간 ${c.time||''}`), ol, mk('p','tip',c.tip), lab);
 
-  const m = day.music || {};
-  txt($('mTitle'), m.title); txt($('mBy'), [m.artist, m.performer].filter(Boolean).join(' · ')); txt($('mStory'), m.story);
-  $('mLinks').replaceChildren(...(m.links||[]).map((l,i) => { const a = mk('a', i ? 'btn' : 'btn fill', l.label + ' ↗'); a.href = l.url; a.target = '_blank'; a.rel = 'noopener'; return a; }));
+  RECS = [day.music, day.pop].filter(Boolean); recCur = 0; renderRec();
 
   const po = day.poem; $('poem').hidden = !po; document.body.classList.toggle('has-poem', !!po);
   if (po) {
@@ -585,6 +592,35 @@ function renderDay(day, all){
   const srcs = $('srcs'); srcs.replaceChildren();
   if (day.sources?.length) { srcs.append('오늘의 자료: '); day.sources.forEach(([n,u],i) => { const a = mk('a',null,n); a.href=u; a.target='_blank'; a.rel='noopener'; if(i) srcs.append(' · '); srcs.append(a); }); }
 
+}
+
+/* 음반: 오늘의 음반 + 요즘 가요, '음반 올려 두기'를 누르면 유튜브 플레이어로 재생 */
+let RECS = [], recCur = 0;
+const RECNAME = ['오늘의 음반', '요즘 가요'];
+function stopRec(){ $('deck').classList.remove('spin'); $('mPlayer').replaceChildren(); $('mPlayer').hidden = true; $('mNote').hidden = true; txt($('spinBtn'), '▶ 음반 올려 두기'); }
+function renderRec(){
+  stopRec();
+  const m = RECS[recCur] || {};
+  const tabs = $('mTabs'); tabs.hidden = RECS.length < 2;
+  tabs.replaceChildren(...RECS.map((r, i) => { const b = mk('button','mtab', `${RECNAME[i]} · ${r.title}`); b.type = 'button'; b.setAttribute('role','tab'); b.setAttribute('aria-selected', i === recCur); b.onclick = () => { recCur = i; renderRec(); }; return b; }));
+  txt($('mTitle'), m.title); txt($('mBy'), [m.artist, m.performer].filter(Boolean).join(' · ')); txt($('mStory'), m.story);
+  $('mLinks').replaceChildren(...(m.links||[]).map((l,i) => { const a = mk('a', i ? 'btn' : 'btn fill', l.label + ' ↗'); a.href = l.url; a.target = '_blank'; a.rel = 'noopener'; return a; }));
+}
+function playRec(){
+  if ($('deck').classList.contains('spin')) { stopRec(); return; }
+  const m = RECS[recCur] || {};
+  $('deck').classList.add('spin'); txt($('spinBtn'), '■ 음반 내리기');
+  const note = $('mNote');
+  if (m.youtube && /^[\w-]{11}$/.test(m.youtube)) {
+    const f = document.createElement('iframe');
+    f.src = `https://www.youtube-nocookie.com/embed/${m.youtube}?autoplay=1&rel=0&playsinline=1`;
+    f.title = `${m.title} 재생`; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true;
+    $('mPlayer').replaceChildren(f); $('mPlayer').hidden = false;
+    txt(note, '소리가 나지 않으면 영상 가운데 재생 버튼을 한 번 더 눌러 주세요.'); note.hidden = false;
+  } else if (m.links?.length) {
+    window.open(m.links[0].url, '_blank', 'noopener');
+    txt(note, '이 음반은 새 창에서 들을 수 있어요.'); note.hidden = false;
+  }
 }
 
 function renderIssues(issues, today){
@@ -821,8 +857,7 @@ Promise.all([getJSON('data/months.json'), getJSON('data/issues.json'), getJSON('
 addEventListener('hashchange', () => { if (!location.hash || /^#\d{4}-\d{2}-\d{2}$/.test(location.hash)) { show(); scrollTo({top:0,behavior:'smooth'}); } });
 
 $('envBtn').onclick = () => $('env').classList.add('open');
-const spin = () => $('deck').classList.toggle('spin');
-$('deck').onclick = spin; $('spinBtn').onclick = spin;
+$('deck').onclick = playRec; $('spinBtn').onclick = playRec;
 const doPrint = () => { $('env').classList.add('open'); window.print(); };
 $('printTop').onclick = doPrint; $('printHero').onclick = doPrint;
 }

@@ -57,18 +57,19 @@
   "music": {
    "title": "어린이 차지 중 「눈이 춤춘다」",
    "artist": "클로드 드뷔시",
-   "performer": "",
+   "performer": "알프레드 코르토(피아노)",
    "story": "드뷔시가 어린 딸 슈슈를 위해 1906~1908년에 지은 피아노 모음곡의 넷째 곡이에요. 작은 음들이 쉬지 않고 흩날리며 창밖에 소리 없이 쌓이는 눈을 그려요. 조금은 쓸쓸하고 조금은 설레는 그 소리가, 세한도의 빈 마당에 눈이 내려앉는 장면처럼 들려요.",
    "links": [
     {
      "label": "유튜브에서 듣기",
-     "url": "https://www.youtube.com/results?search_query=Debussy+The+Snow+is+Dancing+Children%27s+Corner"
+     "url": "https://www.youtube.com/watch?v=4GwswzJTtA4"
     },
     {
      "label": "애플 뮤직에서 듣기",
      "url": "https://music.apple.com/song/506189124"
     }
-   ]
+   ],
+   "youtube": "4GwswzJTtA4"
   },
   "poem": {
    "title": "눈",
@@ -123,7 +124,20 @@
     "윤동주 작품 목록: 위키문헌",
     "https://ko.wikisource.org/wiki/%EC%A0%80%EC%9E%90:%EC%9C%A4%EB%8F%99%EC%A3%BC"
    ]
-  ]
+  ],
+  "pop": {
+   "title": "With",
+   "artist": "리센느(RESCENE)",
+   "performer": "2026년 11월 3일 · 네 번째 미니 앨범 『PULSE』",
+   "story": "발매 두 시간 만에 멜론 TOP100 1위에 오르고, 써클 디지털 차트에서도 1위를 한 요즘 노래예요. 앨범 이름 ‘PULSE’처럼 심장 박동을 닮은 후렴이 달려가고, 서로에게 힘이 되어 주는 사이를 노래해요. 추운 날에도 꺼지지 않는 온기는 결국 곁에 있는 사람에게서 온다는 오늘의 주제와 잘 어울려요.",
+   "youtube": "pey3E47eSc8",
+   "links": [
+    {
+     "label": "유튜브에서 보기",
+     "url": "https://www.youtube.com/watch?v=pey3E47eSc8"
+    }
+   ]
+  }
  },
  {
   "date": "2026-12-05",
