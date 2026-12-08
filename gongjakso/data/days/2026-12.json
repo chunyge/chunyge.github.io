@@ -1,5 +1,161 @@
 [
  {
+  "date": "2026-12-09",
+  "theme": {
+   "title": "서서 기다리는 것도",
+   "line": "밀턴이 태어난 날, 바쁜 12월 한가운데서 잠시 멈추어 서는 것도 하루를 채우는 일임을 떠올려 보는 날"
+  },
+  "painting": {
+   "title": "만종",
+   "orig": "L'Angélus",
+   "artist": "장프랑수아 밀레",
+   "year": "1857~1859",
+   "museum": "오르세 미술관 (파리)",
+   "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Jean-François_Millet_-_The_Angelus_-_Google_Art_Project.jpg?width=1400",
+   "link": "https://commons.wikimedia.org/wiki/File:Jean-Fran%C3%A7ois_Millet_-_The_Angelus_-_Google_Art_Project.jpg",
+   "story": [
+    "해 질 녘 감자밭, 멀리 성당 종이 울리자 농부 부부가 일을 멈추고 고개를 숙였어요.",
+    "발치엔 감자 바구니와 쇠스랑이 놓여 있어요. 일은 아직 남았지만, 종소리가 이어지는 동안 두 사람은 그 자리에 서서 기다려요."
+   ],
+   "look": "먼저 지평선 끝의 작은 성당 첨탑을 찾고, 그다음 두 사람의 숙인 고개와 손을 따라 내려와 발치의 바구니에서 멈춰 보세요.",
+   "episode": {
+    "title": "화가 이야기 · 할머니의 종소리",
+    "paras": [
+     "1857년 무렵 미국의 미술 애호가 토머스 골드 애플턴이 이 그림을 주문했지만, 끝내 찾아가지 않았어요. 밀레는 훗날 들판에서 일하다가도 종이 울리면 할머니가 온 식구를 멈춰 세우고 세상을 떠난 이들을 위해 기도하게 했던 기억에서 이 그림이 나왔다고 밝혔어요.",
+     "그림은 여러 주인의 손을 거치며 값이 뛰었어요. 1872년 화상 뒤랑뤼엘이 3만 프랑에 샀고, 1889년 경매에서는 루브르와 미국 미술협회가 맞붙어 55만 3천 프랑에 미국으로 건너갔어요. 이듬해 백화점 사업가 알프레드 쇼샤르가 다시 사들여 프랑스로 돌아왔어요.",
+     "쇼샤르의 유증으로 1910년 루브르에 들어갔고, 1986년 오르세 미술관으로 옮겨졌어요. 살바도르 달리는 이 그림에 매달려 엑스선 사진까지 부탁했고, 부부가 아이의 관 앞에서 슬퍼하는 장면이라는 주장도 폈지만, 널리 받아들여진 해석은 아니에요."
+    ],
+    "sources": [
+     [
+      "L'Angélus: 오르세 미술관",
+      "https://www.musee-orsay.fr/fr/oeuvres/langelus-345"
+     ],
+     [
+      "The Angelus (painting): Wikipedia",
+      "https://en.wikipedia.org/wiki/The_Angelus_(painting)"
+     ]
+    ]
+   }
+  },
+  "quote": {
+   "text": "마음속에 아직 풀리지 않은 모든 것을 두고, 부디 참고 기다려 주세요.",
+   "orig": "… Geduld zu haben gegen alles Ungelöste in Ihrem Herzen …",
+   "who": "라이너 마리아 릴케",
+   "src": "『젊은 시인에게 보내는 편지』 넷째 편지 (보르프스베데, 1903년 7월 16일)",
+   "why": "젊은 사관생도 카푸스에게 질문 자체를 사랑하고 지금은 그 질문을 살아 보라고 권한 편지예요. 학기 말 숙제가 몰려드는 오늘, 답이 아직 오지 않은 일 앞에서 조급해하지 않아도 된다고 다독여 줘요."
+  },
+  "word": {
+   "word": "휴식",
+   "hanja": "休息 · 나무에 기대어 숨을 고름",
+   "meaning": "하던 일을 멈추고 잠깐 쉼 (표준국어대사전)",
+   "story": [
+    "'쉴 휴(休)'는 사람(亻)이 나무(木) 곁에 있는 모양이에요. 『설문해자』는 이 글자를 '멈추어 쉼', 사람이 나무에 기댄 꼴이라고 풀어요.",
+    "'숨 쉴 식(息)'은 코를 그린 자(自)에 심(心)이 붙은 글자로, 본래 '숨'을 뜻했어요. 휴식은 나무에 기대어 숨을 고르는 일이에요."
+   ],
+   "src": "『설문해자』 풀이(Dong Chinese 한자 사전), 한국경제 생글생글 한자 칼럼, 표준국어대사전 '휴식'"
+  },
+  "challenge": {
+   "title": "종소리 1분 멈춤",
+   "time": "15분",
+   "steps": [
+    "오후 한 시각에 휴대폰 알람을 '종소리'로 맞춰 두어요.",
+    "알람이 울리면 일을 그대로 두고 1분 동안 서서 숨을 다섯 번 쉬어요.",
+    "멈췄을 때 떠오른 생각이나 사람 하나를 한 줄로 적어요."
+   ],
+   "tip": "멈춘 1분이 오후 한 시간을 구해 줄지도 몰라요."
+  },
+  "music": {
+   "title": "거울 속의 거울 (Spiegel im Spiegel)",
+   "artist": "아르보 패르트",
+   "performer": "바이올린과 피아노 판",
+   "story": "패르트가 1978년에 쓴 곡이에요. 피아노는 같은 화음을 천천히 되풀이하고, 바이올린은 한 음씩 오르내리며 길게 머물러요. 종소리 앞에 멈춘 밀레의 부부처럼 우리를 잠시 세워 둬요.",
+   "youtube": "srAeCvEJbho",
+   "links": [
+    {
+     "label": "유튜브에서 듣기",
+     "url": "https://www.youtube.com/watch?v=srAeCvEJbho"
+    },
+    {
+     "label": "애플 뮤직 클래식 『Alina』",
+     "url": "https://classical.music.apple.com/us/album/1440748495"
+    }
+   ]
+  },
+  "pop": {
+   "title": "기립 (GiiiRIP)",
+   "artist": "빅뱅(BIGBANG)",
+   "performer": "2026년 11월 20일 · 디지털 싱글 「기립 (GiiiRIP)」",
+   "story": "데뷔 20주년 월드 투어 중 「BiiiG」 이후 석 달 만에 깜짝 발표한 힙합 곡이에요. 지드래곤이 작사·작곡하고 태양이 작사에 함께했고, 써클차트 48주차 디지털 차트 5위에 올랐어요. 조용히 서서 기다린 하루 끝에, 다 함께 일어서는 기운을 채워 봐요.",
+   "youtube": "IQI2qaqHFlg",
+   "links": [
+    {
+     "label": "유튜브에서 듣기",
+     "url": "https://www.youtube.com/watch?v=IQI2qaqHFlg"
+    },
+    {
+     "label": "멜론에서 듣기",
+     "url": "https://www.melon.com/album/detail.htm?albumId=15185441"
+    }
+   ]
+  },
+  "poem": {
+   "title": "실명에 부쳐 (On His Blindness)",
+   "poet": "존 밀턴(John Milton)",
+   "year": "1673",
+   "stanzas": [
+    [
+     "내 빛이 어찌 다 스러졌는지 헤아려 보면,",
+     "삶의 반도 못 가, 이 어둡고 너른 세상에서,",
+     "묻어 두면 죽음과 같다는 단 하나의 재능이",
+     "내게 쓸모없이 머물러 있구나. 내 영혼은",
+     "그것으로 창조주를 섬기고, 나의 참된 셈을",
+     "바치려 마음을 기울였건만, 그분이 돌아와 꾸짖을까 봐.",
+     "\"빛을 거두고도 하느님은 낮일을 요구하시는가?\"",
+     "나는 어리석게 묻는다. 그러나 '인내'가, 그 투덜거림을",
+     "막으려 곧 대답한다. \"하느님은 사람의 일도,",
+     "당신이 준 선물도 필요 없으시다. 그분의 부드러운 멍에를",
+     "가장 잘 지는 이들이 그분을 가장 잘 섬긴다. 그분의 자리는",
+     "왕의 것. 수천이 그 명을 받아 서둘러",
+     "땅과 바다를 쉼 없이 오가지만,",
+     "그저 서서 기다리는 이들 또한 섬기는 것이다.\""
+    ]
+   ],
+   "story": [
+    "1608년 오늘 태어난 밀턴은 1650년대 초 앞을 완전히 잃었고, 이 소네트는 1673년 『시집』 둘째 판에 실렸어요. '재능'은 맡긴 돈을 땅에 묻은 종의 성경 비유에서 왔어요.",
+    "앞 여덟 줄은 일할 수 없게 된 사람의 조바심이고, 뒤 여섯 줄은 '인내'가 건네는 대답이에요. 마지막 줄은 영어에서 속담처럼 쓰일 만큼 유명해졌어요. 쉼 없이 오가는 수천의 발걸음 사이에서, 멈추어 선 자리도 몫이 있다고 말해 줘요. 우리말 옮김: 공작소"
+   ],
+   "read": "'그러나 인내가'부터 천천히, 마지막 줄은 더 느리게 읽어 보세요.",
+   "src": "『시집(Poems, &c. upon Several Occasions)』 둘째 판(1673) 수록 · 저작권 보호 기간이 끝난 작품",
+   "link": "https://milton.host.dartmouth.edu/reading_room/sonnets/sonnet_19/text.shtml"
+  },
+  "sources": [
+   [
+    "L'Angélus: 오르세 미술관",
+    "https://www.musee-orsay.fr/fr/oeuvres/langelus-345"
+   ],
+   [
+    "Sonnet 19 원문: The John Milton Reading Room (Dartmouth)",
+    "https://milton.host.dartmouth.edu/reading_room/sonnets/sonnet_19/text.shtml"
+   ],
+   [
+    "John Milton: Poets.org",
+    "https://poets.org/poet/john-milton"
+   ],
+   [
+    "Rilke, Letters to a Young Poet: Poetry in Translation",
+    "https://www.poetryintranslation.com/PITBR/German/RilkeLetters.php"
+   ],
+   [
+    "休 자원 풀이: Dong Chinese",
+    "https://www.dong-chinese.com/wiki/休"
+   ],
+   [
+    "써클차트 48주차: 뉴스컬처",
+    "https://www.nc.press/news/articleView.html?idxno=632495"
+   ]
+  ]
+ },
+ {
   "date": "2026-12-08",
   "theme": {
    "title": "꿈꾸던 어른",
