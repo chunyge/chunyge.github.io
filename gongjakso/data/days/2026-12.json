@@ -1,5 +1,152 @@
 [
  {
+  "date": "2026-12-13",
+  "theme": {
+   "title": "눈 속 가문비나무의 꿈",
+   "line": "1797년 오늘 태어난 하이네는 북쪽 언덕의 가문비나무가 먼 남쪽 야자나무를 꿈꾸는 시를 썼어요. 홀로 선 겨울나무처럼, 멀리 있는 것을 그리는 마음을 들여다보는 날."
+  },
+  "painting": {
+   "title": "외로운 나무",
+   "orig": "Der einsame Baum",
+   "artist": "카스파르 다비트 프리드리히",
+   "year": "1822",
+   "museum": "베를린 구 국립미술관",
+   "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Caspar_David_Friedrich_-_Der_einsame_Baum_-_Google_Art_Project.jpg?width=1400",
+   "link": "https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Der_einsame_Baum_-_Google_Art_Project.jpg",
+   "story": [
+    "아침 햇살이 번지는 넓은 초록 들판에 늙은 참나무 한 그루가 서 있어요. 줄기는 굵고 튼튼한데 꼭대기 가지는 말라 버렸고, 그 아래 목동이 나무에 기대어 쉬고 양들은 연못가에서 풀을 뜯어요.",
+    "들판 너머로 마을과 숲이 이어지고, 푸른 산자락 아래 먼 도시의 뾰족탑이 보여요. 구름이 나무 위로 둥근 지붕처럼 모여, 마른 가지 끝이 하늘에 닿을 듯해요."
+   ],
+   "look": "목동이 기댄 나무 밑동에서 시작해 마른 가지 끝을 지나 구름까지, 눈으로 나무를 천천히 타고 올라가 보세요.",
+   "episode": {
+    "title": "화가 이야기 · 아침과 저녁의 짝",
+    "paras": [
+     "베를린의 은행가이자 수집가 요아힘 하인리히 빌헬름 바게너는 프리드리히에게 하루의 서로 다른 때를 담은 두 점을 주문했어요. 이 그림이 '아침'이고, 바닷가에서 달 뜨는 걸 바라보는 사람들을 그린 「바닷가의 월출」이 '저녁' 짝이에요. 1822년 11월 화가는 두 점을 다 그렸다고 바게너에게 알렸어요.",
+     "뒤쪽 둥근 산봉우리는 1810년 친구 화가 게오르크 프리드리히 케르스팅과 보헤미아 북부를 걸으며 스케치한 예슈켄 산줄기예요. 바게너의 목록엔 「초록 평원」, 국립미술관 첫 목록엔 「하르츠 풍경」으로 올랐고, 「외로운 나무」라는 제목은 20세기에 붙었어요. 바게너의 소장품은 1861년 국립미술관의 첫 바탕이 되었어요."
+    ],
+    "sources": [
+     [
+      "Der einsame Baum: 베를린 국립박물관(museum-digital)",
+      "https://smb.museum-digital.de/pdf/object/143424.pdf?lang=en"
+     ],
+     [
+      "Solitary Tree (1822): German History in Documents and Images",
+      "https://germanhistorydocs.org/from-vormaerz-to-prussian-dominance-1815-1866/ghdi:image-2213"
+     ]
+    ]
+   }
+  },
+  "quote": {
+   "text": "나무는 성소(聖所)예요. 나무와 이야기할 줄 알고 나무에 귀 기울일 줄 아는 사람은 진실을 알게 돼요.",
+   "orig": "Bäume sind Heiligtümer. Wer mit ihnen zu sprechen, wer ihnen zuzuhören weiß, der erfährt die Wahrheit.",
+   "who": "헤르만 헤세",
+   "src": "「나무」, 『방랑(Wanderung)』(1920)",
+   "why": "오늘의 그림과 시에는 모두 홀로 선 나무가 있어요. 바쁜 겨울날, 창밖 나무 한 그루에 잠시 귀를 기울여 보라고 헤세가 권해요."
+  },
+  "word": {
+   "word": "향수",
+   "hanja": "鄕愁 · 고향을 향한 시름",
+   "meaning": "고향을 그리워하는 마음이나 그 시름",
+   "story": [
+    "'향(鄕)'은 시골·고향, '수(愁)'는 근심이에요. 愁는 뜻을 맡은 心(마음)과 소리를 맡은 秋(가을 추)가 합쳐진 형성자예요. 그래서 '가을의 마음이라 쓸쓸함'이라는 풀이는 글자 모양에서 나온 속설에 가까워요.",
+    "서양말 nostalgia는 1688년 스위스 바젤의 학생 요하네스 호퍼가 독일어 Heimweh(향수병)를 옮기려고 그리스어 nostos(귀향)와 algos(아픔)를 붙여 만든 의학 용어였어요. 고향 떠난 병사의 병을 가리키던 말이 1920년 무렵부터 지난 시절을 그리는 마음으로 넓어졌어요."
+   ],
+   "src": "표준국어대사전 '향수', 나무위키 '愁', Etymonline 'nostalgia'"
+  },
+  "challenge": {
+   "title": "그리운 것 하나 그려 보기",
+   "time": "15분",
+   "steps": [
+    "지금 멀리 있어 그리운 사람·장소·시절 하나를 적어요.",
+    "5분 동안 선 몇 개로 그것을 간단히 그려요. 잘 그릴 필요는 없어요.",
+    "그림 옆에 오늘 할 수 있는 작은 연결 하나(연락·사진 찾기·산책)를 적어요."
+   ],
+   "tip": "서툰 선일수록 마음이 더 잘 보여요."
+  },
+  "music": {
+   "title": "「나무」 5개의 소품 작품 75 중 5번 「가문비나무(Kuusi)」",
+   "artist": "장 시벨리우스",
+   "performer": "피아노 독주곡 · 1914년 작곡, 1919년 고침",
+   "story": "핀란드 사람 시벨리우스가 나무 이름을 붙인 피아노 소품 다섯 곡의 마지막 곡이에요. 3분 남짓한 짧은 곡인데, 느리게 시작해 힘차게 부풀었다가 다시 고요해져요. 눈 덮인 북쪽 숲에 홀로 선 가문비나무가 바람을 견디는 모습이 하이네의 시와 겹쳐요.",
+   "youtube": "BmIldlNlErI",
+   "links": [
+    {
+     "label": "유튜브에서 듣기",
+     "url": "https://www.youtube.com/watch?v=BmIldlNlErI"
+    },
+    {
+     "label": "애플 뮤직(레이프 오베 안스네스 『Sibelius』 음반)",
+     "url": "https://music.apple.com/vn/album/sibelius-piano-pieces/1262045322"
+    }
+   ]
+  },
+  "pop": {
+   "title": "체포하겠어 (You’re Under Arrest)",
+   "artist": "아일릿(ILLIT)",
+   "performer": "2026년 10월 26일 · 미니 5집 『BREAK EVEN』",
+   "story": "빌보드 글로벌 200에서 22위까지 오르고 멜론·벅스·지니 상위권을 지킨 일렉트로 팝이에요. 대답 없는 짝사랑에 끌려다니지 않고 내가 먼저 마음을 정리하겠다는 노래라, 닿지 않는 야자나무를 꿈만 꾸는 하이네의 가문비나무와 정반대 결말을 들려줘요.",
+   "youtube": "V2V9-9VhYJo",
+   "links": [
+    {
+     "label": "유튜브에서 보기",
+     "url": "https://www.youtube.com/watch?v=V2V9-9VhYJo"
+    }
+   ]
+  },
+  "poem": {
+   "title": "가문비나무 한 그루 외로이 서 있네 (Ein Fichtenbaum steht einsam)",
+   "poet": "하인리히 하이네(Heinrich Heine)",
+   "year": "",
+   "stanzas": [
+    [
+     "가문비나무 한 그루 외로이 서 있네",
+     "북녘의 헐벗은 언덕 위에.",
+     "나무는 졸고 있네, 하얀 이불로",
+     "얼음과 눈이 그를 감싸네."
+    ],
+    [
+     "나무는 야자나무 한 그루를 꿈꾸네,",
+     "머나먼 동방에서",
+     "홀로 말없이 슬퍼하는,",
+     "불타는 바위 벼랑 위의 야자나무를."
+    ]
+   ],
+   "story": [
+    "1797년 12월 13일 뒤셀도르프에서 태어난 하이네가 『노래의 책』(1827)의 「서정적 간주곡」 33번으로 실은 여덟 줄짜리 시예요. 차가운 북쪽 나무와 뜨거운 남쪽 나무, 서로 닿을 수 없는 두 나무가 같은 외로움을 나눠요. 리스트를 비롯해 많은 작곡가가 이 시에 곡을 붙였어요.",
+    "1연은 잠든 나무를 덮는 눈처럼 조용하고, 2연은 꿈속에서 갑자기 뜨거운 사막으로 건너가요. 그 거리만큼 그리움이 커져요. 우리말 옮김: 공작소"
+   ],
+   "read": "1연은 눈 내리듯 낮고 느리게, 2연 마지막 줄 '불타는'에서 한 번 숨을 멈췄다가 읽어 보세요.",
+   "src": "『노래의 책(Buch der Lieder)』(1827) 「서정적 간주곡」 33 · 저작권 보호 기간이 끝난 작품",
+   "link": "https://www.lieder.net/lieder/get_text.html?TextId=7501"
+  },
+  "sources": [
+   [
+    "Der einsame Baum: 베를린 국립박물관(museum-digital)",
+    "https://smb.museum-digital.de/pdf/object/143424.pdf?lang=en"
+   ],
+   [
+    "Solitary Tree (1822): German History in Documents and Images",
+    "https://germanhistorydocs.org/from-vormaerz-to-prussian-dominance-1815-1866/ghdi:image-2213"
+   ],
+   [
+    "Ein Fichtenbaum steht einsam: LiederNet Archive",
+    "https://www.lieder.net/lieder/get_text.html?TextId=7501"
+   ],
+   [
+    "Hermann Hesse on Trees: The Marginalian",
+    "https://www.themarginalian.org/2012/09/21/hermann-hesse-trees/"
+   ],
+   [
+    "nostalgia: Etymonline",
+    "https://www.etymonline.com/de/word/nostalgia"
+   ],
+   [
+    "아일릿 '체포하겠어' 빌보드 글로벌 차트: 일간스포츠",
+    "https://isplus.com/article/view/isp202611180011"
+   ]
+  ]
+ },
+ {
   "date": "2026-12-12",
   "theme": {
    "title": "해를 놓친 밤의 별",
