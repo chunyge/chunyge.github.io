@@ -1,5 +1,170 @@
 [
  {
+  "date": "2026-12-12",
+  "theme": {
+   "title": "해를 놓친 밤의 별",
+   "line": "1863년 오늘 해를 그린 뭉크가 태어났고, 1901년 오늘 마르코니는 대서양 건너온 신호를 들었어요. 멀리서 오는 작은 빛과 소식에 귀 기울이는 날."
+  },
+  "painting": {
+   "title": "태양",
+   "orig": "Solen",
+   "artist": "에드바르 뭉크",
+   "year": "1910–1911",
+   "museum": "뭉크 미술관 (오슬로)",
+   "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Edvard_Munch_-_The_Sun_-_Google_Art_Project.jpg?width=1400",
+   "link": "https://commons.wikimedia.org/wiki/File:Edvard_Munch_-_The_Sun_-_Google_Art_Project.jpg",
+   "story": [
+    "바닷가 바위 위로 커다란 해가 떠올라요. 하얀 한가운데에서 빛줄기가 사방으로 뻗고, 초록·보라·빨강이 번져요. 바위는 노르웨이 남쪽 마을 크라게뢰의 해안을 닮았어요.",
+    "사람은 없는데도 화면이 비어 보이지 않는 건 빛이 바위 끝과 바다, 하늘 가장자리까지 닿기 때문이에요. 뭉크에게 해는 살아 있는 모든 것의 상징이었어요."
+   ],
+   "look": "해의 하얀 한가운데에 눈을 두었다가, 빛줄기 하나를 골라 그림 가장자리까지 천천히 따라가 보세요.",
+   "episode": {
+    "title": "화가 이야기 · 이긴 패배",
+    "paras": [
+     "1908년 가을 불안과 과음 끝에 무너진 뭉크는 다니엘 야콥손의 진료소에서 여덟 달을 지낸 뒤 1909년 노르웨이로 돌아왔어요. 그 무렵 지금의 오슬로 대학이 새 강당 '아울라'를 꾸밀 그림을 공모했고, 그는 크라게뢰 집 마당의 지붕 없는 작업장에서 거대한 해를 그렸어요.",
+     "1911년 마지막 심사는 결론 없이 끝나 강당은 노란 비단 벽지만 두른 채 문을 열었고, 뭉크는 이를 '이긴 패배'라 불렀어요. 독일 전시로 여론이 바뀌어 1914년 일을 맡았고, 1916년 늦여름 열한 점이 강당에 걸렸어요. 오늘 그림은 그 무렵 그린 큰 「태양」 가운데 하나예요."
+    ],
+    "sources": [
+     [
+      "The Aula Decorations: eMunch(뭉크 미술관 문서 아카이브)",
+      "https://www.emunch.no/commentEnglish.xhtml?id=co-eng2"
+     ],
+     [
+      "Munch and the Aula paintings: 오슬로 대학",
+      "https://www.uio.no/english/about/culture/collection/aula/munch-and-the-aula-paintings.html"
+     ]
+    ]
+   }
+  },
+  "quote": {
+   "text": "해를 놓쳤다고 눈물 흘리면, 별마저 놓치게 돼요.",
+   "orig": "If you shed tears when you miss the sun, you also miss the stars.",
+   "who": "라빈드라나트 타고르",
+   "src": "『길 잃은 새들(Stray Birds)』 6 (1916)",
+   "why": "해가 짧은 12월엔 놓친 것에 오래 머물기 쉬워요. 뭉크의 「태양」이 걸린 1916년에 나온 이 한 줄이 지금 떠 있는 작은 빛을 보라고 해요."
+  },
+  "word": {
+   "word": "소식",
+   "hanja": "消息 · 사라지고 자라남",
+   "meaning": "멀리 있는 사람의 형편이나 일어난 일을 알리는 말이나 글",
+   "story": [
+    "'소(消)'는 줄어들다, '식(息)'은 숨 쉬다·자라다예요. 『주역』의 '소식영허(消息盈虛)'에서 소식은 해와 달, 계절이 줄고 자라는 하늘의 움직임을 뜻했어요.",
+    "한나라 책 『회남자』에는 눈 밝은 이도 못 보는 작은 낌새를 소식이라 부른 대목도 있어요. 변화를 알리는 낌새가 차츰 '형편을 알리는 말'로 넓어진 것으로 보여요."
+   ],
+   "src": "hangulhanja, 위키낱말사전 '消息', 儒家网"
+  },
+  "challenge": {
+   "title": "세 문장짜리 안부",
+   "time": "15분",
+   "steps": [
+    "연락이 뜸했던 사람 한 명의 이름을 적어요.",
+    "요즘 내 소식·떠오른 기억·짧은 바람, 세 문장으로 안부를 써요.",
+    "망설이지 말고 보낸 뒤, 그 마음을 한 줄로 적어요."
+   ],
+   "tip": "답이 늦어도 괜찮아요. 신호는 보낸 순간 반쯤 닿았어요."
+  },
+  "music": {
+   "title": "「페르 귄트」 모음곡 1번 작품 46 중 「아침의 기분」",
+   "artist": "에드바르 그리그",
+   "performer": "『페르 귄트』 부수 음악(1875) · 1971년 녹음 음원",
+   "story": "뭉크와 같은 노르웨이 사람 그리그가 입센의 연극에 붙인 곡이에요. 플루트와 오보에의 선율이 부풀다 오케스트라 전체가 해처럼 환하게 열려요. 극 속 장면은 모로코 사막의 해돋이예요.",
+   "youtube": "85U_ZS4SrCo",
+   "links": [
+    {
+     "label": "유튜브에서 듣기",
+     "url": "https://www.youtube.com/watch?v=85U_ZS4SrCo"
+    },
+    {
+     "label": "애플 뮤직(카라얀·베를린 필하모닉 음반)",
+     "url": "https://music.apple.com/us/album/1440723920"
+    }
+   ]
+  },
+  "pop": {
+   "title": "Love is Blind (Feat. Jung Kook of BTS)",
+   "artist": "코드 쿤스트(CODE KUNST)",
+   "performer": "2026년 12월 3일 · 정규 6집 『Prankstar』",
+   "story": "정국이 목소리를 보탠 정규 6집 더블 타이틀곡으로, 전 세계 아이튠즈 송 차트 1위와 써클차트 49주차 다운로드 1위에 올랐어요. 배우 김고은이 말 없이 눈빛만으로 감정을 전하는 아트워크 영상처럼, 보이지 않아도 닿는 마음을 떠올리게 해요.",
+   "youtube": "Nis6om5qAas",
+   "links": [
+    {
+     "label": "유튜브에서 보기",
+     "url": "https://www.youtube.com/watch?v=Nis6om5qAas"
+    }
+   ]
+  },
+  "poem": {
+   "title": "별 (Stars)",
+   "poet": "세라 티즈데일(Sara Teasdale)",
+   "year": "",
+   "stanzas": [
+    [
+     "밤에 홀로",
+     "어두운 언덕 위,",
+     "향긋하고 고요한",
+     "소나무들에 둘러싸여,"
+    ],
+    [
+     "그리고 별 가득한 하늘이",
+     "내 머리 위에,",
+     "하얗고 황옥빛으로",
+     "안개 어린 붉은빛으로;"
+    ],
+    [
+     "불꽃의 심장이",
+     "두근거리는 수많은 별,",
+     "억겁의 세월도",
+     "흔들지도 지치게도 못하는 별;"
+    ],
+    [
+     "커다란 언덕 같은",
+     "하늘의 둥근 지붕을 올라",
+     "행진하는 별들을 나는 본다,",
+     "장엄하고 고요하게,"
+    ],
+    [
+     "그리고 나는 안다,",
+     "이토록 큰 장엄함의",
+     "증인이 된 것이",
+     "나의 영광이라는 것을."
+    ]
+   ],
+   "story": [
+    "1920년 시집 『불꽃과 그림자』에 실린 시예요. 어두운 언덕에 홀로 선 사람이 별을 올려다보며, 그 장엄함을 지켜보는 것만으로 영광이라고 고백해요.",
+    "해를 놓친 밤에도 하늘은 비어 있지 않아요. 우리말 옮김: 공작소"
+   ],
+   "read": "1연과 4연 끝에서 숨을 고르고, 마지막 연은 낮고 천천히 읽어 보세요.",
+   "src": "『불꽃과 그림자(Flame and Shadow)』(1920) · 저작권 보호 기간이 끝난 작품",
+   "link": "https://www.gutenberg.org/cache/epub/591/pg591.html"
+  },
+  "sources": [
+   [
+    "The Sun: 오슬로 대학 아울라",
+    "https://www.uio.no/english/about/culture/art/aula/the-sun.html"
+   ],
+   [
+    "Marconi at Signal Hill: Heritage Newfoundland and Labrador",
+    "https://www.heritage.nf.ca/society/marconi.html"
+   ],
+   [
+    "Stray Birds: Project Gutenberg",
+    "https://www.gutenberg.org/cache/epub/6524/pg6524-images.html"
+   ],
+   [
+    "易学“消息”之义: 儒家网",
+    "https://www.rujiazg.com/article/30156"
+   ],
+   [
+    "Stars (Flame and Shadow): Project Gutenberg",
+    "https://www.gutenberg.org/cache/epub/591/pg591.html"
+   ],
+   [
+    "코드 쿤스트 'Love is Blind' 아이튠즈 1위: 텐아시아",
+    "https://www.tenasia.co.kr/article/2026120402574"
+   ]
+  ]
+ },
+ {
   "date": "2026-12-10",
   "theme": {
    "title": "작은 곳에서 시작하는 권리",
