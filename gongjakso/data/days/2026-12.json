@@ -1,5 +1,153 @@
 [
  {
+  "date": "2026-12-14",
+  "theme": {
+   "title": "준비된 마음에 오는 행운",
+   "line": "1911년 오늘, 아문센 일행이 처음으로 남극점에 닿았어요. '운이 좋았다'는 말 뒤에 숨은 오랜 준비를 생각해 보는 날."
+  },
+  "painting": {
+   "title": "빙산",
+   "orig": "The Icebergs",
+   "artist": "프레더릭 에드윈 처치",
+   "year": "1861",
+   "museum": "댈러스 미술관",
+   "img": "https://commons.wikimedia.org/wiki/Special:FilePath/The_Icebergs_(Frederic_Edwin_Church).jpg?width=1400",
+   "link": "https://commons.wikimedia.org/wiki/File:The_Icebergs_(Frederic_Edwin_Church).jpg",
+   "story": [
+    "거대한 빙산들이 동굴처럼 갈라진 얼음 벽을 이루고, 그 사이로 잔잔한 바닷물이 고여 있어요. 햇빛을 받은 얼음 꼭대기는 환하게 빛나고, 그늘진 안쪽은 푸르스름하게 가라앉아요.",
+    "앞쪽 얼음 가장자리에는 부러진 배의 돛대 하나가 걸려 있어요. 그림 속 사람의 흔적은 그것뿐이라, 작은 나뭇조각 하나가 얼음의 크기와 바다의 고요를 더 크게 느끼게 해요."
+   ],
+   "look": "먼저 부러진 돛대를 찾은 다음, 거기서 빙산 꼭대기까지 천천히 눈을 옮기며 사람의 흔적과 얼음의 크기를 견주어 보세요.",
+   "episode": {
+    "title": "화가 이야기 · 계단참에서 돌아온 빙산",
+    "paras": [
+     "1859년 처치는 친구 작가 루이스 르그랜드 노블과 함께 뉴펀들랜드 바다로 빙산을 그리러 떠났어요. 뱃멀미에 시달리면서도 작은 보트를 타고 빙산 가까이 다가가 유화 스케치를 여럿 남겼고, 뉴욕으로 돌아와 높이 1.6m, 너비 2.8m가 넘는 화폭에 오래 매달렸어요.",
+     "1861년 4월, 남북전쟁이 터진 지 열이틀 만에 그림은 「북녘(The North)」이라는 제목으로 공개됐어요. 북부를 지지하던 처치는 수익을 군인 가족 돕는 기금에 내겠다고 했지요. 전쟁 탓에 살 사람이 나서지 않자 1863년 런던으로 보내며 제목을 「빙산」으로 되돌리고 앞쪽에 부러진 돛대를 그려 넣었는데, 실종된 북극 탐험대를 기리는 뜻으로 보는 의견도 있어요.",
+     "영국 철도 사업가 에드워드 왓킨이 사 간 뒤 그림은 맨체스터 근처 저택에 걸린 채 잊혔어요. 저택이 소년 보호 시설이 된 뒤 계단참에 걸려 있던 이 그림이 1979년에 다시 확인됐고, 경매에서 250만 달러로 당시 미국 그림 최고가를 기록한 뒤 댈러스 미술관에 기증됐어요."
+    ],
+    "sources": [
+     [
+      "The Icebergs: Smithsonian Magazine",
+      "https://www.smithsonianmag.com/smithsonian-institution/the-icebergs-is-one-of-frederic-edwin-churchs-most-spectacular-paintings-for-decades-no-one-knew-where-it-was-180989587/"
+     ],
+     [
+      "The Icebergs: Wikipedia",
+      "https://en.wikipedia.org/wiki/The_Icebergs"
+     ]
+    ]
+   }
+  },
+  "quote": {
+   "text": "관찰의 영역에서 우연은 준비된 정신에만 호의를 베풀어요.",
+   "orig": "Dans les champs de l'observation, le hasard ne favorise que les esprits préparés.",
+   "who": "루이 파스퇴르",
+   "src": "릴 이과대학 개교 연설(1854)",
+   "why": "아문센이 남극점에 먼저 닿은 일을 두고 '운이 좋았다'고들 하지만, 그 운을 붙잡은 건 오랫동안 갖춘 준비였어요. 오늘 내게 찾아올 우연을 맞을 준비가 되어 있는지 돌아보게 해 줘요."
+  },
+  "word": {
+   "word": "썰매",
+   "hanja": "雪馬 · 눈 위를 달리는 말",
+   "meaning": "눈이나 얼음 위에서 사람이나 짐을 싣고 미끄러지게 끄는 기구",
+   "story": [
+    "표준국어대사전은 '썰매'의 본디 말을 한자어 '설마(雪馬)', 곧 '눈 위의 말'로 풀이해요. 말처럼 눈 위를 달려 사람과 짐을 실어 나르는 탈것이라는 뜻이 담겼고, 소리가 바뀌어 오늘의 '썰매'가 되었다고 봐요.",
+    "다만 '썰매'가 본디 우리말이고 雪馬는 그 소리를 한자로 옮겨 적은 것이라는 의견도 있어요. 어느 쪽이든 썰매는 겨울 탐험의 발이었어요. 아문센 일행도 개가 끄는 썰매에 짐을 싣고 남극점까지 나아갔어요."
+   ],
+   "src": "표준국어대사전 '썰매'(한국경제 생글생글 홍성호 칼럼 인용), 한국어 위키낱말사전 '썰매'"
+  },
+  "challenge": {
+   "title": "내일을 위한 준비 세 줄",
+   "time": "15분",
+   "steps": [
+    "내일 가장 중요한 일 하나를 적어요.",
+    "그 일에 필요한 준비물·정보 세 가지를 적고, 지금 그중 하나를 챙겨요.",
+    "생길 수 있는 걸림돌 하나와 그때 할 일을 한 줄로 적어요."
+   ],
+   "tip": "행운은 가방에 미리 넣어 둔 것들의 다른 이름이에요."
+  },
+  "music": {
+   "title": "교향곡 7번 「남극 교향곡(Sinfonia antartica)」",
+   "artist": "랠프 본 윌리엄스",
+   "performer": "존 바르비롤리 지휘 · 할레 오케스트라(1953년 녹음)",
+   "story": "1948년 영화 「남극의 스콧」에 붙였던 음악이 자라나 다섯 악장의 교향곡이 되었어요. 1953년 1월 맨체스터에서 바르비롤리와 할레 오케스트라가 처음 연주했고, 바람 기계 소리와 가사 없는 소프라노·여성 합창이 얼음 벌판에 부는 바람을 그려요. 아문센보다 한 달 남짓 늦게 남극점에 닿은 스콧 일행의 이야기라, 오늘 들으면 준비와 운명의 무게가 함께 다가와요.",
+   "youtube": "PblFacQLWdM",
+   "links": [
+    {
+     "label": "유튜브에서 듣기",
+     "url": "https://www.youtube.com/watch?v=PblFacQLWdM"
+    },
+    {
+     "label": "애플 뮤직(Sinfonia antartica & Symphony No. 9)",
+     "url": "https://music.apple.com/album/1697998340"
+    }
+   ]
+  },
+  "pop": {
+   "title": "NEON",
+   "artist": "A2O LITE(에이투오 라이트)",
+   "performer": "2026년 10월 13일 · 데뷔 디지털 싱글 『NEON』",
+   "story": "발매 29시간 만에 멜론 TOP100 1위에 올라 2021년 차트 개편 뒤 신인 데뷔곡 가운데 가장 빨리 정상을 밟았고, 12월에도 멜론 상위권을 지키고 있어요. 묵직한 베이스와 아카펠라, 큰 군무가 어우러진 곡이라 옛 K팝 감성이 난다는 평을 들어요. 처음 내디딘 발걸음으로 꼭대기에 닿은 이야기라, 남극점에 처음 선 아문센 일행의 오늘과 겹쳐요.",
+   "youtube": "D968qfUZMUE",
+   "links": [
+    {
+     "label": "유튜브에서 보기",
+     "url": "https://www.youtube.com/watch?v=D968qfUZMUE"
+    }
+   ]
+  },
+  "poem": {
+   "title": "떨어져라, 잎들아 (Fall, leaves, fall)",
+   "poet": "에밀리 브론테(Emily Brontë)",
+   "year": "",
+   "stanzas": [
+    [
+     "떨어져라, 잎들아. 시들어 가라, 꽃들아.",
+     "밤은 길어지고 낮은 짧아져라.",
+     "잎새 하나하나가 내게 기쁨을 속삭이네,",
+     "가을 나무에서 팔랑이며 내려오며."
+    ],
+    [
+     "나는 웃으리라, 눈의 화환이",
+     "장미 피어야 할 자리에 꽃처럼 필 때.",
+     "나는 노래하리라, 밤이 저물고",
+     "더 쓸쓸한 낮이 찾아올 때에도."
+    ]
+   ],
+   "story": [
+    "『폭풍의 언덕』을 쓴 에밀리 브론테의 여덟 줄짜리 시예요. 다들 아쉬워하는 낙엽과 긴 밤, 눈 덮인 겨울을 시인은 오히려 반갑게 맞이해요. 추위를 피하지 않고 맞이할 채비를 한 사람만이 겨울 끝까지 걸어갈 수 있다는 오늘의 이야기와 닮았어요.",
+    "1연은 '떨어져라', '짧아져라' 하고 계절을 부르는 명령으로, 2연은 '웃으리라', '노래하리라' 하는 다짐으로 이어져요. 장미 대신 피는 '눈의 화환'이라는 그림을 마음에 그리며 읽어 보세요. 우리말 옮김: 공작소"
+   ],
+   "read": "1연은 잎이 떨어지듯 가볍게, 2연의 '웃으리라'와 '노래하리라'는 한 박자 쉬고 힘주어 읽어 보세요.",
+   "src": "『에밀리 브론테 시 전집(The Complete Poems of Emily Brontë)』(1910) 수록 · 저작권 보호 기간이 끝난 작품",
+   "link": "https://poets.org/poem/fall-leaves-fall/print"
+  },
+  "sources": [
+   [
+    "The Icebergs: Smithsonian Magazine",
+    "https://www.smithsonianmag.com/smithsonian-institution/the-icebergs-is-one-of-frederic-edwin-churchs-most-spectacular-paintings-for-decades-no-one-knew-where-it-was-180989587/"
+   ],
+   [
+    "Louis Pasteur: techno-science.net",
+    "https://www.techno-science.net/fr/definitions/louis-pasteur"
+   ],
+   [
+    "썰매 어원: 한국경제 생글생글",
+    "https://sgsg.hankyung.com/article/2011021639491"
+   ],
+   [
+    "Fall, leaves, fall: Poets.org",
+    "https://poets.org/poem/fall-leaves-fall/print"
+   ],
+   [
+    "Sinfonia Antartica: Wikiwand",
+    "https://www.wikiwand.com/en/articles/Sinfonia_Antartica"
+   ],
+   [
+    "A2O Lite 29시간 만에 멜론 1위: Korea JoongAng Daily",
+    "https://www.koreajoongangdaily.com/entertainment/29-hours-to-no-1-a2o-lite-makes-a-recordbreaking-debut/12923955"
+   ]
+  ]
+ },
+ {
   "date": "2026-12-13",
   "theme": {
    "title": "눈 속 가문비나무의 꿈",
