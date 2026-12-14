@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>평택의 독립운동가, 빛이 되다</title>
+<script src="store.js"></script>
+<meta name="claude:search" content="평택과 상하이를 캐릭터로 걸으며 독립운동가의 발자취를 찾는 한국사 수업 메타버스예요. 학생은 조사 도장 퀴즈를 풀고, 활동지에 그린 무드등 도안 사진을 올려 빛나는 무드등으로 바꾼 뒤, 그 무드등을 올린 알림 부스를 반별 마당에 세워요. 밤 배경의 무드등 갤러리, 지역도감관, 미션 편지가 함께 있어요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 수업 속 모험 — 다정하고 또렷하게, 사실은 사료 그대로
+   IDEA: 임시정부 조사원 수첩 + 평택에서 상하이로 가는 뱃길 지도
+   PICTURE: 평택 들판과 상하이 거리를 바다로 잇는 걸어 다니는 지도(캐릭터 스티커)
+   COLOUR/TYPE: 태극 빨강·파랑, 평택 들판 초록, 상하이 벽돌. Jua 제목 + Gowun Dodum 본문
+   LAYOUT: 맨 위 게임 → 무드등 갤러리(밤 배경) → 조사원 미션과 자료 */
+:root{color-scheme:light dark;--bg:light-dark(#fbf7ef,#14161f);--ink:light-dark(#1c1a17,#efeae0);--sub:light-dark(#5d574d,#b9b2a5);--card:light-dark(#fff,#1d2030);--line:light-dark(#e6dccb,#33374a);--red:#d7262f;--blue:#1f4fb5;--green:#3d8b4f;--brick:#a5482f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.jua{word-break:keep-all;font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400;line-height:1.1;text-wrap:balance}
+.band{padding:clamp(24px,4vw,56px) max(4vw,14px)}
+.wrap{max-width:1240px;margin:0 auto}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:0}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding-bottom:12px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(30px,4.6vw,50px);margin:0}
+.top h1 b{color:var(--red);font-weight:400}
+.top p{margin:6px 0 0;color:var(--sub)}
+.hud{display:flex;gap:8px;flex-wrap:wrap}
+.hud button{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:0 14px}
+.hud button b{color:var(--red)}
+</style>
+<header class="band top"><div class="wrap">
+  <div><h1>평택의 독립운동가, <b>빛이 되다!</b></h1>
+  <p>대한민국 임시정부 평택 지구 조사원이 되어 평택과 상하이를 걸으며 독립운동가의 발자취를 찾아요.</p></div>
+  <div class="hud">
+    <button id="bPass">조사 도장 <b id="stampN">0</b>/<span id="stampT">8</span></button>
+    <button id="bLamp">무드등 갤러리</button>
+    <button id="bGame">게임관</button>
+    <button id="bBooth">마이스터고 부스</button>
+    <button id="bHist">역사 안내판</button>
+    <button id="bDg">지역도감관</button>
+    <button id="bMis">미션·자료</button>
+  </div>
+</div></header>
+
+<style>
+.game{padding-top:0}
+.stage{position:relative;border-radius:22px;overflow:hidden;border:3px solid #1c1a17;background:#7cbf6a;height:clamp(430px,62vh,680px);box-shadow:0 14px 0 -4px rgba(0,0,0,.12)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.chip{position:absolute;left:12px;top:12px;background:rgba(20,22,31,.82);color:#fff;padding:6px 12px;border-radius:999px;font-family:Jua;font-size:15px;pointer-events:none}
+.help{position:absolute;right:12px;top:12px;background:rgba(255,255,255,.9);color:#1c1a17;padding:6px 12px;border-radius:12px;font-size:13px;pointer-events:none;max-width:60%}
+.act{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:var(--red);color:#fff;font-family:Jua;font-size:18px;padding:0 22px;box-shadow:0 4px 0 #8f141b;display:none;white-space:nowrap}
+.act.on{display:block}
+.stage::after{content:"";position:absolute;inset:0;background:#10121c;opacity:0;pointer-events:none;transition:opacity .4s;z-index:4}
+.stage.fade::after{opacity:1}
+.stage .yard{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:none;z-index:2;font-family:Jua;font-size:16px;min-height:40px;background:#1f4fb5;color:#fff;border:2px solid #fff;border-radius:999px;padding:0 14px}
+.stage .yard.on{display:block}
+.pick{position:absolute;inset:0;background:rgba(18,20,30,.9);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.pick h2{font-size:clamp(24px,3.4vw,36px);margin:0 0 4px;text-align:center}
+.pick p{margin:0 0 14px;color:#cfc8bb;text-align:center}
+.grid9{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px;width:min(820px,100%)}
+.grid9 button{background:#fff;color:#1c1a17;padding:8px 6px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;border:3px solid transparent;transition:transform .15s}
+.grid9 button:hover{transform:translateY(-4px)}
+.grid9 button.sel{border-color:var(--red)}
+.grid9 img{height:78px;width:auto;object-fit:contain}
+.grid9 span{font-family:Jua;font-size:16px}
+.go{margin-top:14px;background:var(--red);color:#fff;font-family:Jua;font-size:20px;padding:0 30px}
+.stage canvas.mini{inset:auto;right:12px;bottom:12px;width:200px;height:114px;border-radius:10px;border:2px solid #1c1a17;background:#2f78bd;pointer-events:none}
+.sail{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#9fd3f2,#2f78bd 60%);color:#fff;font-family:Jua;font-size:26px;text-shadow:0 2px 0 #1c3f6e;z-index:3}
+.sail.on{display:flex}
+.sail .boat{width:150px;height:46px;background:#7a3d22;border-radius:6px 6px 40px 40px;position:relative;animation:rock 1s ease-in-out infinite alternate}
+.sail .boat::before{content:"";position:absolute;left:40px;top:-46px;width:70px;height:46px;background:#f1efe7;border-radius:4px}
+.sail .flag{position:absolute;left:74px;top:-84px;width:4px;height:40px;background:#5b4632}
+.sail .flag::after{content:"";position:absolute;left:4px;top:0;width:34px;height:22px;background:#fff;border:1px solid #ccc}
+.sail .flag::before{content:"";position:absolute;left:16px;top:6px;width:12px;height:12px;border-radius:50%;background:linear-gradient(#d7262f 50%,#1f4fb5 50%);z-index:1}
+.sail.go .boat{animation:rock 1s ease-in-out infinite alternate,cross 2.2s linear forwards}
+.sail.back .boat{animation:rock 1s ease-in-out infinite alternate,cross2 2.2s linear forwards}
+@keyframes rock{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes cross{from{translate:40vw 0}to{translate:-40vw 0}}
+@keyframes cross2{from{translate:-40vw 0}to{translate:40vw 0}}
+.sail p{margin:24px 0 0}
+@media(max-width:600px){.help{display:none}.stage{height:70vh}.stage canvas.mini{width:130px;height:74px}}
+</style>
+<section class="band game" id="play"><div class="wrap">
+  <div class="stage" id="stage">
+    <canvas id="cv" aria-label="평택과 상하이를 걷는 메타버스 지도"></canvas>
+    <div class="chip" id="where">평택</div>
+    <select class="yard" id="yard" aria-label="반 마당 고르기"></select>
+    <div class="help">방향키·WASD로 걷기, 화면을 눌러 이동 · 가까이에서 Space · 평택항↔와이탄 부두에서 배 타기</div>
+    <button class="act" id="act">들어가기</button>
+    <canvas class="mini" id="mini" width="200" height="114" aria-label="전체 지도"></canvas>
+    <div class="sail" id="sail"><div class="sea"></div><div class="boat"><div class="flag"></div></div><p id="sailT">상하이로 가는 중…</p></div>
+    <div class="pick" id="pick">
+      <h2>함께 걸을 캐릭터를 고르세요</h2>
+      <p>고르지 않은 친구들은 지도 곳곳을 돌아다녀요. 가까이 가서 말을 걸어 보세요.</p>
+      <div class="grid9" id="grid9"></div>
+      <button class="go" id="go">조사 출발!</button>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.bth h2{font-size:clamp(28px,4vw,44px);margin:0 0 6px}
+.bth .lead{margin:0;color:var(--sub);max-width:72ch}
+.bpol{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.bpol span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px}
+.bmk{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:24px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px;margin-top:18px;align-items:start}
+.bmk h3{font-size:24px;margin:0 0 10px}
+.bf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bf label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--sub)}
+.bf label b{color:#c2410c}
+.bf .full{grid-column:1/-1}
+.bth input,.bth select,.bth textarea{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.bth textarea{font:inherit;font-size:16px;border-radius:10px;padding:8px 10px;min-height:84px;resize:vertical}
+.bth .msg{color:var(--red)}
+#bPrev{width:260px;height:250px;border-radius:16px;display:block}
+.bpv p{font-size:13px;color:var(--sub);margin:8px 0 0}
+.bth h3.bt{font-size:26px;margin:30px 0 0}
+.bl{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px}
+.bc{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.bc h4{font-family:Jua;font-weight:400;font-size:21px;margin:0;word-break:keep-all}
+.bc .who{font-size:13px;color:var(--sub)}
+.bc .slo{font-family:Jua;color:var(--red)}
+.bc p{margin:0;font-size:14px}
+.bcb{margin-top:auto;display:flex;gap:6px;flex-wrap:wrap}
+.bcb button{min-height:38px;padding:0 12px;background:var(--blue);color:#fff;font-family:Jua;font-size:15px}
+.bcb button.dl{background:#2a2e44}
+.appgo{display:none!important}
+.appgo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;background:#1f4fb5;color:#fff;border-radius:20px;padding:18px 22px;margin-top:18px}
+.appgo h3{font-size:26px;margin:0 0 4px;color:#fff}
+.appgo p{margin:0;color:#dfe7ff}
+.appgo a{background:#fff;color:#1f4fb5;font-family:Jua;font-size:20px;text-decoration:none;border-radius:14px;padding:12px 20px;white-space:nowrap}
+@media(max-width:600px){.appgo{grid-template-columns:1fr}.appgo a{text-align:center}}
+.gd{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px 20px;margin-top:18px}
+.gd img{width:110px;height:auto}
+.gds{font-family:Jua;font-size:20px;margin:0 0 8px;word-break:keep-all}
+.gd ol{margin:0 0 10px;padding-left:20px;display:grid;gap:4px}
+.gd li b{color:#c2410c;margin-right:6px}
+.gst{display:grid;gap:8px;margin:12px 0 0;padding:0;list-style:none;counter-reset:g}
+.gst li{background:color-mix(in srgb,var(--blue) 8%,transparent);border-radius:12px;padding:10px 12px 10px 44px;position:relative;counter-increment:g}
+.gst li::before{content:counter(g);position:absolute;left:12px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font-family:Jua;display:flex;align-items:center;justify-content:center}
+.gst b{font-family:Jua;font-weight:400;color:var(--blue);font-size:17px}
+@media(max-width:600px){.gd{grid-template-columns:72px minmax(0,1fr)}.gd img{width:72px}}
+.cml{display:grid;gap:6px;margin-top:8px}
+.cml>div{background:var(--card);border-radius:10px;padding:8px 10px;font-size:14px}
+.cml b{font-family:Jua;font-weight:400;color:var(--blue)}
+.cmx{float:right;min-height:28px!important;font-size:12px;background:#2a2e44;color:#fff;padding:0 8px}
+.cmf{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.cmf input{flex:1 1 160px}
+.hb{background:#fff0f3;color:#d6336c;border:2px solid #f4a3b9!important;font-family:Jua;font-size:18px;padding:0 16px}
+.hb.on{background:#d6336c;color:#fff}
+@media(max-width:760px){.bmk{grid-template-columns:1fr}.bf{grid-template-columns:1fr}#bPrev{margin:0 auto}}
+</style>
+<section class="band bth" id="booth"><div class="wrap">
+  <h2>평택마이스터고 알림 부스</h2>
+  <p class="lead">로그인 없이 바로 세워요. 활동지 4번 ‘무드등으로 독립운동가 알리기’를 아래 ‘내 부스 세우기’에 적으면 반별 마당에 내 부스가 세워져요. ‘어디에서’에 적은 곳에 맞춰 무대가, ‘누구에게’에 맞춰 관람객이, ‘어떻게’에 맞춰 소품이 꾸며져요. 평택 지도의 ‘평택마이스터고 가는 버스’를 타고 친구들의 부스를 구경해 보세요.</p>
+  <div class="bpol"><span>친구들 부스가 모두에게 보여요</span><span>한 사람당 부스 하나 · 다시 세우면 고쳐져요</span><span>선생님이 치우기 전까지 남아요</span><span>반마다 마당이 따로 있어요 · 반별 최근 40개 + 예시 2개</span><span>응원 하트와 댓글은 부스마다 한 사람이 하나씩</span></div>
+  <div class="appgo"><div><h3>부스는 ‘부스 마당 앱’에서 세워요</h3><p>로그인 없이 반 코드만 넣으면 부스를 세우고, 친구 부스에 하트와 응원 댓글을 남길 수 있어요. 새 창으로 열려요. 친구들 부스가 지도 속 마당에도 서 있는 ‘로그인 없는 메타버스’도 있어요.</p></div><div style="display:grid;gap:8px"><a href="https://script.google.com/macros/s/AKfycbzGG2nNnGsRzZXJjLymvG1p0g_uBovOFAE-_GSiehxd7c_v5snv6R90nOMTgNnZqeJnOQ/exec">부스 마당 앱 열기 →</a><a href="https://script.google.com/macros/s/AKfycbzGG2nNnGsRzZXJjLymvG1p0g_uBovOFAE-_GSiehxd7c_v5snv6R90nOMTgNnZqeJnOQ/exec?page=meta">로그인 없는 메타버스 →</a></div></div>
+  <div class="gd"><img src="chars/kimgu.png" alt="안내원 김구 캐릭터"><div>
+    <p class="gds">“조사원 여러분, 이 순서대로 따라 하면 부스가 세워지오!”</p>
+    <ol><li><b>무드등 먼저</b>무드등 공방에서 도안 사진을 올려요(부스 탁자에 놓여요)</li><li><b>우리 반 고르기</b>아래 ‘내 부스 세우기’에서 우리 반을 골라요</li><li><b>옮겨 적기</b>활동지 4번에 쓴 내용을 칸마다 옮겨 적어요</li><li><b>미리보기</b>오른쪽 부스 무대가 마음에 드는지 확인해요</li><li><b>부스 세우기</b>누르면 반 마당에 내 부스가 서요</li><li><b>구경·응원</b>친구 부스에 하트와 고운 댓글을 남겨요</li></ol>
+    <button class="b2" id="gdEx" style="padding:0 16px;font-family:Jua">예시 부스 보러 가기</button>
+  </div></div>
+  <div class="bmk"><div>
+    <h3>내 부스 세우기</h3>
+    <div class="bf">
+      <label><b>우리 반</b><select id="bCls"></select></label>
+      <label>이름표 (실명 대신 모둠·번호)<input id="bBy" maxlength="16" placeholder="예: 3모둠 12번"></label>
+      <label class="full">알릴 독립운동가<select id="bP"></select></label>
+      <label class="full"><b>나눔 활동 이름</b><input id="bName" maxlength="20" placeholder="예: 민세의 빛, 평택역을 밝히다"></label>
+      <label class="full"><b>슬로건</b><input id="bSlo" maxlength="30" placeholder="예: 펜으로 싸운 평택의 등불을 기억해요"></label>
+      <label><b>누구에게</b><input id="bWho" maxlength="20" placeholder="예: 평택 시민, 후배들"></label>
+      <label><b>어디에서</b><input id="bWhere" maxlength="20" placeholder="예: 평택역 광장"></label>
+      <label class="full"><b>어떻게</b><input id="bHow" maxlength="40" placeholder="예: 무드등 전시와 카드뉴스, 퀴즈로"></label>
+      <label>배경 무대<select id="bScene"></select></label>
+      <label>불빛 색<select id="bC"></select></label>
+      <label class="full"><b>활동을 마치고, 이 인물에 대한 생각이 어떻게 달라졌나요?</b><textarea id="bThink" maxlength="200" placeholder="처음에는 …라고 생각했는데, 활동을 하며 …"></textarea></label>
+    </div>
+    <div class="btns"><button class="b1" id="bSend">부스 세우기</button><button class="b2" id="bGoMine">내 부스로 가기</button><button class="b2" id="bClear" hidden>이 반 부스 모두 치우기</button></div>
+    <div class="msg" id="bMsg"></div>
+  </div>
+  <div class="bpv"><canvas id="bPrev" width="520" height="500" aria-label="내 부스 미리보기"></canvas><p id="bAuto"></p><p>반 갤러리에 도안 무드등을 올렸다면 그 무드등이 부스 탁자 위에서 빛나요.</p></div></div>
+  <h3 class="bt">반별 알림 부스 <select id="bYard" aria-label="반 마당 고르기" style="font-family:Jua;font-size:17px;vertical-align:middle;margin-left:8px"></select></h3>
+  <div class="bl" id="bList"><p class="empty2">부스를 불러오는 중이에요…</p></div>
+</div></section>
+
+<style>
+.night{background:#10121c;color:#efeae0}
+.night .sub{color:#aaa3c0}
+.night h2{font-size:clamp(28px,4vw,44px);margin:0 0 6px}
+.lamps{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:26px 4px 18px}
+.lamp{flex:none;width:210px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center}
+.panel{--c:#ffcf5a;width:190px;height:236px;border-radius:22px 22px 6px 6px;border:2px solid color-mix(in srgb,var(--c) 70%,#fff);background:radial-gradient(ellipse at 50% 100%,color-mix(in srgb,var(--c) 45%,transparent),transparent 70%),linear-gradient(rgba(255,255,255,.06),rgba(255,255,255,.02));box-shadow:0 0 34px color-mix(in srgb,var(--c) 55%,transparent),inset 0 0 22px color-mix(in srgb,var(--c) 30%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 12px;text-align:center;color:var(--c);transition:.3s;cursor:pointer}
+.panel img{max-height:118px;max-width:150px;filter:drop-shadow(0 0 7px var(--c)) drop-shadow(0 0 2px var(--c))}
+.panel svg{width:92px;height:92px;filter:drop-shadow(0 0 6px var(--c))}
+.panel .nm{font-family:Jua;font-size:24px;text-shadow:0 0 10px var(--c)}
+.panel .yr{font-size:13px;opacity:.9}
+.panel .ln{font-size:13px;line-height:1.4;color:#fff;opacity:.92}
+.lamp.off .panel{box-shadow:none;background:rgba(255,255,255,.04);border-color:#3b3f52;color:#6d7186}
+.lamp.off .panel img{filter:grayscale(1) brightness(.6)}.lamp.off .panel svg{filter:none}
+.lamp.off .panel .nm{text-shadow:none}.lamp.off .panel .ln{opacity:.4}
+.base{width:206px;height:34px;border-radius:6px 6px 12px 12px;background:linear-gradient(#b07a48,#7a4f2a);position:relative;box-shadow:0 8px 14px rgba(0,0,0,.5)}
+.base::before{content:"";position:absolute;left:14px;right:14px;top:0;height:4px;background:var(--c,#ffcf5a);box-shadow:0 0 12px var(--c,#ffcf5a);border-radius:2px}
+.lamp.off .base::before{background:#444;box-shadow:none}
+.sw{display:flex;gap:6px;margin-top:10px}
+.sw button{width:26px;height:26px;min-height:26px;border-radius:50%;border:2px solid #fff3;padding:0}
+.tag{font-size:12px;color:#aaa3c0;margin-top:6px;display:flex;gap:8px;align-items:center}
+.tag button{min-height:28px;background:#2a2e44;color:#efeae0;padding:0 10px;font-size:12px}
+.nav{display:flex;gap:8px}.nav button{background:#2a2e44;color:#fff;padding:0 16px}
+.lhead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.maker{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:24px;background:#191c2b;border-radius:20px;padding:20px;margin-top:18px;align-items:center}
+.maker h3{font-size:24px;margin:0 0 4px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fields label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:#cfc8e0}
+.fields .full{grid-column:1/-1}
+select,input{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid #3b3f52;background:#10121c;color:#fff;padding:0 10px}
+.mk{background:var(--red);color:#fff;font-family:Jua;font-size:18px;padding:0 20px;margin-top:12px}
+.eng{width:150px;height:112px;background:var(--c);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;filter:drop-shadow(0 0 5px var(--c)) drop-shadow(0 0 2px var(--c))}
+.lamp.off .eng{background:#6d7186;filter:none}
+.up{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:24px;background:#191c2b;border-radius:20px;padding:20px;margin-top:18px;align-items:start;border:2px dashed #3b3f52}
+.up h3{font-size:24px;margin:0 0 4px}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:2px dashed #5a5f7a;border-radius:16px;min-height:110px;padding:14px;text-align:center;cursor:pointer;margin-bottom:12px}
+.drop.hov{border-color:#ffcf5a;background:#ffcf5a11}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.rng{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.rng label{font-size:14px;color:#cfc8e0;display:flex;flex-direction:column}
+input[type=range]{min-height:32px;padding:0;accent-color:#ffcf5a}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btns button{padding:0 18px;font-family:Jua;font-size:17px}
+.b1{background:var(--red);color:#fff}.b2{background:#2a2e44;color:#efeae0}
+.msg{font-size:14px;color:#ffcf5a;margin-top:10px;min-height:20px}
+.ai{font-size:14px;line-height:1.6;background:#10121c;border-radius:12px;padding:10px 12px;margin-top:10px;white-space:pre-wrap;display:none}
+.lgd{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:center;background:#191c2b;border-radius:20px;padding:16px 20px;margin-top:18px;border:2px solid #ffcf5a55}
+.lgd img{width:110px;height:auto;filter:drop-shadow(0 0 10px #ffcf5a88)}
+.lgd .say{font-family:Jua;font-size:20px;color:#ffcf5a;margin:0 0 8px;word-break:keep-all}
+.lgd ol{margin:0;padding-left:20px;display:grid;gap:4px;color:#cfc8e0}
+.lgd li b{color:#ffcf5a;margin-right:6px}
+.exl{background:#10121c;border-radius:14px;padding:14px;display:flex;gap:14px;overflow-x:auto;margin-top:10px;justify-content:center}
+.exl .sw{display:none}
+@media(max-width:600px){.lgd{grid-template-columns:72px minmax(0,1fr)}.lgd img{width:72px}}
+.tr h3{font-size:26px;margin:34px 0 0}
+.empty{color:#aaa3c0;font-size:15px;padding:18px 0}
+.padgo{background:#2a2e44;color:#fff;border-radius:12px;padding:10px 16px;text-decoration:none;font-family:Jua;font-size:16px;margin-top:30px}
+.queue{display:grid;gap:10px}
+.qi{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;align-items:center;background:#10121c;border-radius:14px;padding:10px}
+.qi .th{width:96px;height:78px;border-radius:10px;background:#0b0c14;display:flex;align-items:center;justify-content:center}
+.qi .th div{width:84px;height:66px;background:#ffcf5a;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;filter:drop-shadow(0 0 4px #ffcf5a)}
+.qi .qf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.qi .qf input,.qi .qf select{min-height:40px;font-size:15px}
+.qi .qf .w{grid-column:1/-1}
+.qi .x{background:#2a2e44;color:#fff;padding:0 12px}
+.qi .bad{color:#ff6b6b;font-size:13px}
+@media(max-width:700px){.qi{grid-template-columns:72px minmax(0,1fr)}.qi .th{width:72px}.qi .x{grid-column:1/-1}.qi .qf{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.up{grid-template-columns:1fr}.up .lamp{margin:0 auto}.rng{grid-template-columns:1fr}}
+@media(max-width:700px){.maker{grid-template-columns:1fr}.maker .lamp{margin:0 auto}.fields{grid-template-columns:1fr}}
+</style>
+<section class="band night" id="gallery"><div class="wrap">
+  <div class="lhead">
+    <div><h2>독립운동가 무드등 갤러리</h2>
+    <p class="sub" style="margin:0">불빛을 눌러 켜고 끄고, 아래 색을 골라 보세요. 평택 독립운동가 무드등에는 활동지처럼 이름·핵심 연도·소개 한 문장·상징을 넣었어요.</p></div>
+    <div class="nav"><button id="lp" aria-label="이전 무드등">이전</button><button id="ln" aria-label="다음 무드등">다음</button></div>
+  </div>
+  <div class="lamps" id="lamps"></div>
+  <div class="lgd"><img src="chars/anjaehong.png" alt="공방 안내원 안재홍 캐릭터"><div>
+    <p class="say">“공방에 잘 왔어! 무드등 만드는 길은 두 가지야. 예시를 눌러 따라 해 봐.”</p>
+    <ol><li><b>직접 만들기</b>인물 → 상징 → 핵심 연도 → 소개 한 문장 → 불빛 색을 고르고 ‘갤러리에 걸기’</li><li><b>도안 사진</b>활동지 도안을 찍어 올리고 ‘반 갤러리에 올리기’ → 내 부스 탁자 위에서도 빛나</li></ol>
+    <div class="btns"><button class="b1" data-ex="0">예시 ① 안재홍으로 따라 하기</button><button class="b1" data-ex="1" style="background:#c2410c">예시 ② 원심창으로 따라 하기</button><button class="b2" id="lgUp">도안 사진 올리러 가기</button><button class="b2" id="lgMore">자세히 물어보기</button></div>
+  </div></div>
+  <div class="maker" id="maker">
+    <div>
+      <h3>내 무드등 만들기</h3>
+      <p class="sub" style="margin:0 0 12px">사료로 확인한 사실로 소개 문장을 쓰세요. 만든 무드등은 이 브라우저의 갤러리 끝에 걸려요.</p>
+      <div class="fields">
+        <label>인물<select id="mP"></select></label>
+        <label>상징<select id="mS"></select></label>
+        <label>핵심 연도<input id="mY" maxlength="12" placeholder="예: 1933"></label>
+        <label>불빛 색<select id="mC"></select></label>
+        <label class="full">소개 한 문장<input id="mL" maxlength="44" placeholder="예: 상하이 육삼정에서 일본 공사 처단을 준비한 평택의 의사"></label>
+      </div>
+      <button class="mk" id="mk">갤러리에 걸기</button>
+    </div>
+    <div class="lamp" id="prev"></div>
+  </div>
+
+  <div class="up" id="upload">
+    <div>
+      <h3>도안 사진을 무드등으로</h3>
+      <p class="sub" style="margin:0 0 12px">활동지에 그린 무드등 도안을 찍어 올리면, 그린 선을 뽑아 아크릴 무드등처럼 빛나게 바꿔요. 연필·펜 선이 또렷할수록 깔끔해요.</p>
+      <label class="drop" id="drop"><input type="file" id="file" accept="image/*"><b class="jua" style="font-size:19px">도안 사진 고르기</b><span class="sub">또는 여기로 끌어다 놓기</span></label>
+      <div class="rng">
+        <label>선 감도 <input type="range" id="sens" min="4" max="40" value="16"></label>
+        <label>선 굵기 <input type="range" id="thick" min="0" max="3" value="1"></label>
+      </div>
+      <div class="fields">
+        <label>이름표 (실명 대신 모둠·번호)<input id="uBy" maxlength="16" placeholder="예: 3모둠 12번"></label>
+        <label>인물<select id="uP"></select></label>
+        <label>핵심 연도<input id="uY" maxlength="12" placeholder="예: 1933"></label>
+        <label>불빛 색<select id="uC"></select></label>
+        <label class="full">소개 한 문장<input id="uL" maxlength="44" placeholder="사료로 확인한 사실로 써요"></label>
+      </div>
+      <div class="btns">
+        <button class="b1" id="uSend">반 갤러리에 올리기</button>
+        <button class="b2" id="uAi" hidden>AI 도우미 해설 받기</button>
+      </div>
+      <div class="msg" id="uMsg"></div>
+      <div class="ai" id="uAiOut"></div>
+      <p class="sub" style="font-size:13px;margin:10px 0 0">반 갤러리에는 사진에서 뽑은 선 그림만 올라가요. 원본 사진은 올라가지 않아요.</p>
+    </div>
+    <div class="lamp" id="uPrev"></div>
+  </div>
+
+  <div class="tr"><div class="lhead"><h3>선생님이 고른 전시</h3><a class="padgo" id="padGo" hidden>패들렛에서 보기</a></div>
+    <div class="lamps" id="feat"><p class="empty">아직 걸린 작품이 없어요. 선생님이 패들렛 도안을 가져오면 여기에 전시돼요.</p></div></div>
+  <div class="tr"><h3>우리 반 도안 무드등</h3>
+    <div class="lamps" id="cls"><p class="empty" id="clsE">반 갤러리를 불러오는 중이에요…</p></div></div>
+
+  <div class="up pad" id="pad" hidden>
+    <div style="grid-column:1/-1">
+      <h3>패들렛에서 가져오기 <span class="sub" style="font-size:15px">선생님만 보여요</span></h3>
+      <p class="sub" style="margin:0 0 12px">패들렛에 올라온 도안 이미지를 내려받아 한꺼번에 끌어다 놓으면, 하나씩 무드등으로 바꿔 ‘선생님이 고른 전시’에 걸어요. 파일 이름을 <b>3모둠_원심창_1933.jpg</b>처럼 지으면 이름표·인물·연도가 자동으로 채워져요.</p>
+      <div class="fields" style="margin-bottom:12px">
+        <label class="full">패들렛 주소 (학생들이 누르면 패들렛으로 가요)<input id="padUrl" placeholder="https://padlet.com/..." inputmode="url"></label>
+      </div>
+      <button class="b2" id="padSave" style="padding:0 16px">주소 저장</button>
+      <label class="drop" id="padDrop" style="margin-top:14px"><input type="file" id="padFile" accept="image/*" multiple><b class="jua" style="font-size:19px">패들렛 도안 이미지 여러 장 고르기</b><span class="sub">또는 여기로 한꺼번에 끌어다 놓기</span></label>
+      <div class="queue" id="padQ"></div>
+      <div class="btns"><button class="b1" id="padPub" hidden>모두 전시하기</button></div>
+      <div class="msg" id="padMsg"></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.dg{background:#eef6ef;color:#1c1a17}
+:root[data-theme=dark] .dg{background:#16231b;color:#efeae0}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .dg{background:#16231b;color:#efeae0}}
+.dg h2{font-size:clamp(28px,4vw,44px);margin:0 0 6px}
+.dg .lead{margin:0;color:var(--sub);max-width:70ch}
+.dgbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 14px}
+#dgTabs{display:flex;flex-wrap:wrap;gap:6px}
+#dgTabs button{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:0 14px}
+#dgTabs button.on{background:var(--green);border-color:var(--green);color:#fff}
+#dgSearch{background:var(--card);color:var(--ink);border:2px solid var(--line);flex:1 1 200px;max-width:320px}
+#dgN{font-family:Jua;color:var(--green)}
+.dggo{margin-left:auto;background:var(--green);color:#fff;text-decoration:none;border-radius:12px;padding:10px 16px;font-family:Jua}
+.dgl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.dgc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.dgc.pt{border:2px solid var(--green);box-shadow:0 4px 0 color-mix(in srgb,var(--green) 25%,transparent)}
+.dgh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.dgh b{font-family:Jua;font-weight:400;font-size:22px}
+.dgh span{font-size:13px;color:var(--sub);white-space:nowrap}
+.dgh .tagg{background:color-mix(in srgb,var(--blue) 12%,transparent);color:var(--blue);border-radius:999px;padding:2px 8px}
+.dgp{font-size:13px;color:var(--green);font-weight:700}
+.dgc p{margin:0;font-size:15px;line-height:1.55}
+.dgc .chk{font-size:13px;color:var(--red)}
+.lampgo{margin-top:auto;align-self:flex-start;background:#1c1a17;color:#ffcf5a;font-family:Jua;padding:0 14px;min-height:38px;font-size:15px}
+.empty2{color:var(--sub)}
+.dgb{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.dgb .lampgo{margin-top:0}
+.dgq{background:var(--green);color:#fff;font-family:Jua;padding:0 14px;min-height:38px;font-size:15px}
+.dgok{font-family:Jua;color:var(--red);border:2px solid var(--red);border-radius:10px;padding:4px 10px;transform:rotate(-3deg);font-size:15px}
+.dgs{font-family:Jua;color:var(--red)}
+.note2{font-size:13px;color:var(--sub);margin-top:14px}
+.panel31{background:var(--card);border-radius:18px;padding:16px 18px;margin-bottom:14px;border-left:6px solid var(--red)}
+.panel31 h3{font-size:22px;margin:0 0 6px}
+.panel31 p{margin:0}
+</style>
+<section class="band dg" id="dogam"><div class="wrap">
+  <h2>우리 동네 지역도감관</h2>
+  <p class="lead">우리 학교 학생들이 ‘우리 동네 지역도감’에 올린 독립운동가를 한자리에 모았어요. 평택 사람부터 만나 보고, 마음에 남는 인물은 ‘무드등으로 기억하기’를 눌러 무드등으로 밝혀 주세요.</p>
+  <div class="dgbar">
+    <div id="dgTabs"><button data-f="pt" class="on">평택의 독립운동가</button><button data-f="gov">임시정부 사람들</button><button data-f="31">3·1운동 사람들</button><button data-f="all">전체</button></div>
+    <input id="dgSearch" placeholder="이름·지역·활동으로 찾기" aria-label="도감 인물 찾기">
+    <span id="dgN"></span><span id="dgS" class="dgs"></span>
+    <a class="dggo" href="https://script.google.com/macros/s/AKfycbxC0vWLhUWBT762h-mBQVeCRM1-Ia8vlAlEWjGtYKLugnoccayoxQ88SPadblXItRUr/exec">지역도감에서 전체 보기</a>
+  </div>
+  <div class="panel31"><h3>평택의 3·1운동</h3><p>도감에 따르면 평택의 만세운동은 1919년 3월 9일 현덕면 계두봉과 옥녀봉에서 봉화를 올리며 시작되었어요. 평택역 장날 횃불 시위(3월 11일·4월 1일)와 고등산 만세 시위로 이어졌고, 경부선을 따라 서울의 3·1운동 소식이 평택으로 빠르게 전해졌어요.</p></div>
+  <div class="dgl" id="dgList"></div>
+  <p class="note2">2026년 12월 5일까지 지역도감에 올라온 글을 간추렸어요. 학생들이 조사해 쓴 내용이라 사료로 다시 확인할 부분이 있을 수 있어요. 학생 이름은 싣지 않았고, 친일파 항목은 이 전시관에서 뺐어요.</p>
+</div></section>
+
+<style>
+.mis .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px}
+.letter{align-self:start;background:#f3e2b8;color:#2b2214;border-radius:6px;padding:26px 26px 22px;box-shadow:0 10px 24px rgba(0,0,0,.15);transform:rotate(-.6deg);font-size:17px}
+.letter h2{font-size:30px;margin:0 0 12px}
+.letter mark{background:#8fd3ff;color:#111;padding:0 2px}
+.letter .sign{text-align:right;font-family:Jua;font-size:20px;margin-top:14px}
+.mis h2.t{font-size:30px;margin:0 0 10px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.list li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.list b{font-family:Jua;font-weight:400;font-size:18px;color:var(--red)}
+.links{display:grid;gap:10px;margin-top:16px}
+.links a{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--blue);color:#fff;text-decoration:none;border-radius:14px;padding:12px 16px;min-height:48px;font-family:Jua;font-size:18px}
+.links a span{font-family:"Gowun Dodum";font-size:13px;opacity:.85}
+.note{font-size:13px;color:var(--sub);margin-top:12px}
+@media(max-width:820px){.mis .wrap{grid-template-columns:1fr}}
+</style>
+<section class="band mis" id="mission"><div class="wrap">
+  <div class="letter">
+    <h2>존경하는 조사원 여러분께</h2>
+    <p>대한민국 임시정부는 <mark>평택 땅에서 피어난 독립운동가의 뜻</mark>을 영원히 기억하고자 합니다. 사료로 확인한 사실을 담아, <mark>그 이름이 꺼지지 않도록 무드등으로 밝혀</mark> 주시기 바랍니다.</p>
+    <p>여러분이 밝힌 작은 불빛이 독립운동가를 오래도록 기억하게 하는 등불이 될 것입니다.</p>
+    <div class="sign">대한민국 임시정부 김구 드림</div>
+  </div>
+  <div>
+    <h2 class="t">영원히 기억할 무드등 미션</h2>
+    <ul class="list">
+      <li><b>미션 1 · 기억할 인물 찾기</b> 공훈전자사료관에서 ‘평택’을 검색하고, 지역도감관을 둘러보며 기억하고 싶은 독립운동가를 한 명 고르기</li>
+      <li><b>미션 2 · 사료로 확인하기</b> AI에게 인물의 생애를 묻고, 세 문장을 골라 사료로 맞는지 확인하기</li>
+      <li><b>미션 3 · 무드등 도안 그리기</b> 이름, 핵심 연도, 소개 한 문장, 활동을 나타내는 상징을 넣어 도안 그리기</li>
+      <li><b>미션 4 · 불을 밝혀 알리기</b> 도안을 무드등 갤러리에 올리고, 누구에게 어디서 어떻게 알릴지 정하기</li>
+    </ul>
+    <div class="links">
+      <a href="https://read.bookcreator.com/library/-OX0yoTbCULzb7L98OGe">평택의 독립운동가, 상하이를 가다! <span>북크리에이터</span></a>
+      <a href="https://script.google.com/macros/s/AKfycbxC0vWLhUWBT762h-mBQVeCRM1-Ia8vlAlEWjGtYKLugnoccayoxQ88SPadblXItRUr/exec">우리 동네 지역도감 <span>조사 내용 올리기</span></a>
+      <a href="https://claude.ai/artifact/DqPCZ1UnopLCEBgTtMaQMX">빛이 되다 보드게임 <span>주사위·카드·무드등 빙고</span></a>
+      <a href="https://chunysam.my.canva.site/cct18rym2rcekz2m">MBTI 독립운동가 <span>Canva 사이트</span></a>
+      <a href="https://script.google.com/macros/s/AKfycbya5V5FbjQPe6RKrJii2uczoHG2VYHMVQphLgHyFPhUouYWw-BrbYYwF-5W3ZmQp6KIug/exec">평택리지 · 나만의 평택 도감 <span>평택 명소·역사·인물</span></a>
+      <a href="https://sisa.pyeongtaek.go.kr/bbs/board.php?bo_table=ca06&wr_id=1">평택시사 · 문화재 <span>평택의 국가·도 지정 유산</span></a>
+      <a href="https://e-gonghun.mpva.go.kr">공훈전자사료관 <span>‘평택’ 검색</span></a>
+    </div>
+    <p class="note">인물 정보는 공훈전자사료관·한국민족문화대백과·평택3·1독립운동선양회·경기도 발표 자료를 바탕으로 줄였어요. 자료마다 연도나 훈격이 다른 곳은 그대로 적어 두었으니, 미션 2에서 직접 확인해 보세요.</p>
+  </div>
+</div></section>
+
+<style>
+.dlg{position:fixed;inset:0;background:rgba(10,12,20,.6);display:none;align-items:center;justify-content:center;padding:14px;z-index:20}
+.dlg.on{display:flex}
+.box{background:var(--card);color:var(--ink);border-radius:22px;max-width:620px;width:100%;max-height:88vh;overflow:auto;padding:22px 22px 18px;border:3px solid #1c1a17}
+.box .hd{display:flex;gap:14px;align-items:center}
+.box .hd img{height:86px}
+.box h3{font-size:28px;margin:0}
+.box .kick{color:var(--sub);font-size:14px}
+.box dl{margin:14px 0 0;display:grid;gap:8px}
+.box dt{font-family:Jua;color:var(--blue);font-size:16px}
+.box dd{margin:0}
+.q{margin-top:16px;background:color-mix(in srgb,var(--blue) 9%,transparent);border-radius:14px;padding:14px}
+.q .opts{display:grid;gap:8px;margin-top:8px}
+.q .opts button{background:var(--card);color:var(--ink);border:2px solid var(--line);text-align:start;padding:8px 14px}
+.q .opts button.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 18%,var(--card))}
+.q .opts button.no{border-color:var(--red)}
+.q .res{margin-top:8px;font-family:Jua;font-size:17px}
+.close{margin-top:14px;width:100%;background:#1c1a17;color:#fff;font-family:Jua;font-size:18px}
+.pass{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:12px}
+.pass div{border:2px dashed var(--line);border-radius:14px;padding:10px;text-align:center;font-size:14px;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.pass div.got{border:3px solid var(--red);color:var(--red);font-family:Jua;transform:rotate(-3deg)}
+.pass div.got::before{content:"조사 완료";font-size:20px}
+</style>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true"><div class="box" id="box"></div></div>
+
+<script>
+{
+const CH=[
+ {id:'anjunggeun',n:'안중근',say:'1909년 하얼빈역에서 이토 히로부미를 처단했어. 동양 평화를 꿈꿨지.'},
+ {id:'hongbeomdo',n:'홍범도',say:'1920년 봉오동 전투에서 독립군이 크게 이겼어!'},
+ {id:'sinchaeho',n:'신채호',say:'1923년 의열단의 조선혁명선언을 썼어.'},
+ {id:'anchangho',n:'안창호',say:'신민회와 흥사단을 만들었어. 힘을 기르는 것이 독립의 길이야.'},
+ {id:'yugwansun',n:'유관순',say:'1919년 아우내 장터 만세운동에 앞장섰어.'},
+ {id:'anjaehong',n:'안재홍',say:'나는 평택 고덕 두릉리 사람이야. 내 호 민세는 민중의 세상이라는 뜻이지.'},
+ {id:'kimwonbong',n:'김원봉',say:'1919년 동지들과 의열단을 만들었어.'},
+ {id:'kimgu',n:'김구',say:'평택 조사원들, 반갑소! 상하이 임시정부 청사에서 보고를 기다리겠소.'},
+ {id:'yunbonggil',n:'윤봉길',say:'1932년 상하이 훙커우 공원에서 의거를 일으켰어.'}];
+const IMG={};CH.forEach(c=>{const i=new Image();i.src='chars/'+c.id+'.png';IMG[c.id]=i});
+
+const SYM={
+ news:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><rect x="14" y="20" width="56" height="64" rx="4"/><path d="M24 34h36M24 46h36M24 58h24M24 70h28"/><path d="M76 18l10 10-26 30-12 3 3-12z"/></svg>',
+ lantern:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M50 8v10M38 18h24"/><ellipse cx="50" cy="52" rx="24" ry="32"/><path d="M50 20v64M30 36h40M28 52h44M30 68h40"/><path d="M40 86h20M50 86v8"/></svg>',
+ para:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M10 44C14 18 86 18 90 44"/><path d="M10 44q10-8 20 0q10-8 20 0q10-8 20 0q10-8 20 0"/><path d="M10 44l36 34M30 44l16 34M70 44L54 78M90 44L54 78"/><rect x="44" y="76" width="12" height="16" rx="3"/></svg>',
+ flag:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M18 90V10"/><rect x="18" y="14" width="64" height="44" rx="3"/><circle cx="50" cy="36" r="11"/><path d="M39 36q5-6 11 0t11 0"/><path d="M26 22l6 6M74 22l-6 6M26 50l6-6M74 50l-6-6"/></svg>',
+ brush:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M70 12l18 18-38 38-18-18z"/><path d="M32 50q-18 4-18 34 30 0 34-18"/></svg>',
+ star:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><path d="M50 10l11 26 28 2-21 18 7 28-25-15-25 15 7-28-21-18 28-2z"/></svg>'};
+const SYMN={news:'신문과 펜',lantern:'등불',para:'낙하산',flag:'태극기',brush:'붓',star:'별'};
+const COL=[['#ffcf5a','노랑'],['#ff6b6b','빨강'],['#5ab0ff','파랑'],['#7de38f','초록'],['#d79bff','보라'],['#ffffff','하양']];
+const PT=[
+ {n:'안재홍',yr:'1891 · 고덕 두릉리',sym:'news',c:'#ffcf5a',ln:'조선일보 주필·사장으로 민족을 깨운 민세'},
+ {n:'원심창',yr:'1933 · 상하이 육삼정',sym:'lantern',c:'#ff6b6b',ln:'팽성 안정리에서 나고, 상하이 육삼정 의거에 나선 의사'},
+ {n:'김하진',yr:'1944 · 한국광복군',sym:'para',c:'#5ab0ff',ln:'세교리 청년, 광복군에서 OSS 침투 훈련을 받다'},
+ {n:'권익수',yr:'1919 · 3·1운동',sym:'flag',c:'#7de38f',ln:'만세운동과 기자 활동으로 세 차례 옥고를 치르다'}];
+const PEOPLE=[...PT.map(p=>p.n),...CH.map(c=>c.n).filter(n=>n!=='안재홍')];
+
+/* ── 지형: 서쪽이 바다(황해), 바다 건너 왼쪽이 상하이 ── */
+const W=4500,W0=3000,SC_X=3100,H=1700,SH_E=1120,PT_W=1450;
+const SEA_P=[[1450,0],[1560,0],[1600,180],[1530,360],[1640,520],[1560,690],[1650,860],[1720,1000],[1600,1120],[1450,1200]];
+const BAY=[[1450,1200],[1600,1120],[1760,1110],[1880,1160],[2060,1210],[2090,1262],[1900,1300],[1760,1335],[1640,1420],[1560,1700],[1450,1700]];
+const ANSEONG=[[3000,1060],[2820,1100],[2660,1062],[2460,1122],[2260,1150],[2075,1236]];
+const JINWI=[[2290,0],[2250,220],[2130,420],[2070,640],[2000,860],[1985,1060],[2010,1190]];
+const HUANGPU=[[860,1700],[905,1300],[1010,1000],[1045,760],[1070,500],[1120,250]];
+const RAIL=[[2560,0],[2530,500],[2490,930],[2520,1300],[2600,1700]];
+const inPoly=(x,y,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[d,e]=P[j];if((b>y)!==(e>y)&&x<(d-a)*(y-b)/(e-b)+a)c=!c}return c};
+const walk=(x,y)=>x<SH_E?true:x<PT_W?false:x>=SC_X?true:x<W0?!inPoly(x,y,SEA_P)&&!inPoly(x,y,BAY):false;
+const DIST=[['진위',2420,150],['송탄',2800,280],['포승',1800,300],['청북',2000,210],['고덕',2420,420],['안중',1860,640],['현덕',1820,870],['오성',2170,980],['평택동',2720,1010],['비전동',2860,900],['팽성',2420,1440]];
+
+const S=[
+ {id:'jae',z:'p',x:2250,y:580,k:'hanok',n:'안재홍 생가',sub:'평택시 고덕면 두릉리',stamp:1,img:'anjaehong',
+  body:[['누구?','민세 안재홍(1891~1965). 호 ‘민세’는 민중의 세상이라는 뜻이에요.'],['주요 활동','조선일보 주필·사장으로 일하며 신간회와 물산장려운동을 이끌고, 고대사 연구에 힘썼어요. 일제강점기에 아홉 차례 옥고를 치렀어요.'],['평택과 상하이','고덕 두릉리에서 태어났고 생가가 경기도 기념물로 남아 있어요. 1950년 평택에서 국회의원이 되었으나 6·25전쟁 중 납북되었어요. 일본 유학 뒤 상하이로 건너가 동제사에서 활동했다는 기록이 있어요.'],['사료 확인 포인트','상하이로 간 해가 1914년·1916년으로, 옥고 기간도 7년 3개월·9년 3개월로 자료마다 달라요. 공훈전자사료관에서 확인해 보세요.']],
+  q:['안재홍의 호 ‘민세’의 뜻은?',['민중의 세상','민족의 세대','백성의 세금'],0]},
+ {id:'won',z:'p',x:2640,y:1330,k:'statue',n:'원심창 생가 마을',sub:'평택시 팽성읍 안정리',stamp:1,
+  body:[['누구?','원심창(1906~1971). 팽성읍 안정리에서 태어나 평택공립보통학교(지금의 성동초)를 졸업했어요. 성동초 교정에 동상이 있어요.'],['주요 활동','14세에 고향에서 3·1운동에 참여했고, 일본에서 아나키즘 단체 흑우회에 들어갔어요. 1933년 3월 17일 백정기·이강훈과 함께 상하이에서 주중 일본공사 아리요시를 처단하려 했으나, 밀고로 거사 직전 체포되었어요.'],['그 뒤','일본 나가사키로 끌려가 무기징역을 받고, 광복 때까지 13년 동안 옥고를 치렀어요. 해방 뒤 재일민단 창립에 참여했어요.'],['평택과 상하이','팽성에서 육삼정 의거 기념식과 부용산 4·1 만세운동 재연이 함께 열려요. 바다 건너 상하이의 ‘육삼정’도 찾아가 보세요!']],
+  q:['원심창이 14세에 고향에서 참여한 운동은?',['3·1운동','6·10만세운동','광주학생항일운동'],0]},
+ {id:'ha',z:'p',x:2370,y:800,k:'village',n:'세교 마을',sub:'진위군 병남면 세교리 → 지금의 세교동',stamp:1,
+  body:[['누구?','김하진(1924~1992). 진위군 병남면 세교리 사람이에요.'],['주요 활동','1944년 스물한 살에 한국광복군에 들어갔어요. 1945년 OSS 훈련대 훈련생으로 뽑혀 정보 수집·전달과 낙하산 침투 훈련을 받았어요. 국내 진공을 준비하던 중 광복을 맞았어요.'],['평택과의 관련성','세교리가 본적이고, 형 김만진도 동생의 권유로 중국에 건너가 독립운동에 참여했어요.'],['사료 확인 포인트','평택3·1독립운동선양회는 1992년 건국훈장 애족장으로, 평택시사는 1990년 애국장으로 적고 있어요. 어느 쪽이 맞는지 공훈전자사료관에서 확인해 보세요.']],
+  q:['김하진이 1945년 광복군에서 받은 특수 훈련은?',['OSS 정보·낙하산 침투 훈련','비행기 조종 훈련','잠수함 승선 훈련'],0]},
+ {id:'kwon',z:'p',x:1850,y:990,k:'hill',n:'계두봉 만세 언덕',sub:'현덕면 · 평택 3·1운동이 시작된 곳',stamp:1,
+  body:[['어떤 곳?','평택의 3·1운동은 1919년 3월 9일 현덕면 계두봉에서 시작해 평택 곳곳으로 번졌어요. 한 달 넘게 15차례, 5,800여 명이 참여했어요.'],['함께 볼 인물','권익수. 평택 출신으로 3·1운동에 참여해 처벌을 받은 뒤에도 조선일보 기자로 일하며 일제 황태자 방문에 반대하는 경고문을 뿌렸어요. 모두 세 차례 옥고를 치렀어요.'],['지금은?','2026년 경기도가 판결문과 수형 기록으로 찾아내 국가보훈부에 포상을 신청한 ‘숨은 독립운동가’예요.'],['사료 확인 포인트','권익수가 어느 마을 만세운동에 참여했는지 판결문에서 찾아 지역도감에 올려 보세요.']],
+  q:['권익수가 3·1운동 뒤 기자로 일한 신문은?',['조선일보','독립신문','황성신문'],0]},
+ {id:'lamp',z:'p',x:2810,y:640,k:'shop',n:'무드등 공방',sub:'독립운동가 무드등 갤러리',to:'gallery'},
+ {id:'arc',z:'p',x:2440,y:1290,k:'arcade',n:'독립운동가 보드게임관',sub:'평택의 독립운동가, 빛이 되다 보드게임',desc:'주사위를 굴려 평택에서 상하이까지 길을 돌며 지식 카드를 맞히고, 무드등 빙고판을 밝히는 보드게임이에요.',link:'https://claude.ai/artifact/DqPCZ1UnopLCEBgTtMaQMX'},
+ {id:'dgm',z:'p',x:2430,y:1010,k:'hall',n:'지역도감관',sub:'우리 동네 지역도감 속 독립운동가',to:'dogam'},
+ {id:'hq',z:'p',x:2640,y:880,k:'hq',n:'조사원 본부',sub:'평택역 앞 · 김구의 편지와 미션지',to:'mission'},
+ {id:'port',z:'p',x:1760,y:440,k:'dock',n:'평택항',sub:'배 타고 상하이로',tp:'s'},
+ {id:'mgo',z:'p',x:2880,y:1250,k:'bus',n:'평택마이스터고 가는 버스',sub:'버스 타고 평택마이스터고로',warp:[3240,350]},
+ {id:'mhall',z:'m',x:3800,y:262,k:'school',n:'평택마이스터고 본관',sub:'알림 부스 세우기',to:'booth'},
+ {id:'lguide',z:'p',x:2950,y:730,k:'guide',ch:'anjaehong',guide:'lamp',n:'공방 안내원 안재홍',sub:'무드등 만드는 방법',tips:['무드등 공방에 잘 왔어!','① 기억할 독립운동가를 골라','② 활동을 나타내는 상징을 골라','③ 사료로 확인한 소개 한 문장!','④ 도안 사진을 올리면 빛나는 무드등으로','나한테 와서 Space를 눌러 봐']},
+ {id:'mlamp',z:'m',x:4250,y:262,k:'shop',n:'무드등 공방',sub:'무드등 만들러 가기',to:'gallery'},
+ {id:'guide',z:'m',x:3460,y:320,k:'guide',n:'안내원 김구',sub:'부스 세우는 방법',guide:1},
+ {id:'mbus',z:'m',x:3240,y:262,k:'bus',n:'평택 시내 가는 버스',sub:'버스 타고 평택 시내로',warp:[2880,1340]},
+ {id:'gov',z:'s',x:420,y:980,k:'brick',n:'대한민국 임시정부 청사',sub:'상하이 마당로',stamp:1,img:'kimgu',
+  body:[['어떤 곳?','1919년 4월 상하이에서 대한민국 임시정부가 세워졌어요. 지금 남아 있는 마당로 청사는 1926~1932년에 쓰던 곳이에요.'],['평택과의 연결','안재홍은 3·1운동 직후 임시정부를 돕는 비밀단체 대한민국청년외교단에서 활동했어요. 우리 조사원 미션도 이곳 임시정부에서 보낸 편지로 시작해요!'],['함께 볼 인물','김구는 이곳에서 한인애국단을 만들어 이봉창·윤봉길 의거를 이끌었어요.']],
+  q:['대한민국 임시정부가 1919년에 세워진 도시는?',['상하이','충칭','블라디보스토크'],0]},
+ {id:'park',z:'s',x:780,y:300,k:'park',n:'훙커우 공원',sub:'지금의 루쉰 공원',stamp:1,img:'yunbonggil',
+  body:[['무슨 일이?','1932년 4월 29일 윤봉길이 이곳 행사장에 폭탄을 던져 일본군 고위 인사들을 처단했어요.'],['그 뒤','중국 정부가 대한민국 임시정부와 한국 독립운동을 적극 돕는 계기가 되었어요.'],['평택과의 연결','원심창의 육삼정 의거는 윤봉길 의거, 이봉창 의거와 함께 ‘해외 3대 의거’로 불려요.']],
+  q:['윤봉길 의거가 일어난 해는?',['1932년','1919년','1945년'],0]},
+ {id:'63',z:'s',x:440,y:420,k:'tei',n:'육삼정',sub:'상하이 공동조계 우창로 부근',stamp:1,
+  body:[['무슨 일이?','1933년 3월 17일, 원심창·백정기·이강훈은 이곳 요정 ‘육삼정’ 연회에 오는 주중 일본공사 아리요시를 처단하려고 건너편 중국 음식점 송강춘에서 기다렸어요.'],['결과','미리 정보를 얻은 일본 경찰에 거사 직전 붙잡혔어요. 그래도 중국과 국내 신문에 크게 실려 독립 의지를 알렸어요.'],['평택과의 연결','평택 팽성 안정리 출신 원심창이 주역이에요. 평택에서 육삼정 의거 기념식이 열리는 까닭이에요.']],
+  q:['원심창과 함께 육삼정 의거를 준비한 동지는?',['백정기·이강훈','안중근·우덕순','김익상·오성륜'],0]},
+ {id:'dj',z:'s',x:200,y:700,k:'gate',n:'동제사 골목',sub:'상하이 프랑스 조계 석고문 골목',stamp:1,img:'sinchaeho',
+  body:[['어떤 곳?','동제사는 1912년 상하이에서 신규식·박은식 등이 만든 독립운동 단체예요. 독립운동가들이 모여 공부하고 힘을 모았어요.'],['평택과의 연결','안재홍이 일본 유학 뒤 상하이로 건너가 동제사에 참여했다는 기록이 있어요.'],['함께 볼 인물','신채호도 상하이를 오가며 활동했어요.']],
+  q:['1912년 상하이에서 신규식·박은식 등이 만든 단체는?',['동제사','의열단','한인애국단'],0]},
+ {id:'h1910',z:'p',x:2780,y:1010,k:'sign',n:'안내판 · 1910 나라를 빼앗기다',sub:'역사 안내판',info:1,stamp:1,q:['1910년대 일제가 땅을 조사해 많은 농민이 땅을 잃게 만든 정책은?',['토지 조사 사업','산미 증식 계획','국가 총동원법'],0],
+  body:[['무슨 일이?','1910년 8월 일제는 강제 병합으로 대한제국의 국권을 빼앗고 조선총독부를 세웠어요.'],['무단 통치','1910년대에는 헌병 경찰이 일상까지 감시하고, 토지 조사 사업으로 많은 농민이 땅을 잃었어요.'],['평택에서는','경부선 평택역이 생기며 쌀을 실어 나르는 길목이 되었어요. 그 철도는 뒷날 3·1운동 소식을 평택에 빠르게 전한 길이 되기도 했어요.']]},
+ {id:'h1919a',z:'p',x:1790,y:880,k:'sign',n:'안내판 · 1919 평택의 3·1운동',sub:'역사 안내판',info:1,stamp:1,q:['평택의 3·1운동이 처음 시작된 곳은?',['현덕면 계두봉','서울 탑골공원','천안 아우내 장터'],0],
+  body:[['3·1운동','1919년 3월 1일 민족 대표들이 독립을 선언하자 만세 시위가 전국과 해외로 퍼졌어요.'],['평택의 만세','평택에서는 3월 9일 현덕면 계두봉에서 시작해 한 달 넘게 15차례, 5,800여 명이 참여했어요. 평택역 장날 횃불 시위, 팽성 부용산 4·1 만세로 이어졌어요.'],['평택 사람들','원심창은 14세에 고향에서 만세운동에 참여했고, 정우근은 팽성 만세운동 때 희생되었어요.']]},
+ {id:'h1927',z:'p',x:2430,y:650,k:'sign',n:'안내판 · 1927 신간회',sub:'역사 안내판',info:1,stamp:1,q:['1927년 민족주의자와 사회주의자가 함께 만든 항일 단체는?',['신간회','신민회','독립협회'],0],
+  body:[['신간회','1927년 민족주의자와 사회주의자가 힘을 합쳐 만든 가장 큰 항일 단체예요. 전국에 지회를 두고 광주학생항일운동을 지원했어요.'],['평택과의 연결','고덕 출신 안재홍은 신간회 창립에 참여해 중심 역할을 했어요.'],['언론과 계몽','안재홍은 조선일보 주필·사장으로 글을 써서 민족의식을 일깨우다 여러 번 옥고를 치렀어요.']]},
+ {id:'h1940',z:'p',x:2190,y:820,k:'sign',n:'안내판 · 1940 한국광복군',sub:'역사 안내판',info:1,stamp:1,q:['1940년 대한민국 임시정부가 충칭에서 만든 군대는?',['한국광복군','대한독립군','조선의용대'],0],
+  body:[['한국광복군','1940년 대한민국 임시정부가 충칭에서 만든 군대예요. 1941년 일본에 선전 포고를 했어요.'],['국내 진공 작전','1945년 미국 OSS와 함께 국내로 들어갈 특수 부대를 훈련했어요. 세교 출신 김하진도 이 훈련을 받았어요.'],['아쉬운 끝','작전을 펼치기 직전 일본이 항복해 국내 진공은 이루어지지 못했어요.']]},
+ {id:'h1945',z:'p',x:1960,y:520,k:'sign',n:'안내판 · 1945 광복',sub:'역사 안내판',info:1,stamp:1,q:['우리 민족이 광복을 맞은 날은?',['1945년 8월 15일','1919년 3월 1일','1948년 8월 15일'],0],
+  body:[['광복','1945년 8월 15일 일본이 항복하며 우리 민족은 광복을 맞았어요. 안팎에서 이어진 독립운동이 그 밑거름이었어요.'],['돌아온 사람들','원심창은 13년 옥살이 끝에 풀려났고, 안재홍은 건국준비위원회에서 새 나라 세우기에 나섰어요.'],['기억하기','평택에서는 지금도 계두봉 만세, 육삼정 의거 기념식으로 그날을 기억해요.']]},
+ {id:'h1919b',z:'s',x:640,y:1060,k:'sign',n:'안내판 · 1919 임시정부 수립',sub:'역사 안내판',info:1,stamp:1,q:['대한민국 임시헌장 제1조에 밝힌 나라의 정치 체제는?',['민주공화제','입헌군주제','전제군주제'],0],
+  body:[['수립','3·1운동 뒤인 1919년 4월 상하이에서 대한민국 임시정부가 세워졌어요. 임시헌장 제1조에 ‘대한민국은 민주공화제로 함’이라고 밝혔어요.'],['국내와 잇기','연통제와 교통국으로 국내와 연락하고 독립운동 자금을 모았어요. 평택의 오창선·안구현도 군자금을 모아 보냈어요.'],['옮겨 다닌 정부','1932년 윤봉길 의거 뒤 상하이를 떠나 여러 도시를 옮겨 다니다 1940년 충칭에 자리 잡았어요.']]},
+ {id:'h1920',z:'s',x:250,y:980,k:'sign',n:'안내판 · 1920 독립군의 승리',sub:'역사 안내판',info:1,stamp:1,q:['1920년 김좌진·홍범도 부대가 일본군을 크게 이긴 전투는?',['청산리 전투','쌍성보 전투','영릉가 전투'],0],
+  body:[['봉오동·청산리','1920년 만주에서 홍범도의 대한독립군이 봉오동 전투에서, 김좌진·홍범도 부대가 청산리 전투에서 일본군을 크게 이겼어요.'],['그 뒤','일제는 보복으로 간도 참변을 일으켜 많은 한인을 학살했어요.'],['평택과의 연결','안재홍이 활동한 상하이 동제사처럼, 국외 곳곳에 독립운동 기지가 세워졌어요.']]},
+ {id:'h1932',z:'s',x:620,y:560,k:'sign',n:'안내판 · 의열 투쟁',sub:'역사 안내판',info:1,stamp:1,q:['1931년 김구가 만들고 이봉창·윤봉길이 속한 단체는?',['한인애국단','의열단','신민회'],0],
+  body:[['의열단','1919년 김원봉이 만든 의열단은 일제 기관 폭파와 고위 관리 처단으로 일제에 맞섰어요.'],['한인애국단','1931년 김구가 만든 한인애국단에서 이봉창(1932년 1월)과 윤봉길(1932년 4월)이 의거를 일으켰어요.'],['육삼정 의거','1933년 3월 평택 출신 원심창은 백정기·이강훈과 함께 이곳 상하이에서 일본 공사 처단을 준비했어요. 윤봉길·이봉창 의거와 함께 해외 3대 의거로 불려요.']]},
+ {id:'bund',z:'s',x:930,y:760,k:'dock',n:'와이탄 부두',sub:'배 타고 평택으로',tp:'p'}];
+const LAND={s:[880,820],p:[1790,480]};
+
+let LS={};try{LS=JSON.parse(localStorage.getItem('ptmeta')||'{}')}catch(e){}
+LS.st=LS.st||{};LS.dg=LS.dg||{};LS.my=LS.my||[];LS.myEng=LS.myEng||[];
+const save=()=>{try{localStorage.setItem('ptmeta',JSON.stringify(LS))}catch(e){}};
+const $=i=>document.getElementById(i);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const updN=()=>{const T=S.filter(s=>s.q);$('stampN').textContent=T.filter(s=>LS.st[s.id]).length;$('stampT').textContent=T.length};updN();
+
+/* 캐릭터 선택 */
+let pick=LS.me||'anjaehong';
+$('grid9').innerHTML=CH.map(c=>`<button data-c="${c.id}"><img src="chars/${c.id}.png" alt=""><span>${c.n}</span></button>`).join('');
+const mark=()=>document.querySelectorAll('#grid9 button').forEach(b=>b.classList.toggle('sel',b.dataset.c===pick));mark();
+$('grid9').onclick=e=>{const b=e.target.closest('button');if(b){pick=b.dataset.c;mark()}};
+
+const cv=$('cv'),cx=cv.getContext('2d'),mini=$('mini'),mx=mini.getContext('2d');
+let VW=0,VH=0,Z=1,started=false,sailing=false;
+const P={x:2600,y:960,tx:null,ty:null,mv:0,face:1};
+let NPC=[];
+function spot(z){for(let k=0;k<200;k++){const x=z==='m'?SC_X+60+Math.random()*1300:z==='p'?1620+Math.random()*1330:80+Math.random()*980,y=z==='m'?340+Math.random()*1320:120+Math.random()*1480;if(walk(x,y))return[x,y]}return z==='m'?[3800,420]:z==='p'?[2600,900]:[500,600]}
+function start(){LS.me=pick;save();$('pick').style.display='none';started=true;
+ NPC=CH.filter(c=>c.id!==pick&&c.id!=='kimgu'&&c.id!=='anjaehong').map((c,i)=>{const z=['p','s','m'][i%3],[x,y]=spot(z);return{c,x,y,z,tx:null,ty:null,w:0,mv:0,face:1,say:0}})}
+$('go').onclick=start;
+function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;VW=r.width;VH=r.height;Z=VW<600?.72:1;cx.setTransform(d,0,0,d,0,0)}
+new ResizeObserver(size).observe(cv);size();
+const K={};
+addEventListener('keydown',e=>{if($('dlg').classList.contains('on')){if(e.key==='Escape')closeD();return}
+ const tag=document.activeElement.tagName;if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA')return;
+ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)&&started)e.preventDefault();
+ K[e.key.toLowerCase()]=1;if((e.key===' '||e.key==='Enter'||e.key==='e')&&started&&near)act()});
+addEventListener('keyup',e=>K[e.key.toLowerCase()]=0);
+let cam={x:0,y:0};
+cv.addEventListener('pointerdown',e=>{if(!started||sailing)return;const r=cv.getBoundingClientRect();P.tx=(e.clientX-r.left)/Z+cam.x;P.ty=(e.clientY-r.top)/Z+cam.y});
+function step(o,dx,dy){const nx=Math.max(30,Math.min(W-30,o.x+dx)),ny=Math.max(90,Math.min(H-24,o.y+dy));if(walk(nx,o.y))o.x=nx;if(walk(o.x,ny))o.y=ny}
+
+let sd=7;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;
+const clear=(x,y,r)=>!S.some(s=>Math.hypot(s.x-x,s.y-y)<r);
+const TREES=[];for(let i=0;i<160;i++){const x=rnd()*W0,y=80+rnd()*(H-80);if(walk(x,y)&&clear(x,y,150)&&walk(x+30,y)&&walk(x-30,y))TREES.push([x,y,x<SH_E])}
+const PADDY=[];for(let x=PT_W;x<W0;x+=120)for(let y=40;y<H;y+=105)if(walk(x+50,y+40)&&walk(x,y)&&walk(x+100,y+85)&&clear(x+50,y+42,150))PADDY.push([x,y]);
+const BLOCKS=[];for(let x=40;x<SH_E-40;x+=110)for(let y=40;y<H;y+=100)if(clear(x+45,y+40,140)&&!(x>820&&x<1100))BLOCKS.push([x,y]);
+
+function rr(x,y,w,h,r,f){cx.fillStyle=f;cx.beginPath();cx.roundRect(x,y,w,h,r);cx.fill()}
+function poly(c,P,f){c.beginPath();P.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=f;c.fill()}
+function line(c,P,w,col,dash){c.beginPath();P.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.lineWidth=w;c.strokeStyle=col;c.lineCap='round';c.lineJoin='round';c.setLineDash(dash||[]);c.stroke();c.setLineDash([])}
+function smooth(c,P,w,col){c.beginPath();c.moveTo(...P[0]);for(let i=1;i<P.length-1;i++){const mx=(P[i][0]+P[i+1][0])/2,my=(P[i][1]+P[i+1][1])/2;c.quadraticCurveTo(P[i][0],P[i][1],mx,my)}c.lineTo(...P[P.length-1]);c.lineWidth=w;c.strokeStyle=col;c.lineCap='round';c.stroke()}
+function ground(){const t=performance.now()/600;
+ cx.fillStyle='#2f78bd';cx.fillRect(0,0,W,H);
+ cx.fillStyle='#d7c3a5';cx.fillRect(0,0,SH_E,H);cx.fillStyle='#c9b291';BLOCKS.forEach(([x,y])=>rr(x,y,90,80,6,'#c9b291'));
+ smooth(cx,HUANGPU,70,'#5d8fb8');smooth(cx,HUANGPU,50,'#6fa3c9');
+ cx.fillStyle='#8cc96f';cx.fillRect(PT_W,0,W0-PT_W,H);
+ PADDY.forEach(([x,y])=>rr(x,y,100,85,4,'#a9d77f'));
+ poly(cx,SEA_P,'#2f78bd');poly(cx,BAY,'#3a85c6');
+ cx.lineWidth=10;cx.strokeStyle='#e9d9a8';[SEA_P,BAY].forEach(P=>{cx.beginPath();P.slice(1,-1).forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));cx.stroke()});
+ smooth(cx,ANSEONG,40,'#3d8fd0');smooth(cx,ANSEONG,24,'#5aa8e0');smooth(cx,JINWI,32,'#3d8fd0');smooth(cx,JINWI,18,'#5aa8e0');
+ const hub=[2600,960];S.filter(s=>s.z==='p'&&s.id!=='hq').forEach(s=>line(cx,[hub,[s.x,s.y+10]],22,'#d9c48d'));
+ line(cx,[[930,800],[420,1000]],22,'#9c8a70');line(cx,[[930,800],[780,320]],22,'#9c8a70');line(cx,[[440,440],[780,320]],22,'#9c8a70');line(cx,[[200,720],[420,1000]],22,'#9c8a70');line(cx,[[200,720],[440,440]],22,'#9c8a70');
+ line(cx,RAIL,12,'#3b3a44');line(cx,RAIL,6,'#f1efe7',[18,18]);
+ cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=3;for(let y=40;y<H;y+=70){cx.beginPath();for(let x=SH_E+10;x<PT_W+120;x+=8){if(!walk(x,y)||x<PT_W)cx.lineTo(x,y+Math.sin(x/20+t+y)*4);else cx.moveTo(x,y)}cx.stroke()}
+ cx.textAlign='center';cx.font='22px Jua';cx.fillStyle='rgba(28,26,23,.38)';DIST.forEach(([n,x,y])=>cx.fillText(n,x,y));
+ cx.font='44px Jua';cx.fillStyle='rgba(28,26,23,.30)';cx.fillText('평 택',2650,90);cx.fillText('상 하 이',520,90);
+ cx.font='20px Jua';cx.fillStyle='rgba(28,26,23,.35)';cx.fillText('공동조계',600,180);cx.fillText('프랑스 조계',300,1260);
+ cx.fillStyle='rgba(255,255,255,.85)';cx.font='30px Jua';cx.fillText('황 해',(SH_E+PT_W)/2+20,600);cx.font='18px Jua';cx.fillText('아산만',1640,1260);cx.fillText('황푸강',990,1180);
+ cx.fillStyle='rgba(20,60,110,.75)';cx.fillText('안성천',2760,1140);cx.fillText('진위천',2190,330);cx.fillStyle='rgba(28,26,23,.5)';cx.fillText('경부선',2600,230);
+ const sx=(SH_E+PT_W)/2+Math.sin(t/3)*50;rr(sx-46,1100,92,26,10,'#7a3d22');rr(sx-22,1068,44,32,4,'#f1efe7');cx.fillStyle='#d7262f';cx.fillRect(sx-4,1040,4,30);campus();}
+function campus(){const X=SC_X,w=W-X;cx.fillStyle='#2b2f3f';cx.fillRect(W0,0,X-W0,H);
+ cx.fillStyle='#bfd8a8';cx.fillRect(X,0,w,H);cx.fillStyle='#e9e2d2';cx.fillRect(X+40,330,w-80,H-340);
+ cx.strokeStyle='rgba(120,100,70,.12)';cx.lineWidth=2;for(let x=X+40;x<W-40;x+=60){cx.beginPath();cx.moveTo(x,330);cx.lineTo(x,H-10);cx.stroke()}for(let y=330;y<H;y+=60){cx.beginPath();cx.moveTo(X+40,y);cx.lineTo(W-40,y);cx.stroke()}
+ for(const tx of[X+20,W-20])for(let ty=60;ty<H;ty+=120)tree(tx,ty,0);
+ cx.textAlign='center';cx.font='28px Jua';cx.fillStyle='rgba(28,26,23,.35)';cx.fillText((yard||'')+' 알림 부스 마당',X+w/2,372);
+ for(let i=BO.length;i<42;i++){const[x,y]=slotXY(i);cx.setLineDash([10,8]);cx.strokeStyle='rgba(28,26,23,.22)';cx.lineWidth=3;cx.strokeRect(x-95,y-118,190,118);cx.setLineDash([]);if(i===BO.length){cx.font='16px Jua';cx.fillStyle='rgba(28,26,23,.45)';cx.fillText('다음 부스 자리',x,y-55)}}}
+function tree(x,y,sh){cx.fillStyle='rgba(0,0,0,.15)';cx.beginPath();cx.ellipse(x,y+4,22,8,0,0,7);cx.fill();cx.fillStyle='#7a5230';cx.fillRect(x-4,y-24,8,26);cx.fillStyle=sh?'#5e9f63':'#3f8f46';cx.beginPath();cx.arc(x,y-38,24,0,7);cx.fill();cx.fillStyle=sh?'#79b97c':'#5aab5c';cx.beginPath();cx.arc(x-7,y-45,11,0,7);cx.fill()}
+function bld(s){const x=s.x,y=s.y;cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(x,y+6,96,20,0,0,7);cx.fill();
+ switch(s.k){
+ case'hanok':rr(x-80,y-60,160,62,4,'#efe3c8');cx.fillStyle='#6b4a2f';for(let i=-60;i<=60;i+=40)cx.fillRect(x+i-3,y-60,6,62);rr(x-22,y-40,44,42,2,'#8a5d36');cx.fillStyle='#3b3a44';cx.beginPath();cx.moveTo(x-110,y-52);cx.quadraticCurveTo(x,y-80,x+110,y-52);cx.lineTo(x+80,y-104);cx.quadraticCurveTo(x,y-118,x-80,y-104);cx.closePath();cx.fill();break;
+ case'statue':rr(x-60,y-30,120,32,4,'#c9c2b4');rr(x-34,y-60,68,32,4,'#b2aa9a');cx.fillStyle='#57616d';cx.beginPath();cx.arc(x,y-112,18,0,7);cx.fill();rr(x-22,y-96,44,38,10,'#57616d');for(const d of[-130,100]){rr(x+d,y-50,50,52,3,'#f1e7d2');cx.fillStyle='#c9a35a';cx.beginPath();cx.moveTo(x+d-8,y-46);cx.quadraticCurveTo(x+d+25,y-84,x+d+58,y-46);cx.fill()}break;
+ case'village':for(const d of[-60,40]){rr(x+d-40,y-44,80,46,3,'#f1e7d2');cx.fillStyle='#c9a35a';cx.beginPath();cx.moveTo(x+d-52,y-40);cx.quadraticCurveTo(x+d,y-92,x+d+52,y-40);cx.fill();rr(x+d-10,y-28,20,30,2,'#7d5a3c')}break;
+ case'hill':cx.fillStyle='#5fa357';cx.beginPath();cx.ellipse(x,y,110,70,0,Math.PI,0);cx.fill();for(const d of[-40,10,52]){cx.fillStyle='#5b4632';cx.fillRect(x+d,y-110,4,64);rr(x+d+4,y-110,40,26,2,'#fff');cx.fillStyle='#d7262f';cx.beginPath();cx.arc(x+d+24,y-97,7,Math.PI,0);cx.fill();cx.fillStyle='#1f4fb5';cx.beginPath();cx.arc(x+d+24,y-97,7,0,Math.PI);cx.fill()}break;
+ case'shop':{rr(x-80,y-80,160,82,8,'#2a2e44');const gl=.6+.4*Math.sin(performance.now()/400);['#ffcf5a','#ff6b6b','#5ab0ff','#7de38f'].forEach((c,i)=>{cx.globalAlpha=gl;rr(x-66+i*36,y-66,26,40,6,c);cx.globalAlpha=1});cx.fillStyle='#e0a95c';cx.beginPath();cx.moveTo(x-96,y-78);cx.lineTo(x,y-124);cx.lineTo(x+96,y-78);cx.fill();break}
+ case'hq':rr(x-70,y-74,140,76,4,'#f6f1e6');cx.fillStyle='#2f6b3a';cx.beginPath();cx.moveTo(x-86,y-70);cx.lineTo(x,y-118);cx.lineTo(x+86,y-70);cx.fill();rr(x-24,y-46,48,48,2,'#8a5d36');cx.fillStyle='#d7262f';cx.beginPath();cx.arc(x,y-88,9,Math.PI,0);cx.fill();cx.fillStyle='#1f4fb5';cx.beginPath();cx.arc(x,y-88,9,0,Math.PI);cx.fill();break;
+ case'dock':{const f=s.z==='p'?-1:1;rr(x-70,y-14,140,22,3,'#8b6a48');cx.fillStyle='#5b4632';for(let i=-60;i<=60;i+=30)cx.fillRect(x+i,y-14,6,30);const bx=x+f*110+Math.sin(performance.now()/500)*4;rr(bx-46,y-30,92,28,10,'#7a3d22');rr(bx-20,y-60,40,30,3,'#f1efe7');cx.fillStyle='#d7262f';cx.fillRect(bx-2,y-88,4,28);break}
+ case'brick':rr(x-90,y-150,180,152,3,'#a5482f');cx.fillStyle='#e9d6b8';for(let r=0;r<3;r++)for(let c=0;c<4;c++)cx.fillRect(x-74+c*40,y-136+r*44,22,30);rr(x-16,y-38,32,40,2,'#4a2a1c');cx.fillStyle='#5b4632';cx.fillRect(x+70,y-196,4,48);rr(x+74,y-196,34,22,2,'#fff');break;
+ case'park':for(const[a,b]of[[-70,-20],[60,-30],[0,30]])tree(x+a,y+b,1);cx.fillStyle='#86c5e6';cx.beginPath();cx.ellipse(x,y-10,40,16,0,0,7);cx.fill();rr(x-50,y-110,100,30,6,'#fff');cx.fillStyle='#a5482f';cx.font='18px Jua';cx.textAlign='center';cx.fillText('虹口公園',x,y-89);break;
+ case'tei':rr(x-80,y-90,160,92,3,'#efe6d6');cx.fillStyle='#2d2a2a';cx.beginPath();cx.moveTo(x-98,y-86);cx.lineTo(x,y-128);cx.lineTo(x+98,y-86);cx.fill();rr(x-60,y-150,120,26,4,'#2d2a2a');cx.fillStyle='#fff';cx.font='18px Jua';cx.textAlign='center';cx.fillText('六三亭',x,y-131);for(const d of[-58,58]){cx.fillStyle='#ff6b6b';cx.beginPath();cx.ellipse(x+d,y-60,9,13,0,0,7);cx.fill()}rr(x-18,y-42,36,44,2,'#6b4a2f');break;
+ case'sign':{cx.fillStyle='#6b4a2f';cx.fillRect(x-4,y-70,8,72);rr(x-56,y-118,112,56,6,LS.st[s.id]?'#ffd9d0':'#f3e2b8');cx.strokeStyle='#8a5d36';cx.lineWidth=4;cx.strokeRect(x-56,y-118,112,56);cx.fillStyle='#5b4632';cx.font='14px Jua';cx.textAlign='center';const yr=(s.n.match(/\d{4}/)||['역사'])[0];cx.fillText(yr,x,y-96);cx.font='12px Jua';cx.fillText(LS.st[s.id]?'도장 완료':'읽어 보기',x,y-76);break}
+ case'arcade':{rr(x-84,y-80,168,82,8,s.col||'#e2453a');const t=performance.now()/300;['#3d9b5a','#f0b429','#2f7fd6','#fff'].forEach((c,i)=>{rr(x-70+i*36,y-66,26,26,5,c);});cx.fillStyle='#1c1a2a';cx.beginPath();cx.moveTo(x-98,y-78);cx.lineTo(x,y-122);cx.lineTo(x+98,y-78);cx.fill();rr(x-18,y-34,36,36,3,'#5b4632');cx.fillStyle='#fff';cx.font='15px Jua';cx.textAlign='center';cx.fillText('GAME',x,y-92);break}
+ case'hall':rr(x-90,y-84,180,86,4,'#f4efe3');cx.fillStyle='#3d8b4f';cx.beginPath();cx.moveTo(x-104,y-82);cx.lineTo(x,y-130);cx.lineTo(x+104,y-82);cx.fill();cx.fillStyle='#c9bfa8';for(let i=-66;i<=66;i+=33)cx.fillRect(x+i-5,y-80,10,80);rr(x-20,y-44,40,46,2,'#6b4a2f');rr(x-46,y-122,92,22,4,'#fff');cx.fillStyle='#3d8b4f';cx.font='15px Jua';cx.textAlign='center';cx.fillText('지역도감',x,y-106);break;
+ case'guide':{const im=IMG[s.ch||'kimgu'];if(im&&im.complete&&im.naturalWidth){const h=96,w=h*im.naturalWidth/im.naturalHeight;cx.drawImage(im,x-w/2,y-h,w,h)}const T=s.tips||['평택마이스터고에 온 걸 환영하오!','① 본관에서 내 부스 양식을 여시오','② 활동지 4번을 옮겨 적으시오','③ 부스 세우기를 누르시오','④ 친구 부스에 하트·댓글을!','무드등은 오른쪽 공방에서 만드시오','나에게 와서 Space를 누르시오'],tip=T[Math.floor(performance.now()/2600)%T.length];cx.font='15px "Gowun Dodum"';const bw=Math.max(150,cx.measureText(tip).width+24);rr(x-bw/2,y-228,bw,40,12,'#fff');cx.strokeStyle='#1c1a17';cx.lineWidth=2;cx.stroke();cx.fillStyle='#fff';cx.beginPath();cx.moveTo(x-8,y-189);cx.lineTo(x+8,y-189);cx.lineTo(x,y-178);cx.fill();cx.fillStyle='#1c1a17';cx.textAlign='center';cx.fillText(tip,x,y-202);break}
+ case'bus':{rr(x-72,y-58,144,54,12,'#f0b429');cx.fillStyle='#bfe3ff';for(let i=0;i<4;i++)cx.fillRect(x-60+i*31,y-50,23,20);rr(x-72,y-26,144,8,0,'#1f4fb5');cx.fillStyle='#1c1a17';for(const d of[-42,42]){cx.beginPath();cx.arc(x+d,y-2,11,0,7);cx.fill()}cx.fillStyle='#5b4632';cx.fillRect(x+86,y-96,5,98);rr(x+74,y-112,30,30,15,'#1f4fb5');cx.fillStyle='#fff';cx.font='13px Jua';cx.textAlign='center';cx.fillText('버스',x+89,y-92);break}
+ case'school':{rr(x-200,y-150,400,152,4,'#f4efe3');cx.fillStyle='#9fb7d9';for(let r=0;r<3;r++)for(let c=0;c<8;c++)if(!(r===2&&(c===3||c===4)))cx.fillRect(x-180+c*46,y-136+r*40,30,24);rr(x-30,y-52,60,54,2,'#6b4a2f');rr(x-110,y-188,220,32,6,'#1f4fb5');cx.fillStyle='#fff';cx.font='19px Jua';cx.textAlign='center';cx.fillText('알림 부스 신청',x,y-165);break}
+ case'gate':for(const d of[-55,55])rr(x+d-40,y-104,80,106,2,'#8f8a84');rr(x-30,y-124,60,126,3,'#c9b5a0');cx.fillStyle='#4a2a1c';cx.beginPath();cx.roundRect(x-18,y-66,36,68,[18,18,0,0]);cx.fill();break}
+ if(s.k==='sign')return;cx.font='20px Jua';cx.textAlign='center';const tw=cx.measureText(s.n).width+20,ly=s.k==='brick'||s.k==='school'?y-216:y-150;rr(x-tw/2,ly-22,tw,30,15,s.stamp&&LS.st[s.id]?'#d7262f':s.tp?'#1f4fb5':'rgba(20,22,31,.85)');cx.fillStyle='#fff';cx.fillText(s.n,x,ly)}
+function spr(o,id,me){const im=IMG[id];if(!im||!im.complete)return;const h=92,w=h*im.naturalWidth/im.naturalHeight,b=o.mv?Math.abs(Math.sin(performance.now()/110))*6:0;
+ cx.fillStyle='rgba(0,0,0,.22)';cx.beginPath();cx.ellipse(o.x,o.y+2,w*.34,9,0,0,7);cx.fill();
+ cx.save();cx.translate(o.x,o.y-b);if(o.face<0)cx.scale(-1,1);cx.drawImage(im,-w/2,-h,w,h);cx.restore();
+ if(me){cx.fillStyle='#d7262f';cx.beginPath();cx.moveTo(o.x-8,o.y-h-18-b);cx.lineTo(o.x+8,o.y-h-18-b);cx.lineTo(o.x,o.y-h-6-b);cx.fill()}
+ if(o.say>performance.now()){cx.font='16px "Gowun Dodum"';const L=wrap(o.c.say,220),bw=240,bh=L.length*20+16,bx=o.x-bw/2,by=o.y-h-bh-22;rr(bx,by,bw,bh,12,'#fff');cx.strokeStyle='#1c1a17';cx.lineWidth=2;cx.stroke();cx.fillStyle='#1c1a17';cx.textAlign='left';L.forEach((l,i)=>cx.fillText(l,bx+10,by+24+i*20))}}
+function wrap(t,mw){const out=[];let cur='';for(const ch of t){if(cx.measureText(cur+ch).width>mw){out.push(cur);cur=ch}else cur+=ch}out.push(cur);return out}
+function drawMini(){const w=mini.width,h=mini.height;
+ if(started&&P.x>=SC_X){const k=w/(W-SC_X);mx.setTransform(k,0,0,h/H,-SC_X*k,0);mx.fillStyle='#bfd8a8';mx.fillRect(SC_X,0,W-SC_X,H);mx.fillStyle='#e9e2d2';mx.fillRect(SC_X+40,330,W-SC_X-80,H-340);mx.fillStyle='#9fb7d9';mx.fillRect(3600,110,400,152);mx.fillStyle='#f0b429';mx.fillRect(3168,204,144,58);mx.fillStyle='#2a2e44';mx.fillRect(4170,182,160,82);BO.forEach(b=>{mx.fillStyle=b.c;mx.fillRect(b.x-95,b.y-120,190,120)});mx.fillStyle='#ffcf5a';mx.strokeStyle='#d7262f';mx.lineWidth=20;mx.beginPath();mx.arc(P.x,P.y,50,0,7);mx.fill();mx.stroke();mx.strokeStyle='#fff';mx.lineWidth=12;mx.strokeRect(cam.x,cam.y,VW/Z,VH/Z);return}
+ const k=w/W0;mx.setTransform(k,0,0,h/H,0,0);mx.fillStyle='#2f78bd';mx.fillRect(0,0,W,H);mx.fillStyle='#d7c3a5';mx.fillRect(0,0,SH_E,H);mx.fillStyle='#8cc96f';mx.fillRect(PT_W,0,W-PT_W,H);poly(mx,SEA_P,'#2f78bd');poly(mx,BAY,'#3a85c6');
+ smooth(mx,ANSEONG,40,'#5aa8e0');smooth(mx,JINWI,34,'#5aa8e0');smooth(mx,HUANGPU,60,'#6fa3c9');
+ S.forEach(s=>{mx.fillStyle=s.stamp&&LS.st[s.id]?'#d7262f':s.tp?'#1f4fb5':s.info?'#e0a95c':'#1c1a17';mx.beginPath();mx.arc(s.x,s.y,40,0,7);mx.fill()});
+ if(started){mx.fillStyle='#ffcf5a';mx.strokeStyle='#d7262f';mx.lineWidth=20;mx.beginPath();mx.arc(P.x,P.y,60,0,7);mx.fill();mx.stroke()}
+ mx.strokeStyle='#fff';mx.lineWidth=12;mx.strokeRect(cam.x,cam.y,VW/Z,VH/Z)}
+
+let near=null,last=performance.now();
+function loop(now){const dt=Math.min(40,now-last)/16.7;last=now;
+ if(started&&!sailing&&!$('dlg').classList.contains('on')){let dx=(K.arrowright||K.d?1:0)-(K.arrowleft||K.a?1:0),dy=(K.arrowdown||K.s?1:0)-(K.arrowup||K.w?1:0);
+  if(dx||dy)P.tx=null;else if(P.tx!=null){const ex=P.tx-P.x,ey=P.ty-P.y,d=Math.hypot(ex,ey);if(d<6)P.tx=null;else{dx=ex/d;dy=ey/d;if(!walk(P.x+dx*24,P.y+dy*24)){P.tx=null;dx=dy=0}}}
+  const m=Math.hypot(dx,dy)||1;P.mv=dx||dy?1:0;if(dx)P.face=dx>0?1:-1;step(P,dx/m*4.4*dt,dy/m*4.4*dt);
+  for(const n of NPC){if(n.w>0){n.w-=dt;n.mv=0;continue}if(n.tx==null){[n.tx,n.ty]=spot(n.z)}
+   const ex=n.tx-n.x,ey=n.ty-n.y,d=Math.hypot(ex,ey);if(d<8){n.tx=null;n.w=60+Math.random()*160}else{n.mv=1;n.face=ex>0?1:-1;const ox=n.x,oy=n.y;step(n,ex/d*1.6*dt,ey/d*1.6*dt);if(ox===n.x&&oy===n.y)n.tx=null}}
+  near=null;let bd=120;for(const s of S){const d=Math.hypot(s.x-P.x,s.y-P.y);if(d<bd){bd=d;near={s}}}for(const n of NPC){const d=Math.hypot(n.x-P.x,n.y-P.y);if(d<bd*.8){bd=d;near={n}}}for(const b of BO){const d=Math.hypot(b.x-P.x,b.y+40-P.y);if(d<bd){bd=d;near={b}}}
+  $('act').classList.toggle('on',!!near);if(near)$('act').textContent=near.b?'‘'+near.b.name+'’ 부스 구경하기':near.s?(near.s.guide?(near.s.guide==='lamp'?'안재홍에게 방법 묻기':'김구에게 방법 묻기'):(near.s.tp||near.s.warp)?near.s.sub:near.s.info?near.s.n.replace('안내판 · ','')+' 읽기':near.s.n+' 들어가기'):near.n.c.n+'에게 말 걸기';
+  $('where').textContent=P.x>=SC_X?'평택마이스터고':P.x<SH_E?'상하이':'평택';$('yard').classList.toggle('on',P.x>=SC_X&&$('yard').options.length>0);}
+ {const zl=P.x>=SC_X?SC_X:0,zr=P.x>=SC_X?W:W0;cam.x=Math.max(zl,Math.min(zr-VW/Z,P.x-VW/Z/2))}cam.y=Math.max(0,Math.min(H-VH/Z,P.y-VH/Z/2));
+ cx.clearRect(0,0,VW,VH);cx.save();cx.scale(Z,Z);cx.translate(-cam.x,-cam.y);ground();
+ const items=[...TREES.map(t=>({y:t[1],f:()=>tree(t[0],t[1],t[2])})),...S.map(s=>({y:s.y,f:()=>bld(s)})),...NPC.map(n=>({y:n.y,f:()=>spr(n,n.c.id)})),...BO.map(b=>({y:b.y,f:()=>drawBooth(cx,b,b.x,b.y,b.mine)}))];
+ if(started)items.push({y:P.y,f:()=>spr(P,pick,1)});items.sort((a,b)=>a.y-b.y).forEach(i=>i.f());cx.restore();drawMini();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+/* 뱃길: 평택항 ↔ 와이탄 부두 */
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function warp(to){sailing=true;$('act').classList.remove('on');const st=$('stage');st.classList.add('fade');setTimeout(()=>{[P.x,P.y]=to;P.tx=null;st.classList.remove('fade');sailing=false;if(to[0]>=SC_X&&!LS.gd){LS.gd=1;save();setTimeout(openGuide,300)}},RM?150:450)}
+function sail(to){sailing=true;$('act').classList.remove('on');const el=$('sail');el.className='sail on '+(to==='s'?'go':'back');
+ $('sailT').textContent=to==='s'?'황해를 건너 상하이로 가는 중…':'황해를 건너 평택으로 돌아가는 중…';
+ setTimeout(()=>{[P.x,P.y]=LAND[to];P.tx=null;P.face=to==='s'?-1:1;el.className='sail';sailing=false},RM?400:2300)}
+
+function act(){if(!near||sailing)return;if(near.n){near.n.say=performance.now()+4200;near.n.w=200;return}if(near.b){openBooth(near.b);return}const s=near.s;
+ if(s.tp){sail(s.tp);return}if(s.warp){warp(s.warp);return}if(s.guide){if(s.guide==='lamp')openLampGuide();else openGuide();return}if(s.to){$(s.to).scrollIntoView({behavior:'smooth'});return}if(s.link){box.innerHTML=`<div class="kick">${s.sub}</div><h3>${s.n}</h3><p>${s.desc} 한 기기로 돌려 하거나 모둠마다 휴대폰으로 같은 방 코드를 넣어 겨뤄요.</p><a class="close" style="display:block;text-align:center;text-decoration:none;line-height:44px;background:#e2453a" href="${s.link}">보드게임 하러 가기</a><button class="close" id="cl">지도로 돌아가기</button>`;$('cl').onclick=closeD;dlg.classList.add('on');return}openSite(s)}
+$('act').onclick=act;
+const dlg=$('dlg'),box=$('box');
+function closeD(){dlg.classList.remove('on')}
+dlg.addEventListener('click',e=>{if(e.target===dlg)closeD()});
+function openSite(s){const im=s.img?`<img src="chars/${s.img}.png" alt="">`:'';
+ box.innerHTML=`<div class="hd">${im}<div><div class="kick">${s.sub}</div><h3>${s.n}</h3></div></div><dl>${s.body.map(b=>`<dt>${b[0]}</dt><dd>${b[1]}</dd>`).join('')}</dl>
+ ${s.q?`<div class="q"><b>조사 도장 퀴즈</b> ${s.q[0]}<div class="opts">${s.q[1].map((o,i)=>[o,i]).sort(()=>Math.random()-.5).map(([o,i])=>`<button data-i="${i}">${o}</button>`).join('')}</div><div class="res" id="res">${LS.st[s.id]?'이미 도장을 받았어요!':''}</div></div>`:''}
+ <button class="close" id="cl">지도로 돌아가기</button>`;
+ box.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const ok=+b.dataset.i===s.q[2];b.classList.add(ok?'ok':'no');
+  $('res').textContent=ok?'정답! 조사 도장을 찍었어요.':'다시 한 번 읽어 보세요.';if(ok){LS.st[s.id]=1;save();updN()}});
+ $('cl').onclick=closeD;dlg.classList.add('on');$('cl').focus()}
+$('bPass').onclick=()=>{const st=S.filter(s=>s.stamp);box.innerHTML=`<h3>조사원 수첩</h3><p class="kick">장소와 역사 안내판 퀴즈를 맞히면 도장이 찍혀요. ${st.filter(s=>LS.st[s.id]).length}/${st.length}</p><div class="pass">${st.map(s=>`<div class="${LS.st[s.id]?'got':''}">${LS.st[s.id]?'':s.n.replace('안내판 · ','')}<small>${LS.st[s.id]?s.n.replace('안내판 · ',''):s.sub}</small></div>`).join('')}</div><button class="close" id="cl">닫기</button>`;$('cl').onclick=closeD;dlg.classList.add('on')};
+$('bLamp').onclick=()=>$('gallery').scrollIntoView({behavior:'smooth'});
+$('bGame').onclick=()=>{const G=S.filter(x=>x.link);box.innerHTML=`<h3>게임관</h3><p class="kick">메타버스 안 게임관에 들어가거나, 여기서 바로 게임을 열어요.</p>${G.map(g=>`<div style="margin-top:12px;padding:12px;border:2px solid var(--line);border-radius:14px"><b class="jua" style="font-size:20px;font-weight:400">${g.n}</b><p style="margin:4px 0 8px">${g.desc}</p><a class="close" style="display:block;text-align:center;text-decoration:none;line-height:44px;margin-top:0;background:${g.col||'#e2453a'}" href="${g.link}">게임 하러 가기</a><button class="close gogo" data-id="${g.id}" style="margin-top:6px;background:var(--card);color:var(--ink);border:2px solid var(--line)">지도에서 게임관 찾아가기</button></div>`).join('')}<button class="close" id="cl">닫기</button>`;
+ box.querySelectorAll('.gogo').forEach(b=>b.onclick=()=>{const g=S.find(x=>x.id===b.dataset.id);if(started){P.x=g.x;P.y=g.y+60;P.tx=null}closeD();$('play').scrollIntoView({behavior:'smooth'})});$('cl').onclick=closeD;dlg.classList.add('on')};
+$('bHist').onclick=()=>{const H=S.filter(s=>s.info).sort((a,b)=>a.n.match(/\d{4}/)?.[0]-b.n.match(/\d{4}/)?.[0]||0);
+ box.innerHTML=`<h3>역사 안내판 모아 보기</h3><p class="kick">지도 곳곳에 세운 안내판이에요. 눌러서 읽거나, 지도에서 노란 점을 찾아가 보세요.</p><div class="opts" style="display:grid;gap:8px;margin-top:10px">${H.map(h=>`<button class="hl" data-id="${h.id}" style="text-align:start;background:var(--card);color:var(--ink);border:2px solid var(--line);padding:8px 14px">${h.n.replace('안내판 · ','')} <small style="color:var(--sub)">· ${h.z==='p'?'평택':'상하이'}</small></button>`).join('')}</div><button class="close" id="cl">닫기</button>`;
+ box.querySelectorAll('.hl').forEach(b=>b.onclick=()=>openSite(S.find(x=>x.id===b.dataset.id)));$('cl').onclick=closeD;dlg.classList.add('on')};
+$('bDg').onclick=()=>$('dogam').scrollIntoView({behavior:'smooth'});
+$('bBooth').onclick=()=>$('booth').scrollIntoView({behavior:'smooth'});
+$('bMis').onclick=()=>$('mission').scrollIntoView({behavior:'smooth'});
+
+/* ── 무드등 ── */
+const okId=id=>/^[A-Za-z0-9_\-]+$/.test(String(id||''));
+const okImg=s=>/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(String(s||''));
+const okCol=c=>/^#[0-9a-fA-F]{6}$/.test(String(c||''))?c:'#ffcf5a';
+const nameToCh=n=>(CH.find(c=>c.n===n)||{}).id;
+function lampHTML(L,o={}){const c=okCol(L.c);let inner;
+ if(L.eng)inner=`<div class="eng" style="--m:url('${L.eng}')"></div>`;
+ else if(L.ch&&!L.sym)inner=`<img src="chars/${L.ch}.png" alt="">`;else inner=SYM[L.sym]||'';
+ return `<div class="lamp"${o.id?` id="${o.id}"`:''} style="--c:${c}"><div class="panel" style="--c:${c}" title="눌러서 켜기/끄기">${inner}<div class="nm">${esc(L.n)}</div>${L.yr?`<div class="yr">${esc(L.yr)}</div>`:''}${L.ln?`<div class="ln">${esc(L.ln)}</div>`:''}</div><div class="base" style="--c:${c}"></div>
+ <div class="sw">${COL.map(k=>`<button aria-label="${k[1]} 불빛" data-c="${k[0]}" style="background:${k[0]}"></button>`).join('')}</div>${o.tag?`<div class="tag">${o.tag}</div>`:''}</div>`}
+function bindTrack(el){el.addEventListener('click',e=>{const lamp=e.target.closest('.lamp');if(!lamp)return;
+ if(e.target.dataset.act){onAct(e.target.dataset.act,e.target.dataset.k);return}
+ const c=e.target.dataset.c;if(c){lamp.style.setProperty('--c',c);lamp.querySelectorAll('.panel,.base').forEach(x=>x.style.setProperty('--c',c));lamp.classList.remove('off');return}
+ if(e.target.closest('.panel'))lamp.classList.toggle('off')})}
+['lamps','feat','cls'].forEach(i=>bindTrack($(i)));
+$('upload').addEventListener('click',e=>{const c=e.target.dataset.c,lamp=e.target.closest('.lamp');if(c&&lamp){$('uC').value=c;uPrev()}else if(e.target.closest('.panel'))lamp.classList.toggle('off')});
+function onAct(a,k){if(a==='delMy'){LS.my.splice(+k,1);save();renderLamps()}if(a==='delEng'){LS.myEng.splice(+k,1);save();renderLamps()}if(a==='delCls')delCls(k)}
+function renderLamps(){$('lamps').innerHTML=[...PT.map(p=>lampHTML(p,{tag:'평택의 독립운동가'})),...CH.map((c,i)=>lampHTML({n:c.n,ch:c.id,c:COL[i%5][0]})),
+ ...LS.my.map((L,i)=>lampHTML(L,{tag:`내가 만든 무드등 <button data-act="delMy" data-k="${i}">지우기</button>`})),
+ ...LS.myEng.map((L,i)=>lampHTML(L,{tag:`${esc(L.by||'내 도안')} · 이 브라우저에만 <button data-act="delEng" data-k="${i}">지우기</button>`}))].join('')}
+renderLamps();
+const scrollBy=d=>$('lamps').scrollBy({left:d*232,behavior:'smooth'});
+$('lp').onclick=()=>scrollBy(-1);$('ln').onclick=()=>scrollBy(1);
+$('lamps').tabIndex=0;$('lamps').addEventListener('keydown',e=>{if(e.key==='ArrowRight')scrollBy(1);if(e.key==='ArrowLeft')scrollBy(-1)});
+const opts=a=>a.map(n=>`<option>${n}</option>`).join('');
+$('mP').innerHTML=opts(PEOPLE);$('uP').innerHTML=opts(PEOPLE);
+$('mS').innerHTML='<option value="">캐릭터 그림</option>'+Object.keys(SYM).map(k=>`<option value="${k}">${SYMN[k]}</option>`).join('');
+const colOpts=COL.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');$('mC').innerHTML=colOpts;$('uC').innerHTML=colOpts;
+function draft(){const n=$('mP').value,s=$('mS').value,ch=nameToCh(n);return{n,sym:s||(ch?'':'star'),ch,c:$('mC').value,yr:$('mY').value.trim(),ln:$('mL').value.trim()}}
+function prev(){$('prev').outerHTML=lampHTML(draft(),{id:'prev'})}
+['mP','mS','mC','mY','mL'].forEach(i=>$(i).addEventListener('input',prev));prev();
+$('mk').onclick=()=>{LS.my.push(draft());save();renderLamps();$('mY').value='';$('mL').value='';prev();const l=$('lamps');l.scrollTo({left:l.scrollWidth,behavior:'smooth'})};
+
+/* 도안 사진 → 무드등 선 그림 */
+let photo=null,engCanvas=null,engURL='';
+const msg=t=>$('uMsg').textContent=t;
+function engrave(img,sens,th){const MAX=420,sc=Math.min(1,MAX/Math.max(img.width,img.height)),w=Math.round(img.width*sc),h=Math.round(img.height*sc);
+ const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(img,0,0,w,h);const px=g.getImageData(0,0,w,h).data;
+ const gray=new Float32Array(w*h);for(let i=0;i<w*h;i++)gray[i]=px[i*4]*.3+px[i*4+1]*.59+px[i*4+2]*.11;
+ const I=new Float64Array((w+1)*(h+1));for(let y=0;y<h;y++){let r=0;for(let x=0;x<w;x++){r+=gray[y*w+x];I[(y+1)*(w+1)+x+1]=I[y*(w+1)+x+1]+r}}
+ const R=Math.max(8,Math.round(Math.max(w,h)/22));let a=new Uint8ClampedArray(w*h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const x0=Math.max(0,x-R),y0=Math.max(0,y-R),x1=Math.min(w,x+R+1),y1=Math.min(h,y+R+1);
+  const m=(I[y1*(w+1)+x1]-I[y0*(w+1)+x1]-I[y1*(w+1)+x0]+I[y0*(w+1)+x0])/((x1-x0)*(y1-y0));a[y*w+x]=Math.max(0,Math.min(255,(m-gray[y*w+x]-sens)*9))}
+ for(let t=0;t<th;t++){const b=new Uint8ClampedArray(a);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;b[i]=Math.max(a[i],a[i-1],a[i+1],a[i-w],a[i+w])}a=b}
+ const E=4;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(x<E||y<E||x>=w-E||y>=h-E)a[y*w+x]=0;
+ let x0=w,y0=h,x1=-1,y1=-1,cnt=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(a[y*w+x]>60){cnt++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(cnt<40)return null;
+ const pad=6;x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(w-1,x1+pad);y1=Math.min(h-1,y1+pad);const cw=x1-x0+1,ch=y1-y0+1;
+ const o=document.createElement('canvas');o.width=cw;o.height=ch;const og=o.getContext('2d'),od=og.createImageData(cw,ch);
+ for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const i=(y*cw+x)*4;od.data[i]=od.data[i+1]=od.data[i+2]=255;od.data[i+3]=a[(y+y0)*w+x+x0]}
+ og.putImageData(od,0,0);o.dens=cnt/(w*h);return o}
+function convert(){if(!photo)return;const o=engrave(photo,+$('sens').value,+$('thick').value);
+ if(!o){engURL='';engCanvas=null;msg('선을 찾지 못했어요. 선 감도를 낮추거나 더 밝은 곳에서 다시 찍어 보세요.');uPrev();return}
+ engCanvas=o;engURL=o.toDataURL('image/png');msg(o.dens>.35?'선이 너무 많이 잡혔어요. 선 감도를 올려 보세요.':'무드등으로 바꿨어요. 오른쪽 불빛을 확인하세요.');uPrev()}
+function uDraft(){return{n:$('uP').value,yr:$('uY').value.trim(),ln:$('uL').value.trim(),c:$('uC').value,by:$('uBy').value.trim(),eng:engURL}}
+function uPrev(){const L=uDraft();if(!L.eng){L.sym='brush'}$('uPrev').outerHTML=lampHTML(L,{id:'uPrev'})}
+uPrev();
+function loadFile(f){if(!f||!/^image\//.test(f.type)){msg('사진 파일을 골라 주세요.');return}const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{photo=im;convert()};im.onerror=()=>msg('사진을 열 수 없어요. JPG나 PNG로 다시 올려 주세요.');im.src=u}
+$('file').onchange=e=>loadFile(e.target.files[0]);
+const drop=$('drop');['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('hov')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('hov')}));
+drop.addEventListener('drop',e=>loadFile(e.dataTransfer.files[0]));
+['sens','thick'].forEach(i=>$(i).addEventListener('change',convert));
+['uP','uY','uL','uC','uBy'].forEach(i=>$(i).addEventListener('input',uPrev));
+
+/* 반 갤러리 (db + assets), 없으면 이 브라우저에만 */
+let db=null,assets=null,user=null,uid=null,owner=false;
+function saveLocal(why){if(!engURL)return;const L=uDraft();LS.myEng.push(L);if(LS.myEng.length>6)LS.myEng.shift();save();renderLamps();msg(why+' 대신 위쪽 갤러리 끝에 이 브라우저에만 걸었어요.')}
+$('uSend').onclick=async()=>{if(!engCanvas){msg('먼저 도안 사진을 골라 주세요.');return}
+ if(!$('uBy').value.trim()){msg('이름표(모둠·번호)를 적어 주세요.');$('uBy').focus();return}
+ if(!db||!assets||!uid){saveLocal('지금 화면에서는 반 갤러리에 올릴 수 없어요.');return}
+ $('uSend').disabled=true;msg('올리는 중이에요…');
+ try{const blob=await new Promise(r=>engCanvas.toBlob(r,'image/png'));const a=await assets.upload(blob);const L=uDraft();
+  await db.collection('lamps').doc(uid).set({by:L.by,n:L.n,yr:L.yr,ln:L.ln,c:okCol(L.c),asset:a.id,t:Date.now()});
+  msg('반 갤러리에 올렸어요! 한 사람당 무드등 하나라서, 다시 올리면 바뀌어요.');$('cls').scrollIntoView({behavior:'smooth',block:'nearest'})}
+ catch(e){const c=e&&e.code;saveLocal(c==='quota_exceeded'?'반 갤러리 공간이 가득 찼어요.':'반 갤러리에 올릴 권한이 없어요(잠시 뒤 다시 해 보세요).')}
+ finally{$('uSend').disabled=false}};
+async function delCls(k){if(!db)return;try{await db.collection('lamps').doc(k).delete()}catch(e){msg('지우지 못했어요.')}}
+function renderCls(docs){const el=$('cls');if(!docs.length){el.innerHTML='<p class="empty">아직 올라온 도안 무드등이 없어요. 위에서 첫 번째로 올려 보세요!</p>';return}
+ el.innerHTML=docs.map(d=>{const v=d.data()||{};if(!okImg(v.asset))return'';const mine=d.id===uid;
+  return lampHTML({n:String(v.n||'').slice(0,12),yr:String(v.yr||'').slice(0,12),ln:String(v.ln||'').slice(0,44),c:v.c,eng:v.asset},{tag:`${esc(String(v.by||'').slice(0,16))}${mine||owner?` <button data-act="delCls" data-k="${esc(d.id)}">지우기</button>`:''}`})}).join('')}
+(async()=>{if(!window.claude||!claude.use){$('cls').innerHTML='<p class="empty">반 갤러리를 불러오지 못했어요. 지금 만든 무드등은 이 브라우저에만 걸려요.</p>';return}
+ [db,assets,user]=await Promise.all([claude.use('db'),claude.use('assets'),claude.use('user')]);
+ if(user){try{uid=await user.id();owner=!!(await user.isOwner())}catch(e){}}
+ if(!db){$('cls').innerHTML='<p class="empty">반 갤러리 저장소가 아직 연결되지 않았어요(선생님께 알려 주세요). 지금 만든 무드등은 이 브라우저에만 걸려요.</p>';return}
+ if(!assets)$('uSend').textContent='내 갤러리에 걸기';
+ const tm=setTimeout(()=>{const e=$('clsE');if(e)e.textContent='반 갤러리를 아직 불러오지 못했어요. 잠시 뒤 다시 열어 보세요.'},10000);
+ db.collection('lamps').orderBy('t','desc').limit(200).onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(tm);renderCls(s.docs)},e=>{clearTimeout(tm);$('cls').innerHTML='<p class="empty">반 갤러리를 불러오지 못했어요.</p>'});
+ const sample=await claude.use('sample');if(sample){let lim={};try{lim=await sample.limits()}catch(e){}if(lim&&lim.images){$('uAi').hidden=false;$('uAi').onclick=()=>aiHelp(sample)}}})();
+async function aiHelp(sample){if(!photo){msg('먼저 도안 사진을 골라 주세요.');return}const out=$('uAiOut');out.style.display='block';out.textContent='Claude가 도안을 보고 있어요…';$('uAi').disabled=true;
+ try{const sc=Math.min(1,900/Math.max(photo.width,photo.height)),c=document.createElement('canvas');c.width=photo.width*sc;c.height=photo.height*sc;c.getContext('2d').drawImage(photo,0,0,c.width,c.height);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));const L=uDraft();
+  const prompt=`고등학생이 활동지에 그린 '독립운동가 무드등' 도안 사진입니다. 인물: ${L.n}. 학생이 쓴 핵심 연도: ${L.yr||'(없음)'}. 학생이 쓴 소개 문장: ${L.ln||'(없음)'}.
+한국어 존댓말로 아래 세 줄만 답하세요. 각 줄 80자 이내, 다른 말 없이.
+1. 보이는 상징: 도안에 그린 상징이 무엇이고 인물의 어떤 활동과 이어지는지
+2. 사료 확인: 연도나 소개 문장 중 공훈전자사료관에서 꼭 확인할 점 하나(틀렸다고 단정하지 말고 질문으로)
+3. 더 빛나게: 무드등 선을 또렷하게 할 디자인 조언 하나`;
+  const r=await sample(prompt,{images:[blob],modelTier:'quick',onText:({text})=>{out.textContent=text}});out.textContent=r.text}
+ catch(e){out.textContent=e&&e.code==='rate_limited'?'잠시 뒤에 다시 눌러 주세요.':'AI 도우미를 지금 쓸 수 없어요.'}finally{$('uAi').disabled=false}}
+
+/* 선생님이 고른 전시: featured.json(Claude가 넣은 작품) + db featured(패들렛에서 가져온 작품) */
+let featJ=[],featD=[],editor=false;
+function renderFeat(){const a=[...featD.map(d=>{const v=d.data()||{};if(!okImg(v.asset))return'';
+  return lampHTML({n:String(v.n||'').slice(0,12),yr:String(v.yr||'').slice(0,12),ln:String(v.ln||'').slice(0,44),c:v.c,eng:v.asset},{tag:`${esc(String(v.by||'').slice(0,16))}${editor?` <button data-act="delFeat" data-k="${esc(d.id)}">내리기</button>`:''}`})}),
+ ...featJ.map(v=>{const img=String(v.img||'');if(!/^featured\/[A-Za-z0-9_\-]+\.png$/.test(img))return'';return lampHTML({n:String(v.n||''),yr:String(v.yr||''),ln:String(v.ln||''),c:v.c,eng:img},{tag:esc(v.by||'')})})].join('');
+ $('feat').innerHTML=a||'<p class="empty">아직 걸린 작품이 없어요. 선생님이 패들렛 도안을 가져오면 여기에 전시돼요.</p>'}
+fetch('featured.json').then(r=>r.ok?r.json():[]).then(l=>{if(Array.isArray(l)){featJ=l;renderFeat()}}).catch(()=>{});
+const _onAct=onAct;onAct=function(a,k){if(a==='delFeat'){if(db)db.collection('featured').doc(k).delete().catch(()=>{});return}_onAct(a,k)};
+
+const pmsg=t=>$('padMsg').textContent=t;let Q=[];
+function parseName(f){const t=f.replace(/\.[^.]+$/,'').split(/[_\-\s]+/).filter(Boolean);let n='',yr='',by=[];
+ for(const k of t){if(!n&&PEOPLE.includes(k))n=k;else if(!yr&&/^1[89]\d\d$/.test(k))yr=k;else by.push(k)}return{n:n||PEOPLE[1],yr,by:by.join(' ').slice(0,16)}}
+function addFiles(files){[...files].filter(f=>/^image\//.test(f.type)).slice(0,40).forEach(f=>{const im=new Image();
+ im.onload=()=>{const o=engrave(im,16,1),p=parseName(f.name);Q.push({o,url:o?o.toDataURL('image/png'):'',...p,ln:'',c:'#ffcf5a',name:f.name});renderQ()};im.src=URL.createObjectURL(f)})}
+function renderQ(){$('padPub').hidden=!Q.some(q=>q.o);$('padQ').innerHTML=Q.map((q,i)=>`<div class="qi" data-i="${i}"><div class="th">${q.o?`<div style="--m:url('${q.url}')"></div>`:'<span class="bad">선 없음</span>'}</div>
+ <div class="qf"><input data-f="by" value="${esc(q.by)}" maxlength="16" placeholder="이름표" aria-label="이름표"><select data-f="n" aria-label="인물">${PEOPLE.map(n=>`<option${n===q.n?' selected':''}>${n}</option>`).join('')}</select><input data-f="yr" value="${esc(q.yr)}" maxlength="12" placeholder="연도" aria-label="연도"><select data-f="c" aria-label="불빛 색">${COL.map(c=>`<option value="${c[0]}"${c[0]===q.c?' selected':''}>${c[1]}</option>`).join('')}</select>
+ <input class="w" data-f="ln" value="${esc(q.ln)}" maxlength="44" placeholder="소개 한 문장 (패들렛 글에서 옮겨 적기)" aria-label="소개 한 문장"></div><button class="x" data-rm="${i}">빼기</button></div>`).join('')}
+$('padQ').addEventListener('input',e=>{const r=e.target.closest('.qi'),f=e.target.dataset.f;if(r&&f)Q[+r.dataset.i][f]=e.target.value});
+$('padQ').addEventListener('change',e=>{const r=e.target.closest('.qi'),f=e.target.dataset.f;if(r&&f)Q[+r.dataset.i][f]=e.target.value});
+$('padQ').addEventListener('click',e=>{const k=e.target.dataset.rm;if(k!=null){Q.splice(+k,1);renderQ()}});
+$('padFile').onchange=e=>addFiles(e.target.files);
+const pd=$('padDrop');['dragenter','dragover'].forEach(t=>pd.addEventListener(t,e=>{e.preventDefault();pd.classList.add('hov')}));
+['dragleave','drop'].forEach(t=>pd.addEventListener(t,e=>{e.preventDefault();pd.classList.remove('hov')}));pd.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+$('padPub').onclick=async()=>{if(!db||!assets){pmsg('저장소가 연결되지 않아 전시할 수 없어요.');return}
+ const go=Q.filter(q=>q.o);$('padPub').disabled=true;let done=0;
+ for(const q of go){pmsg(`전시하는 중… ${done+1}/${go.length}`);try{const blob=await new Promise(r=>q.o.toBlob(r,'image/png'));const a=await assets.upload(blob);
+  await db.collection('featured').add({by:q.by.trim(),n:q.n,yr:q.yr.trim(),ln:q.ln.trim(),c:okCol(q.c),asset:a.id,t:Date.now(),src:'padlet'});done++}
+  catch(e){pmsg(`${q.name}을(를) 올리지 못했어요.`);break}}
+ const sent=new Set(go.slice(0,done));Q=Q.filter(q=>!sent.has(q));renderQ();$('padPub').disabled=false;if(done===go.length)pmsg(`${done}개를 ‘선생님이 고른 전시’에 걸었어요.`)};
+function showPadGo(u){const a=$('padGo');if(/^https:\/\/[^\s"'<>]+$/.test(u||'')){a.href=u;a.hidden=false}else a.hidden=true}
+$('padSave').onclick=async()=>{const u=$('padUrl').value.trim();if(u&&!/^https:\/\/[^\s"'<>]+$/.test(u)){pmsg('https://로 시작하는 패들렛 주소를 넣어 주세요.');return}
+ if(!db){pmsg('저장소가 연결되지 않아 저장할 수 없어요.');return}
+ try{await db.doc('config/padlet').set({url:u});pmsg('패들렛 주소를 저장했어요.')}catch(e){pmsg('저장하지 못했어요.')}};
+(async()=>{if(!window.claude||!claude.use)return;const d=await claude.use('db'),u=await claude.use('user');if(!d)return;
+ try{editor=!!(u&&await u.canEdit())}catch(e){}
+ d.collection('featured').orderBy('t','desc').limit(200).onSnapshot(s=>{featD=s.docs;renderFeat()},()=>{});
+ d.doc('config/padlet').onSnapshot(s=>{const v=s.exists?s.data():{};showPadGo(String(v.url||''));if(editor&&!$('padUrl').value)$('padUrl').value=String(v.url||'')},()=>{});
+ if(editor)$('pad').hidden=false})();
+/* ── 평택마이스터고 알림 부스 ── */
+const SCN={school:'학교 복도',plaza:'역 광장·거리',library:'도서관·전시관',festival:'축제·공원',online:'온라인(SNS)',village:'마을·주민센터'};
+const SCK=[['online',/sns|인스타|유튜브|온라인|블로그|카톡|틱톡|누리집|홈페이지|패들렛|쇼츠|릴스/i],['library',/도서관|도서실|박물관|기념관|전시관|미술관|북카페/],['festival',/축제|행사|공원|기념식|체험|플리마켓|장터|부스/],['village',/마을|동네|주민|경로당|아파트|복지관|센터|노인정|이웃/],['plaza',/평택역|기차역|지하철|역 앞|역앞|광장|거리|시장|버스|터미널|상가|시내/],['school',/학교|교실|복도|급식|강당|게시판|동아리|운동장|초등|중학/]];
+const sceneOf=b=>SCN[b.scene]?b.scene:(SCK.find(([k,r])=>r.test((b.where||'')+' '+(b.how||'')))||['plaza'])[0];
+const AUD=[['elder',/어르신|할머니|할아버지|노인|경로/],['kid',/어린이|초등|유치|동생|아이/],['adult',/주민|시민|어른|부모|학부모|선생|관광|외국|가족|이웃/],['teen',/친구|학생|후배|선배|반|청소년|중학생|고등학생/]];
+const audOf=b=>(AUD.find(([k,r])=>r.test(b.who||''))||['teen'])[0];
+const PROP=[['poster',/포스터|전단|홍보지|게시|카드뉴스|리플릿|팸플릿|신문/],['screen',/영상|sns|인스타|유튜브|카드뉴스|쇼츠|릴스|ppt|온라인/i],['mic',/발표|낭독|연극|노래|공연|강연|설명|해설|도슨트|역할극|캠페인/],['quiz',/퀴즈|게임|빙고|ox|문제/i],['goods',/배지|굿즈|스티커|책갈피|엽서|키링|나눔|선물/]];
+const propsOf=b=>PROP.filter(([k,r])=>r.test(b.how||'')).map(p=>p[0]);
+const slotXY=i=>[SC_X+150+(i%6)*220,530+Math.floor(i/6)*185];
+let BO=[],BDOCS=[],bdb=null,buid=null,bown=false,bFill=0,yard=null,openId=null,yKey='',hBusy=0;let HC=Object.create(null),MYH=new Set(),CMD=Object.create(null),CMB=Object.create(null);const CLS=Array.from({length:12},(_,i)=>(i+1)+'반');
+const EXB=[
+ {id:'ex-anjaehong',ex:1,cls:'',by:'예시 부스 ①',n:'안재홍',c:'#ffcf5a',name:'민세의 펜, 평택역을 밝히다',slogan:'펜으로 싸운 평택의 등불, 민세',who:'평택역을 오가는 시민',where:'평택역 광장',how:'무드등 전시와 카드뉴스, 1분 해설',scene:'plaza',
+  think:'처음에는 신문에 글을 쓴 사람 정도로만 알았는데, 조선일보 주필로 글을 쓰고 신간회를 이끌다 여러 차례 옥고를 치렀다는 것을 알고 펜도 독립운동의 무기였다는 걸 느꼈다. 고덕 두릉리 생가가 우리 가까이에 있다는 것도 새로 알게 됐다.',t:0,lampSrc0:'chars/anjaehong.png'},
+ {id:'ex-wonsimchang',ex:1,cls:'',by:'예시 부스 ②',n:'원심창',c:'#ff6b6b',name:'육삼정의 불빛, 팽성에서 상하이까지',slogan:'열네 살 만세 소년, 육삼정 의거의 주역',who:'초등학생 동생들',where:'평택 성동초등학교 교정',how:'OX 퀴즈와 책갈피 나눔, 무드등 전시',scene:'school',
+  think:'의거가 거사 직전에 막혔으니 의미가 적다고 생각했는데, 중국과 국내 신문에 크게 실려 독립 의지를 알렸고 광복 때까지 옥고를 견뎌다는 점에서, 결과만으로 독립운동을 평가하면 안 된다는 걸 알게 됐다.',t:0}];const LAMPA={},TINT={};
+function R(g,x,y,w,h,r,f){g.fillStyle=f;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+function fitT(g,t,mw){t=String(t||'');if(g.measureText(t).width<=mw)return t;while(t&&g.measureText(t+'…').width>mw)t=t.slice(0,-1);return t+'…'}
+function tinted(src,c){const k=src+c;if(TINT[k])return TINT[k].c||null;TINT[k]={};const im=new Image();im.onload=()=>{const o=document.createElement('canvas');o.width=im.width;o.height=im.height;const g=o.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle=c;g.fillRect(0,0,o.width,o.height);TINT[k]={c:o}};im.src=src;return null}
+function person(g,x,y,kind,col,t){const h=kind==='kid'?22:30,bob=Math.sin(t/280+x*.1)*1.5;R(g,x-7,y-h+11+bob,14,h-11,5,col);g.fillStyle='#f2c9a0';g.beginPath();g.arc(x,y-h+5+bob,7,0,7);g.fill();g.fillStyle=kind==='elder'?'#e4e0d8':'#3b2a1a';g.beginPath();g.arc(x,y-h+3+bob,7,Math.PI,0);g.fill();if(kind==='elder'){g.strokeStyle='#6b4a2f';g.lineWidth=2;g.beginPath();g.moveTo(x+10,y-14+bob);g.lineTo(x+12,y);g.stroke()}}
+function scene(g,k,x,y,t,c){const L=x-95,T=y-118,w=190,h=118;g.save();g.beginPath();g.roundRect(L,T,w,h,10);g.clip();
+ switch(k){
+ case'school':g.fillStyle='#dfe9d6';g.fillRect(L,T,w,h);g.fillStyle='#b7c7a8';g.fillRect(L,T+h-40,w,40);R(g,L+12,T+12,100,58,4,'#c79a62');['#fff','#ffe08a','#bfe3ff','#ffd1d1'].forEach((cc,i)=>R(g,L+18+i*23,T+18+(i%2)*14,18,24,2,cc));for(let i=0;i<3;i++)R(g,L+124+i*20,T+12,16,64,2,'#8fa6c9');break;
+ case'plaza':{const gr=g.createLinearGradient(0,T,0,T+h);gr.addColorStop(0,'#2b3a67');gr.addColorStop(1,'#f39c6b');g.fillStyle=gr;g.fillRect(L,T,w,h);g.fillStyle='#4a4f63';for(let i=0;i<5;i++)g.fillRect(L+8+i*38,T+28+(i%2)*14,30,h);g.fillStyle='#ffe9b0';for(let i=0;i<5;i++)for(let j=0;j<3;j++)g.fillRect(L+14+i*38,T+40+(i%2)*14+j*16,6,6);for(const d of[20,168]){g.fillStyle='#2a2a2a';g.fillRect(L+d,T+34,4,h);g.fillStyle='#ffd36b';g.globalAlpha=.6+.4*Math.sin(t/400+d);g.beginPath();g.arc(L+d+2,T+34,7,0,7);g.fill();g.globalAlpha=1}break}
+ case'library':g.fillStyle='#f1e4cc';g.fillRect(L,T,w,h);for(let r=0;r<3;r++){g.fillStyle='#8a5d36';g.fillRect(L+6,T+34+r*28,w-12,4);for(let i=0;i<14;i++){g.fillStyle=['#c0392b','#2c6fbb','#3d8b4f','#e0a95c','#7b4a9e'][(i+r)%5];g.fillRect(L+10+i*12.5,T+12+r*28,9,22)}}break;
+ case'festival':g.fillStyle='#bfe6ff';g.fillRect(L,T,w,h);g.fillStyle='#8cc96f';g.fillRect(L,T+h-36,w,36);for(let i=0;i<8;i++){g.fillStyle=i%2?'#fff':'#d7262f';g.beginPath();g.moveTo(L+i*24,T);g.lineTo(L+i*24+24,T);g.lineTo(L+i*24+12,T+30);g.fill()}for(let i=0;i<9;i++){g.fillStyle=['#ffcf5a','#ff6b6b','#5ab0ff','#7de38f'][i%4];g.globalAlpha=.6+.4*Math.sin(t/300+i);g.beginPath();g.arc(L+10+i*21,T+42+Math.sin(i)*5,4,0,7);g.fill()}g.globalAlpha=1;break;
+ case'online':g.fillStyle='#1d2030';g.fillRect(L,T,w,h);R(g,x-34,T+8,68,104,12,'#0b0c14');R(g,x-29,T+16,58,84,6,c);g.fillStyle='#fff';g.beginPath();g.moveTo(x-8,T+40);g.lineTo(x+12,T+52);g.lineTo(x-8,T+64);g.fill();g.font='16px sans-serif';g.textAlign='center';g.fillStyle='#ff6b8a';for(let i=0;i<4;i++){const hy=T+h-((t/30+i*30)%h);g.fillText('♥',i<2?L+18+i*30:L+w-48+(i-2)*30,hy)}break;
+ case'village':g.fillStyle='#cfe8f5';g.fillRect(L,T,w,h);g.fillStyle='#9fcf7d';g.fillRect(L,T+h-34,w,34);[0,64,128].forEach((d,i)=>{R(g,L+8+d,T+44,50,40,2,'#f1e7d2');g.fillStyle=['#c9a35a','#a5482f','#5a7fa8'][i];g.beginPath();g.moveTo(L+2+d,T+46);g.lineTo(L+33+d,T+20);g.lineTo(L+64+d,T+46);g.fill()});break}
+ g.restore()}
+function drawBooth(g,b,x,y,mine){const t=performance.now(),c=okCol(b.c),pr=propsOf(b),a=audOf(b);
+ g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(x,y+6,108,18,0,0,7);g.fill();
+ scene(g,sceneOf(b),x,y,t,c);g.strokeStyle='#1c1a17';g.lineWidth=3;g.beginPath();g.roundRect(x-95,y-118,190,118,10);g.stroke();
+ g.fillStyle='#5b4632';g.fillRect(x-101,y-160,6,160);g.fillRect(x+95,y-160,6,160);
+ R(g,x-104,y-170,208,46,8,c);g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=2;g.stroke();
+ g.textAlign='center';g.fillStyle='#1c1a17';g.font='17px Jua';g.fillText(fitT(g,b.name,192),x,y-150);g.font='12px "Gowun Dodum"';if(b.slogan)g.fillText(fitT(g,'“'+b.slogan+'”',196),x,y-133);
+ const rg=g.createRadialGradient(x,y-60,4,x,y-60,72);rg.addColorStop(0,c);rg.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=.3+.2*Math.sin(t/500);g.fillStyle=rg;g.fillRect(x-80,y-130,160,140);g.globalAlpha=1;
+ if(pr.includes('poster')){R(g,x-88,y-98,34,46,2,'#fff');g.fillStyle=c;g.fillRect(x-84,y-94,26,14);g.fillStyle='#999';g.fillRect(x-84,y-76,26,3);g.fillRect(x-84,y-70,20,3)}
+ if(pr.includes('screen')){R(g,x+50,y-100,40,30,3,'#1c1a17');R(g,x+53,y-97,34,22,2,'#5ab0ff');g.fillStyle='#fff';g.beginPath();g.moveTo(x+66,y-92);g.lineTo(x+74,y-86);g.lineTo(x+66,y-80);g.fill()}
+ if(pr.includes('mic')){g.strokeStyle='#333';g.lineWidth=3;g.beginPath();g.moveTo(x+72,y-30);g.lineTo(x+72,y-62);g.stroke();R(g,x+67,y-74,10,14,5,'#555')}
+ if(pr.includes('quiz')){R(g,x-90,y-64,38,30,3,'#2f6b3a');g.fillStyle='#fff';g.font='14px Jua';g.fillText('O X',x-71,y-44)}
+ R(g,x-82,y-36,164,8,3,'#a9764a');R(g,x-78,y-30,156,30,4,'#8a5d36');
+ const img=b.lampSrc?tinted(b.lampSrc,c):null;R(g,x-26,y-44,52,8,3,'#7a4f2a');
+ if(img){const s=Math.min(60/img.width,54/img.height);g.save();g.shadowColor=c;g.shadowBlur=14;g.drawImage(img,x-img.width*s/2,y-44-img.height*s,img.width*s,img.height*s);g.restore()}
+ else{g.save();g.shadowColor=c;g.shadowBlur=18;R(g,x-22,y-96,44,52,10,c);g.restore();g.fillStyle='#1c1a17';g.font='13px Jua';g.fillText(fitT(g,b.n,40),x,y-66)}
+ if(pr.includes('goods'))['#ffcf5a','#ff6b6b','#5ab0ff'].forEach((cc,i)=>{g.fillStyle=cc;g.beginPath();g.arc(x+38+i*13,y-40,5,0,7);g.fill()});
+ const AC={teen:['#2c3e6b','#2c3e6b','#2c3e6b'],kid:['#ffb703','#8ecae6','#fb8500'],adult:['#6a994e','#bc6c25','#577590'],elder:['#7f5539','#6c584c','#a68a64']}[a];
+ [-72,-50,54,76].forEach((d,i)=>person(g,x+d,y+30,a,AC[i%3],t));
+ const hc=b.id?HC[b.id]||0:0,cc=b.id&&CMB[b.id]?CMB[b.id].length:0;if(hc||cc){const tx='♥ '+hc+'   댓글 '+cc;g.font='13px Jua';const w=g.measureText(tx).width+18;R(g,x+104-w,y-194,w,22,11,'#fff');g.strokeStyle='#d6336c';g.lineWidth=2;g.stroke();g.fillStyle='#d6336c';g.textAlign='center';g.fillText(tx,x+104-w/2,y-178)}
+ g.font='12px "Gowun Dodum"';g.textAlign='center';g.fillStyle=mine?'#d7262f':'#1c1a17';g.fillText(fitT(g,(mine?'★ 내 부스 · ':'')+(b.by||''),110),x,y+42)}
+function toB(d){const v=d.data()||{},s=(k,n)=>String(v[k]||'').slice(0,n);return{id:d.id,cls:s('cls',8)||'반 미정',by:s('by',16),n:s('n',12),c:okCol(v.c),name:s('name',20)||'이름 없는 부스',slogan:s('slogan',30),who:s('who',20),where:s('where',20),how:s('how',40),scene:s('scene',10),think:s('think',200),t:+v.t||0}}
+const bmsg=t=>$('bMsg').textContent=t;
+$('bCls').innerHTML=opts(CLS);$('bP').innerHTML=opts(PEOPLE);$('bC').innerHTML=colOpts;$('bScene').innerHTML='<option value="">자동 (‘어디에서’를 보고 골라요)</option>'+Object.entries(SCN).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+function bDraft(){const v=i=>$(i).value.trim();return{cls:$('bCls').value,by:v('bBy'),n:$('bP').value,c:$('bC').value,name:v('bName'),slogan:v('bSlo'),who:v('bWho'),where:v('bWhere'),how:v('bHow'),scene:$('bScene').value,think:v('bThink')}}
+const bpc=$('bPrev'),bpg=bpc.getContext('2d');
+function prevB(){const g=bpg;g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,260,250);g.fillStyle='#e9e2d2';g.fillRect(0,0,260,250);const b=bDraft();b.lampSrc=buid&&LAMPA[buid]?LAMPA[buid]:'';if(!b.name)b.name='나눔 활동 이름';drawBooth(g,b,130,196,false);$('bAuto').textContent='무대: '+SCN[sceneOf(b)]+(b.scene?'':' (자동으로 골랐어요)')}
+let bVis=false;new IntersectionObserver(e=>{bVis=e[0].isIntersecting}).observe(bpc);setInterval(()=>{if(bVis)prevB()},100);prevB();setTimeout(layoutB,0);
+function goB(b){if(!started)start();P.x=b.x;P.y=b.y+80;P.tx=null;$('play').scrollIntoView({behavior:'smooth'})}
+const myBy=()=>(BDOCS.find(b=>b.id===buid)||{}).by||(CMD[buid]||{}).by||$('bBy').value.trim();
+function openBooth(b){openBooth0(b);openId=b.id;const sec=document.createElement('div');sec.className='q';
+ sec.innerHTML=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="hb" id="hb"></button><b class="jua" style="font-weight:400;font-size:18px">응원 댓글 <span id="cmN"></span></b></div><div class="cml" id="cmL"></div><div class="cmf"><input id="cmBy" maxlength="16" placeholder="이름표" aria-label="이름표" style="flex:0 1 110px"><input id="cmX" maxlength="60" placeholder="바르고 고운 말로 응원해요 (60자)" aria-label="응원 댓글"><button class="b1" id="cmS" style="padding:0 14px;font-family:Jua">달기</button></div><p class="kick" id="cmM" style="margin:6px 0 0"></p>`;
+ box.insertBefore(sec,$('cl'));$('cmBy').value=myBy();const my=((CMD[buid]||{}).c||[]).find(k=>k&&k.b===b.id);if(my)$('cmX').value=String(my.x||'');
+ $('hb').onclick=()=>toggleHeart(b.id);$('cmS').onclick=()=>sendCm(b.id);$('cmX').addEventListener('keydown',e=>{if(e.key==='Enter')sendCm(b.id)});
+ $('cmL').onclick=e=>{const u=e.target.dataset.cu;if(u)delCm(u,b.id)};refreshDlg()}
+function refreshDlg(){if(!openId||!dlg.classList.contains('on')||!$('hb'))return;const id=openId,on=MYH.has(id);$('hb').textContent=(on?'♥ 응원했어요 ':'♡ 응원 하트 ')+(HC[id]||0);$('hb').classList.toggle('on',on);
+ const L=CMB[id]||[];$('cmN').textContent=L.length+'개';$('cmL').innerHTML=L.length?L.map(c=>`<div>${c.u===buid||bown?`<button class="cmx" data-cu="${esc(c.u)}">지우기</button>`:''}<b>${esc(c.by)}</b> ${esc(c.x)}</div>`).join(''):'<div style="opacity:.7">첫 응원 댓글을 남겨 주세요.</div>'}
+async function toggleHeart(id){const M=$('cmM');if(!bdb||!buid){M.textContent='저장소가 연결되지 않아 하트를 누를 수 없어요.';return}if(hBusy)return;hBusy=1;const s=new Set(MYH);s.has(id)?s.delete(id):s.add(id);
+ try{await bdb.collection('hearts').doc(buid).set({ids:[...s].slice(0,300),t:Date.now()})}catch(e){M.textContent='하트를 누를 권한이 없어요(잠시 뒤 다시 해 보세요).'}hBusy=0}
+async function sendCm(id){const M=$('cmM'),x=$('cmX').value.trim(),by=$('cmBy').value.trim();if(!bdb||!buid){M.textContent='저장소가 연결되지 않아 댓글을 달 수 없어요.';return}if(!by){M.textContent='이름표를 적어 주세요.';$('cmBy').focus();return}
+ const c=((CMD[buid]||{}).c||[]).filter(k=>k&&k.b!==id);if(x)c.push({b:id,x:x.slice(0,60),t:Date.now()});
+ try{await bdb.collection('comments').doc(buid).set({by:by.slice(0,16),c:c.slice(-200)});M.textContent=x?'댓글을 달았어요. 다시 쓰면 고쳐져요.':'내 댓글을 지웠어요.'}catch(e){M.textContent='댓글을 달 권한이 없어요(잠시 뒤 다시 해 보세요).'}}
+function delCm(u,id){const d=CMD[u];if(!d||!bdb)return;bdb.collection('comments').doc(u).set({by:d.by,c:d.c.filter(k=>k&&k.b!==id)}).catch(()=>{$('cmM').textContent='지우지 못했어요.'})}
+function yardList(){const s=new Set(BDOCS.map(b=>b.cls));s.add($('bCls').value);return[...s].sort((a,b)=>(parseInt(a)||99)-(parseInt(b)||99))}
+function fillYard(){const ys=yardList();if(!yard||!ys.includes(yard)){const m=BDOCS.find(b=>b.id===buid);yard=m?m.cls:ys[0]}const k=ys.join('|');if(k!==yKey){yKey=k;const h=ys.map(v=>`<option value="${esc(v)}">${esc(v)} 마당</option>`).join('');$('yard').innerHTML=h;$('bYard').innerHTML=h}$('yard').value=yard;$('bYard').value=yard}
+function setYard(v){yard=v;layoutB()}
+$('yard').onchange=e=>{setYard(e.target.value);e.target.blur()};$('bYard').onchange=e=>setYard(e.target.value);$('bCls').addEventListener('change',()=>{if(!BDOCS.some(b=>b.cls===yard))setYard($('bCls').value);else layoutB()});
+function openBooth0(b){box.innerHTML=`<div class="kick">평택마이스터고 알림 부스 · ${esc(b.by)}</div><h3>${esc(b.name)}</h3>${b.slogan?`<p style="font-family:Jua;font-size:20px;color:var(--red);margin:6px 0 0">“${esc(b.slogan)}”</p>`:''}<dl><dt>알리는 독립운동가</dt><dd>${esc(b.n)}</dd><dt>누구에게</dt><dd>${esc(b.who)||'-'}</dd><dt>어디에서</dt><dd>${esc(b.where)||'-'} <small style="color:var(--sub)">(무대: ${SCN[sceneOf(b)]})</small></dd><dt>어떻게</dt><dd>${esc(b.how)||'-'}</dd><dt>활동을 마치고 달라진 생각</dt><dd>${esc(b.think)||'아직 적지 않았어요.'}</dd></dl><button class="close" id="cl">지도로 돌아가기</button>`;$('cl').onclick=closeD;dlg.classList.add('on');$('cl').focus()}
+function renderBList(){const el=$('bList'),BL=BDOCS.filter(b=>b.cls===yard);if(!BL.length){el.innerHTML='<p class="empty2">아직 세워진 부스가 없어요. 첫 번째 부스를 세워 보세요!</p>';return}
+ el.innerHTML=BL.map(b=>{const mine=b.id===buid;return`<article class="bc" style="--c:${b.c}"><h4>${esc(b.name)}</h4><div class="who">${esc(b.by)} · ${esc(b.n)}${mine?' · <b style="color:var(--red)">내 부스</b>':''}</div>${b.slogan?`<p class="slo">“${esc(b.slogan)}”</p>`:''}<p><b>누구에게</b> ${esc(b.who)||'-'} · <b>어디에서</b> ${esc(b.where)||'-'}</p><p><b>어떻게</b> ${esc(b.how)||'-'}</p>${b.think?`<p><b>달라진 생각</b> ${esc(b.think)}</p>`:''}<p style="color:#d6336c;font-family:Jua">♥ ${HC[b.id]||0} · 댓글 ${(CMB[b.id]||[]).length}</p><div class="bcb"><button data-open="${esc(b.id)}" style="background:#d6336c">응원하기</button><button data-go="${esc(b.id)}">지도에서 찾아가기</button>${(mine||bown)&&!b.ex?`<button class="dl" data-del="${esc(b.id)}">치우기</button>`:''}</div></article>`}).join('')}
+function layoutB(){fillYard();BO=[...EXB,...BDOCS.filter(b=>b.cls===yard).slice(0,40).reverse()].map((b,i)=>{const[x,y]=slotXY(i);return{...b,x,y,mine:b.id===buid,lampSrc:LAMPA[b.id]?LAMPA[b.id]:(b.lampSrc0||'')}});renderBList();
+ if(!bFill&&buid){const m=BDOCS.find(b=>b.id===buid);if(m){bFill=1;if(CLS.includes(m.cls))$('bCls').value=m.cls;$('bBy').value=m.by;if([...$('bP').options].some(o=>o.value===m.n))$('bP').value=m.n;$('bC').value=m.c;$('bName').value=m.name==='이름 없는 부스'?'':m.name;$('bSlo').value=m.slogan;$('bWho').value=m.who;$('bWhere').value=m.where;$('bHow').value=m.how;$('bScene').value=SCN[m.scene]?m.scene:'';$('bThink').value=m.think;$('bSend').textContent='내 부스 고치기'}}}
+$('bList').addEventListener('click',async e=>{const go=e.target.dataset.go,del=e.target.dataset.del,op=e.target.dataset.open;if(op){const b=BO.find(x=>x.id===op)||[...EXB,...BDOCS].find(x=>x.id===op);if(b)openBooth(b)}if(go){const b=BO.find(x=>x.id===go);if(b)goB(b);else bmsg('이 부스는 지금 마당에 자리가 없어 목록에만 있어요.')}if(del&&bdb){try{await bdb.collection('booths').doc(del).delete()}catch(er){bmsg('치우지 못했어요.')}}});
+$('bGoMine').onclick=()=>{const b=BO.find(x=>x.mine);if(b)goB(b);else bmsg('아직 내 부스가 없어요. 위 칸을 채우고 ‘부스 세우기’를 눌러 주세요.')};
+const EXL=[{n:'안재홍',sym:'news',c:'#ffcf5a',yr:'1927',ln:'신간회를 이끌고 펜으로 민족을 깨운 고덕의 민세'},{n:'원심창',sym:'lantern',c:'#ff6b6b',yr:'1933',ln:'팽성 안정리에서 나고 상하이 육삼정 의거에 나선 의사'}];
+function fillEx(i){const e=EXL[i];if(!e)return;$('mP').value=e.n;$('mS').value=e.sym;$('mY').value=e.yr;$('mL').value=e.ln;$('mC').value=e.c;prev();$('maker').scrollIntoView({behavior:'smooth',block:'center'})}
+function openLampGuide(){box.innerHTML=`<div class="hd"><img src="chars/anjaehong.png" alt=""><div><div class="kick">무드등 공방 안내원</div><h3>“나랑 같이 만들어 보자!”</h3></div></div>
+ <p style="margin:12px 0 0"><b class="jua" style="font-weight:400;font-size:19px;color:var(--red)">길 하나 · 직접 만들기</b> (바로 되고, 이 기기에만 보여)</p>
+ <ol class="gst"><li><b>인물 고르기</b><br>기억하고 싶은 독립운동가를 골라. 지역도감관의 ‘무드등으로 기억하기’를 눌러도 돼.</li><li><b>상징 고르기</b><br>활동을 보여 주는 그림을 골라. 나처럼 글로 싸웠다면 ‘신문과 펜’, 광복군이면 ‘낙하산’처럼!</li><li><b>핵심 연도와 소개 한 문장</b><br>사료로 확인한 사실만 44자 안으로 써. 자료마다 다르면 공훈전자사료관에서 확인해.</li><li><b>불빛 색 고르고 걸기</b><br>인물과 어울리는 색을 고르고 ‘갤러리에 걸기’!</li></ol>
+ <div class="exl">${EXL.map(e=>lampHTML(e)).join('')}</div>
+ <p style="margin:14px 0 0"><b class="jua" style="font-weight:400;font-size:19px;color:var(--red)">길 둘 · 도안 사진을 무드등으로</b> (내 부스 탁자 위에서도 빛나)</p>
+ <ol class="gst"><li><b>도안 선 진하게</b><br>활동지에 그린 도안을 펜으로 한 번 더 따라 그려.</li><li><b>밝은 곳에서 위에서 찍기</b><br>그림자가 지지 않게, 종이가 화면을 꽉 채우게 찍어.</li><li><b>올리고 조절하기</b><br>선이 너무 많으면 ‘선 감도’를 올리고, 선이 흐리면 ‘선 굵기’를 올려.</li><li><b>이름표 쓰고 올리기</b><br>이름표는 실명 대신 모둠·번호로. ‘반 갤러리에 올리기’를 누르면 끝!</li></ol>
+ <button class="close" id="g1" style="background:var(--red)">예시 ① 안재홍으로 따라 하기</button><button class="close" id="g2" style="background:#c2410c">예시 ② 원심창으로 따라 하기</button><button class="close" id="g3" style="background:var(--blue)">도안 사진 올리러 가기</button><button class="close" id="cl">지도로 돌아가기</button>`;
+ $('g1').onclick=()=>{closeD();fillEx(0)};$('g2').onclick=()=>{closeD();fillEx(1)};$('g3').onclick=()=>{closeD();$('upload').scrollIntoView({behavior:'smooth'})};$('cl').onclick=closeD;dlg.classList.add('on');$('cl').focus()}
+document.querySelector('.lgd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ex)fillEx(+b.dataset.ex);else if(b.id==='lgUp')$('upload').scrollIntoView({behavior:'smooth'});else if(b.id==='lgMore')openLampGuide()});
+function openGuide(){box.innerHTML=`<div class="hd"><img src="chars/kimgu.png" alt=""><div><div class="kick">평택마이스터고 알림 부스 안내원</div><h3>“이렇게 따라 하시오!”</h3></div></div>
+ <ol class="gst"><li><b>내 부스 양식 열기</b><br>아래 ‘내 부스 세우러 가기’를 누르고, 우리 반을 골라요. 로그인은 필요 없어요.</li>
+ <li><b>활동지 4번 옮겨 적기</b><br>이름표는 실명 대신 모둠·번호로! 나눔 활동 이름·슬로건, 누구에게·어디에서·어떻게, 달라진 생각을 활동지에 쓴 대로 적어요.</li>
+ <li><b>미리보기 확인하기</b><br>‘어디에서’에 맞는 무대, ‘누구에게’에 맞는 관람객, ‘어떻게’에 맞는 소품이 나와요. 무대가 마음에 안 들면 ‘배경 무대’를 직접 골라요.</li>
+ <li><b>부스 세우기</b><br>누르면 반 마당에 내 부스가 서요. 고칠 게 있으면 다시 적고 누르면 돼요.</li>
+ <li><b>친구 부스 구경·응원</b><br>부스에 다가가 Space! 하트를 누르고, 바르고 고운 말로 응원 댓글을 남겨요.</li></ol>
+ <p class="kick" style="margin-top:10px">내 부스 탁자에 내가 그린 무드등을 올리고 싶다면, 본관 오른쪽 ‘무드등 공방’에서 도안 사진을 먼저 올려요.</p>
+ <p class="kick" style="margin-top:10px">마당 첫 두 자리의 예시 부스(안재홍·원심창)를 먼저 구경하면 쓰기 쉬워요.</p>
+ <button class="close" id="gGo" style="background:var(--red);display:block;text-align:center;text-decoration:none;line-height:44px">내 부스 세우러 가기 →</button><button class="close" id="gEx" style="background:var(--blue)">예시 부스 보러 가기</button><button class="close" id="cl">지도로 돌아가기</button>`;
+ $('gGo').onclick=()=>{closeD();document.querySelector('.bth .bmk').scrollIntoView({behavior:'smooth'})};$('gEx').onclick=()=>{closeD();if(BO[0])goB(BO[0])};$('cl').onclick=closeD;dlg.classList.add('on');$('cl').focus()}
+$('gdEx').onclick=()=>{if(BO[0])goB(BO[0])};
+function goMine(n){const b=BO.find(x=>x.mine);if(b){goB(b);return}if(n>0)setTimeout(()=>goMine(n-1),400)}
+$('bSend').onclick=async()=>{const L=bDraft();if(!L.by){bmsg('이름표(모둠·번호)를 적어 주세요.');$('bBy').focus();return}if(!L.name){bmsg('나눔 활동 이름을 적어 주세요.');$('bName').focus();return}
+ if(!bdb||!buid){bmsg('저장소가 연결되지 않아 부스를 세울 수 없어요. 선생님께 알려 주세요.');return}
+ $('bSend').disabled=true;bmsg('부스를 세우는 중이에요…');
+ try{const ex=BDOCS.find(b=>b.id===buid);await bdb.collection('booths').doc(buid).set({...L,c:okCol(L.c),t:ex?ex.t:Date.now(),u:Date.now()});bmsg('부스를 세웠어요! 평택마이스터고 부스 마당으로 데려다줄게요.');$('bSend').textContent='내 부스 고치기';yard=L.cls;layoutB();setTimeout(()=>goMine(8),500)}
+ catch(er){bmsg(er&&er.code==='quota_exceeded'?'부스 공간이 가득 찼어요. 선생님께 알려 주세요.':'부스를 세울 권한이 없어요(잠시 뒤 다시 해 보세요).')}
+ finally{$('bSend').disabled=false}};
+let bclr=0;$('bClear').onclick=async()=>{if(!bdb)return;if(!bclr){bclr=1;$('bClear').textContent='한 번 더 누르면 '+yard+' 부스를 모두 치워요';setTimeout(()=>{bclr=0;$('bClear').textContent='이 반 부스 모두 치우기'},4000);return}bclr=0;$('bClear').textContent='이 반 부스 모두 치우기';let n=0;for(const b of BDOCS.filter(x=>x.cls===yard)){try{await bdb.collection('booths').doc(b.id).delete();n++}catch(er){}}bmsg(`부스 ${n}개를 치웠어요.`)};
+(async()=>{if(!window.claude||!claude.use){bmsg('친구들 부스를 불러오지 못했어요. 지금은 예시 부스만 보여요.');return}
+ const[d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(u){try{buid=await u.id();bown=!!(await u.isOwner())}catch(er){}}
+ if(!d){bmsg('부스 저장소가 아직 연결되지 않았어요. 지금은 예시 부스만 보여요.');return}bdb=d;if(bown)$('bClear').hidden=false;
+ d.collection('booths').orderBy('t','desc').limit(200).onSnapshot(s=>{BDOCS=s.docs.map(toB);layoutB()},()=>{$('bList').innerHTML='<p class="empty2">부스를 불러오지 못했어요.</p>'});
+ d.collection('lamps').orderBy('t','desc').limit(200).onSnapshot(s=>{s.docs.forEach(x=>{const v=x.data()||{};if(okImg(v.asset))LAMPA[x.id]=v.asset});layoutB()},()=>{});
+ d.collection('hearts').limit(1000).onSnapshot(s=>{HC=Object.create(null);MYH=new Set();s.docs.forEach(x=>{const ids=(x.data()||{}).ids;if(Array.isArray(ids))[...new Set(ids.slice(0,300).map(String))].forEach(id=>{HC[id]=(HC[id]||0)+1;if(x.id===buid)MYH.add(id)})});renderBList();refreshDlg()},()=>{});
+ d.collection('comments').limit(1000).onSnapshot(s=>{CMD=Object.create(null);CMB=Object.create(null);s.docs.forEach(x=>{const v=x.data()||{},by=String(v.by||'').slice(0,16),c=Array.isArray(v.c)?v.c.slice(0,200):[];CMD[x.id]={by,c};c.forEach(k=>{if(!k||typeof k!=='object')return;const b=String(k.b||''),t=String(k.x||'').slice(0,60);if(!b||!t)return;(CMB[b]=CMB[b]||[]).push({u:x.id,by,x:t,t:+k.t||0})})});for(const k in CMB)CMB[k].sort((a,b)=>a.t-b.t);renderBList();refreshDlg()},()=>{})})();
+
+/* 우리 동네 지역도감관: 지역도감(2026-12-05 기준)에 학생들이 올린 독립운동가 요약 */
+const DG=[
+ {n:'안재홍',g:'pt',p:'고덕면 두릉리',y:'1891~1965',s:'3·1운동 뒤 대한민국청년외교단을 이끌고 신간회 창립에 참여했어요. 조선일보 주필·사장으로 민족의식을 일깨웠고, 일제에 아홉 번 갇혔어요.'},
+ {n:'원심창',g:'pt',p:'팽성읍 안정리',y:'1906~1971',s:'3·1운동에 참여했고 흑색공포단에서 활동했어요. 1933년 상하이 육삼정 의거에 나섰어요.'},
+ {n:'김하진',g:'pt',p:'세교동 일대',y:'1924~1992',s:'1944년 한국광복군에 들어가 OSS 특수 훈련을 받고 일제에 맞서는 선전 공작을 펼쳤어요.'},
+ {n:'오창선',g:'pt',p:'평택',y:'',s:'임시정부의 연통제를 도우며 평택에서 독립운동 자금을 모아 임시정부 재정을 지원했어요.'},
+ {n:'안구현',g:'pt',p:'평택',y:'',s:'임시정부 군자금을 모으고, 지방 부호를 상대로 항일 모금을 했어요. 서류·무기를 확보하고 비밀 조직과 손잡았어요.'},
+ {n:'이조헌',g:'pt',p:'평택',y:'1900~1936',s:'상하이 임시정부와 교류하며 진흥구락부를 조직해 독립운동 자금을 모았어요.'},
+ {n:'신순우',g:'pt',p:'평택',y:'',s:'한국광복군에 들어가 광복군 대원을 모으는 공작에 참여했어요.'},
+ {n:'정우근',g:'pt',p:'팽성읍',y:'',s:'1919년 4월 1일 진위군 부용면(지금의 팽성읍) 만세운동에 참여했다가 일제 진압 과정에서 희생되었어요.'},
+ {n:'권태용',g:'pt',p:'팽성읍',y:'',s:'팽성 지역 3·1운동을 이끌며 만세 시위를 계획하고 주민들을 모았어요.'},
+ {n:'정세근',g:'pt',p:'팽성읍',y:'',s:'팽성 만세 시위에 참여해 독립 만세를 외쳤어요.'},
+ {n:'이덕순',g:'pt',p:'죽백동',y:'',s:'3·1운동을 이끌고 양성면 시위대와 합류해 일제 관공서 앞에서 시위했어요.'},
+ {n:'전영록',g:'pt',p:'진위면 봉남리',y:'',s:'1919년 3월 31일 봉남리 만세운동을 계획하며 태극기 30장을 미리 만들었어요.'},
+ {n:'황로태',g:'pt',p:'평택',y:'',s:'독립 단체를 조직해 단장을 맡고, 독립 문서를 만들어 퍼뜨리며 자금을 마련했어요.'},
+ {n:'강대대',g:'pt',p:'평택',y:'1897~1964',s:'경기 남부 횃불 시위를 이끌고 평택 농민·주민의 만세 시위를 넓혔어요.',chk:'도감에 적힌 이름 그대로예요. 공훈전자사료관에서 이름을 확인해 보세요.'},
+ {n:'김구',g:'gov',s:'임시정부 주석, 한인애국단 조직, 한국광복군 창설'},
+ {n:'윤봉길',g:'gov',s:'한인애국단 단원, 1932년 상하이 훙커우 공원 의거'},
+ {n:'안창호',g:'gov',s:'임시정부 내무총장·국무총리 대리, 연통제 조직, 신민회·흥사단'},
+ {n:'김규식',g:'gov',s:'파리강화회의 대표, 임시정부 외무총장·부주석'},
+ {n:'조소앙',g:'gov',s:'삼균주의, 임시헌장 기초, 외무부장, 한국독립당'},
+ {n:'이시영',g:'gov',s:'임시정부 재무총장, 신흥무관학교 설립'},
+ {n:'박은식',g:'gov',s:'임시정부 2대 대통령, 민중 계몽 운동'},
+ {n:'이동녕',g:'gov',s:'민주공화정 선포, 독립운동 기지 건설'},
+ {n:'여운형',g:'gov',s:'신한청년당 조직, 조선건국동맹'},
+ {n:'김마리아',g:'gov',s:'독립선언서 전달, 대한민국애국부인회 조직'},
+ {n:'정정화',g:'gov',s:'국내와 상하이를 여섯 번 오가며 자금 마련, 한국혁명여성동맹'},
+ {n:'차인재',g:'gov',s:'수원 3·1운동, 임시정부 후원, 여성 교육'},
+ {n:'박찬익',g:'gov',s:'임시정부 외교·재정, 법무부장, 한국독립당'},
+ {n:'김철',g:'gov',s:'임시의정원 의원, 임시헌장 제정'},
+ {n:'윤현진',g:'gov',s:'임시정부 재무차장, 자금 조달'},
+ {n:'김용원',g:'gov',s:'대동단 가입, 임시의정원 의원'},
+ {n:'원세훈',g:'gov',s:'국민대표회의와 민족유일당 운동'},
+ {n:'홍찬섭',g:'gov',s:'안성 원곡·양성 만세운동, 상하이 망명 뒤 지방선전대'},
+ {n:'이유석',g:'gov',s:'안성 3·1운동 주도, 임시의정원 경기 대표'},
+ {n:'진수린',g:'gov',s:'재중국본부한인청년동맹, 군자금 모금'},
+ {n:'심광식',g:'gov',s:'만주 정의부 무장 독립운동'},
+ {n:'신상완',g:'gov',s:'승려 출신, 3·1운동 주도와 임시정부 활동'},
+ {n:'김홍식',g:'gov',s:'화성 만세운동, 연통제 조직'},
+ {n:'김성숙',g:'gov',s:'조선의용대 창설 참여, 임시정부 국무위원'},
+ {n:'유관순',g:'31',s:'아우내 장터 만세운동, 옥중 만세 투쟁'},
+ {n:'최은식',g:'31',s:'안성 원곡 만세운동 주도, 독립선언서 낭독'},
+ {n:'김세환',g:'31',s:'수원 만세운동 조직, 학생 민족 교육'},
+ {n:'한용운',g:'31',s:'민족대표, 조선독립의서 집필'},
+ {n:'박재혁',g:'31',s:'부산 3·1운동 참여, 의열단'},
+ {n:'이선경',g:'31',s:'수원 구국민단, 독립선언서 배포'},
+ {n:'김진수',g:'31',s:'안성 만세 시위, 8개월 옥고'},
+ {n:'남상훈',g:'31',s:'안성 만세운동, 관공서 공격'},
+ {n:'차희식',g:'31',s:'화성 장안·우정 만세운동 주도'},
+ {n:'홍원식',g:'31',s:'화성 발안장터 만세운동'},
+ {n:'최동호',g:'31',s:'탑골공원 만세, 독립운동 자금 조달'},
+ {n:'김정철',g:'31',s:'대전 인동장터 만세운동 주도'},
+ {n:'이용재',g:'31',s:'의정부 출신, 6·10만세운동 참여'},
+ {n:'구연영',g:'31',s:'이천 의병, 기독교 구국회'},
+ {n:'권종목',g:'31',s:'용인 포곡면 만세 시위 주도'},
+ {n:'윤형숙',g:'31',s:'광주 3·1 만세운동, 태극기를 들고 만세'},
+ {n:'장진수',g:'31',s:'창녕 만세 시위, 결사단원'},
+ {n:'김순구',g:'31',s:'음성 대소면 만세운동 주도'},
+ {n:'안춘경',g:'31',s:'의병장으로 항일 무장 투쟁'}];
+const GN={pt:'평택의 독립운동가',gov:'임시정부 사람들','31':'3·1운동 사람들'};
+let dgF='pt',dgQ='';
+function renderDG(){const q=dgQ.trim(),L=DG.filter(d=>(dgF==='all'||d.g===dgF)&&(!q||d.n.includes(q)||d.s.includes(q)||(d.p||'').includes(q)));
+ $('dgN').textContent=`${L.length}명`;const PTn=DG.filter(d=>d.g==='pt');$('dgS').textContent=`기억 도장 ${PTn.filter(d=>LS.dg[d.n]).length}/${PTn.length}`;
+ $('dgList').innerHTML=L.length?L.map(d=>d.g==='pt'?`<article class="dgc pt"><div class="dgh"><b>${d.n}</b>${d.y?`<span>${d.y}</span>`:''}</div><div class="dgp">${d.p}</div><p>${d.s}</p>${d.chk?`<p class="chk">${d.chk}</p>`:''}<div class="dgb">${LS.dg[d.n]?'<span class="dgok">기억 도장 완료</span>':`<button class="dgq" data-n="${d.n}">기억 도장 받기</button>`}<button class="lampgo" data-n="${d.n}" data-y="${d.y?d.y.slice(0,4):''}">무드등으로 기억하기</button></div></article>`
+  :`<article class="dgc"><div class="dgh"><b>${d.n}</b><span class="tagg">${GN[d.g]}</span></div><p>${d.s}</p><button class="lampgo" data-n="${d.n}" data-y="">무드등으로 기억하기</button></article>`).join(''):'<p class="empty2">찾는 인물이 없어요.</p>'}
+document.querySelectorAll('#dgTabs button').forEach(b=>b.onclick=()=>{dgF=b.dataset.f;document.querySelectorAll('#dgTabs button').forEach(x=>x.classList.toggle('on',x===b));renderDG()});
+$('dgSearch').addEventListener('input',e=>{dgQ=e.target.value;renderDG()});
+function ensureOpt(sel,n){if(![...sel.options].some(o=>o.value===n)){const o=document.createElement('option');o.textContent=n;sel.appendChild(o)}sel.value=n}
+$('dgList').addEventListener('click',e=>{const qb=e.target.closest('.dgq');if(qb){dgQuiz(qb.dataset.n);return}const b=e.target.closest('.lampgo');if(!b)return;const n=b.dataset.n;
+ ensureOpt($('uP'),n);ensureOpt($('mP'),n);if(b.dataset.y){$('uY').value=b.dataset.y;$('mY').value=b.dataset.y}
+ $('mS').value='';prev();uPrev();$('upload').scrollIntoView({behavior:'smooth',block:'start'});$('uMsg').textContent=`${n}을(를) 골랐어요. 도안 사진을 올리거나, 위의 '내 무드등 만들기'에서 상징을 골라 보세요.`});
+renderDG();
+
+function dgQuiz(n){const me=DG.find(d=>d.n===n),others=DG.filter(d=>d.g==='pt'&&d.n!==n).sort(()=>Math.random()-.5).slice(0,2);
+ const opts=[{t:me.s,ok:1},...others.map(o=>({t:o.s,ok:0}))].sort(()=>Math.random()-.5);
+ box.innerHTML=`<div class="kick">지역도감관 · 기억 도장</div><h3>${n}</h3><div class="q"><b>${n}의 활동으로 맞는 것은?</b><div class="opts">${opts.map((o,i)=>`<button data-ok="${o.ok}">${o.t}</button>`).join('')}</div><div class="res" id="res"></div></div><button class="close" id="cl">지역도감관으로 돌아가기</button>`;
+ box.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const ok=b.dataset.ok==='1';b.classList.add(ok?'ok':'no');$('res').textContent=ok?`정답! ${n}을(를) 기억 도장에 새겼어요.`:'다시 한 번 카드를 읽어 보세요.';if(ok){LS.dg[n]=1;save();renderDG()}});
+ $('cl').onclick=closeD;dlg.classList.add('on');$('cl').focus()}
+}
+
+</script>
+<script id="mvg-door">(function(){return;/* 빛이 되다는 독립운동가 보드게임으로만 오가요 */if(document.getElementById('mvg-tab'))return;var M={"P": [["play", "놀이 광장", "🎲"], ["learn", "학생 배움터", "🎒"], ["teach", "교사 수업터", "🍎"]], "D": [["ptrj", "play", "평택리지 메타버스관", "🎲", "빙고·슈퍼로드·빛이 되다 등 보드게임 광장", "H49ZwNwkt1Mjqj6WBqEKGa", "#f4a261"], ["museum", "play", "한국사 보드게임 박물관", "🏛️", "여러 한국사 보드게임을 둘러보고 체험", "T6WwAywYa9jusMS5ZyU4ko", "#e76f51"], ["light", "learn", "평택의 독립운동가, 빛이 되다", "💡", "평택 독립운동가와 무드등 활동", "FbDqkkz4CyDoPKjfG1Hd91", "#e9c46a"], ["hng", "learn", "춘쌤의 한능검 1등급 아카이브", "📚", "한국사능력검정시험 공부방", "Mt7JUCTdy9Jp3TpsYEU4aX", "#2a9d8f"], ["vil", "teach", "춘쌤의 수업마을", "🏘️", "수업 디자인을 걷고 성찰하는 마을", "JJtemKxGpC2MYbJqX7Qn7N", "#8ab17d"], ["dure", "teach", "배움두레 아카이브", "🤝", "배움두레 교육자료전 자료관", "59Gefhiz4tiksunaULSg7q", "#6d9dc5"], ["cal", "teach", "2027 배움두레 달력 투어", "📅", "열두 달 배움두레 달력 여행", "VTADF1A5sSXwAufvJEWJq7", "#b388eb"], ["eval", "teach", "배움두레 평가 아카이브", "📝", "평가 문항과 출제 방향 모음", "F7M2o3w8WcY7P4n1nzpvE2", "#9c6644"]], "here": "light"};
+var s=document.createElement('style');s.textContent="#mvg-tab{position:fixed;left:0;top:42%;z-index:2147483000;writing-mode:vertical-rl;background:linear-gradient(#7b4a2b,#5a3420);color:#fff6e0;border:2px solid #f2c14e;border-left:0;border-radius:0 14px 14px 0;padding:12px 7px;font:700 14px/1.1 system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:2px;cursor:pointer;box-shadow:2px 4px 14px rgba(0,0,0,.3)}\n#mvg-tab:hover{padding-left:11px}\n#mvg-ov{position:fixed;inset:0;z-index:2147483001;background:rgba(20,14,30,.72);display:none;align-items:center;justify-content:center;padding:14px;font-family:system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}\n#mvg-ov.on{display:flex}\n#mvg-box{background:#fff8ec;border-radius:22px;max-width:880px;width:100%;max-height:92vh;overflow:auto;padding:20px 18px 18px;box-shadow:0 20px 60px rgba(0,0,0,.45);color:#3b2a1a}\n#mvg-box h2{margin:0 0 4px;font-size:22px;text-align:center}\n#mvg-box .mvg-sub{text-align:center;font-size:13px;color:#7a6550;margin:0 0 12px}\n#mvg-box .mvg-w{margin:14px 0 6px;font-weight:800;font-size:15px}\n#mvg-box .mvg-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}\n.mvg-d{position:relative;display:flex;flex-direction:column;align-items:center;text-decoration:none;color:#3b2a1a;background:#fff;border:3px solid var(--c);border-radius:70px 70px 12px 12px;padding:16px 10px 12px;min-height:150px;text-align:center;transition:transform .15s}\n.mvg-d:hover{transform:translateY(-3px)}\n.mvg-d .mvg-e{font-size:34px;width:58px;height:58px;border-radius:50%;background:var(--c);display:flex;align-items:center;justify-content:center;margin-bottom:8px}\n.mvg-d b{font-size:14px;line-height:1.3}\n.mvg-d small{font-size:12px;color:#7a6550;margin-top:4px;line-height:1.35}\n.mvg-d .mvg-k{position:absolute;right:20px;bottom:16px;width:7px;height:7px;border-radius:50%;background:var(--c)}\n.mvg-d.here{background:#fff3c4;cursor:default}\n.mvg-d.here:after{content:'지금 여기';position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#3b2a1a;color:#fff;font-size:11px;padding:2px 9px;border-radius:10px}\n#mvg-x{display:block;margin:16px auto 0;min-height:44px;padding:0 22px;border:0;border-radius:22px;background:#3b2a1a;color:#fff;font-size:15px;font-weight:700;cursor:pointer}\n@media(max-width:520px){#mvg-box .mvg-g{grid-template-columns:1fr 1fr;gap:9px}.mvg-d{min-height:130px;padding:14px 6px 10px}.mvg-d small{display:none}#mvg-tab{font-size:13px;padding:10px 6px}}";document.head.appendChild(s);
+var t=document.createElement('button');t.id='mvg-tab';t.type='button';t.textContent='🚪 메타버스 문';t.title='다른 메타버스로 이동';
+var o=document.createElement('div');o.id='mvg-ov';var h='<div id="mvg-box" role="dialog" aria-label="메타버스 문"><h2>🚪 평택리지 세계, 메타버스 문</h2><p class="mvg-sub">문을 누르면 그 메타버스가 새 창으로 열려요. 지금 창은 그대로 남아요.</p>';
+M.P.forEach(function(p){h+='<div class="mvg-w">'+p[2]+' '+p[1]+'</div><div class="mvg-g">';M.D.forEach(function(d){if(d[1]!==p[0])return;var me=d[0]===M.here;
+h+=(me?'<div':'<a href="https://claude.ai/artifact/'+d[5]+'" target="_blank" rel="noopener"')+' class="mvg-d'+(me?' here':'')+'" style="--c:'+d[6]+'"><span class="mvg-e">'+d[3]+'</span><b>'+d[2]+'</b><small>'+d[4]+'</small><span class="mvg-k"></span>'+(me?'</div>':'</a>')});h+='</div>'});
+h+='<button id="mvg-x" type="button">닫기</button></div>';o.innerHTML=h;
+function cl(){o.classList.remove('on')}t.onclick=function(){o.classList.add('on')};o.addEventListener('click',function(e){if(e.target===o||e.target.id==='mvg-x')cl()});document.addEventListener('keydown',function(e){if(e.key==='Escape')cl()});
+document.body.appendChild(t);document.body.appendChild(o)})();</script>
+<!-- ▼ 2026-12-14 추가: 독립운동가 직접 쓰기 + 도안 사진 → 무드등 → 부스 세우기 ▼
+     이 덩어리 전체를 페이지 맨 끝 </body> 바로 앞에 붙여 넣으세요. 기존 코드는 건드리지 않아요. -->
+<style id="lampFlowCss">
+/* 숨겨 두었던 페이지 안 부스 양식 다시 켜기 */
+.bth .bmk{display:grid}.bth .bpol{display:flex}.bth h3.bt{display:block}#bList{display:grid}
+.freeP{font:inherit;font-size:16px;min-height:44px;border-radius:10px;padding:0 10px}
+.night .freeP{border:1px solid #3b3f52;background:#10121c;color:#fff}
+.bth .freeP{border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.freeHint{font-size:12px;opacity:.75}
+.freeRow{display:flex;gap:6px;align-items:stretch}
+.freeRow .freeP{flex:1 1 auto;min-width:0}
+.freeClr{flex:none;min-height:44px;padding:0 12px;border-radius:10px;font-family:Jua;font-size:15px;background:#ffcf5a;color:#1c1a17}
+/* 휴대폰: 화면 방향 버튼, 들어가기 버튼 자리 */
+.pad4{display:none;position:absolute;left:10px;bottom:10px;z-index:2;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);gap:2px;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad4 button{min-height:48px;border-radius:12px;background:rgba(20,22,31,.72);color:#fff;font-size:20px;line-height:1;padding:0;border:2px solid rgba(255,255,255,.35);touch-action:none;-webkit-touch-callout:none}
+.pad4 button:active,.pad4 button.on{background:#d7262f}
+.pad4 .u{grid-area:1/2}.pad4 .l{grid-area:2/1}.pad4 .r{grid-area:2/3}.pad4 .d{grid-area:3/2}
+.tapHint{display:none;position:absolute;left:50%;top:54px;transform:translateX(-50%);background:rgba(255,255,255,.92);color:#1c1a17;border-radius:999px;padding:4px 12px;font-size:13px;pointer-events:none;white-space:nowrap;z-index:1}
+@media (pointer:coarse),(max-width:600px){
+ .pad4.live{display:grid}
+ .stage .act{left:auto;right:10px;transform:none;bottom:136px;max-width:calc(100% - 190px);white-space:normal;line-height:1.2;padding:8px 14px;font-size:16px}
+ .tapHint.live{display:block}
+ .stage{height:min(70vh,560px)}
+}
+.flowGo{display:none;margin-top:14px;background:#ffcf5a;color:#1c1a17;border-radius:16px;padding:14px 16px;align-items:center;gap:12px;flex-wrap:wrap}
+.flowGo.on{display:flex}
+.flowGo b{font-family:Jua;font-weight:400;font-size:19px;flex:1 1 220px}
+.flowGo button{background:#d7262f;color:#fff;font-family:Jua;font-size:18px;padding:0 20px}
+.bmkNote{display:none;grid-column:1/-1;background:color-mix(in srgb,#ffcf5a 30%,transparent);border:2px solid #ffcf5a;border-radius:12px;padding:10px 14px;font-size:15px}
+.bmkNote.on{display:block}
+.bmk.flash{animation:bmkFlash 1.6s ease 2}
+@keyframes bmkFlash{50%{box-shadow:0 0 0 6px #ffcf5a}}
+</style>
+<script id="lampFlow">
+(function(){
+var $=function(i){return document.getElementById(i)};
+var has=function(sel,n){return [].some.call(sel.options,function(o){return o.value===n})};
+
+/* 1. 인물 칸: 목록에서 고르거나 직접 써요 (숨긴 원래 목록과 자동으로 맞춰짐) */
+function freePerson(selId){
+  var sel=$(selId);if(!sel||sel.dataset.free)return;sel.dataset.free='1';
+  var dl=document.createElement('datalist');dl.id=selId+'List';
+  [].forEach.call(sel.options,function(o){var x=document.createElement('option');x.value=o.value;dl.appendChild(x)});
+  var inp=document.createElement('input');
+  inp.id=selId+'Free';inp.className='freeP';inp.setAttribute('list',dl.id);inp.maxLength=12;inp.autocomplete='off';
+  inp.placeholder='예: 안재홍, 또는 조사한 인물 이름';inp.setAttribute('aria-label','알릴 독립운동가 (직접 써도 돼요)');
+  inp.value=sel.value;sel.style.display='none';
+  var row=document.createElement('div');row.className='freeRow';
+  var clr=document.createElement('button');clr.type='button';clr.className='freeClr';clr.textContent='새로 쓰기';
+  clr.setAttribute('aria-label','인물 이름 지우고 직접 쓰기');
+  clr.onclick=function(){inp.value='';inp.focus()};
+  row.append(inp,clr);sel.after(row,dl);
+  inp.addEventListener('focus',function(){setTimeout(function(){try{inp.setSelectionRange(0,inp.value.length)}catch(e){}},0)});
+  var lab=sel.closest('label');
+  if(lab){var h=document.createElement('span');h.className='freeHint';h.textContent='목록에서 고르거나, 없으면 ‘새로 쓰기’를 눌러 이름을 직접 써요';lab.insertBefore(h,sel)}
+  inp.addEventListener('input',function(){
+    var n=inp.value.trim().slice(0,12);if(!n)return;
+    if(!has(sel,n)){var o=document.createElement('option');o.textContent=n;sel.appendChild(o)}
+    sel.value=n;
+    sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}));
+  });
+  /* 예시 버튼·지역도감관에서 인물이 바뀌면 글칸도 따라 바뀜 */
+  setInterval(function(){if(document.activeElement!==inp&&inp.value!==sel.value)inp.value=sel.value},400);
+}
+['mP','uP','bP'].forEach(freePerson);
+
+/* 내 무드등 만들기: 인물 칸은 빈칸에서 시작해 직접 써요 */
+(function(){
+  var sel=$('mP'),inp=$('mPFree'),mk=$('mk');if(!sel||!inp||!mk)return;
+  var o=document.createElement('option');o.value='';o.textContent='';sel.insertBefore(o,sel.firstChild);
+  sel.value='';inp.value='';inp.placeholder='독립운동가 이름을 직접 써요 (예: 정우근)';
+  sel.dispatchEvent(new Event('input',{bubbles:true}));
+  var h=inp.closest('label')&&inp.closest('label').querySelector('.freeHint');if(h)h.textContent='기억하고 싶은 독립운동가 이름을 직접 써요. 목록에서 골라도 돼요';
+  inp.addEventListener('input',function(){if(!inp.value.trim()){sel.value='';sel.dispatchEvent(new Event('input',{bubbles:true}))}});
+  mk.addEventListener('click',function(e){if(!sel.value.trim()){e.stopImmediatePropagation();e.preventDefault();inp.focus();inp.placeholder='먼저 독립운동가 이름을 써 주세요'}},true);
+})();
+
+/* 휴대폰: 지도 위 방향 버튼(누르고 있으면 계속 걸어요) */
+(function(){
+  var st=$('stage');if(!st)return;
+  var pad=document.createElement('div');pad.className='pad4';pad.setAttribute('aria-label','걷기 방향 버튼');
+  var D=[['u','ArrowUp','▲','위로'],['l','ArrowLeft','◀','왼쪽으로'],['r','ArrowRight','▶','오른쪽으로'],['d','ArrowDown','▼','아래로']];
+  pad.innerHTML=D.map(function(d){return '<button type="button" class="'+d[0]+'" data-k="'+d[1]+'" aria-label="'+d[3]+' 걷기">'+d[2]+'</button>'}).join('');
+  st.appendChild(pad);
+  var hint=document.createElement('div');hint.className='tapHint';hint.textContent='방향 버튼을 누르거나 가고 싶은 곳을 눌러요';st.appendChild(hint);
+  var held={};
+  function key(type,k){if(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))document.activeElement.blur();window.dispatchEvent(new KeyboardEvent(type,{key:k,bubbles:true}))}
+  function up(b){if(!b||!held[b.dataset.k])return;held[b.dataset.k]=0;b.classList.remove('on');key('keyup',b.dataset.k)}
+  pad.addEventListener('pointerdown',function(e){var b=e.target.closest('button');if(!b)return;e.preventDefault();e.stopPropagation();try{b.setPointerCapture(e.pointerId)}catch(er){}held[b.dataset.k]=1;b.classList.add('on');key('keydown',b.dataset.k)});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(function(t){pad.addEventListener(t,function(e){up(e.target.closest('button'))})});
+  pad.addEventListener('contextmenu',function(e){e.preventDefault()});
+  window.addEventListener('blur',function(){[].forEach.call(pad.children,up)});
+  /* 캐릭터를 고르고 출발하면 버튼과 안내가 나타나요 */
+  function live(){pad.classList.add('live');hint.classList.add('live');setTimeout(function(){hint.classList.remove('live')},6000)}
+  var pk=$('pick');
+  if(pk&&getComputedStyle(pk).display==='none')live();
+  else{var go=$('go');if(go)go.addEventListener('click',live);
+    /* 부스 찾아가기 등으로 자동 출발할 때도 */
+    if(pk)new MutationObserver(function(){if(pk.style.display==='none'&&!pad.classList.contains('live'))live()}).observe(pk,{attributes:true,attributeFilter:['style']})}
+})();
+
+/* 2. 도안 사진 → 무드등 → 부스 세우기로 이어 주기 */
+var up=$('upload'),um=$('uMsg'),bmk=document.querySelector('.bth .bmk');
+if(!up||!um||!bmk)return;
+
+var drop=$('drop');
+if(drop){var s=drop.querySelector('.sub');if(s)s.textContent='사진을 올리면 바로 무드등 도안으로 바뀌어요 · 끌어다 놓아도 돼요'}
+
+var go=document.createElement('div');go.className='flowGo';
+go.innerHTML='<b>무드등이 완성됐어요! 이 무드등으로 알림 부스를 세워 볼까요?</b><button type="button">부스 세우러 가기 →</button>';
+um.after(go);
+
+var note=document.createElement('p');note.className='bmkNote';
+note.textContent='도안 무드등에서 이름표·인물·불빛 색을 가져왔어요. 우리 반을 고르고 굵은 글씨 칸을 채운 뒤 ‘부스 세우기’를 누르면, 부스 탁자 위에 내 무드등이 빛나요.';
+var bf=bmk.querySelector('.bf');if(bf)bf.before(note);
+
+function carry(){
+  var by=$('uBy').value.trim(),n=$('uP').value,c=$('uC').value;
+  if(by&&!$('bBy').value.trim())$('bBy').value=by;
+  var bp=$('bP');if(n){if(!has(bp,n)){var o=document.createElement('option');o.textContent=n;bp.appendChild(o)}bp.value=n}
+  if(c&&has($('bC'),c))$('bC').value=c;
+  note.classList.add('on');
+}
+function toBooth(){
+  carry();
+  bmk.scrollIntoView({behavior:'smooth',block:'start'});
+  bmk.classList.remove('flash');void bmk.offsetWidth;bmk.classList.add('flash');
+  setTimeout(function(){var f=$('bName');if(f)f.focus({preventScroll:true})},700);
+}
+go.querySelector('button').onclick=toBooth;
+
+var last='';
+new MutationObserver(function(){
+  var t=um.textContent;if(t===last)return;last=t;
+  if(/반 갤러리에 올렸어요|이 브라우저에만 걸었어요/.test(t)){
+    carry();go.classList.add('on');
+    setTimeout(toBooth,1400);   /* 올리고 나면 잠깐 뒤 부스 양식으로 바로 이동 */
+  }else if(/먼저 도안 사진|선을 찾지 못했어요/.test(t)){go.classList.remove('on')}
+}).observe(um,{childList:true,characterData:true,subtree:true});
+})();
+</script>
+<!-- ▲ 2026-12-14 추가 끝 ▲ -->
+
+</body>
+</html>
