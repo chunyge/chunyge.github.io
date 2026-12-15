@@ -1,5 +1,154 @@
 [
  {
+  "date": "2026-12-16",
+  "theme": {
+   "title": "두 인치 상아 위의 가는 붓",
+   "line": "1775년 오늘 태어난 제인 오스틴은 평범한 집안의 하루를 아주 가는 붓으로 그리듯 소설에 담았어요. 작고 평범한 장면을 꼼꼼히 들여다보는 날."
+  },
+  "painting": {
+   "title": "식사 전 기도",
+   "orig": "Le Bénédicité (Saying Grace)",
+   "artist": "장바티스트시메옹 샤르댕",
+   "year": "1740년 무렵",
+   "museum": "루브르 박물관(파리)",
+   "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Jean-Baptiste_Siméon_Chardin_003.jpg?width=1400",
+   "link": "https://commons.wikimedia.org/wiki/File:Jean-Baptiste_Siméon_Chardin_003.jpg",
+   "story": [
+    "식탁 곁에 선 어머니가 접시를 내려놓다 말고 작은 의자에 앉은 아이를 내려다봐요. 아이는 두 손을 모은 채 밥 먹기 전 감사 기도를 외우는 중이고, 맞은편 언니도 가만히 동생을 지켜봐요.",
+    "의자에 걸린 작은 북, 하얀 식탁보, 막 차려진 그릇들이 조용한 빛 속에 놓여 있어요. 기도가 끝나면 숟가락을 들 그 직전의 한 호흡이 작은 화폭에 고스란히 담겼어요."
+   ],
+   "look": "어머니의 눈길에서 아이의 모은 손으로, 다시 언니의 얼굴로 시선을 옮기며 세 사람이 함께 기다리는 짧은 순간을 느껴 보세요.",
+   "episode": {
+    "title": "화가 이야기 · 왕 앞에 단 한 번 선 날",
+    "paras": [
+     "이 그림은 1740년 파리 살롱전에 걸렸고, 같은 시기의 「부지런한 어머니」와 짝을 이루는 작품이에요. 1740년 11월 27일, 재무총감 필리베르 오리가 샤르댕을 베르사유로 데려가 루이 15세에게 소개했는데, 화가가 왕을 만난 건 이날 한 번뿐이었어요. 이때 이 그림을 왕에게 바쳤고, 『메르퀴르 드 프랑스』는 왕이 반갑게 받았다고 전했어요.",
+     "그림이 사랑받자 샤르댕은 여러 판본을 다시 그렸고, 1744년 판은 예카테리나 2세의 손을 거쳐 지금 에르미타주에 있어요. 왕에게 바친 그림은 한동안 잊혔다가 1845년에야 다시 주목받았어요. 치마 차림의 작은 아이는 의자의 북을 근거로 아직 바지를 입기 전의 사내아이로 보는 해석도 있어요."
+    ],
+    "sources": [
+     [
+      "Saying Grace (Chardin): 위키백과",
+      "https://en.wikipedia.org/wiki/Saying_Grace_(Chardin)"
+     ],
+     [
+      "Bénédicité (INV 3202): Utpictura18",
+      "https://utpictura18.univ-amu.fr/en/notice/1175-benedicite-louvre-version-with-tiles-chardin"
+     ]
+    ]
+   }
+  },
+  "quote": {
+   "text": "아주 가는 붓으로 작업하는, 폭이 두 인치뿐인 작은 상아 조각에 그것들을 내가 어떻게 이어 붙일 수 있겠어요?",
+   "orig": "How could I possibly join them on to the little bit (two Inches wide) of Ivory on which I work with so fine a Brush…",
+   "who": "제인 오스틴",
+   "src": "조카 제임스 에드워드 오스틴에게 보낸 편지 (1816년 12월 16일)",
+   "why": "마흔한 번째 생일에 오스틴은 조카의 씩씩하고 힘찬 글과 견주며 자기 소설을 작은 상아에 그리는 세밀화에 빗댔어요. 겸손한 농담 같지만, 좁은 화폭을 끝까지 정성으로 채우는 것이 그가 일하는 방식이었어요."
+  },
+  "word": {
+   "word": "소설",
+   "hanja": "小說 · 자잘한 이야기",
+   "meaning": "사실이나 상상을 바탕으로 꾸며 낸 이야기를 산문으로 풀어 쓴 문학 갈래",
+   "story": [
+    "小說은 '작을 소(小)'에 '말씀 설(說)'을 쓴 말로, 글자 그대로 '자잘한 말'이에요. 『장자』 외물편과 『한서』 예문지에 처음 보이는데, 이때는 패관이라는 낮은 관리가 거리와 골목에서 모은 시시한 이야기라는 뜻이었어요.",
+    "우리나라에서는 고려 이규보의 『백운소설』에 처음 보이지만, 오랫동안 선비들이 낮춰 보던 글이었어요. 개화기에 량치차오의 소설론이 들어오면서 소설의 사회적 가치가 새로 주목받았고, 거리의 사소한 이야기라는 뿌리가 오히려 일상을 그리는 오늘의 소설과 이어진다는 풀이도 있어요."
+   ],
+   "src": "한국민족문화대백과사전 '소설', 영어 위키낱말사전 '소설'"
+  },
+  "challenge": {
+   "title": "두 인치 관찰 메모",
+   "time": "15분",
+   "steps": [
+    "책상이나 창가에서 손바닥만 한 장면 하나를 골라요(머그잔, 창틀, 필통 등).",
+    "5분 동안 빛깔·소리·냄새·작은 흠집까지 눈에 띄는 것을 모두 적어요.",
+    "그중 가장 마음에 남는 한 가지로 세 문장짜리 짧은 글을 지어요."
+   ],
+   "tip": "작게 볼수록 크게 보여요."
+  },
+  "music": {
+   "title": "영화 「오만과 편견」(2005) 음악 중 「새벽(Dawn)」",
+   "artist": "다리오 마리아넬리",
+   "performer": "장이브 티보데(피아노) · 잉글리시 체임버 오케스트라 · 데카(2005)",
+   "story": "제인 오스틴의 소설을 옮긴 2005년 영화의 사운드트랙 첫 곡이에요. 마리아넬리는 베토벤의 초기 피아노 소나타를 출발점으로 삼았고, 이 음악으로 아카데미 음악상 후보에 올랐어요. 피아노 한 대가 새벽빛처럼 조용히 번지는 곡으로 하루를 열어 보세요.",
+   "links": [
+    {
+     "label": "유튜브에서 찾기",
+     "url": "https://www.youtube.com/results?search_query=Dawn+Pride+and+Prejudice+Marianelli+Thibaudet"
+    },
+    {
+     "label": "애플 뮤직 클래시컬(오만과 편견 음반)",
+     "url": "https://classical.music.apple.com/ca/album/1442444045"
+    }
+   ]
+  },
+  "pop": {
+   "title": "삐그덕 (seesaw) (Feat. 아이유)",
+   "artist": "크러쉬(Crush)",
+   "performer": "2026년 10월 21일 · 디지털 싱글",
+   "story": "크러쉬가 약 1년 2개월 만에 낸 솔로 곡으로, 아이유가 함께 불렀어요. 공개 다음 날 뮤직비디오가 유튜브 일간 인기 뮤직비디오 1위에 올랐고, 12월 첫 주 숨피 K팝 차트에서도 7위를 지켰어요. 사랑하는 두 사람 사이의 작은 오해와 엇갈림을 귀엽게 그린 노래라, 사소한 장면을 들여다보는 오늘과 어울려요.",
+   "youtube": "bSs1gepe_cY",
+   "links": [
+    {
+     "label": "유튜브에서 보기",
+     "url": "https://www.youtube.com/watch?v=bSs1gepe_cY"
+    }
+   ]
+  },
+  "poem": {
+   "title": "얼룩진 아름다움 (Pied Beauty)",
+   "poet": "제라드 맨리 홉킨스(Gerard Manley Hopkins)",
+   "year": "",
+   "stanzas": [
+    [
+     "얼룩덜룩한 것들로 하여 하느님께 영광을 —",
+     "얼룩소처럼 두 빛깔로 어우러진 하늘을 두고,",
+     "헤엄치는 송어 몸에 점점이 찍힌 장밋빛 점들을 두고,",
+     "갓 피운 숯불 같은 밤알 떨어짐을, 되새의 날개를,",
+     "우리와 묵정밭과 갈아엎은 밭으로 조각조각 나뉜 땅을,",
+     "그리고 온갖 일들과, 그 연장과 도구와 채비를 두고."
+    ],
+    [
+     "엇갈리고, 본디 그대로이고, 드물고, 낯선 모든 것,",
+     "변덕스럽고 주근깨 박힌 것은 무엇이든 (어찌 그런지 누가 알랴?)",
+     "빠르고 느리고, 달고 시고, 눈부시고 어스름한 것들을",
+     "아름다움이 변치 않는 그분이 낳으셨으니:",
+     "그분을 찬미하라."
+    ]
+   ],
+   "story": [
+    "홉킨스가 세상을 떠난 뒤 1918년, 친구 로버트 브리지스가 엮은 시집으로 처음 세상에 나온 시예요. 하늘, 송어, 밤알, 밭고랑처럼 얼룩지고 제각각인 것들을 하나하나 불러 세우는 시라, 작은 화폭을 가는 붓으로 채운 오스틴의 생일과 어울려요.",
+    "열네 행 소네트를 줄인 열한 행짜리 '짧은 소네트'예요. 앞 여섯 행은 눈에 보이는 얼룩무늬를, 뒤 다섯 행은 빠름과 느림, 단맛과 신맛처럼 엇갈리는 성질을 노래하다가 짧은 한마디로 맺어요. 우리말 옮김: 공작소"
+   ],
+   "read": "쉼표마다 숨을 한 번 고르며 소리 내어 천천히 읽어 보세요.",
+   "src": "『제라드 맨리 홉킨스 시집(Poems of Gerard Manley Hopkins)』(로버트 브리지스 엮음, 1918) 첫 수록 · 저작권 보호 기간이 끝난 작품",
+   "link": "https://www.poetryfoundation.org/poems/44399/pied-beauty"
+  },
+  "sources": [
+   [
+    "On this day in 1816: Deborah Yaffe",
+    "https://www.deborahyaffe.com/post/on-this-day-in-1816-8"
+   ],
+   [
+    "Jane Austen: 위키인용집",
+    "https://en.wikiquote.org/wiki/Jane_Austen"
+   ],
+   [
+    "Saying Grace (Chardin): 위키백과",
+    "https://en.wikipedia.org/wiki/Saying_Grace_(Chardin)"
+   ],
+   [
+    "소설: 한국민족문화대백과사전",
+    "https://encykorea.aks.ac.kr/Contents/Item/E0030128"
+   ],
+   [
+    "Pied Beauty: Poetry Foundation",
+    "https://www.poetryfoundation.org/poems/44399/pied-beauty"
+   ],
+   [
+    "K-Pop Music Chart 2026 12월 1주: 숨피",
+    "https://www.soompi.com/article/1891658wpp/soompis-k-pop-music-chart-2026-december-week-1"
+   ]
+  ]
+ },
+ {
   "date": "2026-12-15",
   "theme": {
    "title": "말이 달라도 닿는 마음",
