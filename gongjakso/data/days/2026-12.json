@@ -1,5 +1,160 @@
 [
  {
+  "date": "2026-12-18",
+  "theme": {
+   "title": "장난감이 깨어나는 밤",
+   "line": "1892년 오늘, 차이콥스키의 발레 「호두까기 인형」이 마린스키 극장에서 처음 무대에 올랐어요. 장난감 병정이 깨어나는 겨울밤을 따라가요."
+  },
+  "painting": {
+   "title": "스케이트 타는 사람들이 있는 겨울 풍경",
+   "orig": "Winterlandschap met schaatsers (Winter Landscape with Ice Skaters)",
+   "artist": "헨드릭 아베르캄프",
+   "year": "1608년 무렵",
+   "museum": "레이크스 미술관(암스테르담)",
+   "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Avercamp,_Hendrick_-_Winterlandschap_met_schaatsers_-_SK-A-1718.jpg?width=1400",
+   "link": "https://commons.wikimedia.org/wiki/File:Avercamp,_Hendrick_-_Winterlandschap_met_schaatsers_-_SK-A-1718.jpg",
+   "story": [
+    "꽁꽁 언 강 위에 수백 명이 장난감처럼 흩어져 스케이트를 타고, 썰매를 끌고, 얼음에 갇힌 배를 빼내요.",
+    "왼쪽 아래에는 얼어 죽은 말을 개와 까마귀가 뜯고 있어요. 놀이와 일, 삶과 죽음이 한 얼음판 위에 나란히 놓여 있어요."
+   ],
+   "look": "높은 곳에 앉은 거인이 된 듯 화면을 내려다보며, 그림 속 사람 가운데 한 명을 골라 그 사람의 하루를 상상해 보세요.",
+   "episode": {
+    "title": "화가 이야기 · 말 대신 그림으로 말한 캄펀의 화가",
+    "paras": [
+     "아베르캄프는 1585년 암스테르담에서 세례를 받았고, 태어날 때부터 듣지도 말하지도 못해 '더 스톰머(말 못 하는 사람)'라고 불렸어요. 화가 피터르 이사크스에게 그림을 배운 것으로 여겨지며, 작은 도시 캄펀에서 지내다 1634년 그곳에 묻혔어요.",
+     "이 그림은 유난히 추웠던 1607~1608년 겨울 무렵에 그려졌어요. 그는 눈 풍경만 전문으로 그린 첫 네덜란드 화가로 꼽히고, 인물을 먼저 작은 스케치로 꼼꼼히 그려 두었다가 화면에 옮겼다고 해요. 1897년 경매에 나온 이 그림을 렘브란트 협회의 도움으로 레이크스 미술관이 사들였어요."
+    ],
+    "sources": [
+     [
+      "Winter Landscape with Ice Skaters: 레이크스 미술관",
+      "https://www.rijksmuseum.nl/en/collection/SK-A-1718"
+     ],
+     [
+      "Winter Landscape with Skaters: 위키백과",
+      "https://en.wikipedia.org/wiki/Winter_Landscape_with_Skaters"
+     ]
+    ]
+   }
+  },
+  "quote": {
+   "text": "보통 앞으로 태어날 작품의 씨앗은 갑자기, 전혀 뜻밖의 모습으로 나타나요.",
+   "orig": "Обыкновенно вдруг, самым неожиданным образом, является зерно будущего произведения.",
+   "who": "표트르 일리치 차이콥스키",
+   "src": "나데즈다 폰 메크에게 보낸 편지 (1878년 2월 17일/3월 1일, 피렌체)",
+   "why": "씨앗이 일하려는 마음이라는 흙을 만나면 놀랍게 뿌리내린다고 편지는 이어져요."
+  },
+  "word": {
+   "word": "호두",
+   "hanja": "胡桃 · 서역에서 온 복숭아",
+   "meaning": "호두나무의 열매. 단단한 껍데기 속 알맹이를 먹어요.",
+   "story": [
+    "한자 '胡桃'에서 온 말로, 胡는 서역의 이민족을, 桃는 복숭아를 가리켜요. 한나라 장건이 서역에서 들여온 새 열매를 이렇게 불렀고, 우리나라에선 '당추자'라고도 했어요.",
+    "고려 말 류청신이 원나라에서 가져와 고향 천안 광덕에 심었다는 이야기가 전해요. 광덕사의 400살 안팎 된 호두나무는 천연기념물이에요."
+   ],
+   "src": "한국민족문화대백과사전 '호두', 서울신문(2017.6.24) '고려 재상이 원나라서 들여온 호두'"
+  },
+  "challenge": {
+   "title": "올해 떨어진 씨앗 세 알",
+   "time": "15분",
+   "steps": [
+    "올해 갑자기 떠오른 아이디어 세 가지를 적어요.",
+    "하나를 골라 줄 '흙'(시간·장소·도구)을 정해요.",
+    "내일 10분 동안 할 첫 동작을 적어요."
+   ],
+   "tip": "씨앗은 갑자기 오지만, 싹은 매일의 흙에서 자라요."
+  },
+  "music": {
+   "title": "「호두까기 인형」 1막 중 「눈송이 왈츠」",
+   "artist": "표트르 일리치 차이콥스키",
+   "performer": "",
+   "story": "왕자가 된 호두까기 인형이 클라라를 눈 내리는 전나무 숲으로 이끌면, 눈송이들이 춤추며 1막이 끝나요.",
+   "youtube": "MUKYFl2rucI",
+   "links": [
+    {
+     "label": "유튜브에서 듣기",
+     "url": "https://www.youtube.com/watch?v=MUKYFl2rucI"
+    }
+   ]
+  },
+  "pop": {
+   "title": "Lowkey",
+   "artist": "플레이브(PLAVE) X 라이즈(RIIZE)",
+   "performer": "2026년 11월 30일 · 컬래버레이션 싱글 『Lowkey』",
+   "story": "실제 그룹 라이즈와 버추얼 그룹 플레이브가 처음 함께한 노래로, 12월 둘째 주 멜론 주간 인기 차트 2위에 올랐어요. 서로 다른 세계의 둘이 만나 새 세계를 만든다는 이야기가 인형이 사람이 되는 호두까기 인형의 밤과 닮았어요.",
+   "youtube": "e5CWgZVzsvQ",
+   "links": [
+    {
+     "label": "유튜브에서 보기",
+     "url": "https://www.youtube.com/watch?v=e5CWgZVzsvQ"
+    }
+   ]
+  },
+  "poem": {
+   "title": "이불 나라 (The Land of Counterpane)",
+   "poet": "로버트 루이스 스티븐슨(Robert Louis Stevenson)",
+   "year": "1885",
+   "stanzas": [
+    [
+     "앓아서 자리에 누웠을 때,",
+     "머리맡엔 베개가 두 개,",
+     "장난감들은 모두 내 곁에 누워",
+     "온종일 나를 즐겁게 해 주었지."
+    ],
+    [
+     "그리고 가끔은 한 시간쯤",
+     "납 병정들이 행진하는 걸 지켜보았지,",
+     "저마다 다른 군복, 다른 훈련으로",
+     "이불 자락 사이로, 언덕을 넘어;"
+    ],
+    [
+     "또 가끔은 배들을 함대로 띄워",
+     "홑이불 사이를 오르내리게 했고;",
+     "나무와 집들을 꺼내 와",
+     "여기저기 도시를 세웠지."
+    ],
+    [
+     "나는 크고 고요한 거인,",
+     "베개 언덕 위에 앉아",
+     "눈앞의 골짜기와 들판,",
+     "정겨운 이불 나라를 내려다보지."
+    ]
+   ],
+   "story": [
+    "『보물섬』의 스티븐슨이 어린 시절을 떠올리며 묶은 동시집에 실린 시예요. 병치레가 잦던 아이가 이불 주름을 언덕으로, 홑이불을 바다로 삼아 납 병정과 배와 도시를 펼쳐요. 장난감 병정이 생쥐 군대와 싸우는 호두까기 인형의 밤과 닮은 놀이예요.",
+    "마지막 연에서 아이는 베개 언덕 위의 거인이 되어 자기가 만든 세상을 내려다봐요. 우리말 옮김: 공작소"
+   ],
+   "read": "마지막 연은 베개 언덕 위 거인처럼 천천히, 낮고 느긋한 목소리로 소리 내어 읽어 보세요.",
+   "src": "『어린이의 시 정원(A Child's Garden of Verses)』(1885) 수록 · 저작권 보호 기간이 끝난 작품",
+   "link": "https://poets.org/poem/land-counterpane"
+  },
+  "sources": [
+   [
+    "The Nutcracker: 위키백과(위키왠드)",
+    "https://www.wikiwand.com/en/The_Nutcracker"
+   ],
+   [
+    "Winter Landscape with Ice Skaters: 레이크스 미술관",
+    "https://www.rijksmuseum.nl/en/collection/SK-A-1718"
+   ],
+   [
+    "Letter 763 (to Nadezhda von Meck): Tchaikovsky Research",
+    "https://en.tchaikovsky-research.net/pages/Letter_763"
+   ],
+   [
+    "호두: 한국민족문화대백과사전",
+    "https://encykorea.aks.ac.kr/Article/E0063723"
+   ],
+   [
+    "The Land of Counterpane: Poets.org",
+    "https://poets.org/poem/land-counterpane"
+   ],
+   [
+    "정국, 멜론 주간 인기차트 1위(플레이브·라이즈 2위): 스타뉴스",
+    "https://www.starnewskorea.com/music/2026/12/16/2026121607200090306"
+   ]
+  ]
+ },
+ {
   "date": "2026-12-17",
   "theme": {
    "title": "열두 초의 날개",
