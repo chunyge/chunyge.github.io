@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>평택의 독립운동가, 빛이 되다</title>
 <script src="store.js"></script>
-<meta name="claude:search" content="평택과 상하이를 캐릭터로 걸으며 독립운동가의 발자취를 찾는 한국사 수업 메타버스예요. 학생은 조사 도장 퀴즈를 풀고, 활동지에 그린 무드등 도안 사진을 올려 빛나는 무드등으로 바꾼 뒤, 그 무드등을 올린 알림 부스를 반별 마당에 세워요. 밤 배경의 무드등 갤러리, 지역도감관, 미션 편지가 함께 있어요.">
+<meta name="claude:search" content="평택·상하이·도쿄·하얼빈을 캐릭터로 걸으며 독립운동가의 발자취를 찾는 한국사 수업 메타버스예요. 학생은 조사 도장 퀴즈를 풀고, 활동지에 그린 무드등 도안 사진을 올려 빛나는 무드등으로 바꾼 뒤, 그 무드등을 올린 알림 부스를 반별 마당에 세워요. 밤 배경의 무드등 갤러리, 지역도감관, 미션 편지가 함께 있어요.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
@@ -40,9 +40,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 </style>
 <header class="band top"><div class="wrap">
   <div><h1>평택의 독립운동가, <b>빛이 되다!</b></h1>
-  <p>대한민국 임시정부 평택 지구 조사원이 되어 평택과 상하이를 걸으며 독립운동가의 발자취를 찾아요.</p></div>
+  <p>대한민국 임시정부 평택 지구 조사원이 되어 평택에서 상하이·도쿄·하얼빈까지 걸으며 독립운동가의 발자취를 찾아요.</p></div>
   <div class="hud">
     <button id="bPass">조사 도장 <b id="stampN">0</b>/<span id="stampT">8</span></button>
+    <button id="bRoute">길 지도</button>
     <button id="bLamp">무드등 갤러리</button>
     <button id="bGame">게임관</button>
     <button id="bBooth">마이스터고 부스</button>
@@ -88,14 +89,28 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @keyframes cross{from{translate:40vw 0}to{translate:-40vw 0}}
 @keyframes cross2{from{translate:-40vw 0}to{translate:40vw 0}}
 .sail p{margin:24px 0 0}
+.sail.train{background:linear-gradient(#cfe7f5,#b9d99a 62%,#7f9f62)}
+.sail.train .boat{width:210px;height:56px;background:#2b5f3a;border-radius:10px 10px 6px 6px}
+.sail.train .boat::before{left:150px;top:-34px;width:26px;height:34px;background:#1c1a17;border-radius:3px}
+.sail.train .boat::after{content:"";position:absolute;left:14px;top:12px;width:120px;height:20px;background:repeating-linear-gradient(90deg,#bfe3ff 0 22px,transparent 22px 32px)}
+.sail.train .flag{display:none}
+.sail.train.go .boat{animation:bump .3s ease-in-out infinite alternate,cross 2.2s linear forwards}
+.sail.train.back .boat{animation:bump .3s ease-in-out infinite alternate,cross2 2.2s linear forwards}
+@keyframes bump{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+.rt{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.rt button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;background:var(--card);color:var(--ink);border:2px solid var(--line);padding:10px 12px;line-height:1.35}
+.rt button b{font-family:Jua;font-weight:400;font-size:20px}
+.rt button small{color:var(--sub);font-size:12px}
+.rt button em{font-style:normal;color:var(--blue);font-family:Jua;font-size:14px}
+.rt button:disabled{opacity:.6;cursor:default}
 @media(max-width:600px){.help{display:none}.stage{height:70vh}.stage canvas.mini{width:130px;height:74px}}
 </style>
 <section class="band game" id="play"><div class="wrap">
   <div class="stage" id="stage">
-    <canvas id="cv" aria-label="평택과 상하이를 걷는 메타버스 지도"></canvas>
+    <canvas id="cv" aria-label="평택·상하이·도쿄·하얼빈을 걷는 메타버스 지도"></canvas>
     <div class="chip" id="where">평택</div>
     <select class="yard" id="yard" aria-label="반 마당 고르기"></select>
-    <div class="help">방향키·WASD로 걷기, 화면을 눌러 이동 · 가까이에서 Space · 평택항↔와이탄 부두에서 배 타기</div>
+    <div class="help">방향키·WASD로 걷기, 화면을 눌러 이동 · 가까이에서 Space · 항구·기차역에서 다른 도시로</div>
     <button class="act" id="act">들어가기</button>
     <canvas class="mini" id="mini" width="200" height="114" aria-label="전체 지도"></canvas>
     <div class="sail" id="sail"><div class="sea"></div><div class="boat"><div class="flag"></div></div><p id="sailT">상하이로 가는 중…</p></div>
@@ -469,7 +484,7 @@ const CH=[
  {id:'kimwonbong',n:'김원봉',say:'1919년 동지들과 의열단을 만들었어.'},
  {id:'kimgu',n:'김구',say:'평택 조사원들, 반갑소! 상하이 임시정부 청사에서 보고를 기다리겠소.'},
  {id:'yunbonggil',n:'윤봉길',say:'1932년 상하이 훙커우 공원에서 의거를 일으켰어.'}];
-const IMG={};CH.forEach(c=>{const i=new Image();i.src='chars/'+c.id+'.png';IMG[c.id]=i});
+const IMG={};[...CH.map(c=>c.id),'jinmyo'].forEach(id=>{const i=new Image();i.src='chars/'+id+'.png';IMG[id]=i});
 
 const SYM={
  news:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><rect x="14" y="20" width="56" height="64" rx="4"/><path d="M24 34h36M24 46h36M24 58h24M24 70h28"/><path d="M76 18l10 10-26 30-12 3 3-12z"/></svg>',
@@ -489,6 +504,13 @@ const PEOPLE=[...PT.map(p=>p.n),...CH.map(c=>c.n).filter(n=>n!=='안재홍')];
 
 /* ── 지형: 서쪽이 바다(황해), 바다 건너 왼쪽이 상하이 ── */
 const W=4500,W0=3000,SC_X=3100,H=1700,SH_E=1120,PT_W=1450;
+const TK_X=4600,TK_E=6200,HB_X=6300,HB_E=7800,WALL=HB_E;
+const PALACE=[5110,560,370,420];
+const SUMIDA=[[5960,0],[5930,400],[5900,800],[5940,1100],[5900,1400],[5940,1700]];
+const HRAIL=[[6300,1580],[6540,1330],[6800,1180],[7000,1115],[7800,1115]];
+const zoneOf=x=>x>=HB_X?'h':x>=TK_X?'j':x>=SC_X?'m':x<SH_E?'s':'p';
+const ZN={s:'상하이',p:'평택',m:'평택마이스터고',j:'도쿄',h:'하얼빈'};
+const ZB={m:[SC_X,W],j:[TK_X,TK_E],h:[HB_X,HB_E]};
 const SEA_P=[[1450,0],[1560,0],[1600,180],[1530,360],[1640,520],[1560,690],[1650,860],[1720,1000],[1600,1120],[1450,1200]];
 const BAY=[[1450,1200],[1600,1120],[1760,1110],[1880,1160],[2060,1210],[2090,1262],[1900,1300],[1760,1335],[1640,1420],[1560,1700],[1450,1700]];
 const ANSEONG=[[3000,1060],[2820,1100],[2660,1062],[2460,1122],[2260,1150],[2075,1236]];
@@ -496,7 +518,9 @@ const JINWI=[[2290,0],[2250,220],[2130,420],[2070,640],[2000,860],[1985,1060],[2
 const HUANGPU=[[860,1700],[905,1300],[1010,1000],[1045,760],[1070,500],[1120,250]];
 const RAIL=[[2560,0],[2530,500],[2490,930],[2520,1300],[2600,1700]];
 const inPoly=(x,y,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[d,e]=P[j];if((b>y)!==(e>y)&&x<(d-a)*(y-b)/(e-b)+a)c=!c}return c};
-const walk=(x,y)=>x<SH_E?true:x<PT_W?false:x>=SC_X?true:x<W0?!inPoly(x,y,SEA_P)&&!inPoly(x,y,BAY):false;
+const walkJ=(x,y)=>x>TK_X+30&&x<TK_E-30&&!(x>PALACE[0]-24&&x<PALACE[0]+PALACE[2]+24&&y>PALACE[1]-24&&y<PALACE[1]+PALACE[3]+24);
+const walkH=(x,y)=>x>HB_X+30&&x<HB_E-30&&y>200;
+const walk=(x,y)=>x>=HB_X?walkH(x,y):x>=TK_X?walkJ(x,y):x>=W?false:x<SH_E?true:x<PT_W?false:x>=SC_X?true:x<W0?!inPoly(x,y,SEA_P)&&!inPoly(x,y,BAY):false;
 const DIST=[['진위',2420,150],['송탄',2800,280],['포승',1800,300],['청북',2000,210],['고덕',2420,420],['안중',1860,640],['현덕',1820,870],['오성',2170,980],['평택동',2720,1010],['비전동',2860,900],['팽성',2420,1440]];
 
 const S=[
@@ -516,7 +540,7 @@ const S=[
  {id:'arc',z:'p',x:2440,y:1290,k:'arcade',n:'독립운동가 보드게임관',sub:'평택의 독립운동가, 빛이 되다 보드게임',desc:'주사위를 굴려 평택에서 상하이까지 길을 돌며 지식 카드를 맞히고, 무드등 빙고판을 밝히는 보드게임이에요.',link:'https://claude.ai/artifact/DqPCZ1UnopLCEBgTtMaQMX'},
  {id:'dgm',z:'p',x:2430,y:1010,k:'hall',n:'지역도감관',sub:'우리 동네 지역도감 속 독립운동가',to:'dogam'},
  {id:'hq',z:'p',x:2640,y:880,k:'hq',n:'조사원 본부',sub:'평택역 앞 · 김구의 편지와 미션지',to:'mission'},
- {id:'port',z:'p',x:1760,y:440,k:'dock',n:'평택항',sub:'배 타고 상하이로',tp:'s'},
+ {id:'port',z:'p',x:1760,y:440,k:'dock',n:'평택항',sub:'배 타고 상하이·도쿄로',tp:'r'},
  {id:'mgo',z:'p',x:2880,y:1250,k:'bus',n:'평택마이스터고 가는 버스',sub:'버스 타고 평택마이스터고로',warp:[3240,350]},
  {id:'mhall',z:'m',x:3800,y:262,k:'school',n:'평택마이스터고 본관',sub:'알림 부스 세우기',to:'booth'},
  {id:'lguide',z:'p',x:2950,y:730,k:'guide',ch:'anjaehong',guide:'lamp',n:'공방 안내원 안재홍',sub:'무드등 만드는 방법',tips:['무드등 공방에 잘 왔어!','① 기억할 독립운동가를 골라','② 활동을 나타내는 상징을 골라','③ 사료로 확인한 소개 한 문장!','④ 도안 사진을 올리면 빛나는 무드등으로','나한테 와서 Space를 눌러 봐']},
@@ -524,16 +548,16 @@ const S=[
  {id:'guide',z:'m',x:3460,y:320,k:'guide',n:'안내원 김구',sub:'부스 세우는 방법',guide:1},
  {id:'mbus',z:'m',x:3240,y:262,k:'bus',n:'평택 시내 가는 버스',sub:'버스 타고 평택 시내로',warp:[2880,1340]},
  {id:'gov',z:'s',x:420,y:980,k:'brick',n:'대한민국 임시정부 청사',sub:'상하이 마당로',stamp:1,img:'kimgu',
-  body:[['어떤 곳?','1919년 4월 상하이에서 대한민국 임시정부가 세워졌어요. 지금 남아 있는 마당로 청사는 1926~1932년에 쓰던 곳이에요.'],['평택과의 연결','안재홍은 3·1운동 직후 임시정부를 돕는 비밀단체 대한민국청년외교단에서 활동했어요. 우리 조사원 미션도 이곳 임시정부에서 보낸 편지로 시작해요!'],['함께 볼 인물','김구는 이곳에서 한인애국단을 만들어 이봉창·윤봉길 의거를 이끌었어요.']],
+  body:[['어떤 곳?','1919년 4월 상하이에서 대한민국 임시정부가 세워졌어요. 지금 남아 있는 마당로 청사는 1926~1932년에 쓰던 곳이에요.'],['평택과의 연결','안재홍은 3·1운동 직후 임시정부를 돕는 비밀단체 대한민국청년외교단에서 활동했어요. 우리 조사원 미션도 이곳 임시정부에서 보낸 편지로 시작해요!'],['함께 볼 인물','김구는 이곳에서 한인애국단을 만들어 이봉창·윤봉길 의거를 이끌었어요.'],['왜 상하이?','여러 나라 배가 드나드는 국제 항구였고, 일본 경찰이 마음대로 들어올 수 없는 프랑스 조계가 있었어요. 신규식이 미리 닦아 둔 중국 혁명가들과의 인맥과 동제사·신한청년당도 큰 힘이 되었어요.'],['첫 청사는?','지금까지 알려진 가장 이른 청사는 하비로 321호예요. 1919년 8월 내무총장 안창호가 마련했지만, 일제의 압박으로 10월 말 문을 닫았어요.'],['지금은','석고문 주택을 빌려 쓴 청사로, 1993년과 2002년에 크게 복원했어요. 2층에는 김구 집무실이 있어요.']],
   q:['대한민국 임시정부가 1919년에 세워진 도시는?',['상하이','충칭','블라디보스토크'],0]},
  {id:'park',z:'s',x:780,y:300,k:'park',n:'훙커우 공원',sub:'지금의 루쉰 공원',stamp:1,img:'yunbonggil',
-  body:[['무슨 일이?','1932년 4월 29일 윤봉길이 이곳 행사장에 폭탄을 던져 일본군 고위 인사들을 처단했어요.'],['그 뒤','중국 정부가 대한민국 임시정부와 한국 독립운동을 적극 돕는 계기가 되었어요.'],['평택과의 연결','원심창의 육삼정 의거는 윤봉길 의거, 이봉창 의거와 함께 ‘해외 3대 의거’로 불려요.']],
+  body:[['무슨 일이?','1932년 4월 29일 윤봉길이 이곳 행사장에 폭탄을 던져 일본군 고위 인사들을 처단했어요.'],['그 뒤','중국 정부가 대한민국 임시정부와 한국 독립운동을 적극 돕는 계기가 되었어요.'],['평택과의 연결','원심창의 육삼정 의거는 윤봉길 의거, 이봉창 의거와 함께 ‘해외 3대 의거’로 불려요.'],['중국의 반응','장제스는 중국의 100만 대군도 하지 못한 일을 한국 청년이 해냈다며 감탄했어요. 이후 중국 군관학교에 한인 특별반이 생겨 한국광복군의 바탕이 되었어요.'],['공원 이름','1922년부터 훙커우 공원으로 불리다가 1956년 루쉰 공원이 되었어요. 공원 안 매헌기념관도 찾아가 보세요!']],
   q:['윤봉길 의거가 일어난 해는?',['1932년','1919년','1945년'],0]},
  {id:'63',z:'s',x:440,y:420,k:'tei',n:'육삼정',sub:'상하이 공동조계 우창로 부근',stamp:1,
   body:[['무슨 일이?','1933년 3월 17일, 원심창·백정기·이강훈은 이곳 요정 ‘육삼정’ 연회에 오는 주중 일본공사 아리요시를 처단하려고 건너편 중국 음식점 송강춘에서 기다렸어요.'],['결과','미리 정보를 얻은 일본 경찰에 거사 직전 붙잡혔어요. 그래도 중국과 국내 신문에 크게 실려 독립 의지를 알렸어요.'],['평택과의 연결','평택 팽성 안정리 출신 원심창이 주역이에요. 평택에서 육삼정 의거 기념식이 열리는 까닭이에요.']],
   q:['원심창과 함께 육삼정 의거를 준비한 동지는?',['백정기·이강훈','안중근·우덕순','김익상·오성륜'],0]},
  {id:'dj',z:'s',x:200,y:700,k:'gate',n:'동제사 골목',sub:'상하이 프랑스 조계 석고문 골목',stamp:1,img:'sinchaeho',
-  body:[['어떤 곳?','동제사는 1912년 상하이에서 신규식·박은식 등이 만든 독립운동 단체예요. 독립운동가들이 모여 공부하고 힘을 모았어요.'],['평택과의 연결','안재홍이 일본 유학 뒤 상하이로 건너가 동제사에 참여했다는 기록이 있어요.'],['함께 볼 인물','신채호도 상하이를 오가며 활동했어요.']],
+  body:[['어떤 곳?','동제사는 1912년 상하이에서 신규식·박은식 등이 만든 독립운동 단체예요. 독립운동가들이 모여 공부하고 힘을 모았어요.'],['평택과의 연결','안재홍이 일본 유학 뒤 상하이로 건너가 동제사에 참여했다는 기록이 있어요.'],['함께 볼 인물','신채호도 상하이를 오가며 활동했어요.'],['신규식','1911년 상하이로 망명해 중국 혁명가들과 손잡고 동제사를 이끌었어요. 이름은 ‘같은 배를 타고 함께 건넌다’는 동주공제에서 따왔어요. 1922년 임시정부가 갈라지는 것을 걱정하며 25일 동안 음식을 끊다 순국했어요.']],
   q:['1912년 상하이에서 신규식·박은식 등이 만든 단체는?',['동제사','의열단','한인애국단'],0]},
  {id:'h1910',z:'p',x:2780,y:1010,k:'sign',n:'안내판 · 1910 나라를 빼앗기다',sub:'역사 안내판',info:1,stamp:1,q:['1910년대 일제가 땅을 조사해 많은 농민이 땅을 잃게 만든 정책은?',['토지 조사 사업','산미 증식 계획','국가 총동원법'],0],
   body:[['무슨 일이?','1910년 8월 일제는 강제 병합으로 대한제국의 국권을 빼앗고 조선총독부를 세웠어요.'],['무단 통치','1910년대에는 헌병 경찰이 일상까지 감시하고, 토지 조사 사업으로 많은 농민이 땅을 잃었어요.'],['평택에서는','경부선 평택역이 생기며 쌀을 실어 나르는 길목이 되었어요. 그 철도는 뒷날 3·1운동 소식을 평택에 빠르게 전한 길이 되기도 했어요.']]},
@@ -551,8 +575,87 @@ const S=[
   body:[['봉오동·청산리','1920년 만주에서 홍범도의 대한독립군이 봉오동 전투에서, 김좌진·홍범도 부대가 청산리 전투에서 일본군을 크게 이겼어요.'],['그 뒤','일제는 보복으로 간도 참변을 일으켜 많은 한인을 학살했어요.'],['평택과의 연결','안재홍이 활동한 상하이 동제사처럼, 국외 곳곳에 독립운동 기지가 세워졌어요.']]},
  {id:'h1932',z:'s',x:620,y:560,k:'sign',n:'안내판 · 의열 투쟁',sub:'역사 안내판',info:1,stamp:1,q:['1931년 김구가 만들고 이봉창·윤봉길이 속한 단체는?',['한인애국단','의열단','신민회'],0],
   body:[['의열단','1919년 김원봉이 만든 의열단은 일제 기관 폭파와 고위 관리 처단으로 일제에 맞섰어요.'],['한인애국단','1931년 김구가 만든 한인애국단에서 이봉창(1932년 1월)과 윤봉길(1932년 4월)이 의거를 일으켰어요.'],['육삼정 의거','1933년 3월 평택 출신 원심창은 백정기·이강훈과 함께 이곳 상하이에서 일본 공사 처단을 준비했어요. 윤봉길·이봉창 의거와 함께 해외 3대 의거로 불려요.']]},
- {id:'bund',z:'s',x:930,y:760,k:'dock',n:'와이탄 부두',sub:'배 타고 평택으로',tp:'p'}];
-const LAND={s:[880,820],p:[1790,480]};
+ {id:'ptrain',z:'p',x:2640,y:540,k:'train',n:'평택역 기차',sub:'기차·배 타고 다른 도시로',tp:'r'},
+ {id:'sbk',z:'s',x:200,y:1250,k:'gate',n:'보강리',sub:'상하이 프랑스 조계 석고문 마을',stamp:1,img:'anchangho',
+  body:[['어떤 곳?','1913년에 지은 석고문 주택 120채가 모인 마을이에요. 임시정부를 이끈 독립운동가들이 많이 살았어요.'],['누가 살았나?','23호에는 신한청년당 본부가 있었고 국무총리 이동휘가 살았어요. 27호에는 김구, 44호에는 안창호가 살았어요.'],['1932년 4월 29일','윤봉길 의거 날 독립운동가 대부분이 몸을 피했지만, 안창호는 지인과의 약속을 지키려고 54호 교민회장 이유필의 집에 왔다가 일본 경찰에 붙잡혔어요.']],
+  q:['윤봉길 의거 날 보강리에서 일본 경찰에 붙잡힌 인물은?',['안창호','김구','이동휘'],0]},
+ {id:'syk',z:'s',x:430,y:1430,k:'house',n:'영경방 10호',sub:'김구 가족이 살던 집',stamp:1,img:'kimgu',
+  body:[['어떤 곳?','대한제국 대신이었던 김가진이 아들·며느리와 살며 독립운동을 하던 집이에요. 뒤에 김구가 어머니, 부인, 두 아들과 함께 2층에서 살았어요.'],['아픈 기억','1924년 김구의 부인 최준례는 시어머니께 미안한 마음에 세숫대야를 들고 계단을 내려오다 떨어져 크게 다쳤고, 끝내 세상을 떠났어요.'],['잊지 못할 생일상','의열단원 나석주는 국내로 거사를 떠나기 전 자기 옷을 맡기고 고기를 사 와 김구의 생일상을 차려 주었어요. 김구는 그 뒤로 자기 생일을 챙기지 않았다고 해요.'],['지금은','카페 거리로 바뀌어 레스토랑이 들어서 있어요.']],
+  q:['나석주가 옷을 맡기고 차려 준 것은?',['김구의 생일상','윤봉길의 도시락','임시정부 신년 잔치'],0]},
+ {id:'sws',z:'s',x:150,y:420,k:'cemetery',n:'만국공묘',sub:'지금의 쑹칭링 능원',stamp:1,
+  body:[['어떤 곳?','상하이에 살던 여러 나라 사람들이 묻힌 공동묘지예요. 지금은 쑹칭링 능원 안에 있고, 한국인 묘 14기가 확인되거나 추정되었어요.'],['잠든 사람들','임시정부 제2대 대통령 박은식, 동제사를 만든 신규식, 군무총장 노백린, 신민회의 안태국, 김인전 등이 이곳에 묻혔어요.'],['고국으로','1993년 8월 박은식·신규식·노백린·안태국·김인전의 유해가 고국으로 돌아왔고, 그 뒤에도 여러 차례 이장이 이어졌어요. 아직 돌아오지 못한 분들도 있어요.']],
+  q:['1993년 만국공묘에서 고국으로 돌아온 임시정부 제2대 대통령은?',['박은식','이승만','김구'],0]},
+ {id:'smh',z:'s',x:960,y:470,k:'pavilion',n:'매헌기념관',sub:'루쉰 공원 안 매원',stamp:1,img:'yunbonggil',
+  body:[['어떤 곳?','훙커우 공원(지금의 루쉰 공원) 안 매원에 윤봉길의 호 ‘매헌’을 딴 기념관이 있어요. 매화나무 200여 그루가 둘러싸고 있어요.'],['볼거리','윤봉길이 남긴 ‘장부출가생불환(대장부가 뜻을 품고 집을 나서면 이루기 전에는 살아 돌아오지 않는다)’ 글씨와 의거 이야기를 전시해요.'],['한인애국단 선서','1932년 4월 26일 윤봉길은 김구 앞에서 한인애국단 입단 선서를 했어요. 이 선서문은 보물로 지정되었어요.'],['시계 교환','의거 날 아침, 윤봉길은 6원짜리 새 시계를 김구의 2원짜리 헌 시계와 바꾸며 자기에게는 이제 한 시간밖에 쓸 일이 없다고 했어요.']],
+  q:['윤봉길의 호를 딴 루쉰 공원 안 기념관은?',['매헌기념관','백범기념관','도산기념관'],0]},
+ {id:'sysc',z:'s',x:720,y:860,k:'ymca',n:'팔선교 청년회관',sub:'지금의 상하이 YMCA',stamp:1,
+  body:[['어떤 곳?','옛 팔선교 기독청년회관이에요. 호텔과 식당이 있어 안창호 등 임시정부 인사들이 자주 찾았고, 지금도 상하이 YMCA 건물로 남아 있어요.'],['1932년 4월 28일','의거 하루 전, 김구와 윤봉길이 이곳에서 함께 식사하며 의거를 준비했다고 알려져 있어요.']],
+  q:['의거 하루 전 김구와 윤봉길이 식사한 곳으로 알려진 건물은?',['팔선교 기독청년회관','영안백화점','삼일당'],0]},
+ {id:'s1917',z:'s',x:640,y:1330,k:'sign',n:'안내판 · 1917 인성학교',sub:'역사 안내판',info:1,stamp:1,q:['1917년 여운형이 상하이에 세운 민족 교육 학교는?',['인성학교','오산학교','대성학교'],0],
+  body:[['어떤 곳?','1917년 여운형이 세운 인성학교 터예요. 1920년 상하이 한인들의 공립학교가 되어 임시정부 요인의 자녀들이 다녔어요.'],['무엇을 배웠나?','한국어와 한국 역사, 한문과 영어를 가르치며 민족 교육에 힘썼어요.'],['문을 닫다','1935년 일본영사관이 일본어 교육을 강요하자 교직원 모두가 거부하고 사직해, 학교는 문을 닫았어요.']]},
+ {id:'s1921',z:'s',x:780,y:1530,k:'sign',n:'안내판 · 1921 신년 축하회',sub:'역사 안내판',info:1,stamp:1,q:['1921년 1월 1일 임시정부 요인 59명이 신년 축하회를 연 곳은?',['영안백화점 대동여사','훙커우 공원','도쿄 YMCA'],0],
+  body:[['무슨 일이?','1921년 1월 1일, 영안백화점 안 대동여사의 식당 ‘대채루’에 임시정부 요인 59명이 모여 신년 축하회를 열었어요.'],['기념사진','모임을 마치고 건물 옥상에서 함께 기념사진을 찍었어요. 임시정부 초기 사람들이 한 장에 담긴 귀한 사진이에요.'],['영안백화점','상하이 4대 백화점 가운데 하나로, 안창호가 자주 찾던 곳으로도 알려져 있어요.']]},
+ {id:'s1922',z:'s',x:840,y:1010,k:'sign',n:'안내판 · 1922 황푸탄 의거',sub:'역사 안내판',info:1,stamp:1,q:['1922년 황푸탄에서 의열단원들이 노린 일본 육군 대장은?',['다나카 기이치','이토 히로부미','시라카와 요시노리'],0],
+  body:[['무슨 일이?','1922년 3월 28일 오후, 일본 육군 대장 다나카 기이치가 와이탄의 황푸탄 부두에 내렸어요. 의열단원 오성륜·김익상·이종암이 차례로 그를 노렸어요.'],['결과','오성륜의 총알은 다나카 곁에 있던 미국인 여성을 맞혔고, 김익상의 총알은 다나카의 모자를 뚫었으며, 이종암의 폭탄은 터지지 않았어요. 김익상과 오성륜은 붙잡혔고, 오성륜은 뒤에 감옥을 탈출했어요.'],['생각해 보기','의열단은 무고한 사람이 다치지 않게 하려 했지만, 이 의거에서 미국인 여성이 목숨을 잃었어요. 의열 투쟁의 목적과 방법을 함께 생각해 볼 수 있어요.'],['김익상','1921년 조선총독부에 폭탄을 던진 의열단원이에요. 오랜 옥고를 치르고 풀려난 뒤 일본 형사에게 끌려가 숨진 것으로 전해져요.']]},
+ {id:'s1923',z:'s',x:330,y:1620,k:'sign',n:'안내판 · 1923 국민대표회의',sub:'역사 안내판',info:1,stamp:1,q:['국민대표회의에서 임시정부를 고쳐 쓰자고 한 쪽은?',['개조파','창조파','자치파'],0],
+  body:[['무슨 일이?','1923년 1월부터 5개월 동안 상하이에서 100여 단체 대표 130여 명이 모여 독립운동의 방향을 의논했어요. 개막식은 모이당에서 열린 것으로 알려져 있어요.'],['두 갈래','임시정부를 고쳐 쓰자는 개조파(안창호 등)와 새 정부를 만들자는 창조파(신채호·박용만 등)가 맞섰고, 끝내 합의하지 못했어요.'],['그 뒤','임시정부는 힘이 크게 약해졌지만 1925년 헌법을 고쳐 체제를 다시 세웠고, 광복 때까지 이어졌어요.']]},
+ {id:'s1932',z:'s',x:90,y:1500,k:'sign',n:'안내판 · 1932 피신의 길',sub:'역사 안내판',info:1,stamp:1,q:['윤봉길 의거 뒤 자싱에서 김구를 숨겨 준 중국인 가족은?',['추푸청 가족','쑨원 가족','장제스 가족'],0],
+  body:[['상하이를 떠나다','윤봉길 의거 뒤 일본 경찰이 프랑스 조계를 뒤져 안창호가 붙잡혔어요. 임시정부는 항저우로 옮겨 1932년 5월 임시 사무처를 열었어요.'],['김구의 피신','김구는 미국인 선교사 피치 부부의 집에 숨었다가 그들의 도움으로 자싱으로 피했어요. 일제는 김구에게 60만 원의 현상금을 걸었어요.'],['도와준 사람들','자싱에서는 중국인 추푸청의 가족이 김구를 숨겨 주었어요. 대한민국 정부는 1996년 추푸청에게 건국훈장 독립장을 드렸어요.'],['떠도는 정부','임시정부는 항저우·전장·창사·광저우 등을 거쳐 1940년 충칭에 자리 잡았어요.']]},
+ {id:'j28',z:'j',x:5330,y:430,k:'ymca',n:'2·8 독립선언 기념자료실',sub:'도쿄 재일본한국YMCA',stamp:1,
+  body:[['무슨 일이?','1919년 2월 8일, 도쿄의 조선기독교청년회관에 한국인 유학생 약 600명이 모였어요. ‘조선청년독립단’ 이름으로 독립선언서와 결의문을 읽고 독립을 외쳤어요.'],['그 뒤','일본 경찰이 들이닥쳐 27명을 붙잡아 갔어요. 이 소식은 국내로 전해져 3·1운동의 도화선이 되었어요.'],['사람들','선언서는 와세다대 유학생 이광수가 썼고, 최팔용 등 실행위원 11명이 이끌었어요. 이광수는 뒷날 친일로 돌아섰어요.'],['지금은','재일본한국YMCA 건물 안에 2008년 기념자료실이 문을 열었고, 2019년 넓혀서 약 500점을 전시해요. 지금 건물은 1929년 원래 자리에서 약 600m 옮겨 지은 것이라 선언을 읽은 바로 그 건물은 아니에요.']],
+  q:['1919년 2월 8일 도쿄에서 독립선언을 한 사람들은?',['한국인 유학생','임시정부 요인','의열단원'],0]},
+ {id:'jwas',z:'j',x:4900,y:390,k:'chapel',n:'와세다대 스코트홀',sub:'도쿄 와세다대학 붉은 벽돌 예배당',stamp:1,img:'anjaehong',
+  body:[['어떤 곳?','1921년 와세다대학 안에 지은 붉은 벽돌 예배당이에요.'],['신간회 도쿄지회','1927년 5월 16일 이곳에 유학생과 청년 수백 명이 모여 신간회 도쿄지회를 세웠어요. 신간회의 첫 해외 지회였어요.'],['그 뒤','1929년 광주학생항일운동이 일어나자 도쿄지회 청년들은 그 소식을 일본과 세계에 알렸어요.'],['평택과의 연결','평택 고덕 출신 안재홍도 와세다대학에서 공부했고, 국내에서 신간회 창립을 이끌었어요.']],
+  q:['1927년 와세다대 스코트홀에서 세워진 단체는?',['신간회 도쿄지회','조선청년독립단','한인애국단'],0]},
+ {id:'jsak',z:'j',x:5060,y:1080,k:'jgate',n:'사쿠라다몬',sub:'도쿄 황거 남쪽 문 · 이봉창 의거 터',stamp:1,
+  body:[['무슨 일이?','1932년 1월 8일, 한인애국단 이봉창은 요요기 관병식을 마치고 돌아가던 일왕 히로히토의 마차 행렬에 이 문 앞에서 수류탄을 던졌어요.'],['결과','수류탄은 일왕이 아닌 궁내부 대신이 탄 마차 쪽에서 터졌어요. 거사는 실패했지만 중국 신문들은 “한인 이봉창이 일왕을 저격했으나 불행히 맞히지 못했다”고 크게 보도했어요.'],['누구?','이봉창(1901~1932), 서울 용산 출신이에요. 1931년 12월 상하이에서 김구 앞에 한인애국단 첫 단원으로 선서했어요.'],['그 뒤','1932년 10월 10일 이치가야 형무소에서 순국했어요. 이 의거는 석 달 뒤 상하이 윤봉길 의거로 이어졌어요.']],
+  q:['이봉창이 1931년 상하이에서 선서하고 들어간 단체는?',['한인애국단','의열단','신간회'],0]},
+ {id:'jnij',z:'j',x:5330,y:1130,k:'jbridge',n:'니주바시',sub:'도쿄 황거 정문 다리 · 김지섭 의거 터',stamp:1,
+  body:[['무슨 일이?','1924년 1월 5일 저녁, 의열단원 김지섭이 일왕이 사는 황거 정문 앞 이 다리에 폭탄 세 개를 던졌어요.'],['왜 이곳?','원래는 정치가와 관료가 모이는 제국의회를 노렸지만, 의회가 무기한 휴회하자 일제 권력의 상징인 황거로 향했어요.'],['결과','오랜 이동으로 습기를 먹은 폭탄은 제대로 터지지 않았어요. 김지섭은 그 자리에서 붙잡혀 무기징역을 받았고, 1928년 옥중에서 순국했어요.'],['누구?','김지섭(1884~1928), 경북 안동 출신이에요. 법원 서기로 일하다 의열단에 들어갔고, 상하이에서 석탄 운반선에 몰래 숨어 일본으로 건너왔어요.']],
+  q:['1924년 니주바시에 폭탄을 던진 의열단원은?',['김지섭','김익상','나석주'],0]},
+ {id:'jsta',z:'j',x:5690,y:900,k:'station',n:'도쿄역',sub:'옛 도쿄철도호텔 · 양근환 의거 터',stamp:1,
+  body:[['무슨 일이?','1921년 2월 16일, 일본대학 학생 양근환이 도쿄역 철도호텔(지금의 도쿄스테이션호텔)에서 친일파 민원식을 처단했어요.'],['민원식은?','국민협회를 이끌며 조선인도 일본 의회에 참여하게 해 달라는 ‘참정권 청원 운동’을 벌인 친일 인물이에요. 독립 대신 일본 안에서 권리를 얻자는 주장이었어요.'],['그 뒤','양근환은 나가사키에서 붙잡혀 무기징역을 받았고, 감형되어 1933년 풀려났어요.'],['누구?','양근환(1894~1950), 황해도 연백 출신이에요.']],
+  q:['1921년 도쿄역 호텔에서 친일파 민원식을 처단한 사람은?',['양근환','이봉창','김지섭'],0]},
+ {id:'jyok',z:'j',x:6040,y:620,k:'memorial',n:'요코아미초 공원',sub:'관동대지진 조선인 희생자 추도비',stamp:1,
+  body:[['무슨 일이?','1923년 9월 1일 관동대지진 때 육군 피복창 터였던 이곳에 약 4만 명이 피난했다가 불길에 휩싸여 3만 8천여 명이 목숨을 잃었어요.'],['조선인 학살','지진 뒤 “조선인이 우물에 독을 탔다” 같은 헛소문이 퍼졌어요. 경찰과 군대가 소문을 퍼뜨렸고, 자경단 등이 많은 조선인을 학살했어요.'],['추도비','1973년 50주기에 일본 시민사회와 재일 한인들이 공원 한쪽에 조선인 희생자 추도비를 세웠어요. 매년 9월 1일 추도식이 열려요.'],['지금도','고이케 유리코 도쿄도지사는 역대 지사들이 보내던 조선인 희생자 추도문을 보내지 않고 있어요. 역사를 어떻게 기억할지 생각해 볼 문제예요.']],
+  q:['관동대지진 때 조선인 학살로 이어진 헛소문은?',['조선인이 우물에 독을 탔다','조선인이 다리를 끊었다','조선인이 쌀을 숨겼다'],0]},
+ {id:'jmus',z:'j',x:5700,y:300,k:'museum',n:'도쿄국립박물관',sub:'동양관 · 오구라 컬렉션',stamp:1,
+  body:[['무엇이 있나?','일제강점기 대구에서 전기회사를 운영하던 오구라 다케노스케가 모은 한반도 유물 1,100여 점, ‘오구라 컬렉션’이 있어요.'],['돌려받지 못한 까닭','1965년 한일협정 때 우리 정부가 돌려 달라고 요구했지만, 일본 정부는 “개인 소유물”이라며 거부했어요. 뒤에 오구라의 아들이 박물관에 기증했어요.'],['생각해 보기','식민지 시기에 빠져나간 문화유산을 어떻게 되찾을 수 있을지 이야기해 봐요.']],
+  q:['오구라 컬렉션 반환을 일본 정부가 거부한 이유는?',['개인 소유물이라서','이미 돌려주어서','유물이 사라져서'],0]},
+ {id:'jkor',z:'j',x:5150,y:1450,k:'hall2',n:'재일한인역사자료관',sub:'도쿄 미나토구 · 2005년 문을 연 민간 자료관',stamp:1,
+  body:[['어떤 곳?','재일 한인들이 2005년에 세운 민간 자료관이에요. 일본으로 건너간 한인들의 삶과 차별의 역사를 보여 줘요.'],['볼거리','도항 증명서, 관동대지진, 강제 연행 자료가 있어요. 광복 뒤에도 약 60만 명이 일본에 남았어요.'],['광복 뒤에도','1952년 일본 국적을 잃었고, 1955년부터 14세 이상 한인은 지문을 찍어야 했어요. 그래도 우리말과 역사를 가르치는 민족 교육을 이어 갔어요.']],
+  q:['광복 뒤에도 일본에 남은 한인은 약 몇 명이었나?',['약 60만 명','약 6만 명','약 600만 명'],0]},
+ {id:'jh1923',z:'j',x:4800,y:1180,k:'sign',n:'안내판 · 1923 박열과 가네코 후미코',sub:'역사 안내판',info:1,stamp:1,q:['박열과 함께 붙잡혀 옥중에서 숨진 일본인 동지는?',['가네코 후미코','고이케 유리코','스나이더 부인'],0],
+  body:[['누구?','박열(1902~1974, 경북 문경)과 일본인 동지 가네코 후미코(1903~1926)예요. 도쿄에서 일제에 맞선 아나키스트였어요.'],['무슨 일이?','1923년 관동대지진 직후 일왕을 해치려 했다는 혐의로 붙잡혔어요. 사형을 선고받았다가 무기징역으로 감형되었고, 가네코는 1926년 옥중에서 의문의 죽음을 맞았어요.'],['그 뒤','박열은 법정에서 조선 예복을 입고 재판장을 꾸짖었어요. 광복 뒤에는 윤봉길·이봉창·백정기의 유해를 고국으로 모시는 일에 앞장섰어요.']]},
+ {id:'jh1932',z:'j',x:4780,y:780,k:'sign',n:'안내판 · 1932 이치가야 형무소 터',sub:'역사 안내판',info:1,stamp:1,q:['이치가야 형무소에서 1932년 순국한 한인애국단원은?',['이봉창','윤봉길','김지섭'],0],
+  body:[['어떤 곳?','지금의 신주쿠구 요초마치 공원 자리로, 1932년 10월 10일 이봉창이 순국한 이치가야 형무소 터예요.'],['지금은','1964년 일본 변호사회가 세운 형사자 위령비가 있고, 2023년 7월에는 한국 고등학생들이 뜻을 모아 민족독립투사 추모비를 세웠어요.'],['생각해 보기','바로 옆에 쓰레기 집하장이 있을 만큼 관리가 부족해요. 해외 독립운동 유적을 어떻게 지킬 수 있을까요?']]},
+ {id:'jh1933',z:'j',x:4760,y:540,k:'sign',n:'안내판 · 1933 형무소의 지조',sub:'역사 안내판',info:1,stamp:1,q:['일제가 독립운동가를 회유하려고 쓰게 한 글은?',['전향서','선언서','청원서'],0],
+  body:[['어떤 곳?','도요타마 형무소와 지바 형무소에는 박열, 김지섭, 이강훈 등 독립운동가들이 갇혔어요.'],['전향서','일제는 “독립을 포기하고 협력하겠다”는 전향서를 쓰면 풀어 주겠다고 끊임없이 회유했어요. 하지만 이들은 끝까지 쓰지 않았어요.'],['평택과의 연결','이강훈은 1933년 평택 출신 원심창과 함께 상하이 육삼정 의거를 준비한 동지예요.']]},
+ {id:'jport',z:'j',x:5800,y:1460,k:'dock',n:'도쿄 부두',sub:'배·기차 타고 다른 도시로',tp:'r'},
+ {id:'jguide',z:'j',x:4960,y:1300,k:'guide',ch:'kimgu',guide:'say',n:'안내원 김구',ask:'김구에게 도쿄 이야기 듣기',sub:'도쿄 조사 안내',tips:['도쿄에 잘 왔소!','① 2·8 독립선언 자료실로','② 사쿠라다몬과 니주바시','③ 요코아미초 공원 추도비','④ 도쿄 부두에서 다른 도시로','나에게 와서 Space를 누르시오'],
+  body:[['도쿄에서는','나라를 빼앗긴 뒤에도 일본의 심장부 도쿄에서 유학생들은 독립을 선언하고, 의열 투사들은 목숨을 걸었소.'],['내가 보낸 청년','1931년 이봉창은 상하이에서 내 앞에 한인애국단 첫 단원으로 선서하고 도쿄로 떠났소.'],['함께 기억할 일','관동대지진 때 억울하게 희생된 조선인들도 잊지 마시오.']]},
+ {id:'hsta',z:'h',x:7000,y:1080,k:'platform',n:'하얼빈역 1번 플랫폼',sub:'안중근 의거 현장',stamp:1,img:'anjunggeun',
+  body:[['무슨 일이?','1909년 10월 26일 오전 9시 30분쯤, 하얼빈역에 도착한 이토 히로부미가 기차에서 내려 러시아 군대를 사열할 때 안중근이 권총을 쏘았어요. 이토에게 세 발이 모두 맞았어요.'],['이토 히로부미는?','을사늑약을 강요하고 초대 통감으로 대한제국의 주권을 빼앗는 데 앞장선 인물이에요. 러시아 재무장관 코코프초프를 만나려고 하얼빈에 왔어요.'],['그 순간','안중근은 붙잡히면서 “코레아 우라(대한 만세)!”를 세 번 외쳤어요.'],['지금은','플랫폼 바닥에 안중근이 총을 쏜 자리는 세모, 이토가 서 있던 자리는 네모로 표시되어 있어요.']],
+  q:['1909년 10월 26일 안중근이 이토 히로부미를 처단한 곳은?',['하얼빈역','도쿄역','상하이 와이탄'],0]},
+ {id:'hmem',z:'h',x:7020,y:760,k:'hstation',n:'안중근의사기념관',sub:'하얼빈역 안 기념관',stamp:1,img:'anjunggeun',
+  body:[['어떤 곳?','하얼빈역 안에 꾸민 기념관이에요. 2014년 1월 문을 열었고, 역을 새로 짓는 동안 조선민족예술관으로 옮겼다가 2019년 4월 새 역사 안에서 다시 문을 열었어요.'],['볼거리','정면의 안중근 동상 위 시계가 의거 시각인 9시 30분을 가리켜요. 전시실 끝 창문으로 실제 1번 플랫폼의 저격 자리가 보여요.'],['함께 볼 것','안중근의 삶과 재판 기록, 사진, 감옥에서 쓴 글씨(유묵)의 복제품이 전시되어 있어요.']],
+  q:['하얼빈역 안중근의사기념관 시계가 가리키는 시각은?',['9시 30분','11시 20분','3시 30분'],0]},
+ {id:'hchai',z:'h',x:6540,y:1380,k:'smallst',n:'채가구역',sub:'하얼빈 남쪽의 작은 기차역',stamp:1,
+  body:[['어떤 곳?','하얼빈 남쪽의 작은 기차역이에요. 이토가 탄 특별열차가 하얼빈에 닿기 전에 지나는 역이었어요.'],['동지들','1909년 10월 24일 안중근은 우덕순·조도선과 함께 이곳에 내려 거사를 준비했어요. 우덕순·조도선은 채가구역에, 안중근은 하얼빈역에 맡기로 했어요. 유동하는 연락을 맡았어요.'],['그날 새벽','10월 26일 새벽 6시쯤 특별열차가 이 역에 2분쯤 멈췄지만, 두 사람이 묵던 방 문이 밖에서 잠겨 있어 나설 수 없었어요. 그래서 하얼빈역의 안중근이 거사를 이루었어요.'],['그 뒤','우덕순·조도선·유동하도 붙잡혀 안중근과 함께 재판을 받았어요.']],
+  q:['하얼빈 의거 때 채가구역에서 이토를 기다린 동지는?',['우덕순·조도선','백정기·이강훈','김익상·오성륜'],0]},
+ {id:'hpark',z:'h',x:6680,y:500,k:'hpark',n:'자오린 공원',sub:'옛 하얼빈 공원',stamp:1,
+  body:[['어떤 곳?','옛 이름은 하얼빈 공원이에요. 뒷날 항일 장군 리자오린을 기려 자오린 공원으로 이름이 바뀌었어요.'],['안중근의 유언','안중근은 자기가 죽으면 하얼빈 공원 곁에 묻었다가 나라를 되찾으면 고국으로 옮겨 달라고 유언했어요. 하지만 뤼순 감옥 근처에 묻힌 유해는 아직 찾지 못했어요.'],['지금은','공원 안에 안중근의 글씨를 새긴 비석이 있어요. 앞면에는 ‘청초당’, 뒷면에는 ‘연지’가 새겨져 있어요.']],
+  q:['안중근이 유언에서 자신을 묻어 달라고 한 곳은?',['하얼빈 공원 곁','뤼순 감옥 안','서울 남산'],0]},
+ {id:'hh1909',z:'h',x:6460,y:860,k:'sign',n:'안내판 · 1909 단지동맹',sub:'역사 안내판',info:1,stamp:1,q:['1909년 안중근이 동지들과 손가락을 끊어 독립을 맹세한 일은?',['단지동맹','대동단결선언','2·8 독립선언'],0],
+  body:[['무슨 일이?','1909년 봄, 안중근은 러시아 연해주 크라스키노 부근에서 동지 11명과 함께 왼손 넷째 손가락 마디를 끊어 독립을 맹세했어요. 이를 단지동맹이라 해요.'],['피로 쓴 글','끊은 손가락의 피로 태극기에 ‘대한독립’ 네 글자를 썼어요.'],['하얼빈으로','같은 해 가을, 블라디보스토크에서 이토 히로부미가 하얼빈에 온다는 소식을 듣고 거사를 준비했어요.']]},
+ {id:'hh1910',z:'h',x:7520,y:560,k:'sign',n:'안내판 · 1910 동양평화론',sub:'역사 안내판',info:1,stamp:1,q:['안중근이 뤼순 감옥에서 쓰다 끝맺지 못한 글은?',['동양평화론','조선혁명선언','민족개조론'],0],
+  body:[['재판','안중근은 뤼순의 관동도독부 지방법원에서 여섯 차례 재판을 받고 1910년 2월 14일 사형을 선고받았어요. 재판에서도 일본의 침략을 당당히 비판했어요.'],['동양평화론','감옥에서 한국·중국·일본이 서로 독립을 지키며 힘을 모으자는 「동양평화론」을 썼어요. 공동 은행과 화폐, 함께하는 군대 같은 생각도 담았지만, 사형이 집행되어 끝맺지 못했어요.'],['순국','1910년 3월 26일 뤼순 감옥에서 순국했어요. 대한민국 정부는 1962년 건국훈장 대한민국장을 추서했어요.']]},
+ {id:'hh1936',z:'h',x:7560,y:1420,k:'sign',n:'안내판 · 1936 731부대',sub:'역사 안내판 · 하얼빈 외곽',info:1,stamp:1,q:['하얼빈 외곽에서 생체 실험을 저지른 일본 관동군 부대는?',['731부대','의열단','조선의용대'],0],
+  body:[['어떤 곳?','하얼빈 외곽에 있던 일본 관동군의 세균전 부대예요. 1936년 무렵 세워져 1945년 일본이 패망할 때까지 운영되었어요.'],['무슨 일이?','부대장 이시이 시로의 이름을 따 ‘이시이 부대’로도 불렸어요. 붙잡힌 사람들을 생체 실험에 썼고, 약 3,000명이 희생된 것으로 알려져 있어요.'],['기억하기','지금 그 터에 전시관이 세워져 일본군의 전쟁 범죄를 전해요. 잘못 알려진 사진도 많아 출처를 꼭 확인해야 해요.']]},
+ {id:'htrain',z:'h',x:7480,y:1100,k:'train',n:'하얼빈역 기차',sub:'기차 타고 다른 도시로',tp:'r'},
+ {id:'hguide',z:'h',x:6460,y:1120,k:'guide',ch:'anjunggeun',guide:'say',n:'안내원 안중근',ask:'안중근에게 이야기 듣기',sub:'하얼빈 의거 이야기',tips:['하얼빈에 잘 왔소!','① 채가구역에서 동지들 이야기를','② 하얼빈역 1번 플랫폼으로','③ 기념관의 9시 30분 시계','④ 자오린 공원의 내 글씨 비석','나에게 와서 Space를 누르시오'],
+  body:[['나는?','안중근(1879~1910), 황해도에서 태어났소. 학교를 세워 교육 운동을 하다가 연해주로 건너가 의병을 일으켰소.'],['하얼빈에서','1909년 10월 26일 하얼빈역에서 이토 히로부미를 처단했소. 나는 대한의군 참모중장으로서 싸운 것이오.'],['내 꿈','한국·중국·일본이 서로 독립을 지키며 함께 평화를 누리는 동양 평화였소.']]},
+ {id:'bund',z:'s',x:930,y:760,k:'dock',n:'와이탄 부두',sub:'배 타고 다른 도시로',tp:'r'}];
 
 let LS={};try{LS=JSON.parse(localStorage.getItem('ptmeta')||'{}')}catch(e){}
 LS.st=LS.st||{};LS.dg=LS.dg||{};LS.my=LS.my||[];LS.myEng=LS.myEng||[];
@@ -571,9 +674,11 @@ const cv=$('cv'),cx=cv.getContext('2d'),mini=$('mini'),mx=mini.getContext('2d');
 let VW=0,VH=0,Z=1,started=false,sailing=false;
 const P={x:2600,y:960,tx:null,ty:null,mv:0,face:1};
 let NPC=[];
-function spot(z){for(let k=0;k<200;k++){const x=z==='m'?SC_X+60+Math.random()*1300:z==='p'?1620+Math.random()*1330:80+Math.random()*980,y=z==='m'?340+Math.random()*1320:120+Math.random()*1480;if(walk(x,y))return[x,y]}return z==='m'?[3800,420]:z==='p'?[2600,900]:[500,600]}
+function spot(z){if(z==='j'||z==='h'){const X=z==='j'?TK_X:HB_X;for(let k=0;k<200;k++){const x=X+70+Math.random()*1440,y=240+Math.random()*1380;if(walk(x,y))return[x,y]}return z==='j'?[5400,1300]:[7000,1300]}for(let k=0;k<200;k++){const x=z==='m'?SC_X+60+Math.random()*1300:z==='p'?1620+Math.random()*1330:80+Math.random()*980,y=z==='m'?340+Math.random()*1320:120+Math.random()*1480;if(walk(x,y))return[x,y]}return z==='m'?[3800,420]:z==='p'?[2600,900]:[500,600]}
 function start(){LS.me=pick;save();$('pick').style.display='none';started=true;
- NPC=CH.filter(c=>c.id!==pick&&c.id!=='kimgu'&&c.id!=='anjaehong').map((c,i)=>{const z=['p','s','m'][i%3],[x,y]=spot(z);return{c,x,y,z,tx:null,ty:null,w:0,mv:0,face:1,say:0}})}
+ const HZ={hongbeomdo:'h',sinchaeho:'s',anchangho:'m',yugwansun:'p',kimwonbong:'j',yunbonggil:'s'};
+ NPC=CH.filter(c=>c.id!==pick&&HZ[c.id]).map(c=>{const z=HZ[c.id],[x,y]=spot(z);return{c,x,y,z,tx:null,ty:null,w:0,mv:0,face:1,say:0}});
+ ['p','s','j','h','m'].forEach((z,i)=>{const[x,y]=spot(z);NPC.push({c:{id:'jinmyo',n:'진묘',say:JMT[z][0]},jm:1,ti:i,x,y,z,tx:null,ty:null,w:0,mv:0,face:1,say:0})})}
 $('go').onclick=start;
 function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;VW=r.width;VH=r.height;Z=VW<600?.72:1;cx.setTransform(d,0,0,d,0,0)}
 new ResizeObserver(size).observe(cv);size();
@@ -585,13 +690,17 @@ addEventListener('keydown',e=>{if($('dlg').classList.contains('on')){if(e.key===
 addEventListener('keyup',e=>K[e.key.toLowerCase()]=0);
 let cam={x:0,y:0};
 cv.addEventListener('pointerdown',e=>{if(!started||sailing)return;const r=cv.getBoundingClientRect();P.tx=(e.clientX-r.left)/Z+cam.x;P.ty=(e.clientY-r.top)/Z+cam.y});
-function step(o,dx,dy){const nx=Math.max(30,Math.min(W-30,o.x+dx)),ny=Math.max(90,Math.min(H-24,o.y+dy));if(walk(nx,o.y))o.x=nx;if(walk(o.x,ny))o.y=ny}
+function step(o,dx,dy){const nx=Math.max(30,Math.min(WALL-30,o.x+dx)),ny=Math.max(90,Math.min(H-24,o.y+dy));if(walk(nx,o.y))o.x=nx;if(walk(o.x,ny))o.y=ny}
 
 let sd=7;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;
 const clear=(x,y,r)=>!S.some(s=>Math.hypot(s.x-x,s.y-y)<r);
 const TREES=[];for(let i=0;i<160;i++){const x=rnd()*W0,y=80+rnd()*(H-80);if(walk(x,y)&&clear(x,y,150)&&walk(x+30,y)&&walk(x-30,y))TREES.push([x,y,x<SH_E])}
 const PADDY=[];for(let x=PT_W;x<W0;x+=120)for(let y=40;y<H;y+=105)if(walk(x+50,y+40)&&walk(x,y)&&walk(x+100,y+85)&&clear(x+50,y+42,150))PADDY.push([x,y]);
 const BLOCKS=[];for(let x=40;x<SH_E-40;x+=110)for(let y=40;y<H;y+=100)if(clear(x+45,y+40,140)&&!(x>820&&x<1100))BLOCKS.push([x,y]);
+const TBLOCKS=[];for(let x=TK_X+40;x<TK_E-100;x+=110)for(let y=150;y<H-80;y+=100)if(clear(x+45,y+40,150)&&walk(x,y)&&walk(x+90,y+78)&&walk(x,y+78)&&walk(x+90,y)&&!(x>5700&&x<6010))TBLOCKS.push([x,y]);
+const railY=x=>{for(let i=1;i<HRAIL.length;i++){const[a,b]=HRAIL[i-1],[c,d]=HRAIL[i];if(x<=c)return b+(d-b)*(x-a)/(c-a)}return HRAIL[HRAIL.length-1][1]};
+const HBLOCKS=[];for(let x=HB_X+40;x<HB_E-100;x+=110)for(let y=230;y<H-80;y+=100)if(clear(x+45,y+40,150)&&Math.abs(y+40-railY(x+45))>90)HBLOCKS.push([x,y]);
+for(let i=0;i<70;i++){const z=i%2,X=z?HB_X:TK_X,x=X+60+rnd()*1480,y=220+rnd()*1420;if(walk(x,y)&&clear(x,y,150)&&!(z?HBLOCKS:TBLOCKS).some(([a,b])=>x>a-30&&x<a+120&&y>b-10&&y<b+110))TREES.push([x,y,0])}
 
 function rr(x,y,w,h,r,f){cx.fillStyle=f;cx.beginPath();cx.roundRect(x,y,w,h,r);cx.fill()}
 function poly(c,P,f){c.beginPath();P.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=f;c.fill()}
@@ -615,7 +724,28 @@ function ground(){const t=performance.now()/600;
  cx.font='20px Jua';cx.fillStyle='rgba(28,26,23,.35)';cx.fillText('공동조계',600,180);cx.fillText('프랑스 조계',300,1260);
  cx.fillStyle='rgba(255,255,255,.85)';cx.font='30px Jua';cx.fillText('황 해',(SH_E+PT_W)/2+20,600);cx.font='18px Jua';cx.fillText('아산만',1640,1260);cx.fillText('황푸강',990,1180);
  cx.fillStyle='rgba(20,60,110,.75)';cx.fillText('안성천',2760,1140);cx.fillText('진위천',2190,330);cx.fillStyle='rgba(28,26,23,.5)';cx.fillText('경부선',2600,230);
- const sx=(SH_E+PT_W)/2+Math.sin(t/3)*50;rr(sx-46,1100,92,26,10,'#7a3d22');rr(sx-22,1068,44,32,4,'#f1efe7');cx.fillStyle='#d7262f';cx.fillRect(sx-4,1040,4,30);campus();}
+ const sx=(SH_E+PT_W)/2+Math.sin(t/3)*50;rr(sx-46,1100,92,26,10,'#7a3d22');rr(sx-22,1068,44,32,4,'#f1efe7');cx.fillStyle='#d7262f';cx.fillRect(sx-4,1040,4,30);campus();const vr=cam.x+VW/Z;if(vr>W&&cam.x<TK_E+100)tokyo();if(vr>TK_E&&cam.x<HB_E)harbin();}
+function gapFill(a,b){cx.fillStyle='#2b2f3f';cx.fillRect(a,0,b-a,H)}
+function tokyo(){const X=TK_X,E=TK_E,t=performance.now()/600;gapFill(W,X);
+ cx.fillStyle='#e6dfd2';cx.fillRect(X,0,E-X,H);TBLOCKS.forEach(([x,y])=>{rr(x,y,90,78,6,'#d2c9b8');cx.fillStyle='rgba(255,255,255,.55)';cx.fillRect(x+12,y+14,66,8);cx.fillRect(x+12,y+34,66,8)});
+ const[px,py,pw,ph]=PALACE;rr(px-24,py-24,pw+48,ph+48,18,'#5d8fb8');rr(px,py,pw,ph,10,'#5f9a5a');cx.fillStyle='rgba(255,255,255,.35)';cx.fillRect(px-24,py+ph+10,pw+48,4);
+ for(let i=0;i<7;i++)tree(px+40+i*55,py+60+(i%2)*120,0);for(let i=0;i<6;i++)tree(px+60+i*55,py+300,0);
+ smooth(cx,SUMIDA,70,'#5d8fb8');smooth(cx,SUMIDA,50,'#6fa3c9');
+ for(const by of[380,820,1200]){rr(5850,by,140,24,4,'#c9c2b4')}
+ line(cx,[[5790,0],[5790,1350]],12,'#3b3a44');line(cx,[[5790,0],[5790,1350]],6,'#f1efe7',[18,18]);
+ const J=id=>S.find(s=>s.id===id);[['j28','jwas'],['j28','jmus'],['j28','jsak'],['jsak','jnij'],['jnij','jsta'],['jsta','jmus'],['jsta','jport'],['jsak','jkor'],['jwas','jh1933'],['jh1933','jh1932'],['jh1932','jh1923'],['jh1923','jguide'],['jguide','jkor'],['jsta','jyok']].forEach(([a,b])=>{const A=J(a),B=J(b);if(A&&B)line(cx,[[A.x,A.y+10],[B.x,B.y+10]],20,'#b9ad98')});
+ cx.textAlign='center';cx.font='44px Jua';cx.fillStyle='rgba(28,26,23,.30)';cx.fillText('도 쿄',5400,90);
+ cx.font='20px Jua';cx.fillStyle='rgba(28,26,23,.38)';[['신주쿠',4760,980],['지요다',5300,330],['스미다',6070,380],['미나토',5250,1640],['우에노',5560,170]].forEach(([n,x,y])=>cx.fillText(n,x,y));
+ cx.fillStyle='rgba(255,255,255,.9)';cx.font='22px Jua';cx.fillText('황거(고쿄)',px+pw/2,py+ph/2+150);cx.font='18px Jua';cx.fillText('스미다강',5960,1000);cx.fillStyle='rgba(28,26,23,.5)';cx.fillText('JR 철도',5790,1385)}
+function harbin(){const X=HB_X,E=HB_E,t=performance.now()/600;gapFill(TK_E,X);
+ cx.fillStyle='#ece7dc';cx.fillRect(X,0,E-X,H);HBLOCKS.forEach(([x,y])=>{rr(x,y,90,78,6,'#d8cdb9');cx.fillStyle='#9c4a35';cx.fillRect(x,y,90,14)});
+ cx.fillStyle='#5d8fb8';cx.fillRect(X,0,E-X,180);cx.fillStyle='#6fa3c9';cx.fillRect(X,0,E-X,160);cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=3;for(let y=30;y<150;y+=40){cx.beginPath();for(let x=X;x<E;x+=10)cx.lineTo(x,y+Math.sin(x/24+t+y)*4);cx.stroke()}
+ rr(X,176,E-X,14,0,'#e9d9a8');
+ line(cx,HRAIL,14,'#3b3a44');line(cx,HRAIL,6,'#f1efe7',[18,18]);
+ const J=id=>S.find(s=>s.id===id);[['hpark','hmem'],['hmem','hsta'],['hsta','htrain'],['hmem','hh1910'],['hpark','hh1909'],['hh1909','hguide'],['hguide','hsta'],['hguide','hchai']].forEach(([a,b])=>{const A=J(a),B=J(b);if(A&&B)line(cx,[[A.x,A.y+10],[B.x,B.y+10]],20,'#c4b79e')});
+ cx.textAlign='center';cx.font='44px Jua';cx.fillStyle='rgba(28,26,23,.30)';cx.fillText('하 얼 빈',7050,260);
+ cx.font='22px Jua';cx.fillStyle='rgba(255,255,255,.9)';cx.fillText('쑹화강',6700,100);cx.font='18px Jua';cx.fillStyle='rgba(28,26,23,.5)';cx.fillText('동청 철도',6400,1560);cx.fillText('하얼빈 외곽',7560,1260);cx.fillStyle='rgba(28,26,23,.38)';cx.font='20px Jua';cx.fillText('남쪽 창춘 방면',6420,1660)}
+
 function campus(){const X=SC_X,w=W-X;cx.fillStyle='#2b2f3f';cx.fillRect(W0,0,X-W0,H);
  cx.fillStyle='#bfd8a8';cx.fillRect(X,0,w,H);cx.fillStyle='#e9e2d2';cx.fillRect(X+40,330,w-80,H-340);
  cx.strokeStyle='rgba(120,100,70,.12)';cx.lineWidth=2;for(let x=X+40;x<W-40;x+=60){cx.beginPath();cx.moveTo(x,330);cx.lineTo(x,H-10);cx.stroke()}for(let y=330;y<H;y+=60){cx.beginPath();cx.moveTo(X+40,y);cx.lineTo(W-40,y);cx.stroke()}
@@ -641,8 +771,24 @@ function bld(s){const x=s.x,y=s.y;cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();
  case'guide':{const im=IMG[s.ch||'kimgu'];if(im&&im.complete&&im.naturalWidth){const h=96,w=h*im.naturalWidth/im.naturalHeight;cx.drawImage(im,x-w/2,y-h,w,h)}const T=s.tips||['평택마이스터고에 온 걸 환영하오!','① 본관에서 내 부스 양식을 여시오','② 활동지 4번을 옮겨 적으시오','③ 부스 세우기를 누르시오','④ 친구 부스에 하트·댓글을!','무드등은 오른쪽 공방에서 만드시오','나에게 와서 Space를 누르시오'],tip=T[Math.floor(performance.now()/2600)%T.length];cx.font='15px "Gowun Dodum"';const bw=Math.max(150,cx.measureText(tip).width+24);rr(x-bw/2,y-228,bw,40,12,'#fff');cx.strokeStyle='#1c1a17';cx.lineWidth=2;cx.stroke();cx.fillStyle='#fff';cx.beginPath();cx.moveTo(x-8,y-189);cx.lineTo(x+8,y-189);cx.lineTo(x,y-178);cx.fill();cx.fillStyle='#1c1a17';cx.textAlign='center';cx.fillText(tip,x,y-202);break}
  case'bus':{rr(x-72,y-58,144,54,12,'#f0b429');cx.fillStyle='#bfe3ff';for(let i=0;i<4;i++)cx.fillRect(x-60+i*31,y-50,23,20);rr(x-72,y-26,144,8,0,'#1f4fb5');cx.fillStyle='#1c1a17';for(const d of[-42,42]){cx.beginPath();cx.arc(x+d,y-2,11,0,7);cx.fill()}cx.fillStyle='#5b4632';cx.fillRect(x+86,y-96,5,98);rr(x+74,y-112,30,30,15,'#1f4fb5');cx.fillStyle='#fff';cx.font='13px Jua';cx.textAlign='center';cx.fillText('버스',x+89,y-92);break}
  case'school':{rr(x-200,y-150,400,152,4,'#f4efe3');cx.fillStyle='#9fb7d9';for(let r=0;r<3;r++)for(let c=0;c<8;c++)if(!(r===2&&(c===3||c===4)))cx.fillRect(x-180+c*46,y-136+r*40,30,24);rr(x-30,y-52,60,54,2,'#6b4a2f');rr(x-110,y-188,220,32,6,'#1f4fb5');cx.fillStyle='#fff';cx.font='19px Jua';cx.textAlign='center';cx.fillText('알림 부스 신청',x,y-165);break}
+ case'train':{const bx=x+(sailing?0:Math.sin(performance.now()/700)*2);rr(bx-110,y-56,92,52,8,'#7a3d22');cx.fillStyle='#f1e7d2';for(let i=0;i<3;i++)cx.fillRect(bx-100+i*28,y-46,20,18);rr(bx-12,y-62,104,58,8,'#2b5f3a');rr(bx+52,y-84,30,30,4,'#2b5f3a');cx.fillStyle='#bfe3ff';cx.fillRect(bx+57,y-78,20,14);cx.fillStyle='#1c1a17';cx.fillRect(bx+4,y-90,14,30);for(const d of[-92,-38,8,48,78]){cx.beginPath();cx.arc(bx+d,y-2,10,0,7);cx.fill()}cx.fillStyle='rgba(255,255,255,.7)';cx.beginPath();cx.arc(bx+11,y-104,10,0,7);cx.arc(bx+26,y-118,13,0,7);cx.fill();break}
+ case'house':rr(x-64,y-96,128,98,3,'#9b8f84');cx.fillStyle='#857a70';for(let r=0;r<5;r++)cx.fillRect(x-64,y-90+r*18,128,2);rr(x-24,y-62,48,64,2,'#c9b5a0');cx.fillStyle='#4a2a1c';cx.beginPath();cx.roundRect(x-16,y-52,32,54,[16,16,0,0]);cx.fill();rr(x-14,y-90,28,20,3,'#fff');cx.fillStyle='#5b4632';cx.font='14px Jua';cx.textAlign='center';cx.fillText('10',x,y-75);break;
+ case'cemetery':rr(x-100,y-14,200,16,3,'#b2aa9a');for(let r=0;r<2;r++)for(let c=0;c<4;c++){const gx=x-72+c*48,gy=y-40-r*34;rr(gx-11,gy-26,22,28,[11,11,2,2],'#d8d2c6');cx.strokeStyle='#8f8a84';cx.lineWidth=2;cx.stroke()}tree(x-118,y-4,1);tree(x+118,y-4,1);break;
+ case'pavilion':for(const d of[-50,50]){cx.fillStyle='#b23a2b';cx.fillRect(x+d-5,y-90,10,92)}rr(x-56,y-60,112,4,0,'#b23a2b');cx.fillStyle='#2d2a2a';cx.beginPath();cx.moveTo(x-90,y-86);cx.quadraticCurveTo(x,y-112,x+90,y-86);cx.lineTo(x+60,y-124);cx.quadraticCurveTo(x,y-136,x-60,y-124);cx.closePath();cx.fill();rr(x-44,y-150,88,24,4,'#fff');cx.fillStyle='#a5482f';cx.font='15px Jua';cx.textAlign='center';cx.fillText('梅軒',x,y-132);cx.fillStyle='#f3a6c0';for(const[a,b]of[[-96,-30],[-110,-6],[96,-24],[112,0],[-80,-50],[84,-52]]){cx.beginPath();cx.arc(x+a,y+b,8,0,7);cx.fill()}break;
+ case'ymca':rr(x-80,y-156,160,158,3,'#b5563a');cx.fillStyle='#f0e2c4';for(let r=0;r<4;r++)for(let c=0;c<4;c++)if(!(r===3&&(c===1||c===2)))cx.fillRect(x-66+c*38,y-142+r*34,20,22);rr(x-18,y-42,36,44,2,'#4a2a1c');rr(x-52,y-182,104,24,4,'#fff');cx.fillStyle='#1f4fb5';cx.font='16px Jua';cx.textAlign='center';cx.fillText('YMCA',x,y-164);break;
+ case'chapel':rr(x-70,y-104,140,106,3,'#a5482f');cx.fillStyle='#7a3322';cx.beginPath();cx.moveTo(x-84,y-100);cx.lineTo(x,y-160);cx.lineTo(x+84,y-100);cx.fill();cx.fillStyle='#f0e2c4';cx.beginPath();cx.arc(x,y-124,12,0,7);cx.fill();for(const d of[-44,32]){cx.beginPath();cx.roundRect(x+d,y-84,14,34,[7,7,0,0]);cx.fill()}rr(x-16,y-44,32,46,2,'#4a2a1c');break;
+ case'jgate':for(const d of[-1,1])rr(x+d*80-30,y-74,60,76,3,'#9b958a');rr(x-54,y-100,108,102,3,'#efe9dc');cx.fillStyle='#2d2a2a';cx.beginPath();cx.moveTo(x-80,y-94);cx.quadraticCurveTo(x,y-110,x+80,y-94);cx.lineTo(x+56,y-126);cx.lineTo(x-56,y-126);cx.closePath();cx.fill();rr(x-24,y-62,48,64,2,'#5b4632');cx.fillStyle='#8a6a48';cx.fillRect(x-1,y-62,2,64);break;
+ case'jbridge':cx.fillStyle='#5d8fb8';cx.beginPath();cx.ellipse(x,y-10,120,30,0,0,7);cx.fill();rr(x-110,y-46,220,16,3,'#c9c2b4');cx.strokeStyle='#a39b8c';cx.lineWidth=6;for(const d of[-50,50]){cx.beginPath();cx.arc(x+d,y-24,30,Math.PI,0);cx.stroke()}cx.fillStyle='#5b4632';for(let i=-100;i<=100;i+=25)cx.fillRect(x+i-2,y-66,4,22);rr(x-110,y-68,220,5,2,'#5b4632');break;
+ case'station':rr(x-150,y-112,300,114,3,'#b5563a');cx.fillStyle='#f1e7d2';cx.fillRect(x-150,y-74,300,6);cx.fillRect(x-150,y-40,300,6);for(let c=0;c<9;c++)if(c!==4){cx.fillRect(x-136+c*32,y-104,14,22);cx.fillRect(x-136+c*32,y-64,14,18)}cx.fillStyle='#5d6a73';for(const d of[-112,112]){cx.beginPath();cx.arc(x+d,y-112,34,Math.PI,0);cx.fill()}rr(x-20,y-48,40,50,2,'#4a2a1c');break;
+ case'memorial':rr(x-60,y-22,120,24,3,'#b2aa9a');rr(x-24,y-116,48,96,4,'#6f6a64');cx.fillStyle='#e9e2d2';cx.font='13px Jua';cx.textAlign='center';['추','도','비'].forEach((c,i)=>cx.fillText(c,x,y-90+i*22));for(const[a,b,c]of[[-46,-6,'#fff'],[-36,-14,'#ffcf5a'],[40,-8,'#fff'],[50,-14,'#ffcf5a']]){cx.fillStyle=c;cx.beginPath();cx.arc(x+a,y+b,7,0,7);cx.fill()}tree(x-110,y-10,0);tree(x+110,y-10,0);break;
+ case'museum':rr(x-112,y-96,224,98,3,'#ece6d8');cx.fillStyle='#5b6b5a';cx.beginPath();cx.moveTo(x-128,y-92);cx.lineTo(x,y-140);cx.lineTo(x+128,y-92);cx.fill();cx.fillStyle='#cfc6b4';for(let i=-90;i<=90;i+=30)cx.fillRect(x+i-6,y-88,12,84);rr(x-112,y-8,224,10,0,'#cfc6b4');break;
+ case'hall2':rr(x-84,y-126,168,128,4,'#dfe3e8');cx.fillStyle='#8fa8c4';for(let r=0;r<4;r++)cx.fillRect(x-72,y-116+r*26,144,12);rr(x-22,y-40,44,42,2,'#4a5868');rr(x-52,y-152,104,24,4,'#1f4fb5');cx.fillStyle='#fff';cx.font='15px Jua';cx.textAlign='center';cx.fillText('역사자료관',x,y-134);break;
+ case'platform':{rr(x-150,y-28,300,32,3,'#c9c2b4');cx.fillStyle='#a39b8c';cx.fillRect(x-150,y-4,300,6);for(const d of[-120,120]){cx.fillStyle='#5b4632';cx.fillRect(x+d-3,y-110,6,84)}rr(x-130,y-118,260,10,3,'#3d7a5a');cx.fillStyle='#d7262f';cx.beginPath();cx.moveTo(x-40,y-24);cx.lineTo(x-28,y-6);cx.lineTo(x-52,y-6);cx.closePath();cx.fill();cx.fillStyle='#1c1a17';cx.fillRect(x+16,y-22,16,16);cx.fillStyle='#5b4632';cx.font='12px "Gowun Dodum"';cx.textAlign='center';cx.fillText('약 5m',x-6,y-32);rr(x-46,y-104,92,22,4,'#fff');cx.fillStyle='#1c1a17';cx.font='14px Jua';cx.fillText('1번 플랫폼',x,y-88);break}
+ case'hstation':rr(x-150,y-122,300,124,4,'#e8dcc0');cx.fillStyle='#3d7a5a';cx.beginPath();cx.moveTo(x-164,y-118);cx.lineTo(x-150,y-140);cx.lineTo(x+150,y-140);cx.lineTo(x+164,y-118);cx.fill();cx.beginPath();cx.ellipse(x,y-140,46,36,0,Math.PI,0);cx.fill();cx.fillStyle='#bfe3ff';for(let c=0;c<6;c++)if(c!==2&&c!==3){cx.beginPath();cx.roundRect(x-134+c*46,y-106,26,40,[13,13,0,0]);cx.fill()}rr(x-74,y-60,148,24,3,'#d7262f');cx.fillStyle='#fff';cx.font='14px Jua';cx.textAlign='center';cx.fillText('안중근의사기념관',x,y-43);rr(x-18,y-34,36,36,2,'#5b4632');break;
+ case'smallst':rr(x-66,y-60,132,62,3,'#c9a26b');cx.fillStyle='#6b4a2f';cx.beginPath();cx.moveTo(x-82,y-56);cx.lineTo(x,y-96);cx.lineTo(x+82,y-56);cx.fill();rr(x-36,y-50,72,20,3,'#fff');cx.fillStyle='#5b4632';cx.font='14px Jua';cx.textAlign='center';cx.fillText('채가구',x,y-35);rr(x-14,y-26,28,28,2,'#5b4632');break;
+ case'hpark':for(const[a,b]of[[-90,-30],[90,-36],[-70,24],[80,20]])tree(x+a,y+b,0);rr(x-34,y-22,68,22,3,'#b2aa9a');rr(x-22,y-104,44,84,4,'#5f5a55');cx.fillStyle='#f1e7d2';cx.font='14px Jua';cx.textAlign='center';['청','초','당'].forEach((c,i)=>cx.fillText(c,x,y-80+i*20));break;
  case'gate':for(const d of[-55,55])rr(x+d-40,y-104,80,106,2,'#8f8a84');rr(x-30,y-124,60,126,3,'#c9b5a0');cx.fillStyle='#4a2a1c';cx.beginPath();cx.roundRect(x-18,y-66,36,68,[18,18,0,0]);cx.fill();break}
- if(s.k==='sign')return;cx.font='20px Jua';cx.textAlign='center';const tw=cx.measureText(s.n).width+20,ly=s.k==='brick'||s.k==='school'?y-216:y-150;rr(x-tw/2,ly-22,tw,30,15,s.stamp&&LS.st[s.id]?'#d7262f':s.tp?'#1f4fb5':'rgba(20,22,31,.85)');cx.fillStyle='#fff';cx.fillText(s.n,x,ly)}
+ if(s.k==='sign')return;cx.font='20px Jua';cx.textAlign='center';const tw=cx.measureText(s.n).width+20,ly=s.k==='brick'||s.k==='school'||s.k==='ymca'?y-216:s.k==='station'||s.k==='hstation'||s.k==='hall2'||s.k==='chapel'||s.k==='pavilion'?y-186:s.k==='museum'?y-170:s.k==='platform'?y-140:y-150;rr(x-tw/2,ly-22,tw,30,15,s.stamp&&LS.st[s.id]?'#d7262f':s.tp?'#1f4fb5':'rgba(20,22,31,.85)');cx.fillStyle='#fff';cx.fillText(s.n,x,ly)}
 function spr(o,id,me){const im=IMG[id];if(!im||!im.complete)return;const h=92,w=h*im.naturalWidth/im.naturalHeight,b=o.mv?Math.abs(Math.sin(performance.now()/110))*6:0;
  cx.fillStyle='rgba(0,0,0,.22)';cx.beginPath();cx.ellipse(o.x,o.y+2,w*.34,9,0,0,7);cx.fill();
  cx.save();cx.translate(o.x,o.y-b);if(o.face<0)cx.scale(-1,1);cx.drawImage(im,-w/2,-h,w,h);cx.restore();
@@ -650,7 +796,11 @@ function spr(o,id,me){const im=IMG[id];if(!im||!im.complete)return;const h=92,w=
  if(o.say>performance.now()){cx.font='16px "Gowun Dodum"';const L=wrap(o.c.say,220),bw=240,bh=L.length*20+16,bx=o.x-bw/2,by=o.y-h-bh-22;rr(bx,by,bw,bh,12,'#fff');cx.strokeStyle='#1c1a17';cx.lineWidth=2;cx.stroke();cx.fillStyle='#1c1a17';cx.textAlign='left';L.forEach((l,i)=>cx.fillText(l,bx+10,by+24+i*20))}}
 function wrap(t,mw){const out=[];let cur='';for(const ch of t){if(cx.measureText(cur+ch).width>mw){out.push(cur);cur=ch}else cur+=ch}out.push(cur);return out}
 function drawMini(){const w=mini.width,h=mini.height;
- if(started&&P.x>=SC_X){const k=w/(W-SC_X);mx.setTransform(k,0,0,h/H,-SC_X*k,0);mx.fillStyle='#bfd8a8';mx.fillRect(SC_X,0,W-SC_X,H);mx.fillStyle='#e9e2d2';mx.fillRect(SC_X+40,330,W-SC_X-80,H-340);mx.fillStyle='#9fb7d9';mx.fillRect(3600,110,400,152);mx.fillStyle='#f0b429';mx.fillRect(3168,204,144,58);mx.fillStyle='#2a2e44';mx.fillRect(4170,182,160,82);BO.forEach(b=>{mx.fillStyle=b.c;mx.fillRect(b.x-95,b.y-120,190,120)});mx.fillStyle='#ffcf5a';mx.strokeStyle='#d7262f';mx.lineWidth=20;mx.beginPath();mx.arc(P.x,P.y,50,0,7);mx.fill();mx.stroke();mx.strokeStyle='#fff';mx.lineWidth=12;mx.strokeRect(cam.x,cam.y,VW/Z,VH/Z);return}
+ const zz=zoneOf(P.x);if(started&&(zz==='j'||zz==='h')){const[X,E]=ZB[zz],k=w/(E-X);mx.setTransform(k,0,0,h/H,-X*k,0);mx.fillStyle=zz==='j'?'#e6dfd2':'#ece7dc';mx.fillRect(X,0,E-X,H);
+  if(zz==='j'){mx.fillStyle='#5d8fb8';mx.fillRect(PALACE[0]-24,PALACE[1]-24,PALACE[2]+48,PALACE[3]+48);mx.fillStyle='#5f9a5a';mx.fillRect(...PALACE);smooth(mx,SUMIDA,60,'#6fa3c9')}else{mx.fillStyle='#6fa3c9';mx.fillRect(X,0,E-X,180);line(mx,HRAIL,30,'#3b3a44')}
+  S.filter(s=>s.z===zz).forEach(s=>{mx.fillStyle=s.stamp&&LS.st[s.id]?'#d7262f':s.tp?'#1f4fb5':s.info?'#e0a95c':'#1c1a17';mx.beginPath();mx.arc(s.x,s.y,40,0,7);mx.fill()});
+  mx.fillStyle='#ffcf5a';mx.strokeStyle='#d7262f';mx.lineWidth=20;mx.beginPath();mx.arc(P.x,P.y,50,0,7);mx.fill();mx.stroke();mx.strokeStyle='#fff';mx.lineWidth=12;mx.strokeRect(cam.x,cam.y,VW/Z,VH/Z);return}
+ if(started&&zz==='m'){const k=w/(W-SC_X);mx.setTransform(k,0,0,h/H,-SC_X*k,0);mx.fillStyle='#bfd8a8';mx.fillRect(SC_X,0,W-SC_X,H);mx.fillStyle='#e9e2d2';mx.fillRect(SC_X+40,330,W-SC_X-80,H-340);mx.fillStyle='#9fb7d9';mx.fillRect(3600,110,400,152);mx.fillStyle='#f0b429';mx.fillRect(3168,204,144,58);mx.fillStyle='#2a2e44';mx.fillRect(4170,182,160,82);BO.forEach(b=>{mx.fillStyle=b.c;mx.fillRect(b.x-95,b.y-120,190,120)});mx.fillStyle='#ffcf5a';mx.strokeStyle='#d7262f';mx.lineWidth=20;mx.beginPath();mx.arc(P.x,P.y,50,0,7);mx.fill();mx.stroke();mx.strokeStyle='#fff';mx.lineWidth=12;mx.strokeRect(cam.x,cam.y,VW/Z,VH/Z);return}
  const k=w/W0;mx.setTransform(k,0,0,h/H,0,0);mx.fillStyle='#2f78bd';mx.fillRect(0,0,W,H);mx.fillStyle='#d7c3a5';mx.fillRect(0,0,SH_E,H);mx.fillStyle='#8cc96f';mx.fillRect(PT_W,0,W-PT_W,H);poly(mx,SEA_P,'#2f78bd');poly(mx,BAY,'#3a85c6');
  smooth(mx,ANSEONG,40,'#5aa8e0');smooth(mx,JINWI,34,'#5aa8e0');smooth(mx,HUANGPU,60,'#6fa3c9');
  S.forEach(s=>{mx.fillStyle=s.stamp&&LS.st[s.id]?'#d7262f':s.tp?'#1f4fb5':s.info?'#e0a95c':'#1c1a17';mx.beginPath();mx.arc(s.x,s.y,40,0,7);mx.fill()});
@@ -662,12 +812,13 @@ function loop(now){const dt=Math.min(40,now-last)/16.7;last=now;
  if(started&&!sailing&&!$('dlg').classList.contains('on')){let dx=(K.arrowright||K.d?1:0)-(K.arrowleft||K.a?1:0),dy=(K.arrowdown||K.s?1:0)-(K.arrowup||K.w?1:0);
   if(dx||dy)P.tx=null;else if(P.tx!=null){const ex=P.tx-P.x,ey=P.ty-P.y,d=Math.hypot(ex,ey);if(d<6)P.tx=null;else{dx=ex/d;dy=ey/d;if(!walk(P.x+dx*24,P.y+dy*24)){P.tx=null;dx=dy=0}}}
   const m=Math.hypot(dx,dy)||1;P.mv=dx||dy?1:0;if(dx)P.face=dx>0?1:-1;step(P,dx/m*4.4*dt,dy/m*4.4*dt);
-  for(const n of NPC){if(n.w>0){n.w-=dt;n.mv=0;continue}if(n.tx==null){[n.tx,n.ty]=spot(n.z)}
+  for(const n of NPC){if(n.jm&&n.say<now&&Math.hypot(n.x-P.x,n.y-P.y)<700&&((now/1000+n.ti*2.3)%9)<.05){const T=JMT[n.z];n.c.say=T[(n.k=(n.k||0)+1)%T.length];n.say=now+4200}
+   if(n.w>0){n.w-=dt;n.mv=0;continue}if(n.tx==null){[n.tx,n.ty]=spot(n.z)}
    const ex=n.tx-n.x,ey=n.ty-n.y,d=Math.hypot(ex,ey);if(d<8){n.tx=null;n.w=60+Math.random()*160}else{n.mv=1;n.face=ex>0?1:-1;const ox=n.x,oy=n.y;step(n,ex/d*1.6*dt,ey/d*1.6*dt);if(ox===n.x&&oy===n.y)n.tx=null}}
   near=null;let bd=120;for(const s of S){const d=Math.hypot(s.x-P.x,s.y-P.y);if(d<bd){bd=d;near={s}}}for(const n of NPC){const d=Math.hypot(n.x-P.x,n.y-P.y);if(d<bd*.8){bd=d;near={n}}}for(const b of BO){const d=Math.hypot(b.x-P.x,b.y+40-P.y);if(d<bd){bd=d;near={b}}}
-  $('act').classList.toggle('on',!!near);if(near)$('act').textContent=near.b?'‘'+near.b.name+'’ 부스 구경하기':near.s?(near.s.guide?(near.s.guide==='lamp'?'안재홍에게 방법 묻기':'김구에게 방법 묻기'):(near.s.tp||near.s.warp)?near.s.sub:near.s.info?near.s.n.replace('안내판 · ','')+' 읽기':near.s.n+' 들어가기'):near.n.c.n+'에게 말 걸기';
-  $('where').textContent=P.x>=SC_X?'평택마이스터고':P.x<SH_E?'상하이':'평택';$('yard').classList.toggle('on',P.x>=SC_X&&$('yard').options.length>0);}
- {const zl=P.x>=SC_X?SC_X:0,zr=P.x>=SC_X?W:W0;cam.x=Math.max(zl,Math.min(zr-VW/Z,P.x-VW/Z/2))}cam.y=Math.max(0,Math.min(H-VH/Z,P.y-VH/Z/2));
+  $('act').classList.toggle('on',!!near);if(near)$('act').textContent=near.b?'‘'+near.b.name+'’ 부스 구경하기':near.s?(near.s.guide?near.s.ask||(near.s.guide==='lamp'?'안재홍에게 방법 묻기':'김구에게 방법 묻기'):(near.s.tp||near.s.warp)?near.s.sub:near.s.info?near.s.n.replace('안내판 · ','')+' 읽기':near.s.n+' 들어가기'):near.n.c.n+'에게 말 걸기';
+  $('where').textContent=ZN[zoneOf(P.x)];$('yard').classList.toggle('on',zoneOf(P.x)==='m'&&$('yard').options.length>0);}
+ {const[zl,zr]=ZB[zoneOf(P.x)]||[0,W0];cam.x=Math.max(zl,Math.min(zr-VW/Z,P.x-VW/Z/2))}cam.y=Math.max(0,Math.min(H-VH/Z,P.y-VH/Z/2));
  cx.clearRect(0,0,VW,VH);cx.save();cx.scale(Z,Z);cx.translate(-cam.x,-cam.y);ground();
  const items=[...TREES.map(t=>({y:t[1],f:()=>tree(t[0],t[1],t[2])})),...S.map(s=>({y:s.y,f:()=>bld(s)})),...NPC.map(n=>({y:n.y,f:()=>spr(n,n.c.id)})),...BO.map(b=>({y:b.y,f:()=>drawBooth(cx,b,b.x,b.y,b.mine)}))];
  if(started)items.push({y:P.y,f:()=>spr(P,pick,1)});items.sort((a,b)=>a.y-b.y).forEach(i=>i.f());cx.restore();drawMini();requestAnimationFrame(loop)}
@@ -675,13 +826,10 @@ requestAnimationFrame(loop);
 
 /* 뱃길: 평택항 ↔ 와이탄 부두 */
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function warp(to){sailing=true;$('act').classList.remove('on');const st=$('stage');st.classList.add('fade');setTimeout(()=>{[P.x,P.y]=to;P.tx=null;st.classList.remove('fade');sailing=false;if(to[0]>=SC_X&&!LS.gd){LS.gd=1;save();setTimeout(openGuide,300)}},RM?150:450)}
-function sail(to){sailing=true;$('act').classList.remove('on');const el=$('sail');el.className='sail on '+(to==='s'?'go':'back');
- $('sailT').textContent=to==='s'?'황해를 건너 상하이로 가는 중…':'황해를 건너 평택으로 돌아가는 중…';
- setTimeout(()=>{[P.x,P.y]=LAND[to];P.tx=null;P.face=to==='s'?-1:1;el.className='sail';sailing=false},RM?400:2300)}
+function warp(to){sailing=true;$('act').classList.remove('on');const st=$('stage');st.classList.add('fade');setTimeout(()=>{[P.x,P.y]=to;P.tx=null;st.classList.remove('fade');sailing=false;if(zoneOf(to[0])==='m'&&!LS.gd){LS.gd=1;save();setTimeout(openGuide,300)}},RM?150:450)}
 
-function act(){if(!near||sailing)return;if(near.n){near.n.say=performance.now()+4200;near.n.w=200;return}if(near.b){openBooth(near.b);return}const s=near.s;
- if(s.tp){sail(s.tp);return}if(s.warp){warp(s.warp);return}if(s.guide){if(s.guide==='lamp')openLampGuide();else openGuide();return}if(s.to){$(s.to).scrollIntoView({behavior:'smooth'});return}if(s.link){box.innerHTML=`<div class="kick">${s.sub}</div><h3>${s.n}</h3><p>${s.desc} 한 기기로 돌려 하거나 모둠마다 휴대폰으로 같은 방 코드를 넣어 겨뤄요.</p><a class="close" style="display:block;text-align:center;text-decoration:none;line-height:44px;background:#e2453a" href="${s.link}">보드게임 하러 가기</a><button class="close" id="cl">지도로 돌아가기</button>`;$('cl').onclick=closeD;dlg.classList.add('on');return}openSite(s)}
+function act(){if(!near||sailing)return;if(near.n){if(near.n.jm){near.n.w=200;openJinmyo(near.n);return}near.n.say=performance.now()+4200;near.n.w=200;return}if(near.b){openBooth(near.b);return}const s=near.s;
+ if(s.tp){openRoute(cityOf(s.x));return}if(s.warp){warp(s.warp);return}if(s.guide){if(s.guide==='lamp')openLampGuide();else if(s.guide==='say')openSite(s);else openGuide();return}if(s.to){$(s.to).scrollIntoView({behavior:'smooth'});return}if(s.link){box.innerHTML=`<div class="kick">${s.sub}</div><h3>${s.n}</h3><p>${s.desc} 한 기기로 돌려 하거나 모둠마다 휴대폰으로 같은 방 코드를 넣어 겨뤄요.</p><a class="close" style="display:block;text-align:center;text-decoration:none;line-height:44px;background:#e2453a" href="${s.link}">보드게임 하러 가기</a><button class="close" id="cl">지도로 돌아가기</button>`;$('cl').onclick=closeD;dlg.classList.add('on');return}openSite(s)}
 $('act').onclick=act;
 const dlg=$('dlg'),box=$('box');
 function closeD(){dlg.classList.remove('on')}
@@ -698,11 +846,60 @@ $('bLamp').onclick=()=>$('gallery').scrollIntoView({behavior:'smooth'});
 $('bGame').onclick=()=>{const G=S.filter(x=>x.link);box.innerHTML=`<h3>게임관</h3><p class="kick">메타버스 안 게임관에 들어가거나, 여기서 바로 게임을 열어요.</p>${G.map(g=>`<div style="margin-top:12px;padding:12px;border:2px solid var(--line);border-radius:14px"><b class="jua" style="font-size:20px;font-weight:400">${g.n}</b><p style="margin:4px 0 8px">${g.desc}</p><a class="close" style="display:block;text-align:center;text-decoration:none;line-height:44px;margin-top:0;background:${g.col||'#e2453a'}" href="${g.link}">게임 하러 가기</a><button class="close gogo" data-id="${g.id}" style="margin-top:6px;background:var(--card);color:var(--ink);border:2px solid var(--line)">지도에서 게임관 찾아가기</button></div>`).join('')}<button class="close" id="cl">닫기</button>`;
  box.querySelectorAll('.gogo').forEach(b=>b.onclick=()=>{const g=S.find(x=>x.id===b.dataset.id);if(started){P.x=g.x;P.y=g.y+60;P.tx=null}closeD();$('play').scrollIntoView({behavior:'smooth'})});$('cl').onclick=closeD;dlg.classList.add('on')};
 $('bHist').onclick=()=>{const H=S.filter(s=>s.info).sort((a,b)=>a.n.match(/\d{4}/)?.[0]-b.n.match(/\d{4}/)?.[0]||0);
- box.innerHTML=`<h3>역사 안내판 모아 보기</h3><p class="kick">지도 곳곳에 세운 안내판이에요. 눌러서 읽거나, 지도에서 노란 점을 찾아가 보세요.</p><div class="opts" style="display:grid;gap:8px;margin-top:10px">${H.map(h=>`<button class="hl" data-id="${h.id}" style="text-align:start;background:var(--card);color:var(--ink);border:2px solid var(--line);padding:8px 14px">${h.n.replace('안내판 · ','')} <small style="color:var(--sub)">· ${h.z==='p'?'평택':'상하이'}</small></button>`).join('')}</div><button class="close" id="cl">닫기</button>`;
+ box.innerHTML=`<h3>역사 안내판 모아 보기</h3><p class="kick">지도 곳곳에 세운 안내판이에요. 눌러서 읽거나, 지도에서 노란 점을 찾아가 보세요.</p><div class="opts" style="display:grid;gap:8px;margin-top:10px">${H.map(h=>`<button class="hl" data-id="${h.id}" style="text-align:start;background:var(--card);color:var(--ink);border:2px solid var(--line);padding:8px 14px">${h.n.replace('안내판 · ','')} <small style="color:var(--sub)">· ${ZN[h.z]}</small></button>`).join('')}</div><button class="close" id="cl">닫기</button>`;
  box.querySelectorAll('.hl').forEach(b=>b.onclick=()=>openSite(S.find(x=>x.id===b.dataset.id)));$('cl').onclick=closeD;dlg.classList.add('on')};
 $('bDg').onclick=()=>$('dogam').scrollIntoView({behavior:'smooth'});
 $('bBooth').onclick=()=>$('booth').scrollIntoView({behavior:'smooth'});
 $('bMis').onclick=()=>$('mission').scrollIntoView({behavior:'smooth'});
+/* ── 길 지도: 평택·상하이·도쿄·하얼빈 ── */
+const CITY={p:'평택',s:'상하이',j:'도쿄',h:'하얼빈'},CTO={p:'평택으로',s:'상하이로',j:'도쿄로',h:'하얼빈으로'};
+const CDESC={p:'고향 평택의 독립운동가',s:'임시정부와 윤봉길·육삼정 의거',j:'2·8 독립선언과 이봉창·김지섭 의거',h:'안중근의 하얼빈 의거'};
+const SEA={'p-s':'황해를','j-p':'대한해협을','j-s':'동중국해를'};
+const ARR={p:{ship:[1790,480],train:[2640,640]},s:{ship:[880,820],train:[880,820]},j:{ship:[5800,1370],train:[5690,990]},h:{train:[7380,1110],ship:[7380,1110]}};
+const tripMode=(a,b)=>a==='h'||b==='h'?'train':'ship';
+const tripText=(a,b)=>tripMode(a,b)==='train'?'만주 벌판을 기차로 달려 '+CTO[b]+' 가는 중…':(SEA[[a,b].sort().join('-')]||'바다를')+' 건너 '+CTO[b]+' 가는 중…';
+const cityOf=x=>{const z=zoneOf(x);return z==='m'?'p':z};
+function routeSVG(a){const C={p:[202,160],s:[122,230],j:[338,180],h:[226,48]},L={p:[184,166,'end'],s:[112,250,'middle'],j:[346,204,'middle'],h:[238,40,'start']};
+ return `<svg viewBox="0 0 400 300" role="img" aria-label="평택·상하이·도쿄·하얼빈을 잇는 길 지도" style="width:100%;height:auto;display:block;border-radius:14px;border:2px solid var(--line);margin-top:10px;background:#9fd3f2">
+ <path d="M0 0H400V58L352 66L300 58L262 78L236 100L214 112L190 116L168 126L150 160L140 196L128 228L112 258L96 300H0Z" fill="#eadfc2"/>
+ <path d="M190 116L214 112L236 104L240 126L234 160L228 196L214 214L196 210L188 184L198 162L186 142Z" fill="#a8d28a"/>
+ <path d="M282 206L300 182L326 160L352 146L374 150L366 172L340 194L310 210Z" fill="#efd3c8"/><path d="M262 202L276 198L282 214L268 224Z" fill="#efd3c8"/>
+ <text x="70" y="40" font-family="Jua" font-size="14" fill="rgba(28,26,23,.45)">만주</text><text x="60" y="160" font-family="Jua" font-size="14" fill="rgba(28,26,23,.45)">중국</text><text x="350" y="120" font-family="Jua" font-size="14" fill="rgba(28,26,23,.45)">일본</text>
+ <text x="158" y="200" font-family="Jua" font-size="13" fill="rgba(255,255,255,.95)">황해</text><text x="282" y="130" font-family="Jua" font-size="13" fill="rgba(255,255,255,.95)">동해</text>
+ <path d="M202 160Q150 205 122 230" stroke="#1f4fb5" stroke-width="3" stroke-dasharray="6 5" fill="none"/>
+ <path d="M202 160Q214 232 280 222Q320 212 338 180" stroke="#1f4fb5" stroke-width="3" stroke-dasharray="6 5" fill="none"/>
+ <path d="M202 160L196 122L212 84L226 48" stroke="#5b4632" stroke-width="5" fill="none"/><path d="M202 160L196 122L212 84L226 48" stroke="#fff" stroke-width="2" stroke-dasharray="4 4" fill="none"/>
+ ${['p','s','j','h'].map(z=>`<circle cx="${C[z][0]}" cy="${C[z][1]}" r="${z===a?9:7}" fill="${z===a?'#d7262f':'#1c1a17'}" stroke="#fff" stroke-width="3"/><text x="${L[z][0]}" y="${L[z][1]}" text-anchor="${L[z][2]}" font-family="Jua" font-size="17" fill="#1c1a17" stroke="#fff" stroke-width="4" paint-order="stroke">${CITY[z]}</text>`).join('')}
+ </svg>`}
+function openRoute(a){a=a||cityOf(P.x);const cnt=z=>{const T=S.filter(s=>s.q&&s.z===z);return T.filter(s=>LS.st[s.id]).length+'/'+T.length};
+ box.innerHTML=`<h3>동아시아 길 지도</h3><p class="kick">${started?`지금 ${CITY[a]}에 있어요. 가고 싶은 도시를 고르세요. 상하이·도쿄는 배로, 하얼빈은 기차로 가요.`:'캐릭터를 고르고 조사를 출발하면 도시 사이를 오갈 수 있어요.'}</p>${routeSVG(started?a:'')}
+ <div class="rt">${['p','s','j','h'].map(z=>`<button data-z="${z}" ${!started||z===a?'disabled':''}><b>${CITY[z]}</b><small>${CDESC[z]} · 도장 ${cnt(z)}</small><em>${started&&z===a?'지금 여기':tripMode(a,z)==='train'?'기차로 가기':'배로 가기'}</em></button>`).join('')}</div>
+ <button class="close" id="cl">닫기</button>`;
+ box.querySelectorAll('.rt button').forEach(b=>b.onclick=()=>trip(b.dataset.z,a));$('cl').onclick=closeD;dlg.classList.add('on')}
+function trip(b,a){closeD();if(!started||sailing||a===b)return;$('play').scrollIntoView({behavior:'smooth',block:'nearest'});
+ const m=tripMode(a,b),left='spjh'.indexOf(b)<'spjh'.indexOf(a);sailing=true;$('act').classList.remove('on');const el=$('sail');
+ el.className='sail on '+(left?'go':'back')+(m==='train'?' train':'');$('sailT').textContent=tripText(a,b);
+ setTimeout(()=>{[P.x,P.y]=ARR[b][m];P.tx=null;P.face=left?-1:1;el.className='sail';sailing=false},RM?400:2300)}
+$('bRoute').onclick=()=>openRoute();
+
+/* ── 진묘: 평택마이스터고 독립운동가 부스 안내자 ── */
+const JMT={p:['안녕! 나는 평택마이스터고 부스 안내자 진묘야.','고덕 두릉리 안재홍 생가에 가 봤어?','평택 독립운동가 부스는 평택마이스터고에 있어!'],
+ s:['상하이까지 왔구나! 나는 진묘야.','육삼정 의거의 원심창은 평택 팽성 사람이야.','평택 독립운동가 부스는 평택마이스터고에 있어!'],
+ j:['도쿄에서 만나다니! 나는 진묘야.','평택 고덕의 안재홍도 도쿄 와세다대학에서 공부했어.','돌아가면 평택마이스터고 부스에 들러 줘!'],
+ h:['하얼빈은 춥지? 나는 진묘야.','세교리 김하진은 한국광복군에서 국내 진공을 준비했어.','평택 독립운동가 이야기는 평택마이스터고 부스에서!'],
+ m:['평택마이스터고에 온 걸 환영해!','친구들이 세운 독립운동가 부스를 구경해 봐.','마음에 드는 부스에 하트와 댓글로 응원해 줘!']};
+const JMS={p:'평택에는 나라를 위해 싸운 독립운동가가 많아요. 우리 동네 이야기부터 알아봐요.',
+ s:'상하이는 평택 사람들과도 이어져 있어요. 팽성 안정리 출신 원심창이 1933년 이곳 육삼정에서 의거를 준비했고, 고덕 출신 안재홍도 동제사에 참여했다는 기록이 있어요.',
+ j:'도쿄도 평택과 이어져 있어요. 고덕 출신 안재홍은 와세다대학에서 공부했고, 팽성 출신 원심창은 일본에서 흑우회에 들어가 활동했어요.',
+ h:'안중근처럼 나라 밖에서 싸운 평택 사람도 있어요. 세교리 출신 김하진은 중국으로 건너가 한국광복군에서 국내 진공 훈련을 받았어요.',
+ m:'여기는 평택마이스터고 알림 부스 마당이에요. 친구들이 평택의 독립운동가를 알리려고 세운 부스를 구경하고, 내 부스도 세워 봐요.'};
+function openJinmyo(n){const z=n.z,inM=z==='m';
+ box.innerHTML=`<div class="hd"><img src="chars/jinmyo.png" alt=""><div><div class="kick">평택마이스터고 독립운동가 부스 안내자</div><h3>진묘</h3></div></div>
+ <p style="margin:12px 0 0">${JMS[z]}</p><dl>${PT.map(p=>`<dt>${p.n} <small style="color:var(--sub);font-family:'Gowun Dodum'">${p.yr}</small></dt><dd>${p.ln}</dd>`).join('')}</dl>
+ <p class="kick" style="margin-top:12px">평택마이스터고 알림 부스 마당에서 이 독립운동가들을 알리는 친구들의 부스를 만날 수 있어요.</p>
+ <button class="close" id="jmGo" style="background:var(--blue)">${inM?'부스 세우는 방법 보기':'평택마이스터고 부스로 가기'}</button><button class="close" id="cl" style="background:var(--card);color:var(--ink);border:2px solid var(--line)">지도로 돌아가기</button>`;
+ $('jmGo').onclick=()=>{closeD();if(inM)openGuide();else warp([3240,420])};$('cl').onclick=closeD;dlg.classList.add('on');$('jmGo').focus()}
+
 
 /* ── 무드등 ── */
 const okId=id=>/^[A-Za-z0-9_\-]+$/.test(String(id||''));
