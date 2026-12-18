@@ -678,7 +678,10 @@ function spot(z){if(z==='j'||z==='h'){const X=z==='j'?TK_X:HB_X;for(let k=0;k<20
 function start(){LS.me=pick;save();$('pick').style.display='none';started=true;
  const HZ={hongbeomdo:'h',sinchaeho:'s',anchangho:'m',yugwansun:'p',kimwonbong:'j',yunbonggil:'s'};
  NPC=CH.filter(c=>c.id!==pick&&HZ[c.id]).map(c=>{const z=HZ[c.id],[x,y]=spot(z);return{c,x,y,z,tx:null,ty:null,w:0,mv:0,face:1,say:0}});
- ['p','s','j','h','m'].forEach((z,i)=>{const[x,y]=spot(z);NPC.push({c:{id:'jinmyo',n:'진묘',say:JMT[z][0]},jm:1,ti:i,x,y,z,tx:null,ty:null,w:0,mv:0,face:1,say:0})})}
+ let ti=0;['p','s','j','h','m'].forEach(z=>{const L=S.filter(s=>s.z===z).sort((a,b)=>a.x-b.x),Q=z==='m'?[.3,.8]:[.15,.5,.85];
+  Q.forEach(q=>{const a=L[Math.min(L.length-1,Math.floor(L.length*q))],home=a?[a.x,a.y+90]:null,[x,y]=home?homeSpot(home,z):spot(z);
+   NPC.push({c:{id:'jinmyo',n:'진묘',say:JMT[z][0]},jm:1,ti:ti++,home,x,y,z,tx:null,ty:null,w:0,mv:0,face:1,say:0})})})}
+function homeSpot(h,z){for(let k=0;k<80;k++){const x=h[0]+(Math.random()-.5)*460,y=h[1]+(Math.random()-.5)*380;if(y>100&&y<H-30&&zoneOf(x)===z&&walk(x,y))return[x,y]}return spot(z)}
 $('go').onclick=start;
 function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;VW=r.width;VH=r.height;Z=VW<600?.72:1;cx.setTransform(d,0,0,d,0,0)}
 new ResizeObserver(size).observe(cv);size();
@@ -812,16 +815,16 @@ function loop(now){const dt=Math.min(40,now-last)/16.7;last=now;
  if(started&&!sailing&&!$('dlg').classList.contains('on')){let dx=(K.arrowright||K.d?1:0)-(K.arrowleft||K.a?1:0),dy=(K.arrowdown||K.s?1:0)-(K.arrowup||K.w?1:0);
   if(dx||dy)P.tx=null;else if(P.tx!=null){const ex=P.tx-P.x,ey=P.ty-P.y,d=Math.hypot(ex,ey);if(d<6)P.tx=null;else{dx=ex/d;dy=ey/d;if(!walk(P.x+dx*24,P.y+dy*24)){P.tx=null;dx=dy=0}}}
   const m=Math.hypot(dx,dy)||1;P.mv=dx||dy?1:0;if(dx)P.face=dx>0?1:-1;step(P,dx/m*4.4*dt,dy/m*4.4*dt);
-  for(const n of NPC){if(n.jm&&n.say<now&&Math.hypot(n.x-P.x,n.y-P.y)<700&&((now/1000+n.ti*2.3)%9)<.05){const T=JMT[n.z];n.c.say=T[(n.k=(n.k||0)+1)%T.length];n.say=now+4200}
-   if(n.w>0){n.w-=dt;n.mv=0;continue}if(n.tx==null){[n.tx,n.ty]=spot(n.z)}
+  for(const n of NPC){if(n===JC){jcStep(dt,now);continue}if(n.jm&&n.say<now&&Math.hypot(n.x-P.x,n.y-P.y)<700&&((now/1000+n.ti*2.3)%9)<.05){const T=JMT[n.z];n.c.say=T[(n.k=(n.k||0)+1)%T.length];n.say=now+4200}
+   if(n.w>0){n.w-=dt;n.mv=0;continue}if(n.tx==null){[n.tx,n.ty]=n.home?homeSpot(n.home,n.z):spot(n.z)}
    const ex=n.tx-n.x,ey=n.ty-n.y,d=Math.hypot(ex,ey);if(d<8){n.tx=null;n.w=60+Math.random()*160}else{n.mv=1;n.face=ex>0?1:-1;const ox=n.x,oy=n.y;step(n,ex/d*1.6*dt,ey/d*1.6*dt);if(ox===n.x&&oy===n.y)n.tx=null}}
-  near=null;let bd=120;for(const s of S){const d=Math.hypot(s.x-P.x,s.y-P.y);if(d<bd){bd=d;near={s}}}for(const n of NPC){const d=Math.hypot(n.x-P.x,n.y-P.y);if(d<bd*.8){bd=d;near={n}}}for(const b of BO){const d=Math.hypot(b.x-P.x,b.y+40-P.y);if(d<bd){bd=d;near={b}}}
+  near=null;let bd=120;for(const s of S){const d=Math.hypot(s.x-P.x,s.y-P.y);if(d<bd){bd=d;near={s}}}for(const n of NPC){if(n===JC)continue;const d=Math.hypot(n.x-P.x,n.y-P.y);if(d<bd*.8){bd=d;near={n}}}for(const b of BO){const d=Math.hypot(b.x-P.x,b.y+40-P.y);if(d<bd){bd=d;near={b}}}if(!near&&JC&&Math.hypot(JC.x-P.x,JC.y-P.y)<110)near={n:JC};
   $('act').classList.toggle('on',!!near);if(near)$('act').textContent=near.b?'‘'+near.b.name+'’ 부스 구경하기':near.s?(near.s.guide?near.s.ask||(near.s.guide==='lamp'?'안재홍에게 방법 묻기':'김구에게 방법 묻기'):(near.s.tp||near.s.warp)?near.s.sub:near.s.info?near.s.n.replace('안내판 · ','')+' 읽기':near.s.n+' 들어가기'):near.n.c.n+'에게 말 걸기';
-  $('where').textContent=ZN[zoneOf(P.x)];$('yard').classList.toggle('on',zoneOf(P.x)==='m'&&$('yard').options.length>0);}
+  $('where').textContent=ZN[zoneOf(P.x)]+(JC?' · 진묘와 학교 가는 중':'');$('yard').classList.toggle('on',zoneOf(P.x)==='m'&&$('yard').options.length>0);}
  {const[zl,zr]=ZB[zoneOf(P.x)]||[0,W0];cam.x=Math.max(zl,Math.min(zr-VW/Z,P.x-VW/Z/2))}cam.y=Math.max(0,Math.min(H-VH/Z,P.y-VH/Z/2));
  cx.clearRect(0,0,VW,VH);cx.save();cx.scale(Z,Z);cx.translate(-cam.x,-cam.y);ground();
  const items=[...TREES.map(t=>({y:t[1],f:()=>tree(t[0],t[1],t[2])})),...S.map(s=>({y:s.y,f:()=>bld(s)})),...NPC.map(n=>({y:n.y,f:()=>spr(n,n.c.id)})),...BO.map(b=>({y:b.y,f:()=>drawBooth(cx,b,b.x,b.y,b.mine)}))];
- if(started)items.push({y:P.y,f:()=>spr(P,pick,1)});items.sort((a,b)=>a.y-b.y).forEach(i=>i.f());cx.restore();drawMini();requestAnimationFrame(loop)}
+ if(started)items.push({y:P.y,f:()=>spr(P,pick,1)});items.sort((a,b)=>a.y-b.y).forEach(i=>i.f());if(JC&&started&&!sailing)jcArrow();cx.restore();drawMini();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 
 /* 뱃길: 평택항 ↔ 와이탄 부두 */
@@ -872,7 +875,7 @@ function routeSVG(a){const C={p:[202,160],s:[122,230],j:[338,180],h:[226,48]},L=
  ${['p','s','j','h'].map(z=>`<circle cx="${C[z][0]}" cy="${C[z][1]}" r="${z===a?9:7}" fill="${z===a?'#d7262f':'#1c1a17'}" stroke="#fff" stroke-width="3"/><text x="${L[z][0]}" y="${L[z][1]}" text-anchor="${L[z][2]}" font-family="Jua" font-size="17" fill="#1c1a17" stroke="#fff" stroke-width="4" paint-order="stroke">${CITY[z]}</text>`).join('')}
  </svg>`}
 function openRoute(a){a=a||cityOf(P.x);const cnt=z=>{const T=S.filter(s=>s.q&&s.z===z);return T.filter(s=>LS.st[s.id]).length+'/'+T.length};
- box.innerHTML=`<h3>동아시아 길 지도</h3><p class="kick">${started?`지금 ${CITY[a]}에 있어요. 가고 싶은 도시를 고르세요. 상하이·도쿄는 배로, 하얼빈은 기차로 가요.`:'캐릭터를 고르고 조사를 출발하면 도시 사이를 오갈 수 있어요.'}</p>${routeSVG(started?a:'')}
+ box.innerHTML=`<h3>동아시아 길 지도</h3><p class="kick">${started?`지금 ${CITY[a]}에 있어요. ${JC&&a!=='p'?'진묘와 함께 학교로 가는 중이니 평택을 골라요.':'가고 싶은 도시를 고르세요.'} 상하이·도쿄는 배로, 하얼빈은 기차로 가요.`:'캐릭터를 고르고 조사를 출발하면 도시 사이를 오갈 수 있어요.'}</p>${routeSVG(started?a:'')}
  <div class="rt">${['p','s','j','h'].map(z=>`<button data-z="${z}" ${!started||z===a?'disabled':''}><b>${CITY[z]}</b><small>${CDESC[z]} · 도장 ${cnt(z)}</small><em>${started&&z===a?'지금 여기':tripMode(a,z)==='train'?'기차로 가기':'배로 가기'}</em></button>`).join('')}</div>
  <button class="close" id="cl">닫기</button>`;
  box.querySelectorAll('.rt button').forEach(b=>b.onclick=()=>trip(b.dataset.z,a));$('cl').onclick=closeD;dlg.classList.add('on')}
@@ -893,12 +896,30 @@ const JMS={p:'평택에는 나라를 위해 싸운 독립운동가가 많아요.
  j:'도쿄도 평택과 이어져 있어요. 고덕 출신 안재홍은 와세다대학에서 공부했고, 팽성 출신 원심창은 일본에서 흑우회에 들어가 활동했어요.',
  h:'안중근처럼 나라 밖에서 싸운 평택 사람도 있어요. 세교리 출신 김하진은 중국으로 건너가 한국광복군에서 국내 진공 훈련을 받았어요.',
  m:'여기는 평택마이스터고 알림 부스 마당이에요. 친구들이 평택의 독립운동가를 알리려고 세운 부스를 구경하고, 내 부스도 세워 봐요.'};
-function openJinmyo(n){const z=n.z,inM=z==='m';
+let JC=null;const JWP={s:'bund',j:'jport',h:'htrain',p:'mgo'};
+const JWT={s:['와이탄 부두로 가자! 배를 타면 평택항까지 갈 수 있어.','파란 화살표를 따라와. 부두에서 평택을 고르면 돼.'],
+ j:['도쿄 부두로 가자! 배를 타고 평택으로 돌아가자.','파란 화살표를 따라와. 부두에서 평택을 고르면 돼.'],
+ h:['하얼빈역 기차를 타고 평택으로 가자!','파란 화살표를 따라와. 기차역에서 평택을 고르면 돼.'],
+ p:['평택마이스터고 가는 버스 정류장으로 가자!','버스를 타면 학교 부스 마당에 금방 도착해.']};
+function jcGoal(){const id=JWP[zoneOf(P.x)];return id?S.find(s=>s.id===id):null}
+function jcStart(n){if(JC&&JC!==n){JC.z=zoneOf(JC.x);JC.home=[JC.x,JC.y]}const now=performance.now();JC=n;n.home=null;n.tx=null;n.w=0;n.arr=0;n.c.say='좋아, 같이 가자! 파란 화살표를 따라와.';n.say=now+4000;n.hint=now+6500}
+function jcStop(){if(!JC)return;const n=JC;JC=null;n.z=zoneOf(n.x);n.home=[n.x,n.y];n.tx=null;n.c.say='언제든 다시 말 걸어 줘!';n.say=performance.now()+3000}
+function jcStep(dt,now){const n=JC,z=zoneOf(P.x);
+ if(z==='m'&&!n.arr){n.arr=1;n.c.say='도착! 여기가 평택마이스터고 독립운동가 부스 마당이야. 친구들의 부스를 둘러봐!';n.say=now+6000;setTimeout(()=>{if(JC===n){JC=null;n.z='m';n.home=null;n.tx=null}},6200)}
+ const bx=P.x-P.face*62,by=P.y+16,ex=bx-n.x,ey=by-n.y,d=Math.hypot(ex,ey);
+ if(d>520){n.x=bx;n.y=by;n.z=z;n.mv=0}else if(d>14){n.mv=1;n.face=ex>0?1:-1;const sp=Math.min(d/10,5.2)*dt,ox=n.x,oy=n.y;step(n,ex/d*sp,ey/d*sp);if(ox===n.x&&oy===n.y&&d>200){n.x=bx;n.y=by}}else{n.mv=0;n.face=P.face}
+ if(z!=='m'&&n.say<now&&now>n.hint){const T=JWT[z];n.c.say=T[(n.hk=(n.hk||0)+1)%T.length];n.say=now+4200;n.hint=now+9500}}
+function jcArrow(){const g=jcGoal();if(!g)return;const ex=g.x-P.x,ey=g.y-P.y,d=Math.hypot(ex,ey),t=performance.now()/260;
+ cx.save();cx.globalAlpha=.8;cx.strokeStyle='#1f4fb5';cx.lineWidth=5;cx.beginPath();cx.arc(g.x,g.y+8,50+Math.sin(t)*6,0,7);cx.stroke();cx.restore();
+ if(d<150)return;const ux=ex/d,uy=ey/d,r=84+Math.sin(t)*7;
+ cx.save();cx.translate(P.x+ux*r,P.y-40+uy*r);cx.rotate(Math.atan2(uy,ux));cx.fillStyle='#1f4fb5';cx.strokeStyle='#fff';cx.lineWidth=3;cx.beginPath();cx.moveTo(24,0);cx.lineTo(-12,-17);cx.lineTo(-3,0);cx.lineTo(-12,17);cx.closePath();cx.fill();cx.stroke();cx.restore()}
+function openJinmyo(n){const z=zoneOf(P.x),inM=z==='m',me=n===JC;
  box.innerHTML=`<div class="hd"><img src="chars/jinmyo.png" alt=""><div><div class="kick">평택마이스터고 독립운동가 부스 안내자</div><h3>진묘</h3></div></div>
- <p style="margin:12px 0 0">${JMS[z]}</p><dl>${PT.map(p=>`<dt>${p.n} <small style="color:var(--sub);font-family:'Gowun Dodum'">${p.yr}</small></dt><dd>${p.ln}</dd>`).join('')}</dl>
- <p class="kick" style="margin-top:12px">평택마이스터고 알림 부스 마당에서 이 독립운동가들을 알리는 친구들의 부스를 만날 수 있어요.</p>
- <button class="close" id="jmGo" style="background:var(--blue)">${inM?'부스 세우는 방법 보기':'평택마이스터고 부스로 가기'}</button><button class="close" id="cl" style="background:var(--card);color:var(--ink);border:2px solid var(--line)">지도로 돌아가기</button>`;
- $('jmGo').onclick=()=>{closeD();if(inM)openGuide();else warp([3240,420])};$('cl').onclick=closeD;dlg.classList.add('on');$('jmGo').focus()}
+ <p style="margin:12px 0 0">${me?'지금 나랑 같이 평택마이스터고로 가는 중이야. 파란 화살표를 따라오면 내가 옆에서 길을 알려 줄게.':JMS[z]}</p>${me?'':`<dl>${PT.map(p=>`<dt>${p.n} <small style="color:var(--sub);font-family:'Gowun Dodum'">${p.yr}</small></dt><dd>${p.ln}</dd>`).join('')}</dl>`}
+ <p class="kick" style="margin-top:12px">${me?'항구·기차역에서 평택을 고르고, 평택에서는 평택마이스터고 가는 버스를 타요.':inM?'평택마이스터고 알림 부스 마당에서 이 독립운동가들을 알리는 친구들의 부스를 만날 수 있어요.':'진묘와 함께 걸어가면 배·기차·버스를 갈아타며 평택마이스터고 부스 마당까지 같이 가요.'}</p>
+ ${me?`<button class="close" id="jmStop" style="background:var(--card);color:var(--ink);border:2px solid var(--line)">혼자 둘러볼게</button>`:inM?`<button class="close" id="jmGo" style="background:var(--blue)">부스 세우는 방법 보기</button>`:`<button class="close" id="jmWith" style="background:var(--blue)">진묘와 함께 걸어가기</button><button class="close" id="jmGo" style="background:var(--card);color:var(--ink);border:2px solid var(--line)">바로 순간이동</button>`}<button class="close" id="cl" style="background:var(--card);color:var(--ink);border:2px solid var(--line)">지도로 돌아가기</button>`;
+ const b=id=>box.querySelector('#'+id);if(b('jmWith'))b('jmWith').onclick=()=>{closeD();jcStart(n)};if(b('jmStop'))b('jmStop').onclick=()=>{closeD();jcStop()};
+ if(b('jmGo'))b('jmGo').onclick=()=>{closeD();if(inM)openGuide();else{if(JC===n)jcStop();warp([3240,420])}};$('cl').onclick=closeD;dlg.classList.add('on');(b('jmWith')||b('jmGo')||$('cl')).focus()}
 
 
 /* ── 무드등 ── */
