@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>평택의 유산, 세계를 꿈꾸다</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 세계유산 심사관이 되어 떠나는 탐험 — 다정하고 또렷하게, 사실은 확인된 자료 그대로
+   IDEA: 평택 들판과 바다 건너 '세계유산 마을'을 걸으며 유산 여권에 도장을 모은다
+   PICTURE: 걸어 다니는 지도(평택 ↔ 서해 ↔ 세계유산 마을), 밤의 카드 공방
+   COLOUR: K-유네스코 보드게임과 같은 하늘색 바탕, 카드 4색(평택 초록·세계유산 파랑·무형 빨강·기록 노랑)
+   TYPE/LAYOUT: Jua 제목 + Gowun Dodum 본문 / 지도 → 선정기준 탐구 → 카드 공방(밤) → 미션·자료 */
+:root{color-scheme:light dark;--bg:light-dark(#eef6f9,#11171c);--ink:light-dark(#1c1a2a,#efeae0);--sub:light-dark(#5d5a6e,#b3aec4);--card:light-dark(#fff,#1b2229);--line:light-dark(#dfe6ec,#313b46);
+--g:#3d9b5a;--b:#2f7fd6;--r:#e2453a;--y:#f0b429;--navy:#1c2a44}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3,.jua{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400;line-height:1.15;text-wrap:balance}
+.band{padding:clamp(24px,4vw,56px) max(4vw,14px)}
+.wrap{max-width:1240px;margin:0 auto}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:0;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:6px 10px}
+textarea{min-height:76px;resize:vertical}
+.sub{color:var(--sub)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* 머리 */
+.top{padding-bottom:12px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(30px,4.6vw,50px);margin:0}
+.top h1 b{color:var(--b);font-weight:400}
+.top p{margin:6px 0 0;color:var(--sub);max-width:62ch}
+.hud{display:flex;gap:8px;flex-wrap:wrap}
+.hud button{background:var(--card);border:2px solid var(--line);padding:0 14px}
+.hud button b{color:var(--r)}
+.hud .qr{background:var(--navy);color:#fff;border-color:var(--navy)}
+.hbtn{display:inline-flex;align-items:center;min-height:44px;border-radius:12px;padding:0 14px;text-decoration:none;font-family:Jua;font-size:17px}
+.hbtn.game{background:var(--r);color:#fff;box-shadow:0 3px 0 #9a1f18}
+a.close{display:block;text-align:center;text-decoration:none;line-height:44px;border-radius:12px;color:#fff;font-family:Jua;font-size:18px}
+
+/* 지도 */
+.game{padding-top:0}
+.stage{position:relative;border-radius:22px;overflow:hidden;border:3px solid #1c1a2a;background:#8fd3f2;height:clamp(430px,62vh,680px);box-shadow:0 14px 0 -4px rgba(0,0,0,.12)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.chip{position:absolute;left:12px;top:12px;background:rgba(20,26,40,.82);color:#fff;padding:6px 12px;border-radius:999px;font-family:Jua;font-size:15px;pointer-events:none}
+.help{position:absolute;right:12px;top:12px;background:rgba(255,255,255,.92);color:#1c1a2a;padding:6px 12px;border-radius:12px;font-size:13px;pointer-events:none;max-width:58%}
+.act{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:var(--r);color:#fff;font-family:Jua;font-size:18px;padding:0 22px;box-shadow:0 4px 0 #9a1f18;display:none;white-space:nowrap}
+.act.on{display:block}
+.stage canvas.mini{inset:auto;right:12px;bottom:12px;width:200px;height:118px;border-radius:10px;border:2px solid #1c1a2a;pointer-events:none}
+.pick{position:absolute;inset:0;background:rgba(16,22,34,.9);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;overflow:auto;z-index:4}
+.pick h2{font-size:clamp(24px,3.4vw,36px);margin:0 0 4px;text-align:center}
+.pick p{margin:0 0 14px;color:#cfd6e6;text-align:center}
+.avs{display:grid;grid-template-columns:repeat(4,minmax(0,140px));gap:12px}
+.avs button{background:#fff;color:#1c1a2a;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;border:3px solid transparent}
+.avs button[aria-pressed=true]{border-color:var(--r)}
+.avs canvas{position:static;inset:auto;width:84px;height:84px}
+.avs span{font-family:Jua;font-size:16px}.avs small{font-size:12px;color:#5d5a6e}
+.go{margin-top:16px;background:var(--r);color:#fff;font-family:Jua;font-size:20px;padding:0 30px}
+.sail{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#bfe6f8,#2f78bd 62%);color:#fff;font-family:Jua;font-size:26px;text-shadow:0 2px 0 #1c3f6e;z-index:3;overflow:hidden}
+.sail.on{display:flex}
+.boat{width:150px;height:46px;background:#7a3d22;border-radius:6px 6px 40px 40px;position:relative;animation:rock 1s ease-in-out infinite alternate}
+.boat::before{content:"";position:absolute;left:40px;top:-46px;width:70px;height:46px;background:#f6f2e6;border-radius:4px}
+.boat::after{content:"";position:absolute;left:58px;top:-86px;width:34px;height:38px;background:#2f7fd6;clip-path:polygon(0 0,100% 50%,0 100%)}
+.sail.w .boat{animation:rock 1s ease-in-out infinite alternate,cross 2.2s linear forwards}
+.sail.e .boat{animation:rock 1s ease-in-out infinite alternate,cross2 2.2s linear forwards}
+@keyframes rock{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes cross{from{translate:40vw 0}to{translate:-40vw 0}}
+@keyframes cross2{from{translate:-40vw 0}to{translate:40vw 0}}
+.sail p{margin:24px 0 0}
+@media(max-width:600px){.help{display:none}.stage{height:70vh}.stage canvas.mini{width:130px;height:76px}.avs{grid-template-columns:repeat(2,minmax(0,140px))}}
+
+/* 선정기준 탐구 */
+.crit h2{font-size:clamp(28px,4vw,44px);margin:0 0 6px}
+.crit .lead{margin:0;color:var(--sub);max-width:72ch}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0}
+.four div{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px}
+.four b{font-family:Jua;font-weight:400;font-size:20px;color:var(--b);display:block}
+.four p{margin:4px 0 0;font-size:15px}
+.ten{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.ten div{background:var(--card);border-radius:14px;padding:10px 12px;border-top:6px solid var(--c);font-size:14px;line-height:1.5}
+.ten b{font-family:Jua;font-weight:400;font-size:22px;color:var(--c);display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:16px 0 8px;font-size:14px;color:var(--sub)}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:-1px}
+.mhead{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;margin:34px 0 12px}
+.mhead h3{font-size:28px;margin:0}
+.score{font-family:Jua;font-size:20px;color:var(--r)}
+.sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.site{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.site.ok{border-color:var(--g);box-shadow:0 4px 0 color-mix(in srgb,var(--g) 30%,transparent)}
+.site .yr{font-size:13px;color:var(--sub)}
+.site .nm{font-family:Jua;font-size:22px;line-height:1.2}
+.site .nm button{min-height:34px;padding:0 12px;font-family:"Gowun Dodum";font-size:14px;background:color-mix(in srgb,var(--b) 12%,var(--card));color:var(--b);border:2px dashed var(--b)}
+.site p{margin:0;font-size:15px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{min-height:38px;min-width:46px;padding:0 8px;background:var(--bg);border:2px solid var(--line);font-family:Jua;font-size:17px}
+.chips button[aria-pressed=true]{background:var(--b);border-color:var(--b);color:#fff}
+.chips button.hit{background:var(--g);border-color:var(--g);color:#fff}
+.chips button.miss{background:color-mix(in srgb,var(--r) 15%,var(--card));border-color:var(--r);color:var(--r);text-decoration:line-through}
+.chips button.lack{border-color:var(--g);border-style:dashed;color:var(--g)}
+.site .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.site .ck{background:var(--navy);color:#fff;padding:0 16px;font-family:Jua;font-size:16px;min-height:40px}
+.site .res{font-size:14px}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:34px}
+.tri div{background:var(--card);border-radius:18px;padding:16px 18px;border-left:7px solid var(--c)}
+.tri h3{font-size:22px;margin:0 0 4px;color:var(--c)}
+.tri p{margin:0;font-size:15px}
+.eff{margin-top:14px;background:var(--card);border-radius:18px;padding:16px 18px;display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.eff h3{font-size:22px;margin:0}
+.eff b{font-family:Jua;font-weight:400;font-size:18px;color:var(--b);display:block}
+.eff p{margin:0;font-size:15px}
+@media(max-width:900px){.four,.tri{grid-template-columns:1fr 1fr}.ten{grid-template-columns:repeat(2,minmax(0,1fr))}.eff{grid-template-columns:1fr}}
+@media(max-width:560px){.four,.tri{grid-template-columns:1fr}}
+
+/* 카드 공방 (밤) */
+.night{background:#10151f;color:#efeae0}
+.night .sub{color:#a9b2c6}
+.night h2{font-size:clamp(28px,4vw,44px);margin:0 0 6px}
+.quests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.quests div{background:#1a2130;border-radius:16px;padding:12px 14px;border:1px solid #2c3548}
+.quests b{font-family:Jua;font-weight:400;color:var(--y);font-size:18px}
+.quests p{margin:2px 0 0;font-size:14px;color:#cfd6e6}
+.maker{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;background:#171d2b;border-radius:22px;padding:22px;align-items:start}
+.maker h3{font-size:24px;margin:0 0 4px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fields label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:#cfd6e6}
+.fields .full{grid-column:1/-1}
+.night input,.night select,.night textarea{background:#0e131c;color:#fff;border:1px solid #39435a}
+.cchips{display:flex;flex-wrap:wrap;gap:6px}
+.cchips button{min-height:36px;min-width:44px;padding:0 8px;background:#0e131c;border:1px solid #39435a;color:#cfd6e6;font-family:Jua;font-size:16px}
+.cchips button[aria-pressed=true]{background:var(--y);border-color:var(--y);color:#1c1a2a}
+.hint{font-size:13px;color:var(--y);min-height:20px;margin:4px 0 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btns button{padding:0 18px;font-family:Jua;font-size:17px}
+.b1{background:var(--r);color:#fff}.b2{background:#2a3247;color:#efeae0}
+.msg{font-size:14px;color:var(--y);margin-top:10px;min-height:20px}
+/* 카드 */
+.kcard{width:100%;max-width:340px;aspect-ratio:5/7.4;border-radius:20px;background:#fffaf0;color:#1c1a2a;border:4px solid #1c1a2a;box-shadow:0 0 0 6px var(--kc,#3d9b5a),0 18px 40px rgba(0,0,0,.45);display:flex;flex-direction:column;overflow:hidden;margin:6px auto 0}
+.kcard .kh{background:var(--kc,#3d9b5a);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:Jua}
+.kcard .kh span{font-size:14px;opacity:.95}
+.kcard .art{flex:1;min-height:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 55%,color-mix(in srgb,var(--kc,#3d9b5a) 22%,#fffaf0),#fffaf0 70%)}
+.kcard .art svg{width:58%;height:auto;color:var(--kc,#3d9b5a)}
+.kcard .kn{font-family:Jua;font-size:24px;line-height:1.15;padding:0 14px;text-align:center}
+.kcard .kl{font-size:12px;text-align:center;color:#5d5a6e;margin:2px 0 6px}
+.kcard .crs{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;padding:0 10px}
+.kcard .crs i{font-style:normal;font-family:Jua;background:#1c1a2a;color:#ffd84d;border-radius:6px;padding:0 7px;font-size:14px}
+.kcard .sl{font-family:Jua;font-size:16px;text-align:center;padding:8px 14px 12px;color:var(--kc,#3d9b5a);font-style:italic}
+.kback{margin-top:12px;background:#0e131c;border:1px solid #39435a;border-radius:16px;padding:12px 14px;font-size:14px;color:#dfe4ef;max-width:340px;margin-inline:auto}
+.kback b{color:var(--y);font-family:Jua;font-weight:400}
+.kback p{margin:2px 0 8px}
+.shelf h3{font-size:24px;margin:34px 0 4px}
+.shelfl{display:flex;gap:14px;overflow-x:auto;padding:12px 2px 8px}
+.mini{flex:none;width:190px;background:#171d2b;border-radius:16px;padding:10px;border-top:6px solid var(--kc);display:flex;flex-direction:column;gap:4px;font-size:13px}
+.mini b{font-family:Jua;font-weight:400;font-size:18px;color:#fff}
+.mini .crs i{font-style:normal;font-family:Jua;background:#2a3247;color:#ffd84d;border-radius:6px;padding:0 6px;margin-right:3px}
+.mini button{min-height:32px;font-size:12px;background:#2a3247;padding:0 10px;margin-top:auto}
+.empty{color:#a9b2c6;font-size:15px;padding:10px 0}
+@media(max-width:820px){.maker{grid-template-columns:1fr}.fields{grid-template-columns:1fr}.quests{grid-template-columns:1fr}}
+
+/* 평택 유산 도감 */
+.dex h2{font-size:clamp(28px,4vw,44px);margin:0 0 6px}
+.dexl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:18px}
+.dx{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;border-top:7px solid var(--kc)}
+.dx .lv{display:flex;gap:6px;flex-wrap:wrap}
+.dx .lv span{font-size:12px;border-radius:999px;padding:1px 9px;background:color-mix(in srgb,var(--kc) 14%,var(--card));color:var(--kc);font-weight:700}
+.dx b{font-family:Jua;font-weight:400;font-size:21px}
+.dx p{margin:0;font-size:15px}
+.dx .q{font-size:14px;color:var(--sub);border-top:1px dashed var(--line);padding-top:6px;margin-top:auto}
+.dx button{align-self:flex-start;min-height:36px;background:var(--navy);color:#fff;padding:0 12px;font-size:14px}
+
+/* 미션 */
+.mis .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px}
+.letter{align-self:start;background:#f3e7c6;color:#2b2214;border-radius:6px;padding:26px 26px 22px;box-shadow:0 10px 24px rgba(0,0,0,.15);transform:rotate(-.6deg);font-size:17px}
+.letter h2{font-size:30px;margin:0 0 12px}
+.letter mark{background:#a8dcff;color:#111;padding:0 2px}
+.letter .sign{text-align:right;font-family:Jua;font-size:20px;margin-top:14px}
+.mis h2.t{font-size:30px;margin:0 0 10px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.list li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.list b{font-family:Jua;font-weight:400;font-size:18px;color:var(--b)}
+.links{display:grid;gap:10px;margin-top:16px}
+.links a{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--b);color:#fff;text-decoration:none;border-radius:14px;padding:12px 16px;min-height:48px;font-family:Jua;font-size:18px}
+.links a.alt{background:var(--navy)}
+.links a span{font-family:"Gowun Dodum";font-size:13px;opacity:.88}
+.note{font-size:13px;color:var(--sub);margin-top:12px}
+@media(max-width:820px){.mis .wrap{grid-template-columns:1fr}}
+footer{padding:26px max(4vw,14px) 40px;color:var(--sub);font-size:13px;text-align:center}
+
+/* 대화상자 */
+.dlg{position:fixed;inset:0;background:rgba(10,14,24,.62);display:none;align-items:center;justify-content:center;padding:14px;z-index:20}
+.dlg.on{display:flex}
+.box{background:var(--card);color:var(--ink);border-radius:22px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:0 0 18px;border:3px solid #1c1a2a}
+.box .hd{padding:16px 22px;color:#fff;background:var(--hc,#2f7fd6)}
+.box .hd h3{font-size:28px;margin:0}
+.box .hd .kick{font-size:14px;opacity:.92}
+.box .bd{padding:4px 22px 0}
+.box dl{margin:14px 0 0;display:grid;gap:8px}
+.box dt{font-family:Jua;color:var(--hc,#2f7fd6);font-size:17px}
+.box dd{margin:0}
+.qz{margin-top:16px;background:color-mix(in srgb,var(--b) 9%,transparent);border-radius:14px;padding:14px}
+.qz .opts{display:grid;gap:8px;margin-top:8px}
+.qz .opts button{background:var(--card);border:2px solid var(--line);text-align:start;padding:8px 14px}
+.qz .opts button.ok{border-color:var(--g);background:color-mix(in srgb,var(--g) 18%,var(--card))}
+.qz .opts button.no{border-color:var(--r)}
+.qz .res{margin-top:8px;font-family:Jua;font-size:17px}
+.close{margin:14px 22px 0;width:calc(100% - 44px);background:#1c1a2a;color:#fff;font-family:Jua;font-size:18px}
+.pass{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:12px}
+.pass div{border:2px dashed var(--line);border-radius:14px;padding:10px;text-align:center;font-size:14px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.pass div.got{border:3px solid var(--sc);color:var(--sc);font-family:Jua;transform:rotate(-3deg)}
+.pass div.got::before{content:"심사 완료";font-size:19px}
+.qrbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:10px}
+.qrbox figure{margin:0;text-align:center;background:#fff;color:#1c1a2a;border-radius:16px;padding:14px;border:2px solid var(--line)}
+.qrbox svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.qrbox figcaption{font-family:Jua;font-size:18px;margin-top:6px}
+.qrbox small{display:block;font-family:"Gowun Dodum";font-size:12px;color:#5d5a6e;word-break:break-all}
+@media print{
+  body *{visibility:hidden}
+  #printArea,#printArea *{visibility:visible}
+  #printArea{position:absolute;left:0;top:0;width:100%}
+}
+</style>
+</head>
+<body>
+
+<header class="band top"><div class="wrap">
+  <div><h1>평택의 유산, <b>세계를 꿈꾸다!</b></h1>
+  <p>세계유산 심사관이 되어 평택과 바다 건너 ‘세계유산 마을’을 걸어요. 등재 조건을 익히고, 평택 유산을 K-유네스코로 추천하는 카드를 만들어요.</p></div>
+  <div class="hud">
+    <button id="bPass">유산 여권 <b id="stampN">0</b>/<span id="stampT">11</span></button>
+    <button id="bCrit">선정기준 탐구</button>
+    <button id="bCard">추천 카드 공방</button>
+    <a id="bGame" class="hbtn game" href="https://claude.ai/artifact/MUQjcmFz6vBNkcLdJeG5tU">K-유네스코 게임 ▶</a>
+    <button id="bMis">미션·자료</button>
+    <button id="bQR" class="qr">QR 크게 보기</button>
+  </div>
+</div></header>
+
+<section class="band game" id="play"><div class="wrap">
+  <div class="stage" id="stage">
+    <canvas id="cv" aria-label="평택과 세계유산 마을을 걷는 지도"></canvas>
+    <div class="chip" id="where">평택</div>
+    <div class="help">방향키·WASD로 걷기, 화면을 눌러 이동 · 건물 가까이에서 Space · 평택항↔세계유산 부두에서 배 타기</div>
+    <button class="act" id="act">들어가기</button>
+    <canvas class="mini" id="mini" width="200" height="118" aria-label="전체 지도"></canvas>
+    <div class="sail" id="sail"><div class="boat"></div><p id="sailT">세계유산 마을로 가는 중…</p></div>
+    <div class="pick" id="pick">
+      <h2>함께 걸을 심사관을 고르세요</h2>
+      <p>평택 유산 열한 곳과 세계유산 마을을 돌며 유산 여권에 도장을 모아요.</p>
+      <div class="avs" id="avs"></div>
+      <button class="go" id="go">심사 출발!</button>
+    </div>
+  </div>
+</div></section>
+
+<section class="band crit" id="criteria"><div class="wrap">
+  <h2>세계유산 선정기준 탐구</h2>
+  <p class="lead">세계유산은 1972년 유네스코 세계유산협약에 따라 ‘세계유산 목록’에 오른 유산이에요. 인류 모두에게 뛰어난 가치가 있는 <b>움직일 수 없는 유산</b>(건축·유적·자연)이 대상이고, 문화유산·자연유산·복합유산으로 나뉘어요.</p>
+  <div class="four">
+    <div><b>① 탁월한 보편적 가치</b><p>열 가지 기준 가운데 하나 이상을 채워야 해요. 나라를 넘어 인류 모두에게 중요한 가치예요.</p></div>
+    <div><b>② 완전성</b><p>가치를 보여 주는 요소가 빠짐없이, 충분한 넓이로 남아 있나요?</p></div>
+    <div><b>③ 진정성</b><p>원래의 재료·형태·기법이 그대로여서 믿을 만한가요? (문화유산)</p></div>
+    <div><b>④ 보호·관리 체계</b><p>법과 관리 계획으로 앞으로도 지킬 수 있나요?</p></div>
+  </div>
+  <div class="ten" id="ten"></div>
+  <div class="legend"><span style="--c:var(--b)">(Ⅰ)~(Ⅵ) 문화유산 기준</span><span style="--c:var(--g)">(Ⅶ)~(Ⅹ) 자연유산 기준</span><span style="--c:var(--sub)">(Ⅵ)은 다른 기준과 함께 쓰는 것이 좋다고 해요</span></div>
+
+  <div class="mhead"><div><h3>우리나라 세계유산, 선정기준 맞히기</h3><p class="sub" style="margin:4px 0 0">학습지처럼 유산마다 맞다고 생각하는 기준을 골라 ‘확인’을 눌러요. 이름이 가려진 유산은 설명을 읽고 먼저 맞혀 보세요.</p></div>
+  <span class="score" id="score"></span></div>
+  <div class="sites" id="sites"></div>
+  <p class="note">우리나라 세계유산은 2026년 12월 현재 17건(문화유산 15·자연유산 2)이에요. 여기에는 학습지에 나온 문화유산 15건을 실었어요. 제주 화산섬과 용암동굴은 (Ⅶ)(Ⅷ), 한국의 갯벌은 (Ⅹ)로 자연유산 기준을 채웠어요.</p>
+
+  <div class="tri">
+    <div style="--c:var(--b)"><h3>세계유산</h3><p>건축·유적·자연처럼 땅에 자리한 유산. 열 가지 기준으로 심사해요. 예: 수원 화성, 남한산성</p></div>
+    <div style="--c:var(--r)"><h3>인류무형문화유산</h3><p>노래·춤·놀이·기술처럼 사람이 이어 가는 유산. 세계유산과 기준이 달라요. 예: <b>평택농악</b>(2014 ‘농악’)</p></div>
+    <div style="--c:#c48a00"><h3>세계기록유산</h3><p>책·문서·기록물. 예: 훈민정음 해례본, 조선왕조실록, 동의보감</p></div>
+  </div>
+  <div class="eff">
+    <h3>등재되면<br>무엇이 달라질까?</h3>
+    <div><b>관심과 지원</b><p>세계의 관심이 모이고, 보존이 어려울 때 국제 기술·재정 지원을 신청할 수 있어요.</p></div>
+    <div><b>소유권은 그대로</b><p>세계유산이 되어도 주인은 그 나라예요. 유네스코가 가져가는 것이 아니에요.</p></div>
+    <div><b>보전·관리의 약속</b><p>가치를 해치지 않게 관리하고, 상태를 정기적으로 보고해야 해요.</p></div>
+  </div>
+</div></section>
+
+<section class="band night" id="maker"><div class="wrap">
+  <h2>평택 유산을 K-유네스코로! 추천 카드 공방</h2>
+  <p class="sub" style="margin:0;max-width:72ch">학습지의 퀘스트 1~3을 한 장의 카드로 만들어요. 고른 기준과 이유를 사실로 뒷받침하고, 사람들이 이 유산을 찾아오게 할 콘텐츠까지 기획해 보세요.</p>
+  <div class="quests">
+    <div><b>퀘스트 1 · 추천 카드</b><p>세계유산(또는 인류무형유산)으로 추천할 평택 유산을 골라 선정 이유를 쓰기</p></div>
+    <div><b>퀘스트 2 · 지역 도감</b><p>카드 앞면 그림을 그리고 AI로 바꿔 ‘우리 동네 지역도감’에 올리기</p></div>
+    <div><b>퀘스트 3 · 콘텐츠 기획</b><p>제목·타깃·활용 아이디어·영어 홍보 슬로건 정하기</p></div>
+  </div>
+  <div class="maker">
+    <div>
+      <h3>추천 카드 만들기</h3>
+      <div class="fields">
+        <label>추천할 평택 유산<select id="fH"></select></label>
+        <label id="fOwnL" hidden>유산 이름 직접 쓰기<input id="fOwn" maxlength="20" placeholder="예: 평택 농성"></label>
+        <label class="full">맞다고 생각하는 기준 <span class="cchips" id="fC"></span><span class="hint" id="fHint"></span></label>
+        <label class="full">선정 이유 (기준과 연결해 사실로)<textarea id="fWhy" maxlength="160" placeholder="예: 받침에 사자 두 마리를 새긴 드문 비로자나불로, 신라 말 고려 초 불교 조각의 변화를 보여 줘요 → (Ⅱ)"></textarea></label>
+        <label>콘텐츠 제목<input id="fT" maxlength="24" placeholder="예: 사자가 지키는 부처님 탐험"></label>
+        <label>타깃 대상<select id="fTg"><option>MZ</option><option>외국인 관광객</option><option>어린이</option><option>가족</option><option>평택 시민</option><option>학생</option></select></label>
+        <label class="full">활용 아이디어<input id="fI" maxlength="60" placeholder="예: 심복사-평택호 노을 산책 코스와 사자 스탬프 투어"></label>
+        <label class="full">홍보 슬로건 (영어)<input id="fS" maxlength="40" placeholder="예: Lions Guard the Light of Pyeongtaek"></label>
+      </div>
+      <div class="btns"><button class="b1" id="mk">카드함에 넣기</button><button class="b2" id="pr">카드 인쇄하기</button><a class="b2 hbtn" href="https://script.google.com/macros/s/AKfycbxC0vWLhUWBT762h-mBQVeCRM1-Ia8vlAlEWjGtYKLugnoccayoxQ88SPadblXItRUr/exec" style="font-size:17px">퀘스트 2 · 지역도감 열기</a></div>
+      <div class="msg" id="mMsg"></div>
+    </div>
+    <div id="printArea"><div class="kcard" id="kc"></div><div class="kback" id="kb"></div></div>
+  </div>
+  <div class="shelf"><h3>내 카드함</h3><p class="sub" style="margin:0">이 브라우저에만 저장돼요. 모둠 발표 전에 카드를 눌러 다시 열어 보세요.</p><div class="shelfl" id="shelf"></div></div>
+</div></section>
+
+<section class="band dex" id="dex"><div class="wrap">
+  <h2>평택 유산 도감</h2>
+  <p class="sub" style="margin:0;max-width:72ch">추천 카드를 만들기 전에 평택 유산을 살펴보세요. ‘세계로 가려면?’은 함께 토론해 볼 질문이에요. 정답이 정해진 질문이 아니니 근거를 들어 의견을 나눠요.</p>
+  <div class="dexl" id="dexl"></div>
+</div></section>
+
+<section class="band mis" id="mission"><div class="wrap">
+  <div class="letter">
+    <h2>세계유산 심사관 여러분께</h2>
+    <p>우리는 평택 들판과 바닷가에서 오래 살아온 <mark>평택 문화유산 친구들</mark>이에요. 사자 받침 위의 부처님, 쇠로 빚은 부처님, 꽹과리 소리 신나는 농악, 대동법 기념비까지, 저마다 이야기를 품고 있어요.</p>
+    <p>우리도 언젠가 세계 사람들에게 소개되고 싶어요. 열 가지 기준과 네 가지 조건으로 우리를 꼼꼼히 심사하고, <mark>우리가 세계로 갈 수 있는 이유를 카드에 담아 주세요.</mark></p>
+    <p>부족한 점이 보이면 솔직하게 적어 주세요. 그것도 우리를 지키는 방법이니까요.</p>
+    <div class="sign">평택 문화유산 친구들 드림</div>
+  </div>
+  <div>
+    <h2 class="t">K-유네스코 심사 미션</h2>
+    <ul class="list">
+      <li><b>미션 1 · 기준 익히기</b> 세계유산 마을을 걸으며 유산 여권 도장 11개 모으기, 선정기준 맞히기 15곳 도전</li>
+      <li><b>미션 2 · 평택 유산 고르기</b> 평택 유산 도감과 평택시사를 읽고 추천할 유산 하나 고르기</li>
+      <li><b>미션 3 · 추천 카드 만들기</b> 기준·선정 이유·콘텐츠 기획을 담아 카드 공방에서 카드 완성하기</li>
+      <li><b>미션 4 · 게임으로 확인하기</b> K-유네스코 보드게임에서 모둠끼리 유산 도장 빙고 겨루기</li>
+    </ul>
+    <div class="links">
+      <a href="https://claude.ai/artifact/MUQjcmFz6vBNkcLdJeG5tU">K-유네스코 보드게임 <span>배운 것 게임으로 확인하기</span></a>
+      <a href="https://script.google.com/macros/s/AKfycbxC0vWLhUWBT762h-mBQVeCRM1-Ia8vlAlEWjGtYKLugnoccayoxQ88SPadblXItRUr/exec">우리 동네 지역도감 <span>퀘스트 2 · 카드 올리기</span></a>
+      <a href="https://script.google.com/macros/s/AKfycbya5V5FbjQPe6RKrJii2uczoHG2VYHMVQphLgHyFPhUouYWw-BrbYYwF-5W3ZmQp6KIug/exec">평택리지 · 나만의 평택 도감 <span>평택 명소·역사·인물</span></a>
+      <a href="https://sisa.pyeongtaek.go.kr/bbs/board.php?bo_table=ca06&wr_id=1">평택시사 · 문화재 <span>평택의 국가·도 지정 유산</span></a>
+      <a class="alt" href="https://www.heritage.go.kr">국가유산포털 <span>유산 이름으로 검색</span></a>
+      <a class="alt" href="https://whc.unesco.org/en/list/">UNESCO 세계유산 목록 <span>유산별 등재기준 확인</span></a>
+      <a class="alt" href="https://chunyge.github.io/bit/">평택의 독립운동가, 빛이 되다 <span>짝꿍 수업</span></a>
+    </div>
+    <p class="note">세계유산 선정기준은 UNESCO 세계유산 목록, 평택 유산 정보는 한국민족문화대백과사전·평택시사·경기일보, 등재 절차와 2026년 세계유산위원회 소식은 국가유산청 보도자료와 언론 보도를 바탕으로 정리했어요(2026년 12월 기준).</p>
+  </div>
+</div></section>
+
+<footer>평택의 유산, 세계를 꿈꾸다 · 춘쌤의 한국사 · K-유네스코 보드게임 짝꿍 수업 페이지</footer>
+
+<div class="dlg" id="dlg" role="dialog" aria-modal="true"><div class="box" id="box"></div></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='ptUnesco.v1';
+let ST={stamps:[],av:null,match:{},cards:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)ST=Object.assign(ST,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
+const ROMAN=['Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ','Ⅵ','Ⅶ','Ⅷ','Ⅸ','Ⅹ'];
+const R=n=>`(${ROMAN[n-1]})`;
+
+/* ── 열 가지 기준 ── */
+const CRIT=[
+ '인간의 창의성으로 빚은 걸작',
+ '오랜 시간이나 한 문화권 안에서 건축·기술·예술·도시 계획의 중요한 교류를 보여 줌',
+ '살아 있거나 사라진 문화 전통·문명의 독보적이거나 특출한 증거',
+ '인류 역사의 중요한 단계를 보여 주는 건축·기술·경관의 탁월한 사례',
+ '전통적인 마을·땅·바다 이용, 사람과 자연이 함께 산 모습의 대표 사례',
+ '보편적 의미가 있는 사건·살아 있는 전통·사상·신앙·예술 작품과 직접 연결',
+ '뛰어난 자연 현상이나 자연미',
+ '지구 역사의 주요 단계를 보여 주는 지질·지형',
+ '생태계와 생물의 진화·발전 과정을 보여 주는 대표 사례',
+ '멸종 위기종을 포함한 생물다양성 보전에 가장 중요한 서식지'];
+$('ten').innerHTML=CRIT.map((t,i)=>`<div style="--c:${i<6?'var(--b)':'var(--g)'}"><b>${R(i+1)}</b>${t}</div>`).join('');
+
+/* ── 우리나라 세계유산 15곳 (학습지 순서) ── */
+const SITES=[
+ {id:'sg',n:'석굴암과 불국사',y:1995,c:[1,4],d:'신라 사람들이 깨달음의 순간을 돌로 빚은 석굴 사원과, 부처의 나라를 땅 위에 펼친 절.'},
+ {id:'hi',n:'해인사 장경판전',y:1995,c:[4,6],d:'팔만대장경 목판을 수백 년 동안 상하지 않게 지켜 온 15세기 보관 건물. 바람과 습기를 자연스럽게 다스려요.'},
+ {id:'jm',n:'종묘',y:1995,c:[4],hide:1,d:'조선 왕과 왕비의 신주를 모신 유교 사당. 제례와 음악, 춤이 어우러진 의식이 지금도 이어져요.'},
+ {id:'cd',n:'창덕궁',y:1997,c:[2,3,4],hide:1,d:'산자락 지형을 살려 건물을 자유롭게 앉힌 조선 궁궐. 주변 자연과의 조화가 뛰어나요.'},
+ {id:'hs',n:'수원 화성',y:1997,c:[2,3],hide:1,d:'18세기 말 동양과 서양의 성 쌓는 이론을 함께 쓴 성. 약 6km 성벽에 성문 4개, 시설마다 모양이 달라요.'},
+ {id:'gj',n:'경주역사유적지구',y:2000,c:[2,3],d:'천 년 동안 신라의 수도였던 경주와 남산 일대의 절터·탑·왕릉·궁궐터.'},
+ {id:'dm',n:'고창·화순·강화 고인돌 유적',y:2000,c:[3],d:'2,000~3,000년 전 거대한 돌로 만든 무덤이 한곳에 많이 모여, 선사 시대의 기술과 사회를 생생하게 보여 줘요.'},
+ {id:'wr',n:'조선왕릉',y:2009,c:[3,4,6],d:'조선 왕실의 무덤 40기. 시대에 따라 바뀐 무덤 꾸밈과 지금도 이어지는 제례가 남아 있어요.'},
+ {id:'hh',n:'한국의 역사마을: 하회와 양동',y:2010,c:[3,4],d:'14~15세기에 생긴 씨족 마을. 양반 기와집과 초가, 서원과 정자가 함께 남은 유교 마을이에요.'},
+ {id:'nh',n:'남한산성',y:2014,c:[2,4],d:'7세기부터 17세기까지 여러 번 고쳐 쌓으며 축성 기술과 방어 공학이 모인 산성. 병자호란 때 인조가 피란했어요.'},
+ {id:'bj',n:'백제역사유적지구',y:2015,c:[2,3],d:'공주·부여·익산의 백제 유적. 한국·중국·일본 고대 왕국의 교류 속에 발전한 건축과 불교를 보여 줘요.'},
+ {id:'ss',n:'산사, 한국의 산지 승원',y:2018,c:[3],d:'통도사·부석사·봉정사·법주사·마곡사·선암사·대흥사. 7~9세기에 세워져 지금도 수행이 이어지는 절이에요.'},
+ {id:'sw',n:'한국의 서원',y:2019,c:[3],d:'성리학을 가르치고 선현에게 제사 지낸 조선의 사립 교육 기관 9곳. 평택의 향교(나라가 세움)와 비교해 보세요.'},
+ {id:'gy',n:'한국의 가야고분군',y:2023,c:[3],d:'1~6세기 한반도 남부에 있던 가야의 고분군 7곳을 하나로 묶은 연속유산.'},
+ {id:'bg',n:'반구천의 암각화',y:2025,c:[1,3],hide:1,d:'선사 시대 사람들이 고래와 고래잡이 장면 등을 바위에 새긴 그림. 관찰력과 창의성이 돋보이는 걸작이에요.'}];
+function renderSites(){
+ $('sites').innerHTML=SITES.map(s=>{const m=ST.match[s.id]||{};const sel=new Set(m.sel||[]);const done=!!m.done;const shown=!s.hide||m.name;
+  return `<div class="site ${done&&m.ok?'ok':''}" data-id="${s.id}">
+   <div class="yr">${s.y} 등재</div>
+   <div class="nm">${shown?esc(s.n):`<button data-name="${s.id}">이름 맞혀 보고 확인하기</button>`}</div>
+   <p>${esc(s.d)}</p>
+   <div class="chips">${[1,2,3,4,5,6].map(k=>{let cls='';if(done){const a=s.c.includes(k),p=sel.has(k);cls=a&&p?'hit':!a&&p?'miss':a&&!p?'lack':''}
+     return`<button data-k="${k}" aria-pressed="${sel.has(k)}" class="${cls}" ${done?'disabled':''} aria-label="기준 ${k}">${R(k)}</button>`}).join('')}</div>
+   <div class="row">${done?`<span class="res">${m.ok?'딱 맞았어요!':'정답: '+s.c.map(R).join(' ')}</span><button class="ck" data-re="${s.id}" style="background:var(--line);color:var(--ink)">다시 풀기</button>`:`<button class="ck" data-ck="${s.id}">확인</button>`}</div></div>`}).join('');
+ const n=SITES.filter(s=>ST.match[s.id]&&ST.match[s.id].ok).length;$('score').textContent=`딱 맞힌 유산 ${n} / ${SITES.length}`}
+$('sites').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const card=b.closest('.site');const id=card.dataset.id;const m=ST.match[id]||(ST.match[id]={sel:[]});
+ if(b.dataset.name){m.name=1}
+ else if(b.dataset.k){const k=+b.dataset.k;m.sel=m.sel.includes(k)?m.sel.filter(x=>x!==k):[...m.sel,k]}
+ else if(b.dataset.ck){if(!m.sel.length){b.textContent='기준을 골라요';return}const s=SITES.find(x=>x.id===id);m.done=1;m.ok=m.sel.length===s.c.length&&s.c.every(k=>m.sel.includes(k))}
+ else if(b.dataset.re){delete ST.match[id]}
+ save();renderSites()});
+renderSites();
+
+/* ── 평택 유산 (도감·카드 공방) ── */
+const PT=[
+ {id:'simbok',n:'평택 심복사 석조비로자나불좌상',sn:'심복사 석불',lv:['보물','1972'],k:'t',sym:'buddha',d:'현덕면 심복사에 모신 신라 말~고려 초 돌부처. 두 손으로 지권인을 맺었고, 받침에 사자 두 마리를 새긴 드문 모습이에요.',q:'세계로 가려면? 비슷한 시기 다른 비로자나불과 견주어 무엇이 ‘탁월’할까요?'},
+ {id:'mangi',n:'평택 만기사 철조여래좌상',sn:'만기사 철불',lv:['보물','1972'],k:'t',sym:'buddha',d:'진위면 동천리 만기사의 고려 철불(높이 약 143cm). 신라 말부터 유행한 철불 전통을 이어받았어요.',q:'세계로 가려면? 철불 한 점으로 인류 역사의 ‘중요한 단계’를 보여 줄 수 있을까요?'},
+ {id:'nongak',n:'평택농악',sn:'평택농악',lv:['국가무형유산','1985','인류무형유산','2014'],k:'i',sym:'drum',d:'경기를 대표하는 웃다리농악. 꽹과리·징·장구·북 8잽이 편성이 기본이에요. 2014년 ‘농악’으로 인류무형문화유산 대표목록에 올랐어요.',q:'이미 세계로! 세계유산이 아니라 ‘인류무형문화유산’인 까닭은?'},
+ {id:'minyo',n:'평택민요',sn:'평택민요',lv:['경기도 무형유산','2009'],k:'i',sym:'drum',d:'농사짓고 고기 잡으며 부르던 평택의 소리. 2026년 3월 팽성읍 신대리에 평택무형유산 전수교육관이 문을 열어 전승 거점이 생겼어요.',q:'세계로 가려면? 무형유산은 ‘누가, 어떻게 이어 가는가’가 중요해요.'},
+ {id:'daedong',n:'대동법시행기념비',sn:'대동법 기념비',lv:['경기도 유형유산'],k:'t',sym:'stele',d:'소사동 소사벌 길목에 세운 비. 김육이 삼남 지방에 대동법을 넓혀 시행한 일을 기려요.',q:'세계로 가려면? (Ⅵ) ‘사건·사상과 연결’만으로 충분할까요?'},
+ {id:'nongseong',n:'평택 농성',sn:'농성',lv:['경기도 기념물'],k:'t',sym:'wall',d:'팽성읍 안정리에 흙을 다져 쌓은 성. 통일신라 토기 조각이 많이 나와요.',q:'세계로 가려면? 남한산성처럼 다른 성과 묶는 ‘연속유산’은 어떨까요?'},
+ {id:'hyanggyo',n:'진위향교',sn:'진위향교',lv:['경기도 문화재자료'],k:'t',sym:'hanok',d:'나라가 세운 지방 교육 기관. 병자호란 때 불탄 뒤 다시 지었어요.',q:'세계로 가려면? 세계유산 ‘한국의 서원’과 무엇이 같고 다를까요?'},
+ {id:'anjae',n:'안재홍 생가',sn:'안재홍 생가',lv:['경기도 기념물'],k:'t',sym:'hanok',d:'고덕면 두릉리, 독립운동가 민세 안재홍이 태어난 집. ㄱ자형 안채와 ㅡ자형 사랑채가 남아 있어요.',q:'세계로 가려면? 「빛이 되다」 수업과 이어서 생각해 보세요.'}];
+const KC={t:'#3d9b5a',i:'#e2453a',r:'#c48a00'};
+const SYM={
+ buddha:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="40" r="30" stroke-dasharray="3 6"/><circle cx="50" cy="30" r="11"/><path d="M50 19v-5"/><path d="M30 76q0-28 20-30q20 2 20 30z"/><path d="M42 60q8 6 16 0"/><path d="M20 90h60M26 76h48"/><path d="M28 90l4-14M72 90l-4-14"/></svg>',
+ drum:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><ellipse cx="50" cy="34" rx="30" ry="10"/><path d="M20 34v34q30 16 60 0V34"/><path d="M28 42l10 24M72 42l-10 24M50 46v26"/><path d="M84 10l-14 20M16 10l14 20"/><circle cx="86" cy="8" r="4"/><circle cx="14" cy="8" r="4"/></svg>',
+ stele:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><path d="M34 22q16-14 32 0v50H34z"/><path d="M42 34h16M42 44h16M42 54h16"/><path d="M22 88q4-16 28-16t28 16z"/><circle cx="26" cy="82" r="4"/></svg>',
+ wall:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><path d="M10 82h80V50h-8v-8h-8v8h-8v-8h-8v8h-8v-8h-8v8h-8v-8h-8v8h-8z"/><path d="M38 82V66q12-12 24 0v16"/><path d="M10 64h80"/></svg>',
+ hanok:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 44q42-30 84 0"/><path d="M16 42q34-16 68 0"/><path d="M22 46v38M78 46v38M14 84h72"/><path d="M36 84V58h28v26M50 58v26"/></svg>',
+ star:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><path d="M50 10l11 26 28 2-21 18 7 28-25-15-25 15 7-28-21-18 28-2z"/></svg>'};
+$('dexl').innerHTML=PT.map(p=>`<div class="dx" style="--kc:${KC[p.k]}"><div class="lv">${p.lv.map(x=>`<span>${esc(x)}</span>`).join('')}<span>${p.k==='i'?'무형':'유형'}</span></div><b>${esc(p.n)}</b><p>${esc(p.d)}</p><p class="q">${esc(p.q)}</p><button data-use="${p.id}">이 유산으로 카드 만들기</button></div>`).join('');
+$('dexl').addEventListener('click',e=>{const b=e.target.closest('[data-use]');if(!b)return;$('fH').value=b.dataset.use;sel=[];syncForm();$('maker').scrollIntoView({behavior:'smooth'})});
+
+/* 카드 공방 */
+$('fH').innerHTML=PT.map(p=>`<option value="${p.id}">${esc(p.sn)}</option>`).join('')+'<option value="own">직접 쓰기</option>';
+let sel=[];
+function curH(){const v=$('fH').value;if(v==='own'){const n=$('fOwn').value.trim()||'우리 동네 유산';return{id:'own',n,sn:n,lv:['직접 고른 유산'],k:'t',sym:'star'}}return PT.find(p=>p.id===v)}
+function syncForm(){const h=curH();$('fOwnL').hidden=$('fH').value!=='own';
+ $('fC').innerHTML=[1,2,3,4,5,6,7,8,9,10].map(k=>`<button type="button" data-c="${k}" aria-pressed="${sel.includes(k)}">${R(k)}</button>`).join('');
+ let hint='';
+ if(h.k==='i')hint='무형유산이에요. 세계유산 기준 대신 ‘인류무형문화유산’으로 추천하는 이유를 써 보세요. 기준은 비워 둬도 돼요.';
+ else if(sel.some(k=>k>6))hint='(Ⅶ)~(Ⅹ)은 자연유산 기준이에요. 이 유산에 정말 맞을까요?';
+ else if(sel.length===1&&sel[0]===6)hint='(Ⅵ)은 다른 기준과 함께 쓰는 것이 좋다고 해요.';
+ else if(sel.length>3)hint='기준이 많을수록 좋은 것은 아니에요. 근거를 댈 수 있는 기준만 골라요.';
+ $('fHint').textContent=hint;renderCard()}
+function data(){const h=curH();return{h:h.id,n:h.n,sn:h.sn,lv:h.lv,k:h.k,sym:h.sym,c:sel.slice().sort((a,b)=>a-b),why:$('fWhy').value.trim(),t:$('fT').value.trim(),tg:$('fTg').value,i:$('fI').value.trim(),s:$('fS').value.trim()}}
+function cardHTML(d){const col=KC[d.k]||KC.t;return{f:`<div class="kh"><span>${d.k==='i'?'인류무형유산 추천':'세계유산 추천'}</span><span>K-UNESCO · 평택</span></div>
+ <div class="art">${SYM[d.sym]||SYM.star}</div><div class="kn">${esc(d.sn)}</div><div class="kl">${esc(d.lv.join(' · '))}</div>
+ <div class="crs">${d.c.length?d.c.map(k=>`<i>${R(k)}</i>`).join(''):'<i style="background:#e6e1d4;color:#5d5a6e">기준 고르기</i>'}</div>
+ <div class="sl">${esc(d.s||'Your slogan here')}</div>`,col,
+ b:`<b>선정 이유</b><p>${esc(d.why||'기준과 연결해 사실로 써요.')}</p><b>콘텐츠 기획</b><p>${esc(d.t||'제목')} · 타깃: ${esc(d.tg)}<br>${esc(d.i||'활용 아이디어')}</p>`}}
+function renderCard(){const c=cardHTML(data());$('kc').style.setProperty('--kc',c.col);$('kc').innerHTML=c.f;$('kb').innerHTML=c.b}
+$('fC').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=+b.dataset.c;sel=sel.includes(k)?sel.filter(x=>x!==k):[...sel,k];syncForm()});
+['fH','fOwn','fWhy','fT','fTg','fI','fS'].forEach(i=>$(i).addEventListener('input',()=>{if(i==='fH'){sel=[]};syncForm()}));
+$('fH').addEventListener('change',()=>{sel=[];syncForm()});
+$('mk').onclick=()=>{const d=data();const miss=[];if(d.k!=='i'&&!d.c.length)miss.push('기준');if(d.why.length<10)miss.push('선정 이유');if(!d.t)miss.push('콘텐츠 제목');if(!d.s)miss.push('영어 슬로건');
+ if(miss.length){$('mMsg').textContent=`${miss.join('·')}을(를) 채워 주세요.`;return}
+ d.at=Date.now();ST.cards.unshift(d);ST.cards=ST.cards.slice(0,30);save();renderShelf();$('mMsg').textContent='카드함에 넣었어요! 퀘스트 2로 카드 앞면 그림을 그려 지역도감에 올려 보세요.'};
+$('pr').onclick=()=>{try{window.print()}catch(e){$('mMsg').textContent='이 화면에서는 인쇄가 막혀 있어요. 화면을 캡처해 주세요.'}};
+function renderShelf(){$('shelf').innerHTML=ST.cards.length?ST.cards.map((d,i)=>`<div class="mini" style="--kc:${KC[d.k]||KC.t}"><b>${esc(d.sn)}</b><div class="crs">${d.c.map(k=>`<i>${R(k)}</i>`).join('')||'<span class="sub">무형유산</span>'}</div><span>${esc(d.t)}</span><span class="sub">${esc(d.s)}</span><button data-open="${i}">다시 열기</button><button data-del="${i}">지우기</button></div>`).join(''):'<p class="empty">아직 만든 카드가 없어요.</p>'}
+$('shelf').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),x=e.target.closest('[data-del]');
+ if(o){const d=ST.cards[+o.dataset.open];$('fH').value=PT.some(p=>p.id===d.h)?d.h:'own';if(d.h==='own')$('fOwn').value=d.n;sel=d.c.slice();$('fWhy').value=d.why;$('fT').value=d.t;$('fTg').value=d.tg;$('fI').value=d.i;$('fS').value=d.s;syncForm();$('maker').scrollIntoView({behavior:'smooth'})}
+ if(x){ST.cards.splice(+x.dataset.del,1);save();renderShelf()}});
+syncForm();renderShelf();
+
+/* ── 지도 ── */
+const W=2400,H=1400,UW=850,PE=1350;
+const walkable=(x,y)=>x>30&&y>30&&x<W-30&&y<H-30&&(x<UW||x>PE);
+const SPOTS=[
+ /* 평택 */
+ {id:'simbok',z:'p',x:1600,y:880,k:'temple',n:'심복사',sub:'현덕면 · 보물 석조비로자나불좌상',stamp:1,col:'#3d9b5a',
+  body:[['어떤 유산?','심복사 대적광전에 모신 돌부처예요. 1972년 보물이 되었고, 빛 둘레(광배)는 없어졌지만 몸과 받침은 잘 남아 있어요.'],['눈여겨볼 점','두 손으로 지권인을 맺은 비로자나불이에요. 받침 가운데 돌 양옆에 사자 두 마리를 새긴 드문 모습이에요.'],['심사관 메모','신라 전통을 이으면서 고려 초의 새로운 모습도 함께 지녀, 시대가 바뀌는 과도기를 보여 준다는 연구가 있어요. 어떤 기준과 연결할 수 있을까요?']],
+  q:['심복사 석조비로자나불좌상의 받침에 새겨진 동물은?',['사자 두 마리','거북 두 마리','용 두 마리'],0]},
+ {id:'mangi',z:'p',x:2330,y:240,k:'temple',n:'만기사',sub:'진위면 동천리 · 보물 철조여래좌상',stamp:1,col:'#3d9b5a',
+  body:[['어떤 유산?','만기사에 모신 고려 시대 철불로, 1972년 보물이 되었어요. 높이는 약 143cm예요.'],['눈여겨볼 점','신라 말부터 유행한 철불 전통을 이었어요. 받침은 없고 몸만 남았으며, 오른팔과 두 손은 나중에 고친 것이에요.'],['심사관 메모','두껍게 금칠을 다시 해서 원래 세부 모습을 알아보기 어려워요. ‘진정성’ 조건에서는 어떻게 볼까요?']],
+  q:['만기사 여래좌상은 무엇으로 만들었을까요?',['쇠(철)','돌','나무'],0]},
+ {id:'nongak',z:'p',x:2140,y:1230,k:'drum',n:'평택농악 마당',sub:'국가무형유산 · 인류무형문화유산',stamp:1,col:'#e2453a',
+  body:[['어떤 유산?','경기를 대표하는 웃다리농악이에요. 1985년 국가무형유산(옛 중요무형문화재)이 되었어요.'],['편성','꽹과리 2, 징 1, 장구 3, 북 2의 8잽이가 기본이에요.'],['세계로!','2014년 ‘농악’이 유네스코 인류무형문화유산 대표목록에 오를 때 평택농악도 함께했어요. 노래·춤·놀이처럼 사람이 이어 가는 유산은 ‘세계유산’이 아니라 ‘인류무형문화유산’이에요.']],
+  q:['평택농악이 2014년에 오른 유네스코 목록은?',['인류무형문화유산 대표목록','세계유산 목록','세계기록유산 목록'],0]},
+ {id:'minyo',z:'p',x:1830,y:1260,k:'hall2',n:'무형유산 전수교육관',sub:'팽성읍 신대리 · 2026년 3월 개관',stamp:1,col:'#e2453a',
+  body:[['어떤 곳?','평택시가 225억 원을 들여 지은 무형유산 전승 거점이에요. 2026년 3월 30일부터 연습실·작업실·악기보관실을 갖추고 운영하고 있어요.'],['이곳에서 이어 가는 유산','평택농악과 평택민요(경기도 무형유산, 2009), 자수장, 서각장 같은 평택의 무형유산이에요.'],['심사관 메모','무형유산은 지킬 사람이 있어야 이어져요. 이런 시설은 ‘보호·관리 체계’의 좋은 근거가 돼요.']],
+  q:['2026년 평택무형유산 전수교육관이 문을 연 곳은?',['팽성읍','진위면','포승읍'],0]},
+ {id:'daedong',z:'p',x:2300,y:820,k:'stele',n:'대동법시행기념비',sub:'소사동 · 경기도 유형유산',stamp:1,col:'#3d9b5a',
+  body:[['어떤 유산?','소사벌 길목에 세운 비예요. 특산물 대신 쌀 등으로 세금을 내게 한 대동법을 기려요.'],['함께 볼 인물','삼남 지방에 대동법을 넓혀 시행한 김육이에요. 거북받침과 용 무늬가 있어요.'],['심사관 메모','(Ⅵ) ‘중요한 사건·사상과 연결’에 해당할까요? 위원회는 (Ⅵ)을 다른 기준과 함께 쓰는 것이 좋다고 봐요.']],
+  q:['대동법시행기념비가 기리는, 대동법을 넓혀 시행한 인물은?',['김육','정약용','김정호'],0]},
+ {id:'port',z:'p',x:1440,y:420,k:'dock',n:'평택항',sub:'배 타고 세계유산 마을로',tp:'w'},
+ {id:'game',z:'p',x:1900,y:400,k:'arcade',n:'K-유네스코 게임관',sub:'배운 것 게임으로 확인하기',link:'https://claude.ai/artifact/MUQjcmFz6vBNkcLdJeG5tU',desc:'평택 국가유산과 우리나라 유네스코 유산 카드를 맞히며 유산 도장판을 채우는 보드게임이에요. 모둠끼리 겨뤄 보세요.'},
+ {id:'shop',z:'p',x:2000,y:640,k:'shop',n:'추천 카드 공방',sub:'평택 유산을 K-유네스코로!',to:'maker'},
+ {id:'dexh',z:'p',x:1650,y:620,k:'hall2',n:'평택 유산 도감관',sub:'평택 유산 8곳 살펴보기',to:'dex'},
+ {id:'hq',z:'p',x:2200,y:560,k:'hq',n:'심사관 본부',sub:'평택 문화유산 친구들의 편지와 미션',to:'mission'},
+ /* 세계유산 마을 */
+ {id:'udock',z:'u',x:800,y:420,k:'dock',n:'세계유산 부두',sub:'배 타고 평택으로',tp:'e'},
+ {id:'committee',z:'u',x:430,y:280,k:'dome',n:'세계유산위원회 회의장',sub:'등재를 최종 결정하는 곳',stamp:1,col:'#2f7fd6',
+  body:[['무슨 일을 하나?','세계유산으로 올릴지 마지막으로 결정해요. 위험에 처한 유산과 보존 상태도 함께 논의해요.'],['2026년 부산','제48차 세계유산위원회가 2026년 7월 19~29일 부산 벡스코에서 열렸어요. 우리나라에서 처음 열린 위원회였고, ‘한국의 갯벌’ 2단계 확대 등재가 결정되었어요.'],['우리나라 세계유산','문화유산 15건, 자연유산 2건, 모두 17건이에요. 갯벌은 범위가 넓어졌지만 건수는 그대로예요.']],
+  q:['세계유산 등재를 최종 결정하는 곳은?',['세계유산위원회','국가유산청','유엔 안전보장이사회'],0]},
+ {id:'crith',z:'u',x:200,y:660,k:'hall',n:'열 가지 기준관',sub:'(Ⅰ)~(Ⅹ) 선정기준',stamp:1,col:'#2f7fd6',
+  body:[['열 가지 기준','(Ⅰ)~(Ⅵ)은 문화유산, (Ⅶ)~(Ⅹ)은 자연유산 기준이에요. 하나 이상을 채워야 해요.'],['가장 어려운 기준 (Ⅰ)','‘창의성으로 빚은 걸작’이에요. 우리나라 유산 가운데 이 기준을 채운 것은 석굴암·불국사(1995)와 반구천의 암각화(2025)뿐이에요.'],['반구천의 암각화','(Ⅰ)과 (Ⅲ)을 인정받아 우리나라 17번째 세계유산이 되었어요. 세계에서 가장 오래된 고래잡이 그림으로 평가받아요.']],
+  q:['반구천의 암각화가 인정받은 선정기준은?',['(Ⅰ)과 (Ⅲ)','(Ⅶ)과 (Ⅷ)','(Ⅳ)와 (Ⅵ)'],0],more:'criteria'},
+ {id:'icomos',z:'u',x:640,y:720,k:'hall',n:'심사 자문관',sub:'이코모스의 네 가지 요건',stamp:1,col:'#2f7fd6',
+  body:[['누가 심사하나?','문화유산은 자문기구 이코모스(ICOMOS)가 신청서를 읽고 현장 실사를 해요. 탁월한 보편적 가치, 완전성, 진정성, 보존관리 체계, 이렇게 네 가지 요건을 살펴요.'],['남한산성 이야기','우리 정부는 (Ⅲ)도 낸 신청서를 냈지만, 2014년 위원회는 (Ⅱ)와 (Ⅳ)만 인정해 등재했어요. 기준은 근거가 탄탄해야 인정받아요.'],['심사관 메모','기준을 많이 고르는 것보다, 고른 기준마다 근거를 대는 것이 중요해요.']],
+  q:['2014년 남한산성이 최종 인정받은 선정기준은?',['(Ⅱ)와 (Ⅳ)','(Ⅰ)과 (Ⅲ)','(Ⅶ)과 (Ⅹ)'],0]},
+ {id:'steps',z:'u',x:420,y:1020,k:'sign',n:'등재 절차 안내소',sub:'잠정목록에서 위원회까지',stamp:1,col:'#2f7fd6',
+  body:[['우리나라 안에서','잠정목록 → 우선등재목록 → 예비평가 대상 → 등재신청 후보 → 등재신청 대상, 차례로 통과해야 해요.'],['예비평가','2021년 유네스코가 새로 만든 절차예요. 신청 준비 초기부터 자문기구가 완전성·진정성·탁월한 보편적 가치를 미리 봐 줘요. 잠정목록에 오른 지 1년이 넘어야 신청할 수 있어요.'],['그다음','등재신청서를 내면 자문기구 심사를 거쳐 세계유산위원회가 결정해요. 몇 년씩 걸리는 긴 여정이에요.']],
+  q:['세계유산 등재를 위한 우리나라 안 절차의 첫 단계는?',['잠정목록','등재신청 대상','세계유산위원회'],0]},
+ {id:'bangu',z:'u',x:150,y:1230,k:'rock',n:'보호·관리 현장',sub:'반구천의 암각화',stamp:1,col:'#2f7fd6',
+  body:[['등재 뒤의 숙제','위원회는 반구천의 암각화를 등재하면서, 암각화가 물에 잠겨 다치지 않도록 근처 댐 수위를 낮추는 수문 공사 상황을 보고하라고 권고했어요.'],['어려운 점','수위를 낮추면 지역 주민이 마실 물이 줄어요. 보존과 생활 사이에서 해법을 찾고 있어요.'],['심사관 메모','세계유산이 되면 끝이 아니라 ‘지키겠다는 약속’이 시작돼요.']],
+  q:['반구천의 암각화를 다치게 할 수 있어 위원회가 걱정한 것은?',['물에 잠기는 것','관광객이 너무 적은 것','이름이 어려운 것'],0]},
+ {id:'hoeam',z:'u',x:700,y:1220,k:'ruin',n:'도전 중인 경기 유산',sub:'양주 회암사지 · 한양의 수도성곽',stamp:1,col:'#2f7fd6',
+  body:[['양주 회암사지','14세기 동아시아 선종 사찰 유적이에요. 예비평가에서 (Ⅱ)·(Ⅲ)을 채울 가능성을 인정받았고, 유산 경계를 더 넓히라는 권고도 받았어요. 2028년 2월까지 신청서를 내고 2029년에 결정될 예정이에요.'],['한양의 수도성곽','한양도성·북한산성·탕춘대성을 하나로 묶었어요. 따로 도전했다가 어려움을 겪은 뒤 묶어서 다시 도전하고 있고, 2027년 위원회에서 결정될 예정이에요.'],['평택에 주는 힌트','혼자서는 부족해도 ‘같은 이야기’를 가진 유산끼리 묶으면 가치가 또렷해질 수 있어요.']],
+  q:['2029년 등재 여부가 결정될 예정인 경기도 양주의 유산은?',['양주 회암사지','남한산성','수원 화성'],0]}
+];
+const STAMPS=SPOTS.filter(s=>s.stamp);$('stampT').textContent=STAMPS.length;
+const AV=[{id:'mudong',n:'무동',d:'농악 상모 돌리기',hat:'sangmo',c:'#e2453a'},{id:'seonbi',n:'선비',d:'향교에서 공부',hat:'gat',c:'#3d9b5a'},{id:'explorer',n:'탐험대',d:'평택 들판 조사',hat:'safari',c:'#c48a00'},{id:'agent',n:'심사관',d:'세계유산 심사',hat:'cap',c:'#2f7fd6'}];
+
+const cv=$('cv'),ctx=cv.getContext('2d'),mini=$('mini'),mx=mini.getContext('2d');
+let dpr=1,vw=0,vh=0;
+function resize(){dpr=Math.min(2,window.devicePixelRatio||1);vw=cv.clientWidth;vh=cv.clientHeight;cv.width=vw*dpr;cv.height=vh*dpr}
+addEventListener('resize',resize);resize();
+const P={x:2000,y:900,tx:null,ty:null,dir:1,step:0};
+const keys={};let started=false,near=null,cam={x:0,y:0},sailing=false;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function drawAvatar(g,x,y,s,av,step){const c=av.c;g.save();g.translate(x,y);g.scale(s,s);
+ g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(0,26,16,5,0,0,7);g.fill();
+ const lg=Math.sin(step)*4;g.strokeStyle='#2b2b3a';g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(-6,14);g.lineTo(-6-lg/2,25);g.moveTo(6,14);g.lineTo(6+lg/2,25);g.stroke();
+ g.fillStyle=c;g.beginPath();g.roundRect(-13,-6,26,24,8);g.fill();
+ g.fillStyle='#fff';g.fillRect(-13,4,26,4);
+ g.fillStyle='#f6d7b8';g.beginPath();g.arc(0,-16,12,0,7);g.fill();
+ g.fillStyle='#2b2b3a';g.beginPath();g.arc(-4,-16,1.8,0,7);g.arc(4,-16,1.8,0,7);g.fill();
+ g.strokeStyle='#c0504a';g.lineWidth=1.6;g.beginPath();g.arc(0,-13,3,.2,2.9);g.stroke();
+ if(av.hat==='sangmo'){g.fillStyle='#2b2b3a';g.beginPath();g.ellipse(0,-26,11,5,0,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();const a=step*.6;g.moveTo(0,-30);g.quadraticCurveTo(Math.cos(a)*24,-40+Math.sin(a)*6,Math.cos(a)*30,-30+Math.sin(a)*10);g.stroke()}
+ if(av.hat==='gat'){g.fillStyle='#1c1a2a';g.beginPath();g.ellipse(0,-25,20,4,0,0,7);g.fill();g.fillRect(-7,-36,14,11)}
+ if(av.hat==='safari'){g.fillStyle='#d8b878';g.beginPath();g.ellipse(0,-25,17,5,0,0,7);g.fill();g.beginPath();g.arc(0,-26,10,Math.PI,0);g.fill()}
+ if(av.hat==='cap'){g.fillStyle='#2f7fd6';g.beginPath();g.arc(0,-25,11,Math.PI,0);g.fill();g.fillRect(0,-27,16,4)}
+ g.restore()}
+
+/* 건물 그리기 */
+function bld(g,s){const{x,y,k}=s;g.save();g.translate(x,y);
+ const roof=(w,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(-w,-30);g.quadraticCurveTo(0,-62,w,-30);g.lineTo(w-10,-22);g.lineTo(-w+10,-22);g.closePath();g.fill()};
+ if(k==='temple'){g.fillStyle='#f6efe1';g.fillRect(-46,-22,92,44);g.fillStyle='#b33b2e';for(let i=-40;i<=40;i+=20)g.fillRect(i-3,-22,6,44);roof(62,'#3d4a5c');g.fillStyle='#e9b85c';g.fillRect(-10,-6,20,28)}
+ else if(k==='drum'){g.fillStyle='#e2453a';g.beginPath();g.ellipse(0,0,40,14,0,0,7);g.fill();g.fillRect(-40,0,80,30);g.fillStyle='#f6efe1';g.beginPath();g.ellipse(0,0,34,10,0,0,7);g.fill();g.strokeStyle='#2b2b3a';g.lineWidth=3;g.beginPath();g.moveTo(-40,10);g.lineTo(40,26);g.moveTo(40,10);g.lineTo(-40,26);g.stroke();
+  g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.moveTo(-50,-30);g.quadraticCurveTo(-20,-60,10,-40);g.stroke()}
+ else if(k==='stele'){g.fillStyle='#9aa0a8';g.beginPath();g.ellipse(0,26,40,12,0,0,7);g.fill();g.fillStyle='#c9ced4';g.beginPath();g.moveTo(-18,20);g.lineTo(-18,-36);g.quadraticCurveTo(0,-54,18,-36);g.lineTo(18,20);g.fill();g.strokeStyle='#7a8088';g.lineWidth=2;for(let i=-26;i<10;i+=9){g.beginPath();g.moveTo(-10,i);g.lineTo(10,i);g.stroke()}}
+ else if(k==='dock'){g.fillStyle='#8a5a3a';g.fillRect(-60,-14,120,28);g.fillStyle='#6e4429';for(let i=-54;i<60;i+=18)g.fillRect(i,14,6,16);g.fillStyle='#2f7fd6';g.beginPath();g.moveTo(-6,-14);g.lineTo(-6,-56);g.lineTo(24,-40);g.lineTo(-6,-30);g.fill()}
+ else if(k==='arcade'){g.fillStyle='#fff';g.fillRect(-50,-24,100,48);roof(64,'#2f7fd6');g.fillStyle='#f0b429';g.fillRect(-30,-12,60,16);g.fillStyle='#1c1a2a';g.font='14px Jua';g.textAlign='center';g.fillText('GAME',0,1)}
+ else if(k==='shop'){g.fillStyle='#fffaf0';g.fillRect(-44,-22,88,44);roof(56,'#c48a00');g.fillStyle='#e2453a';g.fillRect(-30,-8,22,22);g.fillStyle='#3d9b5a';g.fillRect(-4,-8,22,22);g.fillStyle='#2f7fd6';g.fillRect(22,-8,10,22)}
+ else if(k==='hall2'||k==='hq'){g.fillStyle='#fffaf0';g.fillRect(-48,-22,96,44);roof(60,k==='hq'?'#1c2a44':'#3d9b5a');g.fillStyle='#e9b85c';g.fillRect(-12,-4,24,26);g.fillStyle='#8a5a3a';g.fillRect(-30,-4,10,10);g.fillRect(20,-4,10,10)}
+ else if(k==='dome'){g.fillStyle='#e8eef6';g.fillRect(-60,-10,120,38);g.fillStyle='#2f7fd6';g.beginPath();g.arc(0,-10,40,Math.PI,0);g.fill();g.fillStyle='#fff';for(let i=-48;i<=48;i+=16)g.fillRect(i-3,-6,6,34);g.fillStyle='#f0b429';g.beginPath();g.arc(0,-52,6,0,7);g.fill()}
+ else if(k==='hall'){g.fillStyle='#e8eef6';g.beginPath();g.moveTo(-58,-24);g.lineTo(0,-54);g.lineTo(58,-24);g.fill();g.fillRect(-52,-24,104,8);g.fillStyle='#fff';for(let i=-44;i<=44;i+=22)g.fillRect(i-5,-16,10,40);g.fillStyle='#c9d4e2';g.fillRect(-58,24,116,8)}
+ else if(k==='sign'){g.fillStyle='#8a5a3a';g.fillRect(-4,-10,8,40);g.fillStyle='#fffaf0';g.beginPath();g.roundRect(-46,-48,92,40,8);g.fill();g.strokeStyle='#2f7fd6';g.lineWidth=3;g.stroke();g.fillStyle='#2f7fd6';g.font='16px Jua';g.textAlign='center';g.fillText('1→2→3→4→5',0,-22)}
+ else if(k==='rock'){g.fillStyle='#8c8073';g.beginPath();g.moveTo(-60,30);g.lineTo(-50,-40);g.lineTo(10,-56);g.lineTo(56,-30);g.lineTo(60,30);g.fill();g.strokeStyle='#f6efe1';g.lineWidth=2.5;g.beginPath();g.moveTo(-30,-16);g.quadraticCurveTo(-14,-30,4,-16);g.quadraticCurveTo(-14,-6,-30,-16);g.moveTo(4,-16);g.lineTo(12,-24);g.moveTo(4,-16);g.lineTo(12,-8);g.stroke();g.fillStyle='#5fa9d8';g.fillRect(-70,30,140,14)}
+ else if(k==='ruin'){g.fillStyle='#b9ad96';for(const[a,b,w,h]of[[-50,10,28,14],[-14,4,30,18],[22,12,26,12],[-34,-14,20,12],[8,-12,24,12]])g.fillRect(a,b,w,h);g.fillStyle='#d8cfbd';g.fillRect(-6,-44,12,30);g.fillRect(-14,-48,28,6)}
+ g.restore()}
+
+function drawWorld(){const g=ctx;g.setTransform(dpr,0,0,dpr,0,0);g.translate(-cam.x,-cam.y);
+ g.fillStyle='#8fd3f2';g.fillRect(0,0,W,H);
+ /* 바다 물결 */
+ g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=2;for(let y=60;y<H;y+=70){g.beginPath();for(let x=UW;x<PE;x+=40){g.moveTo(x,y+((x/40)%2?6:0));g.quadraticCurveTo(x+10,y-6,x+20,y)}g.stroke()}
+ /* 세계유산 마을 */
+ g.fillStyle='#d9e8f5';g.fillRect(0,0,UW,H);g.fillStyle='#c4d8ec';g.fillRect(UW-24,0,24,H);
+ g.fillStyle='#eef4fa';g.fillRect(380,0,80,H);g.fillRect(0,860,UW,70);
+ /* 평택 */
+ g.fillStyle='#bfe2a0';g.fillRect(PE,0,W-PE,H);g.fillStyle='#a9d488';g.fillRect(PE,0,24,H);
+ g.fillStyle='#a7d284';for(let x=PE+60;x<W;x+=150)for(let y=60;y<H;y+=130){if((x+y)%3===0)g.fillRect(x,y,110,80)}
+ g.fillStyle='#f1dfb6';g.fillRect(PE,380,W-PE,54);g.fillRect(1960,0,54,H);g.fillRect(PE,1040,W-PE,54);
+ g.fillStyle='#6b6b6b';g.fillRect(2160,0,10,H);g.fillStyle='#fff';for(let y=0;y<H;y+=24)g.fillRect(2156,y,18,4);
+ g.fillStyle='#7cc2e8';g.beginPath();g.ellipse(1560,1140,140,70,0,0,7);g.fill();
+ g.font='26px Jua';g.textAlign='center';g.fillStyle='rgba(28,42,68,.35)';g.fillText('평택호',1560,1150);
+ g.font='44px Jua';g.fillStyle='rgba(28,42,68,.18)';g.fillText('평 택',2240,1380);g.fillText('세계유산 마을',420,1380);g.fillText('서 해',1100,720);
+ /* 건물·이름 */
+ for(const s of SPOTS){bld(g,s);g.font='19px Jua';g.textAlign='center';const w=g.measureText(s.n).width+18;g.fillStyle=s.stamp&&ST.stamps.includes(s.id)?'#3d9b5a':'rgba(28,26,42,.86)';g.beginPath();g.roundRect(s.x-w/2,s.y+40,w,28,14);g.fill();g.fillStyle='#fff';g.fillText((s.stamp&&ST.stamps.includes(s.id)?'✓ ':'')+s.n,s.x,s.y+60)}
+ /* 표적 */
+ if(P.tx!=null){g.strokeStyle='#e2453a';g.lineWidth=3;g.beginPath();g.arc(P.tx,P.ty,12,0,7);g.stroke()}
+ const av=AV.find(a=>a.id===ST.av)||AV[0];drawAvatar(g,P.x,P.y,1.4,av,P.step)}
+function drawMini(){const g=mx,sx=mini.width/W,sy=mini.height/H;g.fillStyle='#8fd3f2';g.fillRect(0,0,mini.width,mini.height);g.fillStyle='#d9e8f5';g.fillRect(0,0,UW*sx,mini.height);g.fillStyle='#bfe2a0';g.fillRect(PE*sx,0,(W-PE)*sx,mini.height);
+ for(const s of SPOTS){g.fillStyle=s.stamp?(ST.stamps.includes(s.id)?'#3d9b5a':'#e2453a'):'#1c2a44';g.fillRect(s.x*sx-2,s.y*sy-2,4,4)}
+ g.strokeStyle='#1c1a2a';g.lineWidth=1;g.strokeRect(cam.x*sx,cam.y*sy,vw*sx,vh*sy);g.fillStyle='#fff';g.beginPath();g.arc(P.x*sx,P.y*sy,3.5,0,7);g.fill();g.strokeStyle='#e2453a';g.lineWidth=2;g.stroke()}
+function tick(){if(started&&!sailing&&!$('dlg').classList.contains('on')){let dx=0,dy=0;
+  if(keys.ArrowLeft||keys.a)dx--;if(keys.ArrowRight||keys.d)dx++;if(keys.ArrowUp||keys.w)dy--;if(keys.ArrowDown||keys.s)dy++;
+  if(dx||dy){P.tx=null}else if(P.tx!=null){const ex=P.tx-P.x,ey=P.ty-P.y,dd=Math.hypot(ex,ey);if(dd<6)P.tx=null;else{dx=ex/dd;dy=ey/dd}}
+  if(dx||dy){const l=Math.hypot(dx,dy),sp=5.2;const nx=P.x+dx/l*sp,ny=P.y+dy/l*sp;if(walkable(nx,P.y))P.x=nx;else P.tx=null;if(walkable(P.x,ny))P.y=ny;else P.tx=null;P.step+=.35}
+ }
+ cam.x=Math.max(0,Math.min(W-vw,P.x-vw/2));cam.y=Math.max(0,Math.min(H-vh,P.y-vh/2));
+ let best=null,bd=95;for(const s of SPOTS){const d=Math.hypot(s.x-P.x,s.y-P.y);if(d<bd){bd=d;best=s}}
+ if(best!==near){near=best;const a=$('act');if(near&&started){a.classList.add('on');a.textContent=near.tp?'배 타기':near.link?'게임관 들어가기':near.to?`${near.n} 가기`:`${near.n} 둘러보기`}else a.classList.remove('on')}
+ $('where').textContent=P.x<UW?'세계유산 마을':P.x>PE?'평택':'서해';
+ drawWorld();drawMini();requestAnimationFrame(tick)}
+addEventListener('keydown',e=>{if(!started||$('dlg').classList.contains('on'))return;const k=e.key.length===1?e.key.toLowerCase():e.key;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','a','d','w','s'].includes(k)){keys[k]=true;if(e.target===document.body||e.target===cv)e.preventDefault()}
+ if((e.key===' '||e.key==='Enter')&&near&&(e.target===document.body||e.target===cv)){e.preventDefault();enter(near)}});
+addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false});
+cv.addEventListener('pointerdown',e=>{if(!started)return;const r=cv.getBoundingClientRect();const x=e.clientX-r.left+cam.x,y=e.clientY-r.top+cam.y;
+ const hit=SPOTS.find(s=>Math.hypot(s.x-x,s.y-y)<60);if(hit&&Math.hypot(hit.x-P.x,hit.y-P.y)<95){enter(hit);return}
+ P.tx=Math.max(40,Math.min(W-40,x));P.ty=Math.max(40,Math.min(H-40,y));if(!walkable(P.tx,P.ty)){P.tx=null}});
+$('act').onclick=()=>near&&enter(near);
+
+function enter(s){
+ if(s.tp){sailing=true;const sl=$('sail');sl.className='sail on '+(s.tp==='w'?'w':'e');$('sailT').textContent=s.tp==='w'?'서해를 건너 세계유산 마을로…':'평택항으로 돌아가는 중…';
+  setTimeout(()=>{const t=SPOTS.find(x=>x.id===(s.tp==='w'?'udock':'port'));P.x=t.x+(s.tp==='w'?-90:90);P.y=t.y;P.tx=null;sl.className='sail';sailing=false},RM?200:2300);return}
+ if(s.to){$(s.to).scrollIntoView({behavior:'smooth'});return}
+ if(s.link){open(`<div class="hd" style="--hc:#2f7fd6"><div class="kick">${esc(s.sub)}</div><h3>${esc(s.n)}</h3></div><div class="bd"><p>${esc(s.desc)}</p><p class="sub">한 기기로 돌려 하거나, 모둠마다 휴대폰으로 같은 방 코드를 넣어 겨뤄요.</p></div><a class="close" href="${s.link}" style="background:#e2453a">보드게임 하러 가기 ▶</a><button class="close" data-x style="background:var(--line);color:var(--ink)">지도로 돌아가기</button>`,'#2f7fd6');return}
+ const got=ST.stamps.includes(s.id);const [q,o,a]=s.q;const ord=o.map((t,i)=>[t,i]).sort(()=>Math.random()-.5);
+ open(`<div class="hd" style="--hc:${s.col}"><div class="kick">${esc(s.sub)}</div><h3>${esc(s.n)}</h3></div><div class="bd" style="--hc:${s.col}"><dl>${s.body.map(([t,d])=>`<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>
+  <div class="qz"><b class="jua" style="font-size:18px">심사 문제</b><div>${esc(q)}</div><div class="opts">${ord.map(([t,i])=>`<button data-i="${i}" ${got?'disabled':''} class="${got&&i===a?'ok':''}">${esc(t)}</button>`).join('')}</div><div class="res" id="qres">${got?'이미 도장을 받았어요.':''}</div></div>
+  ${s.more?`<button class="close" style="background:var(--b);margin:14px 0 0;width:100%" id="more">선정기준 탐구로 가기</button>`:''}</div><button class="close" data-x>닫기</button>`,s.col);
+ if(s.more)$('more').onclick=()=>{close();$(s.more).scrollIntoView({behavior:'smooth'})};
+ $('box').querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const ok=+b.dataset.i===a;$('box').querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(+x.dataset.i===a)x.classList.add('ok')});
+  if(ok){b.classList.add('ok');if(!ST.stamps.includes(s.id)){ST.stamps.push(s.id);save();hud()}$('qres').textContent='정답! 유산 여권에 도장을 찍었어요.';if(ST.stamps.length===STAMPS.length)$('qres').textContent+=' 도장 11개 완성! 이제 추천 카드를 만들 차례예요.'}
+  else{b.classList.add('no');$('qres').textContent='아쉬워요. 위 설명을 다시 읽고, 창을 닫았다 다시 열어 도전해요.';setTimeout(()=>{$('box').querySelectorAll('.opts button').forEach(x=>{x.disabled=false;x.classList.remove('ok','no')})},1800)}})}
+
+function open(h,col){$('box').innerHTML=h;$('box').style.setProperty('--hc',col||'#2f7fd6');$('dlg').classList.add('on');$('box').querySelectorAll('[data-x]').forEach(b=>b.onclick=close);const f=$('box').querySelector('button');if(f)f.focus()}
+function close(){$('dlg').classList.remove('on');cv.focus&&cv.focus()}
+$('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')close()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('dlg').classList.contains('on'))close()});
+function hud(){$('stampN').textContent=ST.stamps.filter(id=>STAMPS.some(s=>s.id===id)).length}
+hud();
+
+/* 심사관 고르기 */
+function renderAv(){$('avs').innerHTML=AV.map(a=>`<button data-av="${a.id}" aria-pressed="${ST.av===a.id}"><canvas width="168" height="168"></canvas><span>${a.n}</span><small>${a.d}</small></button>`).join('');
+ $('avs').querySelectorAll('button').forEach(b=>{const c=b.querySelector('canvas').getContext('2d');drawAvatar(c,84,100,2,AV.find(a=>a.id===b.dataset.av),0)})}
+if(!ST.av)ST.av='mudong';renderAv();
+$('avs').onclick=e=>{const b=e.target.closest('[data-av]');if(b){ST.av=b.dataset.av;save();renderAv()}};
+$('go').onclick=()=>{$('pick').style.display='none';started=true;cv.tabIndex=0;cv.focus()};
+requestAnimationFrame(tick);
+
+/* HUD 버튼 */
+$('bPass').onclick=()=>open(`<div class="hd" style="--hc:#1c2a44"><div class="kick">평택 5곳 · 세계유산 마을 6곳</div><h3>유산 여권</h3></div><div class="bd"><div class="pass">${STAMPS.map(s=>`<div class="${ST.stamps.includes(s.id)?'got':''}" style="--sc:${s.col}">${esc(s.n)}</div>`).join('')}</div><p class="sub" style="font-size:14px">지도에서 건물 가까이 가 심사 문제를 맞히면 도장이 찍혀요. 이 브라우저에 저장돼요.</p></div><button class="close" data-x>닫기</button>`,'#1c2a44');
+$('bCrit').onclick=()=>$('criteria').scrollIntoView({behavior:'smooth'});
+$('bCard').onclick=()=>$('maker').scrollIntoView({behavior:'smooth'});
+$('bMis').onclick=()=>$('mission').scrollIntoView({behavior:'smooth'});
+
+/* QR */
+$('bQR').onclick=()=>{const QR=window.__QR__||{};open(`<div class="hd" style="--hc:#1c2a44"><div class="kick">교실 화면에 띄우고 휴대폰 카메라로 찍어요</div><h3>QR 크게 보기</h3></div><div class="bd"><div class="qrbox">
+ ${QR.self?`<figure>${QR.self}<figcaption>이 수업 페이지</figcaption><small>${esc(QR.selfUrl)}</small></figure>`:''}
+ ${QR.game?`<figure>${QR.game}<figcaption>K-유네스코 보드게임</figcaption><small>${esc(QR.gameUrl)}</small></figure>`:''}
+ ${!QR.self&&!QR.game?'<p>QR을 준비하는 중이에요.</p>':''}</div></div><button class="close" data-x>닫기</button>`,'#1c2a44')};
+}
+</script>
+<script id="qrdata">window.__QR__={"self": "<svg viewBox=\"0 0 37 37\" shape-rendering=\"crispEdges\" role=\"img\" aria-label=\"수업 페이지 QR\"><rect width=\"100%\" height=\"100%\" fill=\"#fff\"/><path d=\"M4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1zM19 4h1v1h-1zM20 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM28 4h1v1h-1zM29 4h1v1h-1zM30 4h1v1h-1zM31 4h1v1h-1zM32 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM14 5h1v1h-1zM15 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM21 5h1v1h-1zM22 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM18 7h1v1h-1zM21 7h1v1h-1zM22 7h1v1h-1zM26 7h1v1h-1zM28 7h1v1h-1zM29 7h1v1h-1zM30 7h1v1h-1zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM16 9h1v1h-1zM20 9h1v1h-1zM24 9h1v1h-1zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM29 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM32 10h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM20 11h1v1h-1zM22 11h1v1h-1zM24 11h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM17 12h1v1h-1zM18 12h1v1h-1zM20 12h1v1h-1zM23 12h1v1h-1zM27 12h1v1h-1zM30 12h1v1h-1zM32 12h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM12 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM18 13h1v1h-1zM19 13h1v1h-1zM21 13h1v1h-1zM23 13h1v1h-1zM24 13h1v1h-1zM25 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM31 13h1v1h-1zM32 13h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM12 14h1v1h-1zM19 14h1v1h-1zM23 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM27 14h1v1h-1zM29 14h1v1h-1zM30 14h1v1h-1zM32 14h1v1h-1zM4 15h1v1h-1zM6 15h1v1h-1zM8 15h1v1h-1zM11 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM20 15h1v1h-1zM22 15h1v1h-1zM25 15h1v1h-1zM27 15h1v1h-1zM28 15h1v1h-1zM29 15h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM13 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM22 16h1v1h-1zM24 16h1v1h-1zM26 16h1v1h-1zM27 16h1v1h-1zM32 16h1v1h-1zM4 17h1v1h-1zM9 17h1v1h-1zM11 17h1v1h-1zM12 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM31 17h1v1h-1zM32 17h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM10 18h1v1h-1zM12 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM16 18h1v1h-1zM17 18h1v1h-1zM18 18h1v1h-1zM19 18h1v1h-1zM23 18h1v1h-1zM24 18h1v1h-1zM26 18h1v1h-1zM28 18h1v1h-1zM32 18h1v1h-1zM4 19h1v1h-1zM7 19h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM14 19h1v1h-1zM18 19h1v1h-1zM19 19h1v1h-1zM20 19h1v1h-1zM22 19h1v1h-1zM24 19h1v1h-1zM25 19h1v1h-1zM26 19h1v1h-1zM27 19h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM23 20h1v1h-1zM26 20h1v1h-1zM32 20h1v1h-1zM5 21h1v1h-1zM6 21h1v1h-1zM7 21h1v1h-1zM9 21h1v1h-1zM12 21h1v1h-1zM13 21h1v1h-1zM14 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM23 21h1v1h-1zM24 21h1v1h-1zM26 21h1v1h-1zM27 21h1v1h-1zM30 21h1v1h-1zM31 21h1v1h-1zM32 21h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1zM12 22h1v1h-1zM13 22h1v1h-1zM15 22h1v1h-1zM16 22h1v1h-1zM19 22h1v1h-1zM21 22h1v1h-1zM22 22h1v1h-1zM23 22h1v1h-1zM26 22h1v1h-1zM27 22h1v1h-1zM28 22h1v1h-1zM29 22h1v1h-1zM32 22h1v1h-1zM6 23h1v1h-1zM7 23h1v1h-1zM15 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM25 23h1v1h-1zM28 23h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM7 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM12 24h1v1h-1zM14 24h1v1h-1zM15 24h1v1h-1zM17 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM29 24h1v1h-1zM31 24h1v1h-1zM12 25h1v1h-1zM14 25h1v1h-1zM19 25h1v1h-1zM20 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM29 25h1v1h-1zM30 25h1v1h-1zM32 25h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM7 26h1v1h-1zM8 26h1v1h-1zM9 26h1v1h-1zM10 26h1v1h-1zM12 26h1v1h-1zM17 26h1v1h-1zM18 26h1v1h-1zM19 26h1v1h-1zM20 26h1v1h-1zM21 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM32 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM14 27h1v1h-1zM16 27h1v1h-1zM18 27h1v1h-1zM20 27h1v1h-1zM22 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM28 27h1v1h-1zM31 27h1v1h-1zM32 27h1v1h-1zM4 28h1v1h-1zM6 28h1v1h-1zM7 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM14 28h1v1h-1zM16 28h1v1h-1zM17 28h1v1h-1zM18 28h1v1h-1zM19 28h1v1h-1zM23 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM31 28h1v1h-1zM32 28h1v1h-1zM4 29h1v1h-1zM6 29h1v1h-1zM7 29h1v1h-1zM8 29h1v1h-1zM10 29h1v1h-1zM13 29h1v1h-1zM15 29h1v1h-1zM17 29h1v1h-1zM18 29h1v1h-1zM19 29h1v1h-1zM20 29h1v1h-1zM22 29h1v1h-1zM23 29h1v1h-1zM24 29h1v1h-1zM28 29h1v1h-1zM29 29h1v1h-1zM30 29h1v1h-1zM32 29h1v1h-1zM4 30h1v1h-1zM6 30h1v1h-1zM7 30h1v1h-1zM8 30h1v1h-1zM10 30h1v1h-1zM12 30h1v1h-1zM14 30h1v1h-1zM16 30h1v1h-1zM18 30h1v1h-1zM19 30h1v1h-1zM22 30h1v1h-1zM24 30h1v1h-1zM25 30h1v1h-1zM28 30h1v1h-1zM31 30h1v1h-1zM32 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM13 31h1v1h-1zM15 31h1v1h-1zM16 31h1v1h-1zM18 31h1v1h-1zM24 31h1v1h-1zM25 31h1v1h-1zM26 31h1v1h-1zM27 31h1v1h-1zM28 31h1v1h-1zM29 31h1v1h-1zM4 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM7 32h1v1h-1zM8 32h1v1h-1zM9 32h1v1h-1zM10 32h1v1h-1zM12 32h1v1h-1zM13 32h1v1h-1zM14 32h1v1h-1zM15 32h1v1h-1zM17 32h1v1h-1zM20 32h1v1h-1zM24 32h1v1h-1zM25 32h1v1h-1zM27 32h1v1h-1zM28 32h1v1h-1zM29 32h1v1h-1zM32 32h1v1h-1z\" fill=\"#000\"/></svg>", "selfUrl": "https://chunyge.github.io/heritage/", "game": "<svg viewBox=\"0 0 41 41\" shape-rendering=\"crispEdges\" role=\"img\" aria-label=\"보드게임 QR\"><rect width=\"100%\" height=\"100%\" fill=\"#fff\"/><path d=\"M4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM17 4h1v1h-1zM20 4h1v1h-1zM22 4h1v1h-1zM27 4h1v1h-1zM30 4h1v1h-1zM31 4h1v1h-1zM32 4h1v1h-1zM33 4h1v1h-1zM34 4h1v1h-1zM35 4h1v1h-1zM36 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM14 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM23 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM28 5h1v1h-1zM30 5h1v1h-1zM36 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM14 6h1v1h-1zM15 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM32 6h1v1h-1zM33 6h1v1h-1zM34 6h1v1h-1zM36 6h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM14 7h1v1h-1zM16 7h1v1h-1zM19 7h1v1h-1zM20 7h1v1h-1zM21 7h1v1h-1zM25 7h1v1h-1zM27 7h1v1h-1zM30 7h1v1h-1zM32 7h1v1h-1zM33 7h1v1h-1zM34 7h1v1h-1zM36 7h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM17 8h1v1h-1zM20 8h1v1h-1zM21 8h1v1h-1zM23 8h1v1h-1zM27 8h1v1h-1zM30 8h1v1h-1zM32 8h1v1h-1zM33 8h1v1h-1zM34 8h1v1h-1zM36 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM17 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM22 9h1v1h-1zM24 9h1v1h-1zM26 9h1v1h-1zM28 9h1v1h-1zM30 9h1v1h-1zM36 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM32 10h1v1h-1zM33 10h1v1h-1zM34 10h1v1h-1zM35 10h1v1h-1zM36 10h1v1h-1zM12 11h1v1h-1zM15 11h1v1h-1zM18 11h1v1h-1zM21 11h1v1h-1zM22 11h1v1h-1zM23 11h1v1h-1zM24 11h1v1h-1zM25 11h1v1h-1zM4 12h1v1h-1zM8 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM14 12h1v1h-1zM19 12h1v1h-1zM20 12h1v1h-1zM21 12h1v1h-1zM25 12h1v1h-1zM27 12h1v1h-1zM28 12h1v1h-1zM29 12h1v1h-1zM30 12h1v1h-1zM31 12h1v1h-1zM32 12h1v1h-1zM33 12h1v1h-1zM36 12h1v1h-1zM5 13h1v1h-1zM6 13h1v1h-1zM7 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM16 13h1v1h-1zM18 13h1v1h-1zM20 13h1v1h-1zM21 13h1v1h-1zM22 13h1v1h-1zM27 13h1v1h-1zM29 13h1v1h-1zM33 13h1v1h-1zM34 13h1v1h-1zM35 13h1v1h-1zM36 13h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM12 14h1v1h-1zM17 14h1v1h-1zM18 14h1v1h-1zM19 14h1v1h-1zM22 14h1v1h-1zM27 14h1v1h-1zM28 14h1v1h-1zM29 14h1v1h-1zM30 14h1v1h-1zM33 14h1v1h-1zM35 14h1v1h-1zM13 15h1v1h-1zM15 15h1v1h-1zM17 15h1v1h-1zM19 15h1v1h-1zM23 15h1v1h-1zM25 15h1v1h-1zM27 15h1v1h-1zM28 15h1v1h-1zM30 15h1v1h-1zM35 15h1v1h-1zM5 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM23 16h1v1h-1zM25 16h1v1h-1zM28 16h1v1h-1zM30 16h1v1h-1zM33 16h1v1h-1zM4 17h1v1h-1zM7 17h1v1h-1zM8 17h1v1h-1zM12 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM18 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM25 17h1v1h-1zM26 17h1v1h-1zM29 17h1v1h-1zM31 17h1v1h-1zM33 17h1v1h-1zM34 17h1v1h-1zM6 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM13 18h1v1h-1zM15 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM19 18h1v1h-1zM22 18h1v1h-1zM24 18h1v1h-1zM27 18h1v1h-1zM29 18h1v1h-1zM30 18h1v1h-1zM31 18h1v1h-1zM33 18h1v1h-1zM34 18h1v1h-1zM35 18h1v1h-1zM4 19h1v1h-1zM5 19h1v1h-1zM6 19h1v1h-1zM7 19h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM14 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM18 19h1v1h-1zM19 19h1v1h-1zM20 19h1v1h-1zM21 19h1v1h-1zM25 19h1v1h-1zM26 19h1v1h-1zM27 19h1v1h-1zM28 19h1v1h-1zM29 19h1v1h-1zM30 19h1v1h-1zM31 19h1v1h-1zM32 19h1v1h-1zM5 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM14 20h1v1h-1zM21 20h1v1h-1zM23 20h1v1h-1zM25 20h1v1h-1zM26 20h1v1h-1zM30 20h1v1h-1zM32 20h1v1h-1zM33 20h1v1h-1zM35 20h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM7 21h1v1h-1zM9 21h1v1h-1zM12 21h1v1h-1zM15 21h1v1h-1zM16 21h1v1h-1zM20 21h1v1h-1zM22 21h1v1h-1zM27 21h1v1h-1zM29 21h1v1h-1zM33 21h1v1h-1zM34 21h1v1h-1zM35 21h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM11 22h1v1h-1zM15 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1zM21 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM27 22h1v1h-1zM28 22h1v1h-1zM30 22h1v1h-1zM31 22h1v1h-1zM33 22h1v1h-1zM35 22h1v1h-1zM4 23h1v1h-1zM8 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM18 23h1v1h-1zM21 23h1v1h-1zM22 23h1v1h-1zM25 23h1v1h-1zM27 23h1v1h-1zM29 23h1v1h-1zM30 23h1v1h-1zM31 23h1v1h-1zM35 23h1v1h-1zM36 23h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM15 24h1v1h-1zM17 24h1v1h-1zM19 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM28 24h1v1h-1zM30 24h1v1h-1zM33 24h1v1h-1zM35 24h1v1h-1zM36 24h1v1h-1zM4 25h1v1h-1zM5 25h1v1h-1zM6 25h1v1h-1zM8 25h1v1h-1zM11 25h1v1h-1zM13 25h1v1h-1zM20 25h1v1h-1zM23 25h1v1h-1zM26 25h1v1h-1zM27 25h1v1h-1zM29 25h1v1h-1zM31 25h1v1h-1zM35 25h1v1h-1zM6 26h1v1h-1zM7 26h1v1h-1zM9 26h1v1h-1zM10 26h1v1h-1zM11 26h1v1h-1zM12 26h1v1h-1zM14 26h1v1h-1zM15 26h1v1h-1zM16 26h1v1h-1zM18 26h1v1h-1zM20 26h1v1h-1zM21 26h1v1h-1zM23 26h1v1h-1zM25 26h1v1h-1zM26 26h1v1h-1zM27 26h1v1h-1zM31 26h1v1h-1zM33 26h1v1h-1zM34 26h1v1h-1zM35 26h1v1h-1zM11 27h1v1h-1zM12 27h1v1h-1zM14 27h1v1h-1zM15 27h1v1h-1zM16 27h1v1h-1zM18 27h1v1h-1zM21 27h1v1h-1zM22 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM25 27h1v1h-1zM27 27h1v1h-1zM28 27h1v1h-1zM29 27h1v1h-1zM30 27h1v1h-1zM32 27h1v1h-1zM33 27h1v1h-1zM35 27h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM11 28h1v1h-1zM13 28h1v1h-1zM15 28h1v1h-1zM16 28h1v1h-1zM17 28h1v1h-1zM19 28h1v1h-1zM21 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM30 28h1v1h-1zM31 28h1v1h-1zM32 28h1v1h-1zM33 28h1v1h-1zM35 28h1v1h-1zM36 28h1v1h-1zM12 29h1v1h-1zM13 29h1v1h-1zM14 29h1v1h-1zM16 29h1v1h-1zM19 29h1v1h-1zM21 29h1v1h-1zM22 29h1v1h-1zM28 29h1v1h-1zM32 29h1v1h-1zM34 29h1v1h-1zM35 29h1v1h-1zM4 30h1v1h-1zM5 30h1v1h-1zM6 30h1v1h-1zM7 30h1v1h-1zM8 30h1v1h-1zM9 30h1v1h-1zM10 30h1v1h-1zM12 30h1v1h-1zM13 30h1v1h-1zM14 30h1v1h-1zM15 30h1v1h-1zM18 30h1v1h-1zM19 30h1v1h-1zM20 30h1v1h-1zM22 30h1v1h-1zM24 30h1v1h-1zM25 30h1v1h-1zM28 30h1v1h-1zM30 30h1v1h-1zM32 30h1v1h-1zM33 30h1v1h-1zM35 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM15 31h1v1h-1zM16 31h1v1h-1zM17 31h1v1h-1zM19 31h1v1h-1zM23 31h1v1h-1zM24 31h1v1h-1zM25 31h1v1h-1zM26 31h1v1h-1zM28 31h1v1h-1zM32 31h1v1h-1zM36 31h1v1h-1zM4 32h1v1h-1zM6 32h1v1h-1zM7 32h1v1h-1zM8 32h1v1h-1zM10 32h1v1h-1zM12 32h1v1h-1zM13 32h1v1h-1zM17 32h1v1h-1zM18 32h1v1h-1zM20 32h1v1h-1zM24 32h1v1h-1zM26 32h1v1h-1zM28 32h1v1h-1zM29 32h1v1h-1zM30 32h1v1h-1zM31 32h1v1h-1zM32 32h1v1h-1zM33 32h1v1h-1zM35 32h1v1h-1zM4 33h1v1h-1zM6 33h1v1h-1zM7 33h1v1h-1zM8 33h1v1h-1zM10 33h1v1h-1zM16 33h1v1h-1zM22 33h1v1h-1zM23 33h1v1h-1zM24 33h1v1h-1zM25 33h1v1h-1zM26 33h1v1h-1zM28 33h1v1h-1zM30 33h1v1h-1zM31 33h1v1h-1zM32 33h1v1h-1zM33 33h1v1h-1zM34 33h1v1h-1zM4 34h1v1h-1zM6 34h1v1h-1zM7 34h1v1h-1zM8 34h1v1h-1zM10 34h1v1h-1zM16 34h1v1h-1zM17 34h1v1h-1zM18 34h1v1h-1zM19 34h1v1h-1zM24 34h1v1h-1zM25 34h1v1h-1zM26 34h1v1h-1zM28 34h1v1h-1zM30 34h1v1h-1zM31 34h1v1h-1zM32 34h1v1h-1zM33 34h1v1h-1zM34 34h1v1h-1zM4 35h1v1h-1zM10 35h1v1h-1zM13 35h1v1h-1zM14 35h1v1h-1zM16 35h1v1h-1zM17 35h1v1h-1zM18 35h1v1h-1zM19 35h1v1h-1zM20 35h1v1h-1zM21 35h1v1h-1zM22 35h1v1h-1zM24 35h1v1h-1zM25 35h1v1h-1zM27 35h1v1h-1zM4 36h1v1h-1zM5 36h1v1h-1zM6 36h1v1h-1zM7 36h1v1h-1zM8 36h1v1h-1zM9 36h1v1h-1zM10 36h1v1h-1zM12 36h1v1h-1zM13 36h1v1h-1zM14 36h1v1h-1zM17 36h1v1h-1zM20 36h1v1h-1zM21 36h1v1h-1zM23 36h1v1h-1zM24 36h1v1h-1zM25 36h1v1h-1zM27 36h1v1h-1zM28 36h1v1h-1zM33 36h1v1h-1zM36 36h1v1h-1z\" fill=\"#000\"/></svg>", "gameUrl": "https://claude.ai/artifact/MUQjcmFz6vBNkcLdJeG5tU"};</script>
+</body>
+</html>

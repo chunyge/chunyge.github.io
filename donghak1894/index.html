@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1894, 고부에서 황토현까지</title>
+<meta name="claude:search" content="정읍과 고창의 동학농민혁명 유적을 캐릭터로 걸으며 답사하는 한국사 수업 메타버스예요. 현장 11곳에서 답사 문제를 풀어 수첩에 도장을 모으고, 당시의 흔적과 후대의 기념물을 가르는 기억 분류소, 숙소의 밤 답사 노트 공방, 인물·사료 도감, 미션 편지가 있어요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 1894년 농민들의 길을 함께 걷는 답사 — 다정하고 또렷하게, 사실은 답사 자료 그대로
+   IDEA: 답사 수첩에 도장을 모으며, '사건의 역사'와 '기념의 역사'를 가려 보는 이틀의 여정
+   PICTURE: 정읍(고부·이평·덕천)과 고창(당촌·무장·공음)을 답사 차량으로 잇는 걸어 다니는 지도
+   COLOUR: 황토현의 황토색, 호남평야 초록, 녹두 초록, 농민군 깃발 빨강. Jua 제목 + Gowun Dodum 본문
+   LAYOUT: 지도 → 세 장면 연표·기억 분류소 → 숙소의 밤 답사 노트 공방 → 인물·사료 도감 → 미션·자료 */
+:root{color-scheme:light dark;--bg:light-dark(#f8f1e4,#16140f);--ink:light-dark(#231c12,#efe7d8);--sub:light-dark(#6a5d4a,#b8ad98);--card:light-dark(#fff,#211e17);--line:light-dark(#e6d9c2,#3a3428);
+--g:#4f8a3a;--b:#2d6fb5;--r:#c8372d;--y:#d99a1e;--clay:#b8652d;--navy:#2a2217}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3,.jua{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400;line-height:1.15;text-wrap:balance}
+.band{padding:clamp(24px,4vw,56px) max(4vw,14px)}
+.wrap{max-width:1240px;margin:0 auto}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:0;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--clay);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:6px 10px}
+textarea{min-height:76px;resize:vertical}
+.sub{color:var(--sub)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* 머리 */
+.top{padding-bottom:12px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.top .kick{font-family:Jua;color:var(--clay);font-size:18px;letter-spacing:.04em}
+.top h1{font-size:clamp(30px,4.6vw,50px);margin:0}
+.top h1 b{color:var(--r);font-weight:400}
+.top p{margin:6px 0 0;color:var(--sub);max-width:64ch}
+.hud{display:flex;gap:8px;flex-wrap:wrap}
+.hud button{background:var(--card);border:2px solid var(--line);padding:0 14px}
+.hud button b{color:var(--r)}
+.hud .qr{background:var(--navy);color:#fff;border-color:var(--navy)}
+a.close{display:block;text-align:center;text-decoration:none;line-height:44px;border-radius:12px;color:#fff;font-family:Jua;font-size:18px}
+
+/* 지도 */
+.game{padding-top:0}
+.stage{position:relative;border-radius:22px;overflow:hidden;border:3px solid #231c12;background:#7aa65a;height:clamp(430px,62vh,680px);box-shadow:0 14px 0 -4px rgba(0,0,0,.12)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.chip{position:absolute;left:12px;top:12px;background:rgba(35,28,18,.84);color:#fff;padding:6px 12px;border-radius:999px;font-family:Jua;font-size:15px;pointer-events:none}
+.help{position:absolute;right:12px;top:12px;background:rgba(255,255,255,.92);color:#231c12;padding:6px 12px;border-radius:12px;font-size:13px;pointer-events:none;max-width:58%}
+.act{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:var(--r);color:#fff;font-family:Jua;font-size:18px;padding:0 22px;box-shadow:0 4px 0 #8a1f18;display:none;white-space:nowrap}
+.act.on{display:block}
+.stage canvas.mini{inset:auto;right:12px;bottom:12px;width:200px;height:108px;border-radius:10px;border:2px solid #231c12;pointer-events:none}
+.pick{position:absolute;inset:0;background:rgba(30,24,14,.92);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;overflow:auto;z-index:4}
+.pick h2{font-size:clamp(24px,3.4vw,36px);margin:0 0 4px;text-align:center}
+.pick p{margin:0 0 14px;color:#e3d8c2;text-align:center}
+.avs{display:grid;grid-template-columns:repeat(4,minmax(0,140px));gap:12px}
+.avs button{background:#fff;color:#231c12;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;border:3px solid transparent}
+.avs button[aria-pressed=true]{border-color:var(--r)}
+.avs canvas{position:static;inset:auto;width:84px;height:84px}
+.avs span{font-family:Jua;font-size:16px}.avs small{font-size:12px;color:#6a5d4a}
+.go{margin-top:16px;background:var(--r);color:#fff;font-family:Jua;font-size:20px;padding:0 30px}
+.sail{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#f6dcb0,#d9a35c 60%,#8a6a3a 61%,#6b5230);color:#fff;font-family:Jua;font-size:26px;text-shadow:0 2px 0 #5a3a1a;z-index:3;overflow:hidden}
+.sail.on{display:flex}
+.van{width:150px;height:56px;background:#f6f2e6;border-radius:18px 26px 8px 8px;position:relative;border:3px solid #231c12;animation:bump .35s ease-in-out infinite alternate}
+.van::before{content:"";position:absolute;left:70px;top:8px;width:56px;height:20px;background:#9fd0ee;border-radius:4px 14px 4px 4px;border:2px solid #231c12}
+.van::after{content:"";position:absolute;left:18px;bottom:-16px;width:26px;height:26px;border-radius:50%;background:#231c12;box-shadow:80px 0 0 #231c12}
+.sail.w .van{animation:bump .35s ease-in-out infinite alternate,cross 2.2s linear forwards}
+.sail.e .van{animation:bump .35s ease-in-out infinite alternate,cross2 2.2s linear forwards}
+@keyframes bump{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+@keyframes cross{from{translate:40vw 0;scale:-1 1}to{translate:-40vw 0;scale:-1 1}}
+@keyframes cross2{from{translate:-40vw 0}to{translate:40vw 0}}
+.sail p{margin:30px 0 0}
+@media(max-width:600px){.help{display:none}.stage{height:70vh}.stage canvas.mini{width:130px;height:70px}.avs{grid-template-columns:repeat(2,minmax(0,140px))}}
+
+/* 연표·기억 분류소 */
+.hist h2{font-size:clamp(28px,4vw,44px);margin:0 0 6px}
+.hist .lead{margin:0;color:var(--sub);max-width:74ch}
+.tl{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.tl li{background:var(--card);border-radius:14px;padding:10px 12px;border-top:6px solid var(--c);font-size:14px;line-height:1.5}
+.tl b{font-family:Jua;font-weight:400;font-size:18px;color:var(--c);display:block}
+.tl i{font-style:normal;font-size:12px;color:var(--sub);display:block}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.three div{background:var(--card);border-radius:18px;padding:16px 18px;border-left:7px solid var(--c)}
+.three h3{font-size:22px;margin:0 0 4px;color:var(--c)}
+.three p{margin:0;font-size:15px}
+.three dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:14px}
+.three dt{color:var(--sub)}.three dd{margin:0}
+.view{margin-top:14px;background:color-mix(in srgb,var(--clay) 10%,var(--card));border-radius:16px;padding:14px 18px;font-size:15px}
+.view b{font-family:Jua;font-weight:400;color:var(--clay);font-size:18px}
+.mhead{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;margin:34px 0 12px}
+.mhead h3{font-size:28px;margin:0}
+.score{font-family:Jua;font-size:20px;color:var(--r)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 12px;font-size:14px;color:var(--sub)}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:-1px}
+.sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.site{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.site.ok{border-color:var(--g);box-shadow:0 4px 0 color-mix(in srgb,var(--g) 30%,transparent)}
+.site .yr{font-size:13px;color:var(--sub)}
+.site .nm{font-family:Jua;font-size:21px;line-height:1.2}
+.site p{margin:0;font-size:15px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{min-height:38px;padding:0 10px;background:var(--bg);border:2px solid var(--line);font-family:Jua;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--b);border-color:var(--b);color:#fff}
+.chips button.hit{background:var(--g);border-color:var(--g);color:#fff}
+.chips button.miss{background:color-mix(in srgb,var(--r) 15%,var(--card));border-color:var(--r);color:var(--r);text-decoration:line-through}
+.chips button.lack{border-color:var(--g);border-style:dashed;color:var(--g)}
+.site .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.site .ck{background:var(--navy);color:#fff;padding:0 16px;font-family:Jua;font-size:16px;min-height:40px}
+.site .res{font-size:14px}
+.site .why{font-size:14px;color:var(--sub);border-top:1px dashed var(--line);padding-top:6px}
+.cmp{width:100%;border-collapse:collapse;margin-top:30px;background:var(--card);border-radius:16px;overflow:hidden;font-size:15px}
+.cmp caption{text-align:start;font-family:Jua;font-size:24px;padding:0 0 8px}
+.cmp th,.cmp td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+.cmp thead th{background:var(--navy);color:#fff;font-family:Jua;font-weight:400;font-size:17px}
+.cmp tbody th{color:var(--sub);font-weight:400;white-space:nowrap}
+.tblw{overflow-x:auto}
+@media(max-width:900px){.tl{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:1fr}}
+
+/* 숙소의 밤 · 답사 노트 공방 */
+.night{background:#14120d;color:#efe7d8}
+.night .sub{color:#b3a891}
+.night h2{font-size:clamp(28px,4vw,44px);margin:0 0 6px}
+.quests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.quests div{background:#211d15;border-radius:16px;padding:12px 14px;border:1px solid #3a3326}
+.quests b{font-family:Jua;font-weight:400;color:var(--y);font-size:18px}
+.quests p{margin:2px 0 0;font-size:14px;color:#ddd2bc}
+.maker{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;background:#1c1912;border-radius:22px;padding:22px;align-items:start}
+.maker h3{font-size:24px;margin:0 0 4px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fields label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:#ddd2bc}
+.fields .full{grid-column:1/-1}
+.night input,.night select,.night textarea{background:#0f0d09;color:#fff;border:1px solid #4a4130}
+.cchips{display:flex;flex-wrap:wrap;gap:6px}
+.cchips button{min-height:36px;padding:0 10px;background:#0f0d09;border:1px solid #4a4130;color:#ddd2bc;font-family:Jua;font-size:15px}
+.cchips button[aria-pressed=true]{background:var(--y);border-color:var(--y);color:#231c12}
+.hint{font-size:13px;color:var(--y);min-height:20px;margin:4px 0 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btns button{padding:0 18px;font-family:Jua;font-size:17px}
+.b1{background:var(--r);color:#fff}.b2{background:#332c20;color:#efe7d8}
+.msg{font-size:14px;color:var(--y);margin-top:10px;min-height:20px}
+.kcard{width:100%;max-width:340px;aspect-ratio:5/7.4;border-radius:20px;background:#fbf4e4;color:#231c12;border:4px solid #231c12;box-shadow:0 0 0 6px var(--kc,#b8652d),0 18px 40px rgba(0,0,0,.45);display:flex;flex-direction:column;overflow:hidden;margin:6px auto 0}
+.kcard .kh{background:var(--kc,#b8652d);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:Jua}
+.kcard .kh span{font-size:14px;opacity:.95}
+.kcard .art{flex:1;min-height:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 55%,color-mix(in srgb,var(--kc,#b8652d) 22%,#fbf4e4),#fbf4e4 70%)}
+.kcard .art svg{width:54%;height:auto;color:var(--kc,#b8652d)}
+.kcard .kn{font-family:Jua;font-size:23px;line-height:1.15;padding:0 14px;text-align:center}
+.kcard .kl{font-size:12px;text-align:center;color:#6a5d4a;margin:2px 0 6px}
+.kcard .crs{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;padding:0 10px}
+.kcard .crs i{font-style:normal;font-family:Jua;background:#231c12;color:#ffd84d;border-radius:6px;padding:0 7px;font-size:14px}
+.kcard .sl{font-family:Jua;font-size:16px;text-align:center;padding:8px 14px 12px;color:var(--kc,#b8652d)}
+.kback{margin-top:12px;background:#0f0d09;border:1px solid #4a4130;border-radius:16px;padding:12px 14px;font-size:14px;color:#e8dfcc;max-width:340px;margin-inline:auto}
+.kback b{color:var(--y);font-family:Jua;font-weight:400}
+.kback p{margin:2px 0 8px}
+.shelf h3{font-size:24px;margin:34px 0 4px}
+.shelfl{display:flex;gap:14px;overflow-x:auto;padding:12px 2px 8px}
+.mini{flex:none;width:190px;background:#1c1912;border-radius:16px;padding:10px;border-top:6px solid var(--kc);display:flex;flex-direction:column;gap:4px;font-size:13px}
+.mini b{font-family:Jua;font-weight:400;font-size:18px;color:#fff}
+.mini .crs i{font-style:normal;font-family:Jua;background:#332c20;color:#ffd84d;border-radius:6px;padding:0 6px;margin-right:3px}
+.mini button{min-height:32px;font-size:12px;background:#332c20;padding:0 10px;margin-top:auto}
+.empty{color:#b3a891;font-size:15px;padding:10px 0}
+@media(max-width:820px){.maker{grid-template-columns:1fr}.fields{grid-template-columns:1fr}.quests{grid-template-columns:1fr}}
+
+/* 인물·사료 도감 */
+.dex h2{font-size:clamp(28px,4vw,44px);margin:0 0 6px}
+.dexl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:18px}
+.dx{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;border-top:7px solid var(--kc)}
+.dx .lv{display:flex;gap:6px;flex-wrap:wrap}
+.dx .lv span{font-size:12px;border-radius:999px;padding:1px 9px;background:color-mix(in srgb,var(--kc) 14%,var(--card));color:var(--kc);font-weight:700}
+.dx b{font-family:Jua;font-weight:400;font-size:21px}
+.dx p{margin:0;font-size:15px}
+.dx .q{font-size:14px;color:var(--sub);border-top:1px dashed var(--line);padding-top:6px;margin-top:auto}
+
+/* 미션 */
+.mis .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px}
+.letter{align-self:start;background:#efe0bd;color:#2b2214;border-radius:6px;padding:26px 26px 22px;box-shadow:0 10px 24px rgba(0,0,0,.15);transform:rotate(-.6deg);font-size:17px}
+.letter h2{font-size:30px;margin:0 0 12px}
+.letter mark{background:#cde7a8;color:#111;padding:0 2px}
+.letter .sign{text-align:right;font-family:Jua;font-size:20px;margin-top:14px}
+.mis h2.t{font-size:30px;margin:0 0 10px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.list li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.list b{font-family:Jua;font-weight:400;font-size:18px;color:var(--clay)}
+.links{display:grid;gap:10px;margin-top:16px}
+.links a{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--clay);color:#fff;text-decoration:none;border-radius:14px;padding:12px 16px;min-height:48px;font-family:Jua;font-size:18px}
+.links a.alt{background:var(--navy)}
+.links a span{font-family:"Gowun Dodum";font-size:13px;opacity:.9}
+.note{font-size:13px;color:var(--sub);margin-top:12px}
+@media(max-width:820px){.mis .wrap{grid-template-columns:1fr}}
+footer{padding:26px max(4vw,14px) 40px;color:var(--sub);font-size:13px;text-align:center}
+
+/* 대화상자 */
+.dlg{position:fixed;inset:0;background:rgba(20,14,6,.62);display:none;align-items:center;justify-content:center;padding:14px;z-index:20}
+.dlg.on{display:flex}
+.box{background:var(--card);color:var(--ink);border-radius:22px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:0 0 18px;border:3px solid #231c12}
+.box .hd{padding:16px 22px;color:#fff;background:var(--hc,#b8652d)}
+.box .hd h3{font-size:28px;margin:0}
+.box .hd .kick{font-size:14px;opacity:.92}
+.box .bd{padding:4px 22px 0}
+.box dl{margin:14px 0 0;display:grid;gap:8px}
+.box dt{font-family:Jua;color:var(--hc,#b8652d);font-size:17px}
+.box dd{margin:0}
+.box .pt{margin-top:12px;background:color-mix(in srgb,var(--hc,#b8652d) 12%,transparent);border-radius:12px;padding:8px 12px;font-size:15px}
+.box table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 12px}
+.box td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.box td:first-child{white-space:nowrap;color:var(--sub);width:1%}
+.box h4{font-family:Jua;font-weight:400;font-size:19px;margin:14px 0 2px;color:var(--hc)}
+.qz{margin-top:16px;background:color-mix(in srgb,var(--clay) 9%,transparent);border-radius:14px;padding:14px}
+.qz .opts{display:grid;gap:8px;margin-top:8px}
+.qz .opts button{background:var(--card);border:2px solid var(--line);text-align:start;padding:8px 14px}
+.qz .opts button.ok{border-color:var(--g);background:color-mix(in srgb,var(--g) 18%,var(--card))}
+.qz .opts button.no{border-color:var(--r)}
+.qz .res{margin-top:8px;font-family:Jua;font-size:17px}
+.close{margin:14px 22px 0;width:calc(100% - 44px);background:#231c12;color:#fff;font-family:Jua;font-size:18px}
+.pass{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:12px}
+.pass div{border:2px dashed var(--line);border-radius:14px;padding:10px;text-align:center;font-size:14px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.pass div.got{border:3px solid var(--sc);color:var(--sc);font-family:Jua;transform:rotate(-3deg)}
+.pass div.got::before{content:"답사 완료";font-size:19px}
+.qrbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:10px}
+.qrbox figure{margin:0;text-align:center;background:#fff;color:#231c12;border-radius:16px;padding:14px;border:2px solid var(--line)}
+.qrbox svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.qrbox figcaption{font-family:Jua;font-size:18px;margin-top:6px}
+.qrbox small{display:block;font-size:12px;color:#6a5d4a;word-break:break-all}
+/* 사진·답사 포인트·링크 */
+.ph{margin:0;position:relative;background:#231c12}
+.ph img{display:block;width:100%;height:auto;max-height:340px;object-fit:cover}
+.ph figcaption{position:absolute;left:0;right:0;bottom:0;padding:16px 12px 6px;font-size:12px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65))}
+.pts{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.pts li{background:color-mix(in srgb,var(--hc,#b8652d) 10%,transparent);border-radius:10px;padding:7px 12px 7px 34px;position:relative;font-size:15px}
+.pts li::before{content:"✓";position:absolute;left:12px;top:7px;font-family:Jua;color:var(--hc,#b8652d)}
+.lk{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.lk a,.lk button{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 12px;border-radius:10px;text-decoration:none;font-family:Jua;font-size:15px;background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+.lk .v3{background:var(--navy);color:#fff;border-color:var(--navy)}
+.lk .yt{border-color:#c8372d;color:#c8372d}
+.banner{margin:18px 0 0;border-radius:18px;overflow:hidden;position:relative}
+.banner img{display:block;width:100%;height:clamp(160px,26vw,300px);object-fit:cover}
+.banner figcaption{position:absolute;left:14px;bottom:10px;color:#fff;font-family:Jua;font-size:18px;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.paints{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.paints figure{margin:0;border-radius:16px;overflow:hidden;background:var(--card)}
+.paints img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.paints figcaption{padding:8px 12px;font-size:13px;color:var(--sub)}
+@media print{
+  body *{visibility:hidden}
+  #printArea,#printArea *{visibility:visible}
+  #printArea{position:absolute;left:0;top:0;width:100%}
+}
+</style>
+</head>
+<body>
+
+<header class="band top"><div class="wrap">
+  <div><div class="kick">甲午 · 정읍과 고창의 역사기행</div><h1>1894년, <b>고부에서 황토현까지</b></h1>
+  <p>답사단원이 되어 정읍과 고창의 동학농민혁명 현장 열한 곳을 걸어요. 현장마다 답사 문제를 풀어 수첩에 도장을 모으고, 지금 보이는 것이 1894년의 흔적인지 후대의 기념물인지 가려 보세요.</p></div>
+  <div class="hud">
+    <button id="bCheck" class="chk">현장 체크 모드</button>
+    <button id="bPass">답사 수첩 <b id="stampN">0</b>/<span id="stampT">11</span></button>
+    <button id="bPlan">이틀 일정</button>
+    <button id="bPts">답사 포인트·사진</button>
+    <button id="b3d">3D·VR</button>
+    <button id="bHist">기억 분류소</button>
+    <button id="bCard">답사 노트 공방</button>
+    <button id="bMis">미션·자료</button>
+    <a class="hbtn" href="https://chunyge.github.io/memory/#donghak" style="display:inline-flex;align-items:center;min-height:44px;border-radius:12px;padding:0 14px;text-decoration:none;font-family:Jua;font-size:16px;background:#b8860b;color:#fff">기억의 광장 ▶</a>
+    <button id="bQR" class="qr">QR 크게 보기</button>
+  </div>
+</div></header>
+
+<section class="band game" id="play"><div class="wrap">
+  <div class="stage" id="stage">
+    <canvas id="cv" aria-label="정읍과 고창의 동학농민혁명 유적을 걷는 지도"></canvas>
+    <div class="chip" id="where">정읍</div>
+    <div class="help">방향키·WASD로 걷기, 화면을 눌러 이동 · 건물 가까이에서 Space · 정읍↔고창 승차장에서 답사 차량 타기</div>
+    <button class="act" id="act">들어가기</button>
+    <canvas class="mini" id="mini" width="200" height="108" aria-label="전체 지도"></canvas>
+    <div class="sail" id="sail"><div class="van"></div><p id="sailT">고창으로 가는 중…</p></div>
+    <div class="pick" id="pick">
+      <h2>함께 걸을 답사단원을 고르세요</h2>
+      <p>정읍역에서 출발해 정읍 여섯 곳, 고창 세 곳, 다시 황토현 두 곳을 돌아요.</p>
+      <div class="avs" id="avs"></div>
+      <button class="go" id="go">답사 출발!</button>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.vr{background:#1a1510;color:#efe7d8}
+.vr h2{font-size:clamp(28px,4vw,44px);margin:0 0 6px}
+.vr .sub{color:#b3a891}
+.v3stage{position:relative;margin-top:18px;border-radius:22px;overflow:hidden;border:3px solid #000;height:clamp(420px,64vh,700px);background:linear-gradient(#f6dcb0,#c9e0f0)}
+.v3stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.v3stage:fullscreen{border-radius:0;border:0;height:100vh}
+.v3start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(20,16,10,.78);text-align:center;padding:16px;z-index:3}
+.v3start b{font-family:Jua;font-weight:400;font-size:clamp(24px,3.4vw,34px)}
+.v3start button{background:var(--r);color:#fff;font-family:Jua;font-size:20px;padding:0 28px}
+.v3bar{position:absolute;left:10px;right:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;z-index:2}
+.v3bar button{min-height:38px;padding:0 12px;background:rgba(20,16,10,.82);color:#fff;font-family:Jua;font-size:15px;border:1px solid rgba(255,255,255,.2)}
+.v3bar button[aria-pressed=true]{background:var(--r)}
+.v3info{position:absolute;left:10px;bottom:10px;width:min(360px,calc(100% - 20px));background:rgba(20,16,10,.9);border-radius:16px;overflow:hidden;z-index:2;display:none}
+.v3info.on{display:block}
+.v3info img{display:block;width:100%;height:130px;object-fit:cover}
+.v3info div{padding:10px 14px}
+.v3info b{font-family:Jua;font-weight:400;font-size:20px;display:block}
+.v3info p{margin:4px 0 8px;font-size:14px;color:#ddd2bc}
+.v3info button{min-height:36px;background:var(--y);color:#231c12;font-family:Jua;padding:0 12px;margin-right:6px}
+.v3msg{position:absolute;right:10px;bottom:10px;background:rgba(20,16,10,.85);color:#ffd84d;padding:6px 12px;border-radius:10px;font-size:13px;z-index:2;max-width:60%}
+.v3msg:empty{display:none}
+.v3stage.st .v3info{display:none!important}
+.vrnote{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.vrnote div{background:#241e16;border-radius:14px;padding:12px 14px;font-size:14px;color:#ddd2bc}
+.vrnote b{font-family:Jua;font-weight:400;color:var(--y);font-size:17px;display:block}
+.ptsec h2{font-size:clamp(28px,4vw,44px);margin:0 0 6px}
+.days{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 12px}
+.days button{background:var(--card);border:2px solid var(--line);padding:0 16px;font-family:Jua;font-size:16px}
+.days button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.pc{--hc:var(--c);background:var(--card);border:2px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.pc img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;cursor:zoom-in}
+.pc .in{padding:12px 16px 16px;display:flex;flex-direction:column;flex:1}
+.pc .ch{font-size:13px;color:var(--c);font-weight:700}
+.pc h3{font-size:23px;margin:2px 0 0}
+.pc .where{font-size:13px;color:var(--sub)}
+.pc .lk{margin-top:auto;padding-top:12px}
+@media(max-width:820px){.vrnote{grid-template-columns:1fr}}
+</style>
+<section class="band ptsec" id="points"><div class="wrap">
+  <h2>답사 포인트 · 현장 사진</h2>
+  <p class="sub" style="margin:0;max-width:74ch">현장마다 꼭 살펴볼 것을 정리했어요. 지도·사진·영상 버튼은 새 창(구글 지도, 구글 이미지, 유튜브, 카카오맵)으로 열려요. 카카오맵에서는 로드뷰로 현재 모습을 둘러볼 수 있어요.</p>
+  <div class="days" id="days"></div>
+  <div class="pcards" id="pcards"></div>
+  <p class="note">현장 사진·역사 그림 14점은 답사 준비자 제공 자료이며 워터마크를 그대로 두었어요. 일부는 출처·이용 조건을 확인하지 못했으니, 이 페이지를 바깥에 공개하기 전에 확인하세요. 역사 그림은 재현 자료예요.</p>
+</div></section>
+
+<section class="band vr" id="vr"><div class="wrap">
+  <h2>3D·VR 답사관</h2>
+  <p class="sub" style="margin:0;max-width:74ch">정읍과 고창을 입체 지형으로 둘러봐요. 끌어서 돌리고, 휠이나 두 손가락으로 확대해요. 현장 이름을 누르면 그곳으로 날아가고, ‘자동 답사’는 답사 순서대로 열한 곳을 돌아요. ‘VR 보기’는 화면을 두 눈용으로 나눠 카드보드 같은 VR 안경에 끼워 볼 수 있게 해요.</p>
+  <div class="v3stage" id="v3stage">
+    <canvas id="v3"></canvas>
+    <div class="v3bar" id="v3bar"></div>
+    <div class="v3info" id="v3info"></div>
+    <div class="v3msg" id="v3msg"></div>
+    <div class="v3start" id="v3start"><b>3D 답사관 열기</b><span class="sub">입체 지도를 불러와요 (처음 한 번 조금 걸려요)</span><button id="v3go">3D로 들어가기</button></div>
+  </div>
+  <div class="vrnote">
+    <div><b>VR 안경으로 보기</b>‘VR 보기’를 누르고 휴대폰을 가로로 돌려 VR 안경에 끼워요. 화면을 끌면 고개를 돌린 것처럼 둘러봐요.</div>
+    <div><b>VR 헤드셋</b>헤드셋 브라우저에서 열면 ‘헤드셋 VR’ 버튼이 나타나요. 보이지 않으면 그 기기·화면에서는 막혀 있는 거예요.</div>
+    <div><b>수업 팁</b>교실 화면에 띄워 ‘자동 답사’로 이틀 동선을 미리 보고, 답사 뒤에는 모둠마다 현장 하나를 맡아 설명해요.</div>
+  </div>
+</div></section>
+
+<section class="band hist" id="history"><div class="wrap">
+  <h2>세 장면, 하나의 역사</h2>
+  <p class="lead">사건 날짜는 음력이에요. 답사는 고부 → 고창 → 황토현 순서로 돌지만, 역사적 순서와는 조금 달라요. 연표로 먼저 흐름을 잡아 보세요.</p>
+  <figure class="banner"><img src="img/plain.webp" alt="동진강과 호남평야를 위에서 본 모습" loading="lazy"><figcaption>동진강과 호남평야 · 농민들의 생활 기반</figcaption></figure>
+  <ol class="tl" id="tl"></ol>
+  <div class="three">
+    <div style="--c:var(--clay)"><h3>고부 · 수탈에 저항</h3><p>지방 폐정과 부당한 수취에 맞선 봉기.</p><dl><dt>날짜</dt><dd>1894. 1. 10.</dd><dt>장소</dt><dd>만석보터·고부관아터</dd><dt>자료</dt><dd>사발통문·전봉준 공초</dd></dl></div>
+    <div style="--c:var(--r)"><h3>무장 · 사회 개혁</h3><p>지역의 저항이 여러 고을을 아우르는 개혁 운동으로.</p><dl><dt>날짜</dt><dd>1894. 3. 20.</dd><dt>장소</dt><dd>무장기포지</dd><dt>자료</dt><dd>무장포고문</dd></dl></div>
+    <div style="--c:var(--g)"><h3>황토현 · 혁명의 확산</h3><p>전라감영군에 거둔 승리가 제1차 봉기를 넓힌 전환점.</p><dl><dt>날짜</dt><dd>1894. 4. 7.</dd><dt>장소</dt><dd>황토현전적지</dd><dt>자료</dt><dd>기념공원 전시</dd></dl></div>
+  </div>
+  <div class="view"><b>읽는 관점</b> ‘동학농민혁명’은 혁명적 의의를, ‘동학농민전쟁’은 19세기 농민항쟁과의 연속성을 강조하는 이름이에요. 세 사건을 단순한 단계로 나누기보다 <b style="font-size:inherit">지역의 저항과 사회 개혁 운동이 어떻게 이어졌는지</b>로 살펴보세요.</div>
+
+  <div class="mhead"><div><h3>기억 분류소 — 1894년의 것일까, 후대의 것일까?</h3><p class="sub" style="margin:4px 0 0">답사 현장에서 보게 될 것들이에요. 하나씩 골라 ‘확인’을 눌러요. 답이 둘일 수도 있어요.</p></div>
+  <span class="score" id="score"></span></div>
+  <div class="legend"><span style="--c:var(--clay)">1894 무렵의 흔적·기록</span><span style="--c:var(--g)">후대의 기념·복원</span><span style="--c:var(--b)">논쟁 중이에요</span></div>
+  <div class="sites" id="sites"></div>
+</div></section>
+
+<section class="band night" id="maker"><div class="wrap">
+  <h2>숙소의 밤 · 답사 노트 공방</h2>
+  <p class="sub" style="margin:0;max-width:72ch">고창읍 숙소에서 하루를 정리해요. 현장 하나를 골라, 본 것을 사실로 적고, 그것이 사건의 흔적인지 기념의 흔적인지 가린 뒤, 함께 생각할 질문을 만들어 카드에 담아요.</p>
+  <div class="quests">
+    <div><b>퀘스트 1 · 현장 기록</b><p>그 현장에서 직접 본 것을 한두 문장의 사실로 적기</p></div>
+    <div><b>퀘스트 2 · 사료 비판</b><p>당시의 흔적인지, 후대의 기념물인지, 논쟁 중인지 가리기</p></div>
+    <div><b>퀘스트 3 · 질문 만들기</b><p>모둠과 나눌 질문 하나와 오늘의 한 문장 쓰기</p></div>
+  </div>
+  <div class="maker">
+    <div>
+      <h3>답사 노트 카드 만들기</h3>
+      <div class="fields">
+        <label>답사 현장<select id="fH"></select></label>
+        <label>함께 본 자료<select id="fSrc"><option>현장 안내 표지</option><option>사발통문</option><option>전봉준 공초</option><option>무장포고문</option><option>기념관·박물관 전시</option><option>답사 자료집</option></select></label>
+        <label class="full">이것은 무엇의 흔적일까? <span class="cchips" id="fC"></span><span class="hint" id="fHint"></span></label>
+        <label class="full">내가 본 것 (사실로)<textarea id="fWhy" maxlength="160" placeholder="예: 만석보터에는 보가 남아 있지 않고, 유지비와 혁파비가 서 있었다."></textarea></label>
+        <label class="full">함께 생각할 질문<input id="fT" maxlength="60" placeholder="예: 기념비 문구와 무장포고문의 말은 어떻게 다를까?"></label>
+        <label class="full">오늘의 한 문장<input id="fS" maxlength="40" placeholder="예: 보는 사라져도 물을 둘러싼 싸움은 기억된다"></label>
+      </div>
+      <div class="btns"><button class="b1" id="mk">노트함에 넣기</button><button class="b2" id="pr">카드 인쇄하기</button></div>
+      <div class="msg" id="mMsg"></div>
+    </div>
+    <div id="printArea"><div class="kcard" id="kc"></div><div class="kback" id="kb"></div></div>
+  </div>
+  <div class="shelf"><h3>내 답사 노트함</h3><p class="sub" style="margin:0">이 브라우저에만 저장돼요. 답사 뒤 모둠 발표 때 다시 열어 보세요.</p><div class="shelfl" id="shelf"></div></div>
+</div></section>
+
+<section class="band dex" id="dex"><div class="wrap">
+  <h2>인물·사료 도감</h2>
+  <p class="sub" style="margin:0;max-width:74ch">답사 현장에서 만나는 사람과 기록이에요. 영웅 한 사람의 이야기만이 아니라, 이름 없는 농민들과 기록이 만들어진 맥락까지 함께 읽어요.</p>
+  <div class="paints"><figure><img src="img/paint1.webp" alt="전봉준과 농민들의 연대를 표현한 그림" loading="lazy"><figcaption>전봉준과 농민들의 연대 · 역사적 장면을 표현한 재현 그림</figcaption></figure><figure><img src="img/paint2.webp" alt="무장기포를 표현한 그림" loading="lazy"><figcaption>무장기포의 역사적 기억 · 재현 그림</figcaption></figure></div>
+  <div class="dexl" id="dexl"></div>
+</div></section>
+
+<section class="band mis" id="mission"><div class="wrap">
+  <div class="letter">
+    <h2>답사단 여러분께</h2>
+    <p>우리는 1894년 고부와 무장의 들판에서 농사짓던 <mark>이름 없는 농민들</mark>이에요. 물을 대는 보, 장터의 감나무 그늘, 둥글게 이름을 적은 통문. 우리의 이야기는 그런 곳에 남아 있어요.</p>
+    <p>그런데 지금 그곳에 서 있는 비석과 탑은 대부분 우리가 떠난 뒤에 세워진 것이에요. <mark>무엇이 그때의 흔적이고, 무엇이 뒷사람들의 기억인지 가려서 보아 주세요.</mark></p>
+    <p>그래야 우리가 왜 일어섰고, 무엇을 바랐는지 더 정확하게 들을 수 있을 거예요.</p>
+    <div class="sign">1894년 고부·무장의 농민들 드림</div>
+  </div>
+  <div>
+    <h2 class="t">답사 미션</h2>
+    <ul class="list">
+      <li><b>미션 1 · 수첩 채우기</b> 현장 열한 곳을 돌며 답사 문제를 풀어 도장 11개 모으기</li>
+      <li><b>미션 2 · 기억 가리기</b> 기억 분류소에서 당시의 흔적과 후대의 기념물 나누기</li>
+      <li><b>미션 3 · 답사 노트</b> 숙소의 밤, 현장 하나를 골라 노트 카드 완성하기</li>
+      <li><b>미션 4 · 함께 생각하기</b> 동학 조직의 참여와 농민의 사회경제적 요구는 어떻게 결합했을까? 모둠 의견 나누기</li>
+    </ul>
+    <div class="links">
+      <a href="https://www.1894.or.kr">동학농민혁명기념재단 <span>주요 사건·시설안내·국가기념일</span></a>
+      <a href="https://contents.history.go.kr">우리역사넷 <span>전봉준 공초·사발통문·무장포고문 해제</span></a>
+      <a class="alt" href="https://www.heritage.go.kr">국가유산포털 <span>정읍 전봉준 유적·황토현 전적 검색</span></a>
+      <a href="https://chunyge.github.io/memory/#donghak" style="background:#b8860b">대한민국 기억의 광장 <span>동학농민혁명 답사관 · 다른 기억과 잇기</span></a>
+      <a class="alt" href="https://claude.ai/artifact/3oAv2VA4FKx5CU3qz4eGMa">춘쌤 아카이브 <span>다른 수업 메타버스 보기</span></a>
+    </div>
+    <p class="note">내용은 답사 자료집 「1894년, 고부에서 황토현까지」를 바탕으로 했고, 자료집은 우리역사넷, 국사편찬위원회 『신편 한국사』 39권, 동학농민혁명기념재단, 국가유산청, 정읍시·고창군 유적 안내를 참고했어요. 일정은 잠정안이니 답사일에 맞춰 식당 휴무, 유적지 개방시간, 학교 부지 출입, 전시시설 운영을 확인하세요.</p>
+  </div>
+</div></section>
+
+<footer>1894, 고부에서 황토현까지 · 춘쌤의 한국사 · 정읍·고창 동학농민혁명 답사 메타버스</footer>
+
+<style>
+.ckm{position:fixed;inset:0;z-index:15;background:var(--bg);overflow:auto;display:none;-webkit-overflow-scrolling:touch}
+.ckm.on{display:block}
+.ckh{position:sticky;top:0;z-index:2;background:var(--navy);color:#fff;padding:10px max(3vw,12px) 12px}
+.ckh .r{display:flex;align-items:center;gap:8px;max-width:720px;margin:0 auto}
+.ckh h2{font-size:22px;margin:0;flex:1}
+.ckh button{background:rgba(255,255,255,.14);color:#fff;padding:0 14px;font-family:Jua;font-size:16px}
+.ckbar{max-width:720px;margin:8px auto 0;height:12px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+.ckbar i{display:block;height:100%;background:var(--y);width:0;transition:width .3s}
+.ckh small{display:block;max-width:720px;margin:4px auto 0;font-size:13px;opacity:.85}
+.ckb{max-width:720px;margin:0 auto;padding:12px max(3vw,12px) 40px}
+.ckb .days{margin:4px 0 12px}
+.ckc{background:var(--card);border:2px solid var(--line);border-left:7px solid var(--c);border-radius:16px;margin-bottom:12px;overflow:hidden}
+.ckc.done{border-color:var(--g);border-left-color:var(--g)}
+.ckc summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:center;min-height:56px}
+.ckc summary::-webkit-details-marker{display:none}
+.ckc summary .t{flex:1}
+.ckc summary b{font-family:Jua;font-weight:400;font-size:20px;display:block;line-height:1.2}
+.ckc summary span{font-size:13px;color:var(--sub)}
+.ckc summary em{font-style:normal;font-family:Jua;font-size:15px;color:var(--c);white-space:nowrap}
+.ckc.done summary em{color:var(--g)}
+.ckin{padding:0 14px 14px;display:grid;gap:10px}
+.ckin label.ck{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,var(--c) 9%,transparent);font-size:15px;cursor:pointer;min-height:44px}
+.ckin label.ck input{width:22px;height:22px;min-height:0;margin:1px 0 0;flex:none;accent-color:var(--g)}
+.ckin label.arr{background:var(--navy);color:#fff;font-family:Jua;font-size:17px}
+.ckin .warn{font-size:14px;color:var(--r);background:color-mix(in srgb,var(--r) 9%,transparent);border-radius:10px;padding:8px 12px}
+.ckin textarea{width:100%;min-height:84px}
+.ckph{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ckph img{width:120px;height:90px;object-fit:cover;border-radius:10px;border:2px solid var(--line)}
+.ckph label{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:var(--bg);border:2px dashed var(--line);font-family:Jua;cursor:pointer}
+.ckph input{display:none}
+.ckin .row{display:flex;gap:8px;flex-wrap:wrap}
+.ckin .row button,.ckin .row a{min-height:44px;padding:0 14px;border-radius:12px;font-family:Jua;font-size:15px;background:var(--bg);border:2px solid var(--line);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.ckin .row .q{background:var(--c);border-color:var(--c);color:#fff}
+.ckend{background:var(--card);border-radius:16px;padding:14px;border:2px solid var(--line)}
+.ckend h3{font-size:22px;margin:0 0 6px}
+.ckend input{width:100%;margin:4px 0 10px}
+.ckend .row{display:flex;gap:8px;flex-wrap:wrap}
+.ckend button{padding:0 16px;font-family:Jua;font-size:16px;background:var(--navy);color:#fff}
+.ckend button.dl{background:var(--line);color:var(--ink)}
+.ckend pre{white-space:pre-wrap;font:14px/1.5 "Gowun Dodum",sans-serif;background:var(--bg);border-radius:10px;padding:10px;max-height:240px;overflow:auto;margin:10px 0 0}
+.hud .chk{background:var(--r);color:#fff;border-color:var(--r);font-family:Jua}
+</style>
+<div class="ckm" id="ckm" role="dialog" aria-modal="true" aria-label="현장 체크 모드">
+  <div class="ckh"><div class="r"><h2>현장 체크 · 답사 당일</h2><button id="ckX">지도로</button></div><div class="ckbar"><i id="ckBar"></i></div><small id="ckTxt"></small></div>
+  <div class="ckb">
+    <div class="days" id="ckDays"></div>
+    <div id="ckList"></div>
+    <div class="ckend">
+      <h3>오늘의 기록 정리</h3>
+      <p class="sub" style="margin:0 0 8px;font-size:14px">체크와 메모, 사진은 이 휴대폰 브라우저에만 저장돼요. 답사가 끝나면 기록을 복사해 과제방이나 메모장에 붙여 넣어 내요.</p>
+      <label style="font-size:14px">이름(모둠)<input id="ckName" maxlength="30" placeholder="예: 2학년 1반 3모둠 김OO"></label>
+      <div class="row"><button id="ckCopy">기록 복사하기</button><button class="dl" id="ckReset">기록 모두 지우기</button></div>
+      <pre id="ckOut" hidden></pre>
+    </div>
+  </div>
+</div>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true"><div class="box" id="box"></div></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='donghak1894.v1';
+let ST={stamps:[],av:null,match:{},cards:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)ST=Object.assign(ST,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
+
+/* ── 연표 ── */
+const TL=[
+ ['1893. 11.','사발통문과 거사 모의','집단적 저항 구상','var(--clay)'],
+ ['1894. 1. 10.','고부농민봉기','부당한 수취에 항의','var(--clay)'],
+ ['1894. 3. 20.','무장기포','본격적인 농민혁명','var(--r)'],
+ ['1894. 3월 말','백산대회','연대와 공동 목표','var(--r)'],
+ ['1894. 4. 7.','황토현 전투','전라감영군에 승리','var(--g)'],
+ ['1894. 4~5월','전주성 점령·전주화약','이후 집강소 활동','var(--g)'],
+ ['1894년 가을','제2차 봉기','일본의 침략·내정 간섭에 저항','var(--b)']];
+$('tl').innerHTML=TL.map(([d,n,s,c])=>`<li style="--c:${c}"><i>${d}</i><b>${n}</b>${s}</li>`).join('');
+
+/* ── 기억 분류소 ── */
+const KIND=[['a','1894 무렵'],['m','후대 기념·복원'],['d','논쟁 중']];
+const ITEMS=[
+ {id:'gotaek',n:'전봉준 고택의 초가와 흙벽',w:'정읍 이평면 조소마을',c:['a','m'],d:'초가지붕·흙벽·툇마루가 있는 집이에요.',e:'1974년 해체 수리 때 확인한 상량문으로 1878년 건립을 추정해요. 다만 지금 모습에는 후대의 수리와 보존도 반영되어 있어요.'},
+ {id:'yuji',n:'만석보터의 유지비와 혁파비',w:'정읍 이평면 하송리',c:['m'],d:'보가 있던 자리 근처에 서 있는 비석들이에요.',e:'당시의 보 자체가 아니라 사건을 기억하려고 뒤에 세운 기념물이에요.'},
+ {id:'gam',n:'말목장터의 감나무',w:'정읍 이평면 두지리',c:['m'],d:'전봉준이 이 나무 아래에서 농민들에게 호소했다는 이야기가 전해요.',e:'원래 감나무는 말라 죽은 뒤 보존 처리되었어요. 지금 서 있는 나무와 구별해야 해요.'},
+ {id:'tongmun',n:'1968년에 공개된 사발통문',w:'고부면 신중리 대뫼마을',c:['d'],d:'둥글게 돌려 쓴 서명이 있는 문서예요.',e:'당시 원본인지 후대의 회고·필사인지 논쟁이 있어요. 서명·경과 기록·결의 내용이 같은 때 쓰였다고 단정하지 않아요.'},
+ {id:'gwana',n:'고부관아터의 안내 표지',w:'고부초등학교 부지',c:['m'],d:'옛 관아 자리를 알려 주는 표지예요.',e:'관아 건물은 남아 있지 않아요. 표지는 장소의 역사를 전하지만 관아의 배치나 당시 경관까지 증명하지는 않아요.'},
+ {id:'gongcho',n:'전봉준 공초',w:'1895년 재판 기록',c:['a'],d:'전봉준이 재판에서 진술한 내용을 적은 기록이에요.',e:'1895년에 만들어진 당대 기록이에요. 다만 심문 자리에서 작성되었다는 맥락도 함께 생각해야 해요.'},
+ {id:'saengga',n:'생가터의 기념석',w:'고창읍 죽림리 당촌',c:['m'],d:'전봉준이 태어난 곳으로 안내되는 자리예요.',e:'출생 당시 건물이 남은 곳이 아니라, 표지와 기념석을 세운 기억의 장소예요.'},
+ {id:'museong',n:'무장읍성의 성벽과 성문',w:'고창군 무장면',c:['a','m'],d:'1417년에 조성된 평지성이에요.',e:'조선의 지방 통치 공간이 남아 있어 관아터와 비교할 수 있어요. 다만 지금 구조에는 후대 정비가 반영되어 있어요.'},
+ {id:'giposi',n:'무장기포지의 발상지비와 조형물',w:'고창군 공음면 구암리',c:['m'],d:'농민혁명의 시작을 기억하는 조형물이에요.',e:'후대에 조성된 것으로, 당시의 유물과 구분해요.'},
+ {id:'tap',n:'갑오동학혁명기념탑',w:'정읍시 덕천면 황토현',c:['m'],d:'황토현전적지에 높이 선 탑이에요.',e:'1894년의 유물이 아니라 1963년에 세운 기념물이에요.'}];
+function renderItems(){
+ $('sites').innerHTML=ITEMS.map(s=>{const m=ST.match[s.id]||{};const sel=new Set(m.sel||[]);const done=!!m.done;
+  return `<div class="site ${done&&m.ok?'ok':''}" data-id="${s.id}">
+   <div class="yr">${esc(s.w)}</div><div class="nm">${esc(s.n)}</div><p>${esc(s.d)}</p>
+   <div class="chips">${KIND.map(([k,l])=>{let cls='';if(done){const a=s.c.includes(k),p=sel.has(k);cls=a&&p?'hit':!a&&p?'miss':a&&!p?'lack':''}
+     return`<button data-k="${k}" aria-pressed="${sel.has(k)}" class="${cls}" ${done?'disabled':''}>${l}</button>`}).join('')}</div>
+   <div class="row">${done?`<span class="res">${m.ok?'딱 맞았어요!':'정답: '+s.c.map(k=>KIND.find(x=>x[0]===k)[1]).join(' + ')}</span><button class="ck" data-re="${s.id}" style="background:var(--line);color:var(--ink)">다시 풀기</button>`:`<button class="ck" data-ck="${s.id}">확인</button>`}</div>
+   ${done?`<div class="why">${esc(s.e)}</div>`:''}</div>`}).join('');
+ const n=ITEMS.filter(s=>ST.match[s.id]&&ST.match[s.id].ok).length;$('score').textContent=`딱 맞힌 것 ${n} / ${ITEMS.length}`}
+$('sites').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('.site').dataset.id;const m=ST.match[id]||(ST.match[id]={sel:[]});
+ if(b.dataset.k){const k=b.dataset.k;m.sel=m.sel.includes(k)?m.sel.filter(x=>x!==k):[...m.sel,k]}
+ else if(b.dataset.ck){if(!m.sel.length){b.textContent='하나 이상 골라요';return}const s=ITEMS.find(x=>x.id===id);m.done=1;m.ok=m.sel.length===s.c.length&&s.c.every(k=>m.sel.includes(k))}
+ else if(b.dataset.re){delete ST.match[id]}
+ save();renderItems()});
+renderItems();
+
+/* ── 인물·사료 도감 ── */
+const DEX=[
+ {n:'전봉준',lv:['녹두장군','1855~1895'],c:'#b8652d',d:'고창 당촌에서 태어난 것으로 알려져 있고, 태인·고부 등지를 거쳐 정읍 조소마을에 정착했어요. 출생연도는 자료에 따라 다르게 적히기도 해요.',q:'생각해 보기: 한 사람의 영웅 이야기와 이름 없는 농민들의 역사를 어떻게 함께 읽을까?'},
+ {n:'손화중',lv:['무장 지역 대접주'],c:'#c8372d',d:'무장 지역 동학 조직의 대접주로, 전봉준과 협력해 여러 고을의 농민을 아우르는 운동을 이끌었어요.',q:'생각해 보기: 무장에서 운동이 크게 넓어질 수 있었던 까닭은?'},
+ {n:'조병갑',lv:['고부군수'],c:'#6a5d4a',d:'고부의 수취 문제와 함께 이름이 오르는 인물이에요. 개인의 탐학과 함께, 지방 재정 운영이라는 구조적 수취 문제도 살펴봐야 해요.',q:'생각해 보기: 한 사람의 잘못만으로 봉기를 설명할 수 있을까?'},
+ {n:'박원명과 이용태',lv:['신임 군수','안핵사'],c:'#2d6fb5',d:'신임 군수 박원명은 사태를 수습하려 했고, 사건 조사를 위해 파견된 임시 관원인 안핵사 이용태는 강압적으로 조사했어요. 이 조사가 재봉기의 계기가 되었어요.',q:'생각해 보기: 지방 차원의 해결 가능성은 왜 좁아졌을까?'},
+ {n:'사발통문',lv:['1893. 11.','논쟁 중'],c:'#2d6fb5',d:'서명을 둥글게 돌려 주도자를 쉽게 특정하기 어렵게 한 형식으로 해석돼요. 1968년 공개된 문서가 원본인지 후대 회고·필사인지 논쟁이 있어요.',q:'생각해 보기: 문서의 각 부분이 언제 쓰였는지 왜 따져야 할까?'},
+ {n:'무장포고문',lv:['1894. 3.','보국안민'],c:'#c8372d',d:'관료의 부패와 백성의 곤궁을 나라의 위기와 연결한 선언이에요. 충효·민본의 유교 정치 언어에 동학의 보국안민이 겹쳐 있어요.',q:'생각해 보기: 왕조 전복이나 현대 민주주의 강령으로 바로 읽으면 안 되는 까닭은?'},
+ {n:'전봉준 공초',lv:['1895','재판 기록'],c:'#b8652d',d:'재판에서 작성된 기록으로 그의 문제의식을 보여 줘요. 만석보 보세의 차등 징수, 개간지 면세 약속 위반, 대동미 차액 등을 진술했어요.',q:'생각해 보기: 심문 자리에서 만들어진 기록이라는 점은 왜 중요할까?'},
+ {n:'동학농민혁명 기록물',lv:['2023','세계기록유산'],c:'#4f8a3a',d:'2023년 유네스코 세계기록유산에 올랐어요. 지도자뿐 아니라 참여자, 정부, 지역사회의 여러 관점을 살펴볼 단서가 돼요.',q:'생각해 보기: 기록이 만들어지고 보존되는 과정도 역사일까?'}];
+$('dexl').innerHTML=DEX.map(p=>`<div class="dx" style="--kc:${p.c}"><div class="lv">${p.lv.map(x=>`<span>${esc(x)}</span>`).join('')}</div><b>${esc(p.n)}</b><p>${esc(p.d)}</p><p class="q">${esc(p.q)}</p></div>`).join('');
+
+/* ── 지도 데이터 ── */
+const W=2600,H=1400,GW=1000,JE=1450;
+const walkable=(x,y)=>x>30&&y>30&&x<W-30&&y<H-30&&(x<GW||x>JE);
+const C1='#b8652d',C2='#c8372d',C3='#4f8a3a';
+const SPOTS=[
+ /* 정읍 — 제1장 고부 */
+ {id:'s1',z:'j',x:1700,y:300,k:'chogajip',n:'① 전봉준 고택',sub:'제1장 · 정읍 이평면 조소마을',stamp:1,col:C1,
+  body:[['어떤 곳?','국가 지정 명칭은 ‘정읍 전봉준 유적’이에요. 1974년 해체 수리에서 확인한 상량문이 1878년 건립을 추정하는 근거가 돼요.'],['눈여겨볼 점','흙벽·초가지붕·툇마루에서 당시 농촌 주거의 물질적 조건을 읽을 수 있어요. 다만 건립 연대와 전봉준이 살기 시작한 때는 같지 않아요.'],['보존의 층위','지금의 모습에는 후대의 수리와 보존이 반영되어 있어요.']],
+  pt:'개인의 생애와 농촌 생활사의 접점',
+  q:['전봉준 고택의 상량문으로 추정하는 건립 연도는?',['1878년','1894년','1963년'],0]},
+ {id:'s2',z:'j',x:1990,y:560,k:'weir',n:'② 만석보터',sub:'제1장 · 정읍 이평면 하송리',stamp:1,col:C1,
+  body:[['갈등의 핵심','수리시설을 만든 것 자체보다, 노동력 동원과 보세(洑稅)를 부당하게 걷은 것이 문제였어요.'],['공초 속 진술','전봉준은 논의 등급에 따라 보세를 차등 징수한 일, 개간지 면세 약속을 어긴 일, 대동미 차액을 취한 일 등을 진술했어요.'],['지금 보이는 것','유지비와 혁파비는 당시의 보가 아니라 사건을 기억하는 후대의 기념물이에요.']],
+  pt:'수리권과 수취권의 충돌, 사료와 유구의 구분',
+  q:['만석보를 둘러싼 갈등의 핵심으로 알맞은 것은?',['노동력 동원과 보세의 부당한 부과','보를 처음 만든 일 자체','장시를 없앤 일'],0]},
+ {id:'s3',z:'j',x:2330,y:470,k:'market',n:'③ 말목장터',sub:'제1장 · 정읍 이평면 두지리',stamp:1,col:C1,
+  body:[['어떤 곳?','마항장(馬項場)이라고도 불렸어요. 농산물을 사고팔고, 소식이 퍼지고, 마을끼리 오가던 공간이에요.'],['장터의 힘','장시의 사회적 기능은 농민들의 공통된 불만이 함께 목소리를 내는 데까지 나아갈 수 있었던 배경을 보여 줘요.'],['감나무 이야기','전봉준이 감나무 아래에서 호소했다는 이야기가 전해요. 원래 감나무는 말라 죽은 뒤 보존 처리되어, 지금의 나무와 구별해야 해요.']],
+  pt:'장시라는 생활 공간과 지역 공동체의 연대',
+  q:['말목장터의 다른 이름은?',['마항장','송파장','강경장'],0]},
+ {id:'s4',z:'j',x:1640,y:830,k:'village',n:'④ 사발통문 작성지',sub:'제1장 · 고부면 신중리 대뫼마을',stamp:1,col:C1,
+  body:[['어떤 곳?','대뫼(주산)마을은 1893년 11월 거사를 논의한 곳으로 알려져 있어요.'],['둥근 서명','사발통문의 원형 서명은 주도자를 쉽게 특정하기 어렵게 하는 형식으로 해석돼요.'],['사료 비판','1968년 공개된 문서가 당시 원본인지 후대 회고·필사인지 논쟁이 있어요. 『신편 한국사』는 문서 각 부분이 언제 성립했는지에도 여러 견해가 있다고 짚어요.']],
+  pt:'사료 비판: 작성 시점과 기록의 전승 과정',
+  q:['사발통문의 서명을 둥글게 돌려 쓴 까닭으로 해석되는 것은?',['주도자를 쉽게 특정하기 어렵게 하려고','종이를 아끼려고','글씨를 예쁘게 쓰려고'],0]},
+ {id:'s5',z:'j',x:1990,y:930,k:'school',n:'⑤ 고부관아터',sub:'제1장 · 고부초등학교 부지',stamp:1,col:C1,
+  body:[['권력과 민생의 자리','조선의 수령은 조세·재판·치안을 맡았어요. 농민들은 정소(呈訴)로 폐정을 바로잡아 달라고 했지만 뜻을 이루지 못했어요.'],['지금 남은 것','고부초등학교가 자리해 옛 관아 건물은 남아 있지 않아요. 학교 출입 규정을 지켜요. 다음 날 무장 관아·읍성과 비교해 보세요.'],['역사적 쟁점','고부봉기를 지역 민란의 연장으로 보는 해석과, 동학 조직·무장기포와의 연속성을 강조하는 해석이 함께 있어요.']],
+  pt:'공식 민원 경로의 한계와 집단적 저항',
+  q:['지금 고부관아터에 자리한 것은?',['고부초등학교','동학농민혁명기념관','무장읍성'],0]},
+ {id:'station',z:'j',x:2450,y:200,k:'station',n:'정읍역',sub:'12시 집합 · 이틀 일정 안내',plan:1},
+ {id:'jcar',z:'j',x:1510,y:560,k:'car',n:'정읍 승차장',sub:'답사 차량 타고 고창으로',tp:'w'},
+ {id:'plaza',z:'j',x:2480,y:640,k:'museum',n:'기억의 광장 가는 문',sub:'대한민국 기억의 광장 · 동학농민혁명 답사관',link:'https://chunyge.github.io/memory/#donghak'},
+ {id:'sort',z:'j',x:2300,y:760,k:'hall',n:'기억 분류소',sub:'1894의 흔적일까, 후대의 기념일까',to:'history'},
+ /* 정읍 — 제3장 황토현 */
+ {id:'s9',z:'j',x:1760,y:1180,k:'tower',n:'⑨ 황토현전적지',sub:'제3장 · 정읍시 덕천면',stamp:1,col:C3,
+  body:[['전환점','1894년 음력 4월 7일 전라감영군에 거둔 승리는 제1차 봉기의 파급을 넓힌 전환점이었어요. 이후 전주성 점령, 전주화약, 집강소 활동으로 이어졌어요.'],['기념탑','갑오동학혁명기념탑은 1894년의 유물이 아니라 1963년에 세운 기념물이에요.'],['국가기념일','양력 5월 11일이 국가기념일이 된 것은 황토현이 오늘날 역사 기억에서 차지하는 자리를 보여 줘요.']],
+  pt:'사건의 역사와 기념의 역사 구별',
+  q:['황토현 전투가 국가기념일이 된 날(양력)은?',['5월 11일','3월 1일','6월 10일'],0]},
+ {id:'s10',z:'j',x:2120,y:1210,k:'hall2',n:'⑩ 동학농민혁명기념관',sub:'제3장 · 황토현 일대',stamp:1,col:C3,
+  body:[['어떤 곳?','2004년 문을 연 기념관으로, 동학농민혁명의 배경과 전개, 의의를 전시해요.'],['관람 방법','고부의 경제적 갈등, 무장의 개혁 선언, 황토현 이후의 파급을 이어서 보면 사건마다 성격이 어떻게 다른지 드러나요.'],['읽을 때 주의','집강소·폐정개혁안 전시에서는 당시 기록과 후대에 정리된 여러 개혁안을 구분해 읽어요. 전시 운영은 방문일에 확인해요.']],
+  pt:'교과서의 개괄과 개별 사료의 차이',
+  q:['동학농민혁명기념관이 문을 연 해는?',['2004년','1963년','2022년'],0]},
+ {id:'s11',z:'j',x:2440,y:1150,k:'museum',n:'⑪ 동학농민혁명박물관',sub:'제3장 · 전시관·추모관',stamp:1,col:C3,
+  body:[['어떤 곳?','2022년 5월 11일 문을 열었고, 전시관·추모관 등으로 이루어져 있어요.'],['세계기록유산','2023년 유네스코 세계기록유산에 오른 동학농민혁명 기록물은 지도자뿐 아니라 참여자·정부·지역사회의 여러 관점을 살펴볼 단서예요.'],['종합해 보기','고부에서 황토현까지의 여정을 기록의 생산과 보존, 오늘의 기억이라는 관점에서 정리해 보세요.']],
+  pt:'기록의 생산과 보존, 현대의 기억',
+  q:['2023년 유네스코 세계기록유산에 오른 것은?',['동학농민혁명 기록물','무장읍성','갑오동학혁명기념탑'],0]},
+ /* 고창 — 제2장 무장 */
+ {id:'gcar',z:'g',x:940,y:560,k:'car',n:'고창 승차장',sub:'답사 차량 타고 정읍으로',tp:'e'},
+ {id:'s6',z:'g',x:720,y:270,k:'stone',n:'⑥ 전봉준 생가터',sub:'제2장 · 고창읍 죽림리 당촌',stamp:1,col:C2,
+  body:[['어떤 곳?','고창군은 죽림리 당촌을 전봉준의 출생지로 안내해요. 가족은 여러 지역을 옮겨 다녔고, 뒤에 정읍 조소마을에서 살았어요.'],['기억의 장소','출생 당시 건물이 원형대로 남은 곳이 아니라, 표지와 기념석을 세운 기억의 장소예요.'],['두 장소, 한 사람','고창의 생가터는 출생의 기억, 정읍의 고택은 봉기 무렵의 생활을 보여 줘요.']],
+  pt:'생가터와 고택의 사료적 성격 차이',
+  q:['전봉준 생가터는 어떤 곳일까요?',['표지와 기념석을 세운 기억의 장소','출생 당시 건물이 그대로 남은 곳','조선의 관아가 있던 곳'],0]},
+ {id:'inn',z:'g',x:420,y:520,k:'inn',n:'고창읍 숙소',sub:'숙소의 밤 · 답사 노트 공방',to:'maker'},
+ {id:'s7',z:'g',x:300,y:880,k:'fort',n:'⑦ 무장읍성',sub:'제2장 · 고창군 무장면',stamp:1,col:C2,
+  body:[['어떤 곳?','공식 명칭은 ‘고창 무장현 관아와 읍성’이에요. 1417년 무장진 병마사에게 지방 통치 기능을 주면서 만든 평지성이에요.'],['관아터와 비교','고부관아터에는 건물이 남지 않았지만, 이곳에서는 성문·성벽과 관아 시설의 관계를 볼 수 있어요. 지금 구조에는 후대 정비가 반영되어 있어요.'],['헷갈리지 않기','무장기포지는 공음면에 있는 별개의 유적이에요.']],
+  pt:'조선의 지방 통치 공간과 보존·복원의 층위',
+  q:['1417년에 만든 무장읍성의 형태는?',['평지성','산성','해안 목책'],0]},
+ {id:'s8',z:'g',x:150,y:1200,k:'monu',n:'⑧ 무장기포지',sub:'제2장 · 고창군 공음면 구암리',stamp:1,col:C2,
+  body:[['어떤 곳?','고부에서 풀리지 않은 지방 폐정의 문제가 동학의 지역 조직, 농민의 연대와 만나 사회 전반의 개혁 요구로 넓어진 곳이에요.'],['무장포고문','관료의 부패와 백성의 곤궁을 나라의 위기와 연결했어요. 유교의 충효·민본 언어에 동학의 ‘보국안민’ 지향이 겹쳐 있어요.'],['백산대회로','음력 3월 말 백산에서 호남창의대장소가 설치되고 공동의 명의와 규율이 정비되었어요. 무장기포가 선언이었다면 백산대회는 조직의 정비였어요.']],
+  pt:'기념비 문구와 포고문 내용을 비교해 보기',
+  q:['무장포고문에 담긴 동학의 지향은?',['보국안민','위정척사','척화주전'],0]},
+ {id:'hq',z:'g',x:680,y:1100,k:'hq',n:'답사단 본부',sub:'농민들의 편지와 답사 미션',to:'mission'},
+ {id:'dexh',z:'g',x:560,y:760,k:'hall2',n:'인물·사료 도감관',sub:'전봉준, 사발통문, 무장포고문…',to:'dex'}
+];
+const STAMPS=SPOTS.filter(s=>s.stamp);$('stampT').textContent=STAMPS.length;
+
+/* ── 사진·답사 포인트·검색어 ── */
+const EX={
+ s1:{img:'s1',cap:'전봉준 고택 · 초가와 툇마루',day:1,qy:'정읍 전봉준 고택',pts:['흙벽·초가지붕·툇마루에서 당시 농촌 집의 생활 조건 읽기','상량문(1878 추정)과 전봉준이 살기 시작한 때가 다르다는 점 짚기','후대 수리·보존 흔적이 어디에 보이는지 찾아보기']},
+ s2:{img:'s2',cap:'만석보터 · 유지비와 주변 평야',day:1,qy:'정읍 만석보터',pts:['보는 남아 있지 않아요. 유지비·혁파비가 후대 기념물임을 확인하기','주변 평야와 물길을 바라보며 물(수리권)이 왜 생존 문제였는지 생각하기','공초에 나온 보세 차등 징수·면세 약속 위반·대동미 차액 떠올리기']},
+ s3:{img:'s3',cap:'말목장터 · 정비된 기념 공간',day:1,qy:'정읍 말목장터',pts:['지금 서 있는 감나무와 보존 처리된 원래 감나무 구분하기','장터가 물건뿐 아니라 소식이 모이는 곳이었던 까닭 이야기하기','개인의 불만이 집단의 목소리가 되는 과정을 장시와 연결하기']},
+ s4:{img:'s4',cap:'사발통문 · 제공된 문서 사진',day:1,qy:'고부 사발통문 작성지',pts:['둥근 서명이 주도자를 감추는 형식으로 해석되는 까닭 살피기','1968년 공개 문서가 원본인지 회고·필사인지 논쟁 정리하기','서명·경과 기록·결의 내용을 같은 때 쓰였다고 단정하지 않기']},
+ s5:{img:'s5',cap:'고부관아터 · 옛 관아 자리와 학교 부지',day:1,qy:'정읍 고부관아터',pts:['학교 부지이니 출입 규정 지키기','안내 표지가 말해 주는 것과 증명하지 못하는 것 나누기','다음 날 무장 관아·읍성과 비교할 점 메모하기']},
+ s6:{img:'s6',cap:'전봉준 생가터 · 기념석과 안내 표지',day:1,qy:'고창 전봉준 생가터',pts:['기념석과 표지로 만든 ‘기억의 장소’임을 확인하기','정읍 고택(생활 공간)과 생가터(출생의 기억) 성격 비교하기','후대의 현창 사업이 무엇을 강조하는지 살피기']},
+ s7:{img:'s7',cap:'무장읍성 · 성벽과 성문',day:2,qy:'고창 무장읍성',pts:['성문·성벽과 관아 시설이 어떻게 놓였는지 보기','건물이 사라진 고부관아터와 비교해 지방 통치 공간 그려 보기','후대 정비·복원된 부분 찾아보기 (기포지는 공음면 별개 유적)']},
+ s8:{img:'s8',cap:'무장기포지 · 기념 조형물',day:2,qy:'고창 무장기포지',pts:['발상지비·조형물이 후대 조성물임을 구분하기','비석 문구와 무장포고문의 ‘보국안민’ 언어 비교하기','무장기포(선언) → 백산대회(조직 정비)의 흐름 연결하기']},
+ s9:{img:'s9',cap:'황토현전적지 · 갑오동학혁명기념탑',day:2,qy:'정읍 황토현전적지',pts:['기념탑이 1963년에 세운 기념물임을 확인하기','황토현 승리 → 전주성 점령·전주화약·집강소로 이어진 흐름 정리하기','양력 5월 11일 국가기념일이 뜻하는 ‘오늘의 기억’ 생각하기']},
+ s10:{img:'s10',cap:'동학농민혁명기념관 · 건물 전경',day:2,qy:'황토현 동학농민혁명기념관',pts:['고부의 갈등 → 무장의 선언 → 황토현 이후를 이어서 관람하기','집강소·폐정개혁안 전시는 당시 기록과 후대 정리본 구분하기','방문일 전시 운영 여부 미리 확인하기']},
+ s11:{img:'s11',cap:'동학농민혁명박물관 · 전시관·추모관',day:2,qy:'동학농민혁명박물관',pts:['추모관에서 이름 없는 참여자들 기억하기','세계기록유산(2023) 기록물에 담긴 여러 관점 찾아보기','이틀 여정을 ‘기록의 생산·보존·오늘의 기억’으로 정리하기']}};
+const U=q=>encodeURIComponent(q);
+const linksHTML=(id,inMap)=>{const e=EX[id];return `<div class="lk"><a href="https://www.google.com/maps/search/?api=1&query=${U(e.qy)}">구글 지도</a><a href="https://map.kakao.com/?q=${U(e.qy)}">카카오맵·로드뷰</a><a href="https://www.google.com/search?tbm=isch&q=${U(e.qy)}">구글 이미지</a><a class="yt" href="https://www.youtube.com/results?search_query=${U(e.qy+' 동학농민혁명')}">▶ 영상</a><button class="v3" data-v3="${id}">3D로 보기</button></div>`};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v3]');if(!b)return;if($('dlg').classList.contains('on'))close();$('vr').scrollIntoView({behavior:'smooth'});window.__go3d&&window.__go3d(b.dataset.v3)});
+/* 답사 포인트 카드 */
+let day=0;
+function renderPts(){$('days').innerHTML=[['전체',0],['첫째 날 · 정읍→고창',1],['둘째 날 · 무장→황토현',2]].map(([l,d])=>`<button data-d="${d}" aria-pressed="${day===d}">${l}</button>`).join('');
+ $('pcards').innerHTML=STAMPS.filter(s=>!day||EX[s.id].day===day).map(s=>{const e=EX[s.id];return `<article class="pc" style="--c:${s.col}"><img src="img/${e.img}.webp" alt="${esc(e.cap)}" loading="lazy" data-open="${s.id}"><div class="in"><span class="ch">${esc(s.sub.split(' · ')[0])} · ${e.day===1?'첫째 날':'둘째 날'}</span><h3>${esc(s.n)}</h3><span class="where">${esc(s.sub.split(' · ').slice(1).join(' · '))}</span><ul class="pts">${e.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>${linksHTML(s.id)}</div></article>`}).join('')}
+$('days').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){day=+b.dataset.d;renderPts()}});
+$('pcards').addEventListener('click',e=>{const i=e.target.closest('[data-open]');if(i)enter(SPOTS.find(s=>s.id===i.dataset.open))});
+renderPts();
+const AV=[{id:'nongmin',n:'농민군',d:'머리띠 질끈',hat:'band',c:'#4f8a3a'},{id:'jeopju',n:'접주',d:'갓 쓰고 통문 돌리기',hat:'gat',c:'#2a2217'},{id:'explorer',n:'답사대원',d:'현장 조사',hat:'safari',c:'#d99a1e'},{id:'scribe',n:'기록관',d:'사료 비판',hat:'cap',c:'#2d6fb5'}];
+
+const cv=$('cv'),ctx=cv.getContext('2d'),mini=$('mini'),mx=mini.getContext('2d');
+let dpr=1,vw=0,vh=0;
+function resize(){dpr=Math.min(2,window.devicePixelRatio||1);vw=cv.clientWidth;vh=cv.clientHeight;cv.width=vw*dpr;cv.height=vh*dpr}
+addEventListener('resize',resize);resize();
+const P={x:2420,y:380,tx:null,ty:null,step:0};
+const keys={};let started=false,near=null,cam={x:0,y:0},sailing=false;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function drawAvatar(g,x,y,s,av,step){g.save();g.translate(x,y);g.scale(s,s);
+ g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(0,26,16,5,0,0,7);g.fill();
+ const lg=Math.sin(step)*4;g.strokeStyle='#2b2b2b';g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(-6,14);g.lineTo(-6-lg/2,25);g.moveTo(6,14);g.lineTo(6+lg/2,25);g.stroke();
+ g.fillStyle=av.hat==='band'||av.hat==='gat'?'#f3ecdc':av.c;g.beginPath();g.roundRect(-13,-6,26,24,8);g.fill();
+ g.fillStyle=av.c;g.fillRect(-13,4,26,4);
+ g.fillStyle='#f2d2b0';g.beginPath();g.arc(0,-16,12,0,7);g.fill();
+ g.fillStyle='#2b2b2b';g.beginPath();g.arc(-4,-16,1.8,0,7);g.arc(4,-16,1.8,0,7);g.fill();
+ g.strokeStyle='#b0504a';g.lineWidth=1.6;g.beginPath();g.arc(0,-13,3,.2,2.9);g.stroke();
+ if(av.hat==='band'){g.fillStyle='#2b2b2b';g.beginPath();g.arc(0,-19,12,Math.PI,0);g.fill();g.fillStyle='#fff';g.fillRect(-12,-24,24,5);g.fillStyle='#fff';g.beginPath();g.moveTo(11,-23);g.lineTo(20,-28+Math.sin(step)*3);g.lineTo(19,-20);g.fill();
+  g.strokeStyle='#8a5a3a';g.lineWidth=3;g.beginPath();g.moveTo(16,18);g.lineTo(22,-30);g.stroke();g.fillStyle='#c8372d';g.beginPath();g.moveTo(22,-30);g.lineTo(36,-24);g.lineTo(21,-18);g.fill()}
+ if(av.hat==='gat'){g.fillStyle='#1c1a17';g.beginPath();g.ellipse(0,-25,20,4,0,0,7);g.fill();g.fillRect(-7,-36,14,11);g.fillStyle='#fbf4e4';g.fillRect(14,0,10,14);g.strokeStyle='#c8372d';g.lineWidth=1.5;g.beginPath();g.arc(19,7,3.5,0,7);g.stroke()}
+ if(av.hat==='safari'){g.fillStyle='#d8b878';g.beginPath();g.ellipse(0,-25,17,5,0,0,7);g.fill();g.beginPath();g.arc(0,-26,10,Math.PI,0);g.fill()}
+ if(av.hat==='cap'){g.fillStyle='#2d6fb5';g.beginPath();g.arc(0,-25,11,Math.PI,0);g.fill();g.fillRect(0,-27,16,4);g.fillStyle='#fbf4e4';g.fillRect(-24,0,11,14);g.strokeStyle='#2b2b2b';g.lineWidth=1;g.beginPath();g.moveTo(-22,4);g.lineTo(-15,4);g.moveTo(-22,8);g.lineTo(-15,8);g.stroke()}
+ g.restore()}
+
+function bld(g,s){const{x,y,k}=s;g.save();g.translate(x,y);
+ const roof=(w,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(-w,-30);g.quadraticCurveTo(0,-62,w,-30);g.lineTo(w-10,-22);g.lineTo(-w+10,-22);g.closePath();g.fill()};
+ const thatch=(w)=>{g.fillStyle='#d9b56a';g.beginPath();g.moveTo(-w,-18);g.quadraticCurveTo(-w+6,-52,0,-54);g.quadraticCurveTo(w-6,-52,w,-18);g.closePath();g.fill();g.strokeStyle='#b08a42';g.lineWidth=2;for(let i=-w+14;i<w;i+=14){g.beginPath();g.moveTo(i,-20);g.lineTo(i*0.6,-48);g.stroke()}};
+ if(k==='chogajip'){g.fillStyle='#e9d6b2';g.fillRect(-46,-18,92,40);g.fillStyle='#8a5a3a';g.fillRect(-46,12,92,10);g.fillStyle='#a2774c';g.fillRect(-30,-8,16,20);g.fillRect(14,-8,16,20);thatch(58)}
+ else if(k==='weir'){g.fillStyle='#5fa0cf';g.fillRect(-80,-6,160,30);g.fillStyle='#8c8073';for(let i=-74;i<74;i+=16)g.fillRect(i,-2,12,10);g.fillStyle='#c9ced4';g.beginPath();g.moveTo(40,8);g.lineTo(40,-40);g.quadraticCurveTo(50,-52,60,-40);g.lineTo(60,8);g.fill();g.beginPath();g.moveTo(-60,8);g.lineTo(-60,-30);g.quadraticCurveTo(-52,-40,-44,-30);g.lineTo(-44,8);g.fill()}
+ else if(k==='market'){g.fillStyle='#7a5432';g.fillRect(-6,-10,12,40);g.fillStyle='#4f8a3a';g.beginPath();g.arc(0,-28,32,0,7);g.fill();g.fillStyle='#e8892a';for(const[a,b]of[[-14,-34],[10,-20],[16,-40],[-20,-14],[0,-48]]){g.beginPath();g.arc(a,b,4.5,0,7);g.fill()}
+  g.fillStyle='#fbf4e4';g.fillRect(-74,4,34,20);g.fillRect(40,4,34,20);g.fillStyle='#c8372d';g.fillRect(-78,-4,42,8);g.fillStyle='#2d6fb5';g.fillRect(36,-4,42,8)}
+ else if(k==='village'){g.fillStyle='#e9d6b2';g.fillRect(-56,-6,40,28);g.fillRect(14,-12,44,32);g.save();g.translate(-36,0);thatch(26);g.restore();g.save();g.translate(36,-6);g.scale(1.1,1);thatch(26);g.restore();
+  g.strokeStyle='#c8372d';g.lineWidth=3;g.fillStyle='#fbf4e4';g.beginPath();g.arc(0,30,14,0,7);g.fill();g.stroke();for(let i=0;i<8;i++){const a=i*Math.PI/4;g.beginPath();g.moveTo(Math.cos(a)*6,30+Math.sin(a)*6);g.lineTo(Math.cos(a)*12,30+Math.sin(a)*12);g.stroke()}}
+ else if(k==='school'){g.fillStyle='#f3ecdc';g.fillRect(-64,-24,128,48);g.fillStyle='#c8372d';g.fillRect(-64,-30,128,8);g.fillStyle='#9fd0ee';for(let i=-54;i<60;i+=22)g.fillRect(i,-12,14,12);g.fillStyle='#8a5a3a';g.fillRect(-8,6,16,18);g.fillStyle='#e1c79a';g.fillRect(-92,20,40,6);
+  g.fillStyle='#8a5a3a';g.fillRect(70,-4,4,30);g.fillStyle='#fbf4e4';g.fillRect(58,-22,30,20)}
+ else if(k==='station'){g.fillStyle='#f3ecdc';g.fillRect(-60,-22,120,44);roof(72,'#2a2217');g.fillStyle='#9fd0ee';g.fillRect(-46,-10,26,18);g.fillRect(20,-10,26,18);g.fillStyle='#8a5a3a';g.fillRect(-10,-6,20,28);g.fillStyle='#fff';g.font='14px Jua';g.textAlign='center';g.fillText('정읍역',0,-30)}
+ else if(k==='car'){g.fillStyle='#bfb3a0';g.fillRect(-60,-12,120,40);g.strokeStyle='#fff';g.lineWidth=2;for(let i=-50;i<60;i+=24){g.beginPath();g.moveTo(i,-10);g.lineTo(i,26);g.stroke()}
+  g.fillStyle='#f6f2e6';g.strokeStyle='#231c12';g.lineWidth=2.5;g.beginPath();g.roundRect(-30,-30,60,30,[10,14,4,4]);g.fill();g.stroke();g.fillStyle='#9fd0ee';g.fillRect(4,-26,20,10);g.fillStyle='#231c12';g.beginPath();g.arc(-18,2,6,0,7);g.arc(18,2,6,0,7);g.fill()}
+ else if(k==='hall'||k==='hall2'||k==='hq'||k==='inn'){g.fillStyle='#fbf4e4';g.fillRect(-48,-22,96,44);roof(60,k==='hq'?'#2a2217':k==='inn'?'#c8372d':k==='hall'?'#2d6fb5':'#4f8a3a');g.fillStyle='#e9b85c';g.fillRect(-12,-4,24,26);g.fillStyle='#8a5a3a';g.fillRect(-32,-6,12,12);g.fillRect(20,-6,12,12);
+  if(k==='inn'){g.fillStyle='#ffd84d';g.beginPath();g.arc(40,-58,9,0,7);g.fill();g.fillStyle='#fbf4e4';g.beginPath();g.arc(44,-61,8,0,7);g.fill()}}
+ else if(k==='tower'){g.fillStyle='#c9ced4';g.fillRect(-40,20,80,12);g.fillStyle='#dfe3e8';g.beginPath();g.moveTo(-14,20);g.lineTo(-6,-80);g.lineTo(6,-80);g.lineTo(14,20);g.fill();g.fillStyle='#b8652d';g.beginPath();g.moveTo(-6,-80);g.lineTo(0,-94);g.lineTo(6,-80);g.fill();
+  g.fillStyle='#d99a1e';g.beginPath();g.ellipse(0,36,70,14,0,0,7);g.globalAlpha=.4;g.fill();g.globalAlpha=1}
+ else if(k==='museum'){g.fillStyle='#f3ecdc';g.fillRect(-66,-20,132,44);g.fillStyle='#2a2217';g.fillRect(-72,-30,144,12);g.fillStyle='#4f8a3a';g.fillRect(-56,-8,30,32);g.fillRect(26,-8,30,32);g.fillStyle='#9fd0ee';g.fillRect(-14,-8,28,32)}
+ else if(k==='stone'){g.fillStyle='#8c8073';g.beginPath();g.ellipse(0,24,36,10,0,0,7);g.fill();g.fillStyle='#b9ad96';g.beginPath();g.moveTo(-20,22);g.lineTo(-16,-36);g.quadraticCurveTo(0,-48,16,-36);g.lineTo(20,22);g.fill();g.strokeStyle='#7a6e5c';g.lineWidth=2;for(let i=-24;i<10;i+=9){g.beginPath();g.moveTo(-8,i);g.lineTo(8,i);g.stroke()}
+  g.fillStyle='#8a5a3a';g.fillRect(34,-6,4,28);g.fillStyle='#fbf4e4';g.fillRect(24,-24,26,18)}
+ else if(k==='fort'){g.fillStyle='#a39882';g.fillRect(-80,-14,160,40);g.fillStyle='#8c8073';for(let i=-80;i<80;i+=16)g.fillRect(i,-22,10,10);g.fillStyle='#4a3a2a';g.beginPath();g.moveTo(-16,26);g.lineTo(-16,2);g.quadraticCurveTo(0,-12,16,2);g.lineTo(16,26);g.fill();
+  g.fillStyle='#f3ecdc';g.fillRect(-28,-44,56,20);roof(36,'#2a2217')}
+ else if(k==='monu'){g.fillStyle='#c9ced4';g.fillRect(-50,22,100,10);g.fillStyle='#b9ad96';g.beginPath();g.moveTo(-10,22);g.lineTo(-6,-56);g.lineTo(6,-56);g.lineTo(10,22);g.fill();
+  for(const[a,h]of[[-34,40],[-22,52],[22,48],[34,38]]){g.fillStyle='#7a5432';g.fillRect(a-1.5,22-h,3,h);g.fillStyle='#c8372d';g.beginPath();g.moveTo(a,22-h);g.lineTo(a+14,22-h+5);g.lineTo(a,22-h+10);g.fill()}}
+ g.restore()}
+
+function drawWorld(){const g=ctx;g.setTransform(dpr,0,0,dpr,0,0);g.translate(-cam.x,-cam.y);
+ /* 가운데 산줄기 */
+ g.fillStyle='#5b7d43';g.fillRect(GW,0,JE-GW,H);
+ g.fillStyle='#4c6b37';for(let y=-40;y<H;y+=90)for(let x=GW+10;x<JE;x+=90){g.beginPath();g.moveTo(x,y+90);g.lineTo(x+45,y+10+((x+y)%3)*8);g.lineTo(x+90,y+90);g.fill()}
+ g.strokeStyle='#e1c79a';g.lineWidth=18;g.beginPath();g.moveTo(GW,560);g.bezierCurveTo(GW+150,460,JE-150,660,JE,560);g.stroke();
+ g.strokeStyle='#fff';g.lineWidth=2;g.setLineDash([16,14]);g.beginPath();g.moveTo(GW,560);g.bezierCurveTo(GW+150,460,JE-150,660,JE,560);g.stroke();g.setLineDash([]);
+ /* 고창 */
+ g.fillStyle='#b9d58a';g.fillRect(0,0,GW,H);g.fillStyle='#a6c977';for(let x=40;x<GW;x+=150)for(let y=40;y<H;y+=130){if((x+y)%4===0)g.fillRect(x,y,110,80)}
+ g.fillStyle='#e8d3a6';g.fillRect(0,540,GW,48);g.fillRect(380,0,48,H);
+ /* 정읍 · 호남평야 */
+ g.fillStyle='#c6dd8e';g.fillRect(JE,0,W-JE,H);
+ for(let x=JE+30;x<W;x+=120)for(let y=30;y<H;y+=100){g.fillStyle=((x+y)/10)%3<1.4?'#e2d47a':'#b3d27a';g.fillRect(x,y,96,76)}
+ /* 동진강 */
+ g.strokeStyle='#6fb3e0';g.lineWidth=46;g.lineCap='round';g.beginPath();g.moveTo(W,120);g.bezierCurveTo(2300,220,2200,640,1980,640);g.bezierCurveTo(1760,640,1700,420,JE+20,420);g.stroke();g.lineCap='butt';
+ g.font='24px Jua';g.textAlign='center';g.fillStyle='rgba(20,60,100,.45)';g.fillText('동진강',2240,330);
+ g.fillStyle='#e8d3a6';g.fillRect(JE,700,W-JE,48);g.fillRect(2060,0,48,H);
+ /* 황토현 언덕 */
+ g.fillStyle='#d99a5a';g.beginPath();g.ellipse(1800,1260,260,110,0,0,7);g.fill();g.fillStyle='rgba(255,255,255,.18)';g.beginPath();g.ellipse(1760,1230,180,60,0,0,7);g.fill();
+ g.font='44px Jua';g.fillStyle='rgba(35,28,18,.2)';g.fillText('정 읍',2380,1380);g.fillText('고 창',800,1380);g.font='30px Jua';g.fillText('답사길',1225,470);
+ g.font='22px Jua';g.fillStyle='rgba(35,28,18,.35)';g.fillText('제1장 · 고부',1800,140);g.fillText('제3장 · 황토현',2000,1080);g.fillText('제2장 · 무장',220,760);
+ for(const s of SPOTS){bld(g,s);g.font='19px Jua';g.textAlign='center';const got=s.stamp&&ST.stamps.includes(s.id);const w=g.measureText((got?'✓ ':'')+s.n).width+18;g.fillStyle=got?'#4f8a3a':'rgba(35,28,18,.86)';g.beginPath();g.roundRect(s.x-w/2,s.y+42,w,28,14);g.fill();g.fillStyle='#fff';g.fillText((got?'✓ ':'')+s.n,s.x,s.y+62)}
+ if(P.tx!=null){g.strokeStyle='#c8372d';g.lineWidth=3;g.beginPath();g.arc(P.tx,P.ty,12,0,7);g.stroke()}
+ drawAvatar(g,P.x,P.y,1.4,AV.find(a=>a.id===ST.av)||AV[0],P.step)}
+function drawMini(){const g=mx,sx=mini.width/W,sy=mini.height/H;g.fillStyle='#5b7d43';g.fillRect(0,0,mini.width,mini.height);g.fillStyle='#b9d58a';g.fillRect(0,0,GW*sx,mini.height);g.fillStyle='#c6dd8e';g.fillRect(JE*sx,0,(W-JE)*sx,mini.height);
+ for(const s of SPOTS){g.fillStyle=s.stamp?(ST.stamps.includes(s.id)?'#4f8a3a':'#c8372d'):'#2a2217';g.fillRect(s.x*sx-2,s.y*sy-2,4,4)}
+ g.strokeStyle='#231c12';g.lineWidth=1;g.strokeRect(cam.x*sx,cam.y*sy,vw*sx,vh*sy);g.fillStyle='#fff';g.beginPath();g.arc(P.x*sx,P.y*sy,3.5,0,7);g.fill();g.strokeStyle='#c8372d';g.lineWidth=2;g.stroke()}
+function tick(){if(started&&!sailing&&!$('dlg').classList.contains('on')){let dx=0,dy=0;
+  if(keys.ArrowLeft||keys.a)dx--;if(keys.ArrowRight||keys.d)dx++;if(keys.ArrowUp||keys.w)dy--;if(keys.ArrowDown||keys.s)dy++;
+  if(dx||dy){P.tx=null}else if(P.tx!=null){const ex=P.tx-P.x,ey=P.ty-P.y,dd=Math.hypot(ex,ey);if(dd<6)P.tx=null;else{dx=ex/dd;dy=ey/dd}}
+  if(dx||dy){const l=Math.hypot(dx,dy),sp=5.2;const nx=P.x+dx/l*sp,ny=P.y+dy/l*sp;if(walkable(nx,P.y))P.x=nx;else P.tx=null;if(walkable(P.x,ny))P.y=ny;else P.tx=null;P.step+=.35}}
+ cam.x=Math.max(0,Math.min(W-vw,P.x-vw/2));cam.y=Math.max(0,Math.min(H-vh,P.y-vh/2));
+ let best=null,bd=95;for(const s of SPOTS){const d=Math.hypot(s.x-P.x,s.y-P.y);if(d<bd){bd=d;best=s}}
+ if(best!==near){near=best;const a=$('act');if(near&&started){a.classList.add('on');a.textContent=near.tp?'답사 차량 타기':near.plan?'일정 보기':near.link?'기억의 광장 가기':near.to?`${near.n} 가기`:`${near.n} 둘러보기`}else a.classList.remove('on')}
+ $('where').textContent=P.x<GW?'고창 · 제2장 무장':P.x>JE?(P.y>1000?'정읍 · 제3장 황토현':'정읍 · 제1장 고부'):'답사길';
+ drawWorld();drawMini();requestAnimationFrame(tick)}
+addEventListener('keydown',e=>{if(!started||$('dlg').classList.contains('on'))return;const k=e.key.length===1?e.key.toLowerCase():e.key;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','a','d','w','s'].includes(k)){keys[k]=true;if(e.target===document.body||e.target===cv)e.preventDefault()}
+ if((e.key===' '||e.key==='Enter')&&near&&(e.target===document.body||e.target===cv)){e.preventDefault();enter(near)}});
+addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false});
+cv.addEventListener('pointerdown',e=>{if(!started)return;const r=cv.getBoundingClientRect();const x=e.clientX-r.left+cam.x,y=e.clientY-r.top+cam.y;
+ const hit=SPOTS.find(s=>Math.hypot(s.x-x,s.y-y)<60);if(hit&&Math.hypot(hit.x-P.x,hit.y-P.y)<95){enter(hit);return}
+ P.tx=Math.max(40,Math.min(W-40,x));P.ty=Math.max(40,Math.min(H-40,y));if(!walkable(P.tx,P.ty))P.tx=null});
+$('act').onclick=()=>near&&enter(near);
+
+const PLAN=`<h4>첫째 날 · 정읍에서 고창으로</h4><table>
+<tr><td>12:00–13:10</td><td>정읍역 집합 · 차량 인수 · 점심</td></tr>
+<tr><td>13:35–15:00</td><td>① 전봉준 고택 · ② 만석보터 · ③ 말목장터</td></tr>
+<tr><td>15:20–16:10</td><td>④ 사발통문 작성지 · ⑤ 고부관아터</td></tr>
+<tr><td>16:50–17:10</td><td>⑥ 전봉준 생가터</td></tr>
+<tr><td>17:25–20:00</td><td>고창읍 숙소 · 저녁</td></tr>
+<tr><td>20:00 이후</td><td>자유시간 및 교류</td></tr></table>
+<h4>둘째 날 · 무장에서 황토현으로</h4><table>
+<tr><td>07:20–08:00</td><td>아침 식사 · 체크아웃</td></tr>
+<tr><td>08:25–09:35</td><td>⑦ 무장읍성 · ⑧ 무장기포지</td></tr>
+<tr><td>10:35–12:15</td><td>⑨ 황토현전적지 · ⑩ 기념관 · ⑪ 박물관</td></tr>
+<tr><td>12:35–13:20</td><td>점심</td></tr>
+<tr><td>13:20–14:00</td><td>주유 · 차량 반납 · 정읍역 해산</td></tr></table>
+<p class="sub" style="font-size:14px">잠정 일정이에요. 열차·렌터카·숙소는 미확정이고, 귀가 목표는 17~18시예요.</p>`;
+function showPlan(){open(`<div class="hd" style="--hc:#2a2217"><div class="kick">정읍역 12시 집합 · 고창읍 숙박 · 다음 날 14시 해산</div><h3>함께 걷는 이틀</h3></div><div class="bd">${PLAN}</div><button class="close" data-x>닫기</button>`,'#2a2217')}
+
+function enter(s){
+ if(s.tp){sailing=true;const sl=$('sail');sl.className='sail on '+(s.tp==='w'?'w':'e');$('sailT').textContent=s.tp==='w'?'답사 차량으로 고창에 가는 중…':'답사 차량으로 정읍에 돌아가는 중…';
+  setTimeout(()=>{const t=SPOTS.find(x=>x.id===(s.tp==='w'?'gcar':'jcar'));P.x=t.x+(s.tp==='w'?-90:90);P.y=t.y;P.tx=null;sl.className='sail';sailing=false},RM?200:2300);return}
+ if(s.plan){showPlan();return}
+ if(s.link){open(`<div class="hd" style="--hc:#b8860b"><div class="kick">${esc(s.sub)}</div><h3>대한민국 기억의 광장으로</h3></div><div class="bd"><p>사자 캐릭터로 대한민국 지도를 걸으며 박물관·기념관을 둘러보는 기억의 광장에 ‘동학농민혁명 답사관’이 있어요. 문을 열면 그 관 앞으로 바로 가요.</p><p class="sub" style="font-size:14px">답사관에서 사진 액자를 둘러보고 참관록을 쓰면 기억의 광장 도감에 도장이 찍혀요. 이 메타버스의 답사 수첩과는 따로 저장돼요.</p></div><a class="close" href="${s.link}" style="background:#b8860b">기억의 광장 답사관으로 가기 ▶</a><button class="close" data-x style="background:var(--line);color:var(--ink)">지도로 돌아가기</button>`,'#b8860b');return}
+ if(s.to){$(s.to).scrollIntoView({behavior:'smooth'});return}
+ const got=ST.stamps.includes(s.id);const [q,o,a]=s.q;const ord=o.map((t,i)=>[t,i]).sort(()=>Math.random()-.5);
+ const ex=EX[s.id];
+ open(`<div class="hd" style="--hc:${s.col}"><div class="kick">${esc(s.sub)}</div><h3>${esc(s.n)}</h3></div>${ex?`<figure class="ph"><img src="img/${ex.img}.webp" alt="${esc(ex.cap)}"><figcaption>${esc(ex.cap)} · 답사 준비자 제공</figcaption></figure>`:''}<div class="bd" style="--hc:${s.col}"><dl>${s.body.map(([t,d])=>`<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>
+  <div class="pt"><b class="jua">현장 포인트</b> ${esc(s.pt)}</div>
+  ${ex?`<h4>답사 포인트</h4><ul class="pts">${ex.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>${linksHTML(s.id)}`:''}
+  <div class="qz"><b class="jua" style="font-size:18px">답사 문제</b><div>${esc(q)}</div><div class="opts">${ord.map(([t,i])=>`<button data-i="${i}" ${got?'disabled':''} class="${got&&i===a?'ok':''}">${esc(t)}</button>`).join('')}</div><div class="res" id="qres">${got?'이미 도장을 받았어요.':''}</div></div></div>
+  <button class="close" data-x>닫기</button>`,s.col);
+ $('box').querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const ok=+b.dataset.i===a;$('box').querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(+x.dataset.i===a)x.classList.add('ok')});
+  if(ok){b.classList.add('ok');if(!ST.stamps.includes(s.id)){ST.stamps.push(s.id);save();hud()}$('qres').textContent='정답! 답사 수첩에 도장을 찍었어요.';if(ST.stamps.length===STAMPS.length)$('qres').textContent+=' 도장 11개 완성! 숙소에서 답사 노트를 써 볼까요?'}
+  else{b.classList.add('no');$('qres').textContent='아쉬워요. 위 설명을 다시 읽고 도전해요.';setTimeout(()=>{$('box').querySelectorAll('.opts button').forEach(x=>{x.disabled=false;x.classList.remove('ok','no')})},1800)}})}
+
+function open(h,col){$('box').innerHTML=h;$('box').style.setProperty('--hc',col||'#b8652d');$('dlg').classList.add('on');$('box').querySelectorAll('[data-x]').forEach(b=>b.onclick=close);const f=$('box').querySelector('button');if(f)f.focus({preventScroll:true});$('box').scrollTop=0}
+function close(){$('dlg').classList.remove('on');if($('ckm').classList.contains('on'))renderCk();else cv.focus&&cv.focus()}
+$('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')close()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('dlg').classList.contains('on'))close()});
+function hud(){$('stampN').textContent=ST.stamps.filter(id=>STAMPS.some(s=>s.id===id)).length}
+hud();
+
+/* 답사단원 고르기 */
+function renderAv(){$('avs').innerHTML=AV.map(a=>`<button data-av="${a.id}" aria-pressed="${ST.av===a.id}"><canvas width="168" height="168"></canvas><span>${a.n}</span><small>${a.d}</small></button>`).join('');
+ $('avs').querySelectorAll('button').forEach(b=>{const c=b.querySelector('canvas').getContext('2d');drawAvatar(c,84,104,2,AV.find(a=>a.id===b.dataset.av),0)})}
+if(!ST.av)ST.av='nongmin';renderAv();
+$('avs').onclick=e=>{const b=e.target.closest('[data-av]');if(b){ST.av=b.dataset.av;save();renderAv()}};
+$('go').onclick=()=>{$('pick').style.display='none';started=true;cv.tabIndex=0;cv.focus()};
+requestAnimationFrame(tick);
+
+/* ── 답사 노트 공방 ── */
+const SYM={
+ house:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 50q8-34 40-36q32 2 40 36z"/><path d="M20 50v34h60V50"/><path d="M40 84V64h20v20"/><path d="M14 84h72"/></svg>',
+ water:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M8 60q10-8 21 0t21 0t21 0t21 0"/><path d="M8 76q10-8 21 0t21 0t21 0t21 0"/><path d="M60 52V18q6-8 12 0v34"/><path d="M28 52V30q5-7 10 0v22"/></svg>',
+ bowl:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><circle cx="50" cy="50" r="38"/><circle cx="50" cy="50" r="14"/><path d="M50 36V14M50 64v22M36 50H14M64 50h22M40 40L24 24M60 60l16 16M60 40l16-16M40 60L24 76"/></svg>',
+ gate:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><path d="M8 86h84V48H8z"/><path d="M38 86V66q12-14 24 0v20"/><path d="M26 48V34h48v14"/><path d="M18 34q32-22 64 0"/></svg>',
+ flag:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M30 90V12"/><path d="M30 14q20-8 30 0t30 0v32q-12 8-30 0t-30 0"/><path d="M14 90h40"/></svg>',
+ tower:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><path d="M42 84l4-66h8l4 66z"/><path d="M46 18l4-8 4 8"/><path d="M20 84h60M28 92h44"/></svg>',
+ book:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><path d="M50 26q-18-10-38-6v60q20-4 38 6q18-10 38-6V20q-20-4-38 6z"/><path d="M50 26v60"/><path d="M22 36h18M22 48h18M60 36h18M60 48h18"/></svg>'};
+const NOTE=STAMPS.map(s=>({id:s.id,n:s.n.replace(/^[①-⑪]\s*/,''),col:s.col,ch:s.col===C1?'제1장 · 고부':s.col===C2?'제2장 · 무장':'제3장 · 황토현',
+ sym:{s1:'house',s2:'water',s3:'house',s4:'bowl',s5:'gate',s6:'house',s7:'gate',s8:'flag',s9:'tower',s10:'book',s11:'book'}[s.id]}));
+$('fH').innerHTML=NOTE.map(p=>`<option value="${p.id}">${esc(p.n)}</option>`).join('');
+let sel=[];
+function curH(){return NOTE.find(p=>p.id===$('fH').value)}
+function syncForm(){$('fC').innerHTML=KIND.map(([k,l])=>`<button type="button" data-c="${k}" aria-pressed="${sel.includes(k)}">${l}</button>`).join('');
+ let hint='';if(sel.includes('a')&&sel.includes('m'))hint='당시의 흔적 위에 후대의 손길이 더해졌군요. 어느 부분이 어느 쪽인지 ‘내가 본 것’에 적어 보세요.';
+ else if(sel.includes('d'))hint='논쟁 중인 자료는 어떤 견해들이 있는지 함께 적어 두면 좋아요.';
+ $('fHint').textContent=hint;renderCard()}
+function data(){const h=curH();return{h:h.id,n:h.n,ch:h.ch,col:h.col,sym:h.sym,src:$('fSrc').value,c:KIND.filter(([k])=>sel.includes(k)).map(x=>x[0]),why:$('fWhy').value.trim(),t:$('fT').value.trim(),s:$('fS').value.trim()}}
+const KL=k=>(KIND.find(x=>x[0]===k)||[,''])[1];
+function cardHTML(d){return{col:d.col,f:`<div class="kh"><span>답사 노트</span><span>甲午 1894 · ${esc(d.ch)}</span></div>
+ <div class="art">${SYM[d.sym]||SYM.book}</div><div class="kn">${esc(d.n)}</div><div class="kl">함께 본 자료 · ${esc(d.src)}</div>
+ <div class="crs">${d.c.length?d.c.map(k=>`<i>${KL(k)}</i>`).join(''):'<i style="background:#e6dcc6;color:#6a5d4a">흔적 가리기</i>'}</div>
+ <div class="sl">${esc(d.s||'오늘의 한 문장')}</div>`,
+ b:`<b>내가 본 것</b><p>${esc(d.why||'현장에서 본 것을 사실로 써요.')}</p><b>함께 생각할 질문</b><p>${esc(d.t||'모둠과 나눌 질문')}</p>`}}
+function renderCard(){const c=cardHTML(data());$('kc').style.setProperty('--kc',c.col);$('kc').innerHTML=c.f;$('kb').innerHTML=c.b}
+$('fC').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=b.dataset.c;sel=sel.includes(k)?sel.filter(x=>x!==k):[...sel,k];syncForm()});
+['fSrc','fWhy','fT','fS'].forEach(i=>$(i).addEventListener('input',renderCard));
+$('fH').addEventListener('change',()=>{sel=[];syncForm()});
+$('mk').onclick=()=>{const d=data();const miss=[];if(!d.c.length)miss.push('흔적 가리기');if(d.why.length<10)miss.push('내가 본 것');if(!d.t)miss.push('질문');if(!d.s)miss.push('오늘의 한 문장');
+ if(miss.length){$('mMsg').textContent=`${miss.join('·')}을(를) 채워 주세요.`;return}
+ d.at=Date.now();ST.cards.unshift(d);ST.cards=ST.cards.slice(0,30);save();renderShelf();$('mMsg').textContent='노트함에 넣었어요! 내일은 무장과 황토현으로 가요.'};
+$('pr').onclick=()=>{try{window.print()}catch(e){$('mMsg').textContent='이 화면에서는 인쇄가 막혀 있어요. 화면을 캡처해 주세요.'}};
+function renderShelf(){$('shelf').innerHTML=ST.cards.length?ST.cards.map((d,i)=>`<div class="mini" style="--kc:${d.col}"><b>${esc(d.n)}</b><div class="crs">${d.c.map(k=>`<i>${KL(k)}</i>`).join('')}</div><span>${esc(d.t)}</span><span class="sub">${esc(d.s)}</span><button data-open="${i}">다시 열기</button><button data-del="${i}">지우기</button></div>`).join(''):'<p class="empty">아직 쓴 노트가 없어요.</p>'}
+$('shelf').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),x=e.target.closest('[data-del]');
+ if(o){const d=ST.cards[+o.dataset.open];$('fH').value=d.h;$('fSrc').value=d.src;sel=d.c.slice();$('fWhy').value=d.why;$('fT').value=d.t;$('fS').value=d.s;syncForm();$('maker').scrollIntoView({behavior:'smooth'})}
+ if(x){ST.cards.splice(+x.dataset.del,1);save();renderShelf()}});
+syncForm();renderShelf();
+
+/* HUD */
+$('bPass').onclick=()=>open(`<div class="hd" style="--hc:#2a2217"><div class="kick">고부 5곳 · 무장 3곳 · 황토현 3곳</div><h3>답사 수첩</h3></div><div class="bd"><div class="pass">${STAMPS.map(s=>`<div class="${ST.stamps.includes(s.id)?'got':''}" style="--sc:${s.col}">${esc(s.n)}</div>`).join('')}</div><p class="sub" style="font-size:14px">지도에서 현장 가까이 가 답사 문제를 맞히면 도장이 찍혀요. 이 브라우저에 저장돼요.</p></div><button class="close" data-x>닫기</button>`,'#2a2217');
+$('bPlan').onclick=showPlan;
+$('bPts').onclick=()=>$('points').scrollIntoView({behavior:'smooth'});
+$('b3d').onclick=()=>$('vr').scrollIntoView({behavior:'smooth'});
+$('bHist').onclick=()=>$('history').scrollIntoView({behavior:'smooth'});
+$('bCard').onclick=()=>$('maker').scrollIntoView({behavior:'smooth'});
+$('bMis').onclick=()=>$('mission').scrollIntoView({behavior:'smooth'});
+
+/* ── 현장 체크 모드 ── */
+const TIME={s1:'1일 13:35',s2:'1일 13:35',s3:'1일 ~15:00',s4:'1일 15:20',s5:'1일 ~16:10',s6:'1일 16:50',s7:'2일 08:25',s8:'2일 ~09:35',s9:'2일 10:35',s10:'2일 10:35',s11:'2일 ~12:15'};
+const WARN={s5:'학교 부지예요. 출입 규정을 지키고 수업 중에는 조용히 이동해요.',s10:'전시 운영 여부는 방문일에 확인해요.',s11:'추모관에서는 차분하게 관람해요.',s4:'마을 안이에요. 주민 생활 공간을 배려해요.'};
+const CK_ORDER=STAMPS.slice().sort((a,b)=>+a.id.slice(1)-+b.id.slice(1));
+ST.check=ST.check||{};let ckDay=0,ckOpen=null;
+const ck=id=>ST.check[id]||(ST.check[id]={arr:false,p:[false,false,false],m:''});
+const phKey=id=>'donghak1894.ph.'+id;
+const getPh=id=>{try{return localStorage.getItem(phKey(id))}catch(e){return null}};
+function ckProg(){let tot=0,dn=0,arr=0;for(const s of CK_ORDER){const c=ST.check[s.id];tot+=4;if(c){dn+=(c.arr?1:0)+c.p.filter(Boolean).length;if(c.arr)arr++}}
+ $('ckBar').style.width=Math.round(dn/tot*100)+'%';$('ckTxt').textContent=`도착 ${arr}/11곳 · 체크 ${dn}/${tot} · 도장 ${ST.stamps.filter(id=>STAMPS.some(s=>s.id===id)).length}/11`}
+function renderCk(){
+ $('ckDays').innerHTML=[['전체',0],['첫째 날',1],['둘째 날',2]].map(([l,d])=>`<button data-d="${d}" aria-pressed="${ckDay===d}">${l}</button>`).join('');
+ $('ckList').innerHTML=CK_ORDER.filter(s=>!ckDay||EX[s.id].day===ckDay).map(s=>{const c=ck(s.id),e=EX[s.id],n=c.p.filter(Boolean).length,ph=getPh(s.id),done=c.arr&&n===3;
+  return `<details class="ckc ${done?'done':''}" style="--c:${s.col}" data-id="${s.id}" ${ckOpen===s.id?'open':''}><summary><div class="t"><b>${esc(s.n)}</b><span>${esc(TIME[s.id])} · ${esc(s.sub.split(' · ').slice(1).join(' · '))}</span></div><em>${done?'완료':c.arr?`${n}/3`:'도착 전'}</em></summary>
+  <div class="ckin">
+   <label class="ck arr"><input type="checkbox" data-a ${c.arr?'checked':''}>도착했어요</label>
+   ${WARN[s.id]?`<div class="warn">${esc(WARN[s.id])}</div>`:''}
+   ${e.pts.map((p,i)=>`<label class="ck"><input type="checkbox" data-p="${i}" ${c.p[i]?'checked':''}>${esc(p)}</label>`).join('')}
+   <label style="font-size:14px">현장 메모 (본 것·궁금한 것)<textarea data-m maxlength="300" placeholder="예: 비석에 적힌 연도를 찾아봤다. 보는 어디쯤 있었을까?">${esc(c.m)}</textarea></label>
+   <div class="ckph">${ph?`<img src="${ph}" alt="내가 찍은 사진">`:''}<label>${ph?'사진 바꾸기':'사진 한 장 붙이기'}<input type="file" accept="image/*" data-f></label>${ph?'<button type="button" data-fx style="min-height:44px;padding:0 12px;background:var(--bg);border:2px solid var(--line)">사진 빼기</button>':''}</div>
+   <div class="row"><button class="q" data-q>${ST.stamps.includes(s.id)?'설명 다시 보기':'답사 문제 풀기'}</button><a href="https://map.kakao.com/?q=${U(e.qy)}">카카오맵</a><a href="https://www.google.com/maps/search/?api=1&query=${U(e.qy)}">구글 지도</a></div>
+  </div></details>`}).join('');
+ ckProg()}
+$('ckDays').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){ckDay=+b.dataset.d;renderCk()}});
+$('ckList').addEventListener('toggle',e=>{const d=e.target;if(d.open)ckOpen=d.dataset.id},true);
+$('ckList').addEventListener('change',e=>{const d=e.target.closest('[data-id]');if(!d)return;const id=d.dataset.id,c=ck(id),t=e.target;ckOpen=id;
+ if(t.matches('[data-a]'))c.arr=t.checked;
+ else if(t.matches('[data-p]')){c.p[+t.dataset.p]=t.checked;if(t.checked)c.arr=true}
+ else if(t.matches('[data-f]')&&t.files[0]){const f=t.files[0],im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,560/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);
+   try{localStorage.setItem(phKey(id),cv.toDataURL('image/jpeg',.7))}catch(err){alertMsg('저장 공간이 부족해 사진을 담지 못했어요.')}c.arr=true;save();renderCk()};im.src=u;return}
+ save();renderCk()});
+$('ckList').addEventListener('input',e=>{if(!e.target.matches('[data-m]'))return;ck(e.target.closest('[data-id]').dataset.id).m=e.target.value;save()});
+$('ckList').addEventListener('click',e=>{const d=e.target.closest('[data-id]');if(!d)return;const id=d.dataset.id;
+ if(e.target.closest('[data-q]')){enter(SPOTS.find(s=>s.id===id))}
+ if(e.target.closest('[data-fx]')){try{localStorage.removeItem(phKey(id))}catch(err){}renderCk()}});
+const alertMsg=t=>{$('ckTxt').textContent=t};
+function openCk(){$('ckm').classList.add('on');document.body.style.overflow='hidden';renderCk();try{history.replaceState(null,'','#check')}catch(e){}}
+function closeCk(){$('ckm').classList.remove('on');document.body.style.overflow='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+$('bCheck').onclick=openCk;$('ckX').onclick=closeCk;
+$('ckName').value=ST.ckName||'';$('ckName').addEventListener('input',e=>{ST.ckName=e.target.value;save()});
+function report(){const L=[`[1894 고부에서 황토현까지 · 답사 기록]`,...(ST.ckName?[`이름: ${ST.ckName}`]:[]),`도장 ${ST.stamps.filter(id=>STAMPS.some(s=>s.id===id)).length}/11`,''];
+ for(const s of CK_ORDER){const c=ST.check[s.id];if(!c||(!c.arr&&!c.m&&!c.p.some(Boolean)))continue;L.push(`■ ${s.n} ${c.arr?'(도착)':''}`);EX[s.id].pts.forEach((p,i)=>{if(c.p[i])L.push(`  ✓ ${p}`)});if(c.m)L.push(`  메모: ${c.m}`);L.push('')}
+ const cards=ST.cards||[];if(cards.length){L.push('■ 답사 노트 카드');for(const d of cards)L.push(`  · ${d.n}: ${d.why} / 질문: ${d.t} / 한 문장: ${d.s}`)}
+ return L.filter((x,i)=>x!==''||L[i-1]!=='').join('\n')}
+$('ckCopy').onclick=()=>{const t=report();const o=$('ckOut');o.hidden=false;o.textContent=t;
+ try{navigator.clipboard.writeText(t).then(()=>{$('ckCopy').textContent='복사했어요!';setTimeout(()=>$('ckCopy').textContent='기록 복사하기',2000)}).catch(()=>{$('ckCopy').textContent='아래 글을 길게 눌러 복사해요'})}catch(e){$('ckCopy').textContent='아래 글을 길게 눌러 복사해요'}};
+let rsT=0;$('ckReset').onclick=()=>{const b=$('ckReset');if(!rsT){b.textContent='한 번 더 누르면 지워져요';rsT=setTimeout(()=>{rsT=0;b.textContent='기록 모두 지우기'},3000);return}
+ clearTimeout(rsT);rsT=0;b.textContent='기록 모두 지우기';for(const s of CK_ORDER){try{localStorage.removeItem(phKey(s.id))}catch(e){}}ST.check={};save();$('ckOut').hidden=true;renderCk()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ckm').classList.contains('on')&&!$('dlg').classList.contains('on'))closeCk()});
+if(location.hash==='#check')openCk();
+window.__DH={SPOTS,EX,STAMPS,open:enter};
+$('bQR').onclick=()=>{const QR=window.__QR__||{};open(`<div class="hd" style="--hc:#2a2217"><div class="kick">교실 화면에 띄우고 휴대폰 카메라로 찍어요</div><h3>QR 크게 보기</h3></div><div class="bd"><div class="qrbox">
+ ${QR.self?`<figure>${QR.self}<figcaption>이 답사 메타버스</figcaption><small>${esc(QR.selfUrl)}</small></figure>`:'<p>QR을 준비하는 중이에요.</p>'}
+ ${QR.chk?`<figure>${QR.chk}<figcaption>답사 당일 · 현장 체크 모드</figcaption><small>${esc(QR.chkUrl)}</small></figure>`:''}</div></div><button class="close" data-x>닫기</button>`,'#2a2217')};
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+let started=false,pending=null,T,R,scene,cam,rig,ray,stereo=false,tourT=null,msgT,sel=null;
+const objs=[],boards=[],sites={};
+const msg=t=>{$('v3msg').textContent=t;clearTimeout(msgT);if(t)msgT=setTimeout(()=>{$('v3msg').textContent=''},6000)};
+function load(){return new Promise((res,rej)=>{if(window.THREE)return res();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+window.__go3d=id=>{if(started)fly(id);else{pending=id;start()}};
+$('v3go').onclick=()=>start();
+async function start(){if(started)return;const st=$('v3start');st.querySelector('b').textContent='입체 지도를 불러오는 중…';
+ try{await load()}catch(e){st.querySelector('b').textContent='3D를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.';return}
+ started=true;st.remove();try{init()}catch(e){msg('이 기기에서는 3D(WebGL)를 쓸 수 없어요.');return}if(pending)fly(pending)}
+const P2=(x,y)=>[x/10-130,y/10-70];
+const ORDER=()=>window.__DH.STAMPS.slice().sort((a,b)=>+a.id.slice(1)-+b.id.slice(1));
+function groundTex(){const c=document.createElement('canvas');c.width=1300;c.height=700;const g=c.getContext('2d');
+ g.fillStyle='#b9d58a';g.fillRect(0,0,500,700);g.fillStyle='#a6c977';for(let x=20;x<500;x+=75)for(let y=20;y<700;y+=65)if((x+y)%4<2)g.fillRect(x,y,55,40);
+ g.fillStyle='#5b7d43';g.fillRect(500,0,225,700);
+ for(let x=725;x<1300;x+=60)for(let y=0;y<700;y+=50){g.fillStyle=((x+y)/5)%3<1.4?'#e2d47a':'#b3d27a';g.fillRect(x+3,y+3,54,44)}
+ g.strokeStyle='#6fb3e0';g.lineWidth=24;g.lineCap='round';g.beginPath();g.moveTo(1300,60);g.bezierCurveTo(1150,110,1100,320,990,320);g.bezierCurveTo(880,320,850,210,735,210);g.stroke();
+ g.fillStyle='#e8d3a6';g.fillRect(0,270,500,22);g.fillRect(190,0,22,700);g.fillRect(725,350,575,22);g.fillRect(1030,0,22,700);
+ g.strokeStyle='#e1c79a';g.lineWidth=10;g.beginPath();g.moveTo(500,280);g.bezierCurveTo(575,230,650,330,725,280);g.stroke();
+ g.font='60px Jua, sans-serif';g.textAlign='center';g.fillStyle='rgba(35,28,18,.28)';g.fillText('정 읍',1190,680);g.fillText('고 창',400,680);g.font='30px Jua, sans-serif';g.fillStyle='rgba(20,60,100,.55)';g.fillText('동진강',1120,165);
+ const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;return t}
+function label(txt,col){const c=document.createElement('canvas');const g=c.getContext('2d');g.font='44px Jua, sans-serif';const w=Math.ceil(g.measureText(txt).width)+44;c.width=w;c.height=68;
+ g.fillStyle=col||'rgba(35,28,18,.88)';g.beginPath();g.roundRect(0,0,w,68,34);g.fill();g.fillStyle='#fff';g.font='44px Jua, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,36);
+ const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;const sp=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false}));sp.scale.set(w/68*2.6,2.6,1);sp.renderOrder=9;return sp}
+const M=c=>new T.MeshLambertMaterial({color:c});
+function box(w,h,d,c,x=0,y=0,z=0){const m=new T.Mesh(new T.BoxGeometry(w,h,d),M(c));m.position.set(x,y+h/2,z);return m}
+function roof(w,d,h,c,y){const m=new T.Mesh(new T.ConeGeometry(1,1,4),M(c));m.rotation.y=Math.PI/4;m.scale.set(w*.75,h,d*.75);m.position.y=y+h/2;return m}
+function thatch(w,d,y){const m=new T.Mesh(new T.SphereGeometry(1,16,10,0,Math.PI*2,0,Math.PI/2),M('#d9b56a'));m.scale.set(w*.62,2.6,d*.72);m.position.y=y;return m}
+function model(k){const g=new T.Group();const add=(...a)=>a.forEach(o=>g.add(o));
+ if(k==='chogajip'){add(box(8,3.2,4.4,'#e9d6b2'),box(8.4,.6,5,'#8a5a3a'),thatch(9,5.4,3.2))}
+ else if(k==='weir'){add(box(18,.3,4,'#5fa0cf'));for(let i=-7;i<=7;i+=2)add(box(1.4,.8,1.4,'#8c8073',i,0,0));add(box(1.4,4.5,.8,'#c9ced4',5,0,3),box(1.4,3.5,.8,'#c9ced4',-5,0,3))}
+ else if(k==='market'){add(box(.8,4,.8,'#7a5432'));const t=new T.Mesh(new T.SphereGeometry(3.4,14,10),M('#4f8a3a'));t.position.y=6;add(t);for(let i=0;i<7;i++){const f=new T.Mesh(new T.SphereGeometry(.42,8,6),M('#e8892a'));const a=i*.9;f.position.set(Math.cos(a)*3.1,5.4+Math.sin(i)*1.6,Math.sin(a)*3.1);add(f)}add(box(3.2,1.8,2.2,'#fbf4e4',-6,0,1),box(3.6,.4,2.6,'#c8372d',-6,1.8,1),box(3.2,1.8,2.2,'#fbf4e4',6,0,1),box(3.6,.4,2.6,'#2d6fb5',6,1.8,1))}
+ else if(k==='village'){for(const x of[-4.5,4.5]){const h=new T.Group();h.add(box(5,2.4,3.4,'#e9d6b2'),thatch(5.6,4,2.4));h.position.x=x;h.rotation.y=x*.06;g.add(h)}const b=new T.Mesh(new T.CylinderGeometry(1.6,1.6,.3,24),M('#fbf4e4'));b.position.set(0,.2,4);add(b);const r=new T.Mesh(new T.TorusGeometry(1.2,.14,6,24),M('#c8372d'));r.rotation.x=-Math.PI/2;r.position.set(0,.4,4);add(r)}
+ else if(k==='school'){add(box(13,4,5,'#f3ecdc'),box(13.4,.6,5.4,'#c8372d',0,4,0),box(1.6,2,.3,'#8a5a3a',0,0,2.6),box(.3,2.6,.3,'#8a5a3a',8,0,3),box(2.6,1.6,.2,'#fbf4e4',8,2.2,3))}
+ else if(k==='tower'){add(box(8,.8,8,'#c9ced4'),box(1.5,15,1.5,'#dfe3e8',0,.8,0));const c=new T.Mesh(new T.ConeGeometry(1,1.8,4),M('#b8652d'));c.position.y=16.7;c.rotation.y=Math.PI/4;add(c)}
+ else if(k==='stone'){const s=new T.Mesh(new T.DodecahedronGeometry(2.2),M('#b9ad96'));s.scale.set(1.3,1,.6);s.position.y=2.4;add(s,box(5,.6,2.4,'#8c8073'),box(.3,2.6,.3,'#8a5a3a',4,0,1),box(2.4,1.6,.2,'#fbf4e4',4,2,1))}
+ else if(k==='fort'){const c='#a39882';add(box(16,2.6,1,c,0,0,-6),box(1,2.6,13,c,-8,0,0),box(1,2.6,13,c,8,0,0),box(6,2.6,1,c,-5,0,6),box(6,2.6,1,c,5,0,6),box(4,2.2,1.4,'#f3ecdc',0,2.6,6),roof(5,2.2,1.4,'#2a2217',4.8),box(6,2.4,4,'#f3ecdc',0,0,-2),roof(7,5,1.8,'#2a2217',2.4))}
+ else if(k==='monu'){add(box(9,.5,6,'#c9ced4'),box(1.4,8,1.4,'#b9ad96',0,.5,0));for(const[x,h]of[[-3.4,5],[-2.2,6.4],[2.2,6],[3.4,4.6]]){add(box(.2,h,.2,'#7a5432',x,.5,1.8));const f=box(1.6,.9,.1,'#c8372d',x+.9,.5+h-1,1.8);add(f)}}
+ else if(k==='car'){add(box(10,.15,6,'#bfb3a0'),box(4.4,2.2,2.2,'#f6f2e6',0,.5,0),box(1.6,.8,2.3,'#9fd0ee',1.2,1.6,0))}
+ else{const rc={station:'#2a2217',hall:'#2d6fb5',hall2:'#4f8a3a',hq:'#2a2217',inn:'#c8372d',museum:'#2a2217'}[k]||'#4f8a3a';const w=k==='museum'?13:10;add(box(w,3.6,5.4,k==='museum'?'#f3ecdc':'#fbf4e4'),roof(w+1.6,6.6,2.4,rc,3.6));if(k==='museum')add(box(3,3.4,.2,'#9fd0ee',0,0,2.8))}
+ return g}
+function init(){T=THREE;const cv=$('v3');R=new T.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.outputEncoding=T.sRGBEncoding;
+ scene=new T.Scene();scene.background=new T.Color('#cfe5f2');scene.fog=new T.Fog('#cfe5f2',180,420);
+ cam=new T.PerspectiveCamera(55,1,.5,1200);rig=new T.Group();rig.add(cam);scene.add(rig);
+ scene.add(new T.HemisphereLight('#ffffff','#7a6a4a',.85));const sun=new T.DirectionalLight('#fff2dc',.75);sun.position.set(-60,120,80);scene.add(sun);
+ const gr=new T.Mesh(new T.PlaneGeometry(260,140),new T.MeshLambertMaterial({map:groundTex()}));gr.rotation.x=-Math.PI/2;scene.add(gr);
+ const sk=new T.Mesh(new T.PlaneGeometry(1200,1200),M('#7aa65a'));sk.rotation.x=-Math.PI/2;sk.position.y=-.2;scene.add(sk);
+ let sd=7;const rnd=()=>{sd=(sd*9301+49297)%233280;return sd/233280};
+ for(let i=0;i<70;i++){const h=5+rnd()*12;const c=new T.Mesh(new T.ConeGeometry(3+rnd()*4,h,6),M(rnd()<.5?'#4c6b37':'#5b7d43'));c.position.set(-29+rnd()*43,h/2,-68+rnd()*136);if(Math.abs(c.position.z+14)<5)continue;scene.add(c)}
+ for(let i=0;i<40;i++){const h=3+rnd()*5;const c=new T.Mesh(new T.ConeGeometry(2+rnd()*2,h,6),M('#5b7d43'));const side=rnd()<.5;c.position.set(side?-128+rnd()*40:-110+rnd()*70,h/2,side?-68+rnd()*20:50+rnd()*18);scene.add(c)}
+ const hill=new T.Mesh(new T.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2),M('#d99a5a'));hill.scale.set(26,5,11);const hp=P2(1800,1260);hill.position.set(hp[0],0,hp[1]);scene.add(hill);
+ const DH=window.__DH;const tl=new T.TextureLoader();
+ for(const s of DH.SPOTS){const [x,z]=P2(s.x,s.y);const g=model(s.k);g.position.set(x,s.id==='s9'?3.2:0,z);g.traverse(o=>{o.userData.id=s.id});scene.add(g);objs.push(g);
+  const e=DH.EX[s.id];let top=s.k==='tower'?19:9;
+  if(e){const b=new T.Group();const tex=tl.load('img/'+e.img+'.webp');tex.encoding=T.sRGBEncoding;
+   const fr=new T.Mesh(new T.PlaneGeometry(13.2,8.6),new T.MeshBasicMaterial({color:s.col}));const pic=new T.Mesh(new T.PlaneGeometry(12.4,7.8),new T.MeshBasicMaterial({map:tex}));pic.position.z=.05;
+   const post=new T.Mesh(new T.CylinderGeometry(.18,.18,top+2,6),M('#5a4630'));post.position.y=-(top+2)/2-4.3;
+   b.add(fr,pic,post);b.position.set(x+(s.k==='tower'?6:0),top+8.4+(s.id==='s9'?3.2:0),z-4);b.traverse(o=>{o.userData.id=s.id});scene.add(b);boards.push(b);objs.push(b);top+=13.5}
+  const lb=label(s.n,s.stamp?s.col:undefined);lb.position.set(x,top+(s.id==='s9'?3.2:0)+1.5,z);scene.add(lb)}
+ ray=new T.Raycaster();
+ const bar=$('v3bar');const ord=ORDER();
+ bar.innerHTML=`<button id="v3all">전체 보기</button><button id="v3tour" aria-pressed="false">자동 답사 ▶</button><select id="v3sel" aria-label="현장 고르기" style="min-height:38px;padding:0 8px;border-radius:12px;background:rgba(20,16,10,.82);color:#fff;border:1px solid rgba(255,255,255,.2);font-size:15px"><option value="">현장 고르기</option>${ord.map(s=>`<option value="${s.id}">${s.n}</option>`).join('')}</select><button id="v3vr" aria-pressed="false">VR 보기</button><button id="v3fs">전체화면</button>`;
+ $('v3all').onclick=()=>{stopTour();overview()};$('v3sel').onchange=e=>{if(e.target.value){stopTour();fly(e.target.value)}};
+ $('v3tour').onclick=()=>tourT?stopTour():startTour();
+ $('v3vr').onclick=toggleVR;$('v3fs').onclick=()=>{const st=$('v3stage');try{document.fullscreenElement?document.exitFullscreen():st.requestFullscreen().catch(()=>msg('이 화면에서는 전체화면이 막혀 있어요.'))}catch(e){msg('이 화면에서는 전체화면이 막혀 있어요.')}};
+ if(navigator.xr&&navigator.xr.isSessionSupported){navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!ok)return;const b=document.createElement('button');b.textContent='헤드셋 VR';b.onclick=xr;bar.appendChild(b)}).catch(()=>{})}
+ const ro=new ResizeObserver(size);ro.observe(cv);size();
+ const ptr=new Map();let moved=0;
+ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0});
+ cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const p=ptr.get(e.pointerId);const dx=e.clientX-p.x,dy=e.clientY-p.y;moved+=Math.abs(dx)+Math.abs(dy);
+  if(ptr.size===2){const o=[...ptr.entries()].find(([k])=>k!==e.pointerId)[1];const d0=Math.hypot(p.x-o.x,p.y-o.y),d1=Math.hypot(e.clientX-o.x,e.clientY-o.y);O.tr=clamp(O.tr*d0/Math.max(1,d1),18,260)}
+  else{O.tth-=dx*.006;O.tph=clamp(O.tph-dy*.005,.25,1.45)}
+  p.x=e.clientX;p.y=e.clientY;if(moved>6)stopTour()});
+ const up=e=>{if(ptr.has(e.pointerId)&&moved<6&&ptr.size===1)pick(e);ptr.delete(e.pointerId)};
+ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>ptr.delete(e.pointerId));
+ cv.addEventListener('wheel',e=>{e.preventDefault();O.tr=clamp(O.tr*(1+Math.sign(e.deltaY)*.12),18,260)},{passive:false});
+ overview();O.th=O.tth;O.ph=O.tph;O.r=O.tr;O.t.copy(O.tt);
+ R.setAnimationLoop(loop)}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const O={t:null,tt:null,th:0,tth:0,ph:1,tph:1,r:200,tr:200};
+function size(){const cv=$('v3'),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=stereo?w/2/h:w/h;cam.updateProjectionMatrix()}
+function overview(){if(!O.t){O.t=new THREE.Vector3();O.tt=new THREE.Vector3()}O.tt.set(0,0,4);O.tth=0;O.tph=.95;O.tr=185;sel=null;$('v3info').classList.remove('on');$('v3sel')&&($('v3sel').value='')}
+function fly(id){const DH=window.__DH;const s=DH.SPOTS.find(x=>x.id===id);if(!s)return;const [x,z]=P2(s.x,s.y);O.tt.set(x,6,z);O.tr=46;O.tph=1.08;O.tth=0;sel=id;if($('v3sel'))$('v3sel').value=s.stamp?id:'';info(s)}
+function info(s){const e=window.__DH.EX[s.id];const el=$('v3info');if(!e){el.classList.remove('on');return}
+ el.innerHTML=`<img src="img/${e.img}.webp" alt=""><div><b>${s.n}</b><p>${e.pts.slice(0,2).map(t=>'· '+t).join('<br>')}</p><button id="v3more">자세히·문제 풀기</button><button id="v3next">다음 현장 ▶</button></div>`;el.classList.add('on');
+ $('v3more').onclick=()=>window.__DH.open(s);$('v3next').onclick=()=>{const o=ORDER();const i=o.findIndex(x=>x.id===s.id);fly(o[(i+1)%o.length].id)}}
+function pick(e){const r=$('v3').getBoundingClientRect();let px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;if(stereo)px=(px%.5)*2;
+ ray.setFromCamera(new THREE.Vector2(px*2-1,-(py*2-1)),cam);const h=ray.intersectObjects(objs,true)[0];if(h&&h.object.userData.id){stopTour();const s=window.__DH.SPOTS.find(x=>x.id===h.object.userData.id);if(s.to||s.tp||s.plan){fly(s.id);msg(s.n+' · '+s.sub)}else fly(s.id)}}
+function startTour(){const o=ORDER();let i=sel?Math.max(0,o.findIndex(x=>x.id===sel)):-1;const go=()=>{i=(i+1)%o.length;fly(o[i].id)};go();tourT=setInterval(go,7000);$('v3tour').setAttribute('aria-pressed','true');$('v3tour').textContent='자동 답사 멈춤 ■'}
+function stopTour(){if(!tourT)return;clearInterval(tourT);tourT=null;$('v3tour').setAttribute('aria-pressed','false');$('v3tour').textContent='자동 답사 ▶'}
+function toggleVR(){stereo=!stereo;$('v3stage').classList.toggle('st',stereo);$('v3vr').setAttribute('aria-pressed',stereo);size();
+ if(stereo){const st=$('v3stage');try{st.requestFullscreen&&st.requestFullscreen().then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}
+  if(!sel)startTour();msg('휴대폰을 가로로 돌려 VR 안경에 끼워 보세요. 화면을 끌면 둘러볼 수 있어요.')}
+ else{msg('')}}
+async function xr(){try{const ses=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']});R.xr.enabled=true;R.xr.setReferenceSpaceType('local');
+  rig.position.set(O.t.x,22,O.t.z+34);rig.rotation.set(0,0,0);cam.position.set(0,0,0);cam.rotation.set(-.45,0,0);await R.xr.setSession(ses);
+  ses.addEventListener('end',()=>{R.xr.enabled=false;rig.position.set(0,0,0);size()})}catch(e){msg('이 화면에서는 헤드셋 VR을 열 수 없어요. ‘VR 보기’를 써 주세요.')}}
+function loop(){if(R.xr.enabled&&R.xr.isPresenting){R.render(scene,cam);return}
+ const k=.08;O.th+=(O.tth-O.th)*k;O.ph+=(O.tph-O.ph)*k;O.r+=(O.tr-O.r)*k;O.t.lerp(O.tt,k);
+ if(tourT||(!sel&&!stereo))O.tth+=tourT?.0015:.0008;
+ cam.position.set(O.t.x+O.r*Math.sin(O.ph)*Math.sin(O.th),O.t.y+O.r*Math.cos(O.ph),O.t.z+O.r*Math.sin(O.ph)*Math.cos(O.th));cam.lookAt(O.t);
+ for(const b of boards)b.rotation.y=Math.atan2(cam.position.x-b.position.x,cam.position.z-b.position.z);
+ const cv=$('v3'),w=cv.clientWidth,h=cv.clientHeight;
+ if(!stereo){R.setScissorTest(false);R.setViewport(0,0,w,h);R.render(scene,cam);return}
+ cam.updateMatrixWorld();const right=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,0);const base=cam.position.clone();const sep=Math.max(.35,O.r*.012);
+ R.setScissorTest(true);for(const [i,sgn] of [[0,-1],[1,1]]){cam.position.copy(base).addScaledVector(right,sgn*sep);cam.updateMatrixWorld();R.setScissor(i*w/2,0,w/2,h);R.setViewport(i*w/2,0,w/2,h);R.render(scene,cam)}
+ cam.position.copy(base)}
+}
+</script>
+<script id="qrdata">window.__QR__={"self": "<svg viewBox=\"0 0 41 41\" shape-rendering=\"crispEdges\" role=\"img\" aria-label=\"답사 메타버스 QR\"><rect width=\"100%\" height=\"100%\" fill=\"#fff\"/><path d=\"M4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM17 4h1v1h-1zM19 4h1v1h-1zM20 4h1v1h-1zM22 4h1v1h-1zM27 4h1v1h-1zM30 4h1v1h-1zM31 4h1v1h-1zM32 4h1v1h-1zM33 4h1v1h-1zM34 4h1v1h-1zM35 4h1v1h-1zM36 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM23 5h1v1h-1zM24 5h1v1h-1zM25 5h1v1h-1zM26 5h1v1h-1zM28 5h1v1h-1zM30 5h1v1h-1zM36 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM13 6h1v1h-1zM14 6h1v1h-1zM15 6h1v1h-1zM18 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM32 6h1v1h-1zM33 6h1v1h-1zM34 6h1v1h-1zM36 6h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM14 7h1v1h-1zM19 7h1v1h-1zM20 7h1v1h-1zM21 7h1v1h-1zM25 7h1v1h-1zM27 7h1v1h-1zM28 7h1v1h-1zM30 7h1v1h-1zM32 7h1v1h-1zM33 7h1v1h-1zM34 7h1v1h-1zM36 7h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM17 8h1v1h-1zM20 8h1v1h-1zM21 8h1v1h-1zM23 8h1v1h-1zM26 8h1v1h-1zM30 8h1v1h-1zM32 8h1v1h-1zM33 8h1v1h-1zM34 8h1v1h-1zM36 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM19 9h1v1h-1zM22 9h1v1h-1zM24 9h1v1h-1zM26 9h1v1h-1zM30 9h1v1h-1zM36 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM32 10h1v1h-1zM33 10h1v1h-1zM34 10h1v1h-1zM35 10h1v1h-1zM36 10h1v1h-1zM12 11h1v1h-1zM14 11h1v1h-1zM16 11h1v1h-1zM18 11h1v1h-1zM21 11h1v1h-1zM22 11h1v1h-1zM23 11h1v1h-1zM24 11h1v1h-1zM25 11h1v1h-1zM28 11h1v1h-1zM4 12h1v1h-1zM8 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM19 12h1v1h-1zM20 12h1v1h-1zM21 12h1v1h-1zM25 12h1v1h-1zM28 12h1v1h-1zM29 12h1v1h-1zM30 12h1v1h-1zM31 12h1v1h-1zM32 12h1v1h-1zM33 12h1v1h-1zM36 12h1v1h-1zM8 13h1v1h-1zM11 13h1v1h-1zM16 13h1v1h-1zM18 13h1v1h-1zM19 13h1v1h-1zM21 13h1v1h-1zM22 13h1v1h-1zM27 13h1v1h-1zM29 13h1v1h-1zM33 13h1v1h-1zM34 13h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM14 14h1v1h-1zM15 14h1v1h-1zM17 14h1v1h-1zM18 14h1v1h-1zM19 14h1v1h-1zM20 14h1v1h-1zM22 14h1v1h-1zM25 14h1v1h-1zM26 14h1v1h-1zM27 14h1v1h-1zM28 14h1v1h-1zM33 14h1v1h-1zM35 14h1v1h-1zM6 15h1v1h-1zM8 15h1v1h-1zM12 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM20 15h1v1h-1zM23 15h1v1h-1zM25 15h1v1h-1zM26 15h1v1h-1zM27 15h1v1h-1zM28 15h1v1h-1zM29 15h1v1h-1zM30 15h1v1h-1zM36 15h1v1h-1zM8 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM23 16h1v1h-1zM25 16h1v1h-1zM26 16h1v1h-1zM30 16h1v1h-1zM33 16h1v1h-1zM36 16h1v1h-1zM4 17h1v1h-1zM7 17h1v1h-1zM12 17h1v1h-1zM13 17h1v1h-1zM15 17h1v1h-1zM18 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM25 17h1v1h-1zM26 17h1v1h-1zM29 17h1v1h-1zM31 17h1v1h-1zM34 17h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM12 18h1v1h-1zM17 18h1v1h-1zM18 18h1v1h-1zM19 18h1v1h-1zM22 18h1v1h-1zM24 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM29 18h1v1h-1zM30 18h1v1h-1zM31 18h1v1h-1zM35 18h1v1h-1zM4 19h1v1h-1zM6 19h1v1h-1zM8 19h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM13 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM19 19h1v1h-1zM20 19h1v1h-1zM21 19h1v1h-1zM25 19h1v1h-1zM26 19h1v1h-1zM29 19h1v1h-1zM30 19h1v1h-1zM31 19h1v1h-1zM5 20h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM21 20h1v1h-1zM23 20h1v1h-1zM25 20h1v1h-1zM26 20h1v1h-1zM30 20h1v1h-1zM32 20h1v1h-1zM35 20h1v1h-1zM5 21h1v1h-1zM6 21h1v1h-1zM7 21h1v1h-1zM9 21h1v1h-1zM11 21h1v1h-1zM12 21h1v1h-1zM14 21h1v1h-1zM15 21h1v1h-1zM16 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM20 21h1v1h-1zM22 21h1v1h-1zM27 21h1v1h-1zM29 21h1v1h-1zM33 21h1v1h-1zM34 21h1v1h-1zM35 21h1v1h-1zM36 21h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1zM12 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM19 22h1v1h-1zM21 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM27 22h1v1h-1zM28 22h1v1h-1zM30 22h1v1h-1zM31 22h1v1h-1zM33 22h1v1h-1zM35 22h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM9 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM21 23h1v1h-1zM22 23h1v1h-1zM25 23h1v1h-1zM26 23h1v1h-1zM27 23h1v1h-1zM29 23h1v1h-1zM31 23h1v1h-1zM36 23h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM12 24h1v1h-1zM13 24h1v1h-1zM16 24h1v1h-1zM19 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM28 24h1v1h-1zM30 24h1v1h-1zM31 24h1v1h-1zM33 24h1v1h-1zM35 24h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM9 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM15 25h1v1h-1zM20 25h1v1h-1zM23 25h1v1h-1zM26 25h1v1h-1zM27 25h1v1h-1zM29 25h1v1h-1zM31 25h1v1h-1zM33 25h1v1h-1zM34 25h1v1h-1zM35 25h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM13 26h1v1h-1zM14 26h1v1h-1zM15 26h1v1h-1zM18 26h1v1h-1zM20 26h1v1h-1zM21 26h1v1h-1zM23 26h1v1h-1zM25 26h1v1h-1zM26 26h1v1h-1zM27 26h1v1h-1zM32 26h1v1h-1zM35 26h1v1h-1zM6 27h1v1h-1zM7 27h1v1h-1zM12 27h1v1h-1zM14 27h1v1h-1zM15 27h1v1h-1zM16 27h1v1h-1zM21 27h1v1h-1zM22 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM25 27h1v1h-1zM27 27h1v1h-1zM28 27h1v1h-1zM29 27h1v1h-1zM30 27h1v1h-1zM31 27h1v1h-1zM32 27h1v1h-1zM33 27h1v1h-1zM35 27h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM9 28h1v1h-1zM10 28h1v1h-1zM11 28h1v1h-1zM12 28h1v1h-1zM18 28h1v1h-1zM19 28h1v1h-1zM21 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM30 28h1v1h-1zM31 28h1v1h-1zM32 28h1v1h-1zM33 28h1v1h-1zM35 28h1v1h-1zM36 28h1v1h-1zM12 29h1v1h-1zM14 29h1v1h-1zM15 29h1v1h-1zM16 29h1v1h-1zM19 29h1v1h-1zM21 29h1v1h-1zM22 29h1v1h-1zM25 29h1v1h-1zM28 29h1v1h-1zM32 29h1v1h-1zM34 29h1v1h-1zM36 29h1v1h-1zM4 30h1v1h-1zM5 30h1v1h-1zM6 30h1v1h-1zM7 30h1v1h-1zM8 30h1v1h-1zM9 30h1v1h-1zM10 30h1v1h-1zM12 30h1v1h-1zM13 30h1v1h-1zM14 30h1v1h-1zM15 30h1v1h-1zM17 30h1v1h-1zM19 30h1v1h-1zM20 30h1v1h-1zM22 30h1v1h-1zM24 30h1v1h-1zM25 30h1v1h-1zM26 30h1v1h-1zM28 30h1v1h-1zM30 30h1v1h-1zM32 30h1v1h-1zM33 30h1v1h-1zM35 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM13 31h1v1h-1zM16 31h1v1h-1zM19 31h1v1h-1zM23 31h1v1h-1zM24 31h1v1h-1zM25 31h1v1h-1zM28 31h1v1h-1zM32 31h1v1h-1zM4 32h1v1h-1zM6 32h1v1h-1zM7 32h1v1h-1zM8 32h1v1h-1zM10 32h1v1h-1zM12 32h1v1h-1zM13 32h1v1h-1zM15 32h1v1h-1zM17 32h1v1h-1zM18 32h1v1h-1zM20 32h1v1h-1zM24 32h1v1h-1zM26 32h1v1h-1zM28 32h1v1h-1zM29 32h1v1h-1zM30 32h1v1h-1zM31 32h1v1h-1zM32 32h1v1h-1zM33 32h1v1h-1zM36 32h1v1h-1zM4 33h1v1h-1zM6 33h1v1h-1zM7 33h1v1h-1zM8 33h1v1h-1zM10 33h1v1h-1zM22 33h1v1h-1zM23 33h1v1h-1zM24 33h1v1h-1zM25 33h1v1h-1zM26 33h1v1h-1zM28 33h1v1h-1zM30 33h1v1h-1zM31 33h1v1h-1zM32 33h1v1h-1zM4 34h1v1h-1zM6 34h1v1h-1zM7 34h1v1h-1zM8 34h1v1h-1zM10 34h1v1h-1zM13 34h1v1h-1zM15 34h1v1h-1zM17 34h1v1h-1zM18 34h1v1h-1zM19 34h1v1h-1zM24 34h1v1h-1zM25 34h1v1h-1zM26 34h1v1h-1zM28 34h1v1h-1zM30 34h1v1h-1zM31 34h1v1h-1zM32 34h1v1h-1zM33 34h1v1h-1zM4 35h1v1h-1zM10 35h1v1h-1zM16 35h1v1h-1zM19 35h1v1h-1zM20 35h1v1h-1zM21 35h1v1h-1zM22 35h1v1h-1zM23 35h1v1h-1zM25 35h1v1h-1zM28 35h1v1h-1zM4 36h1v1h-1zM5 36h1v1h-1zM6 36h1v1h-1zM7 36h1v1h-1zM8 36h1v1h-1zM9 36h1v1h-1zM10 36h1v1h-1zM12 36h1v1h-1zM13 36h1v1h-1zM17 36h1v1h-1zM20 36h1v1h-1zM21 36h1v1h-1zM23 36h1v1h-1zM24 36h1v1h-1zM25 36h1v1h-1zM28 36h1v1h-1zM34 36h1v1h-1zM36 36h1v1h-1z\" fill=\"#000\"/></svg>", "selfUrl": "https://chunyge.github.io/donghak1894/", "chk": "<svg viewBox=\"0 0 41 41\" shape-rendering=\"crispEdges\" role=\"img\" aria-label=\"현장 체크 모드 QR\"><rect width=\"100%\" height=\"100%\" fill=\"#fff\"/><path d=\"M4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM22 4h1v1h-1zM23 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM27 4h1v1h-1zM30 4h1v1h-1zM31 4h1v1h-1zM32 4h1v1h-1zM33 4h1v1h-1zM34 4h1v1h-1zM35 4h1v1h-1zM36 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM15 5h1v1h-1zM19 5h1v1h-1zM20 5h1v1h-1zM26 5h1v1h-1zM28 5h1v1h-1zM30 5h1v1h-1zM36 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM30 6h1v1h-1zM32 6h1v1h-1zM33 6h1v1h-1zM34 6h1v1h-1zM36 6h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM14 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM25 7h1v1h-1zM26 7h1v1h-1zM30 7h1v1h-1zM32 7h1v1h-1zM33 7h1v1h-1zM34 7h1v1h-1zM36 7h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM20 8h1v1h-1zM21 8h1v1h-1zM22 8h1v1h-1zM23 8h1v1h-1zM24 8h1v1h-1zM25 8h1v1h-1zM26 8h1v1h-1zM30 8h1v1h-1zM32 8h1v1h-1zM33 8h1v1h-1zM34 8h1v1h-1zM36 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM17 9h1v1h-1zM18 9h1v1h-1zM22 9h1v1h-1zM25 9h1v1h-1zM26 9h1v1h-1zM30 9h1v1h-1zM36 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM32 10h1v1h-1zM33 10h1v1h-1zM34 10h1v1h-1zM35 10h1v1h-1zM36 10h1v1h-1zM12 11h1v1h-1zM13 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM18 11h1v1h-1zM20 11h1v1h-1zM25 11h1v1h-1zM26 11h1v1h-1zM27 11h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM14 12h1v1h-1zM18 12h1v1h-1zM20 12h1v1h-1zM21 12h1v1h-1zM23 12h1v1h-1zM24 12h1v1h-1zM28 12h1v1h-1zM30 12h1v1h-1zM31 12h1v1h-1zM32 12h1v1h-1zM33 12h1v1h-1zM34 12h1v1h-1zM6 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM13 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM22 13h1v1h-1zM23 13h1v1h-1zM24 13h1v1h-1zM25 13h1v1h-1zM27 13h1v1h-1zM30 13h1v1h-1zM31 13h1v1h-1zM33 13h1v1h-1zM34 13h1v1h-1zM35 13h1v1h-1zM36 13h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM16 14h1v1h-1zM17 14h1v1h-1zM18 14h1v1h-1zM19 14h1v1h-1zM21 14h1v1h-1zM22 14h1v1h-1zM25 14h1v1h-1zM32 14h1v1h-1zM34 14h1v1h-1zM35 14h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM14 15h1v1h-1zM17 15h1v1h-1zM23 15h1v1h-1zM25 15h1v1h-1zM29 15h1v1h-1zM30 15h1v1h-1zM32 15h1v1h-1zM33 15h1v1h-1zM34 15h1v1h-1zM36 15h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM14 16h1v1h-1zM18 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM26 16h1v1h-1zM29 16h1v1h-1zM31 16h1v1h-1zM33 16h1v1h-1zM35 16h1v1h-1zM7 17h1v1h-1zM8 17h1v1h-1zM11 17h1v1h-1zM13 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM19 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM26 17h1v1h-1zM30 17h1v1h-1zM34 17h1v1h-1zM35 17h1v1h-1zM36 17h1v1h-1zM5 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM19 18h1v1h-1zM20 18h1v1h-1zM21 18h1v1h-1zM24 18h1v1h-1zM26 18h1v1h-1zM29 18h1v1h-1zM30 18h1v1h-1zM31 18h1v1h-1zM32 18h1v1h-1zM33 18h1v1h-1zM34 18h1v1h-1zM35 18h1v1h-1zM6 19h1v1h-1zM12 19h1v1h-1zM13 19h1v1h-1zM15 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM19 19h1v1h-1zM22 19h1v1h-1zM23 19h1v1h-1zM25 19h1v1h-1zM27 19h1v1h-1zM28 19h1v1h-1zM29 19h1v1h-1zM30 19h1v1h-1zM31 19h1v1h-1zM32 19h1v1h-1zM33 19h1v1h-1zM34 19h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM21 20h1v1h-1zM24 20h1v1h-1zM26 20h1v1h-1zM29 20h1v1h-1zM31 20h1v1h-1zM32 20h1v1h-1zM36 20h1v1h-1zM4 21h1v1h-1zM7 21h1v1h-1zM14 21h1v1h-1zM15 21h1v1h-1zM17 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM22 21h1v1h-1zM23 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM27 21h1v1h-1zM30 21h1v1h-1zM31 21h1v1h-1zM33 21h1v1h-1zM34 21h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM10 22h1v1h-1zM12 22h1v1h-1zM13 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM21 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM26 22h1v1h-1zM30 22h1v1h-1zM31 22h1v1h-1zM32 22h1v1h-1zM34 22h1v1h-1zM35 22h1v1h-1zM4 23h1v1h-1zM8 23h1v1h-1zM9 23h1v1h-1zM14 23h1v1h-1zM15 23h1v1h-1zM20 23h1v1h-1zM25 23h1v1h-1zM28 23h1v1h-1zM29 23h1v1h-1zM31 23h1v1h-1zM32 23h1v1h-1zM33 23h1v1h-1zM34 23h1v1h-1zM36 23h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM15 24h1v1h-1zM17 24h1v1h-1zM22 24h1v1h-1zM28 24h1v1h-1zM29 24h1v1h-1zM33 24h1v1h-1zM36 24h1v1h-1zM4 25h1v1h-1zM8 25h1v1h-1zM11 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM14 25h1v1h-1zM16 25h1v1h-1zM17 25h1v1h-1zM19 25h1v1h-1zM20 25h1v1h-1zM22 25h1v1h-1zM23 25h1v1h-1zM24 25h1v1h-1zM25 25h1v1h-1zM26 25h1v1h-1zM27 25h1v1h-1zM30 25h1v1h-1zM33 25h1v1h-1zM34 25h1v1h-1zM36 25h1v1h-1zM4 26h1v1h-1zM9 26h1v1h-1zM10 26h1v1h-1zM13 26h1v1h-1zM17 26h1v1h-1zM18 26h1v1h-1zM22 26h1v1h-1zM24 26h1v1h-1zM25 26h1v1h-1zM28 26h1v1h-1zM33 26h1v1h-1zM34 26h1v1h-1zM35 26h1v1h-1zM4 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM9 27h1v1h-1zM11 27h1v1h-1zM12 27h1v1h-1zM14 27h1v1h-1zM16 27h1v1h-1zM18 27h1v1h-1zM20 27h1v1h-1zM23 27h1v1h-1zM25 27h1v1h-1zM26 27h1v1h-1zM29 27h1v1h-1zM30 27h1v1h-1zM31 27h1v1h-1zM34 27h1v1h-1zM35 27h1v1h-1zM36 27h1v1h-1zM4 28h1v1h-1zM6 28h1v1h-1zM7 28h1v1h-1zM9 28h1v1h-1zM10 28h1v1h-1zM14 28h1v1h-1zM16 28h1v1h-1zM18 28h1v1h-1zM21 28h1v1h-1zM26 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM30 28h1v1h-1zM31 28h1v1h-1zM32 28h1v1h-1zM33 28h1v1h-1zM35 28h1v1h-1zM12 29h1v1h-1zM15 29h1v1h-1zM16 29h1v1h-1zM17 29h1v1h-1zM18 29h1v1h-1zM21 29h1v1h-1zM22 29h1v1h-1zM23 29h1v1h-1zM24 29h1v1h-1zM28 29h1v1h-1zM32 29h1v1h-1zM34 29h1v1h-1zM35 29h1v1h-1zM4 30h1v1h-1zM5 30h1v1h-1zM6 30h1v1h-1zM7 30h1v1h-1zM8 30h1v1h-1zM9 30h1v1h-1zM10 30h1v1h-1zM15 30h1v1h-1zM16 30h1v1h-1zM17 30h1v1h-1zM18 30h1v1h-1zM19 30h1v1h-1zM21 30h1v1h-1zM24 30h1v1h-1zM25 30h1v1h-1zM27 30h1v1h-1zM28 30h1v1h-1zM30 30h1v1h-1zM32 30h1v1h-1zM34 30h1v1h-1zM35 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM12 31h1v1h-1zM16 31h1v1h-1zM19 31h1v1h-1zM20 31h1v1h-1zM21 31h1v1h-1zM22 31h1v1h-1zM23 31h1v1h-1zM24 31h1v1h-1zM25 31h1v1h-1zM26 31h1v1h-1zM27 31h1v1h-1zM28 31h1v1h-1zM32 31h1v1h-1zM33 31h1v1h-1zM34 31h1v1h-1zM4 32h1v1h-1zM6 32h1v1h-1zM7 32h1v1h-1zM8 32h1v1h-1zM10 32h1v1h-1zM12 32h1v1h-1zM13 32h1v1h-1zM15 32h1v1h-1zM16 32h1v1h-1zM19 32h1v1h-1zM20 32h1v1h-1zM23 32h1v1h-1zM25 32h1v1h-1zM26 32h1v1h-1zM28 32h1v1h-1zM29 32h1v1h-1zM30 32h1v1h-1zM31 32h1v1h-1zM32 32h1v1h-1zM33 32h1v1h-1zM35 32h1v1h-1zM4 33h1v1h-1zM6 33h1v1h-1zM7 33h1v1h-1zM8 33h1v1h-1zM10 33h1v1h-1zM12 33h1v1h-1zM13 33h1v1h-1zM18 33h1v1h-1zM19 33h1v1h-1zM22 33h1v1h-1zM23 33h1v1h-1zM26 33h1v1h-1zM28 33h1v1h-1zM29 33h1v1h-1zM32 33h1v1h-1zM35 33h1v1h-1zM36 33h1v1h-1zM4 34h1v1h-1zM6 34h1v1h-1zM7 34h1v1h-1zM8 34h1v1h-1zM10 34h1v1h-1zM12 34h1v1h-1zM14 34h1v1h-1zM17 34h1v1h-1zM19 34h1v1h-1zM20 34h1v1h-1zM21 34h1v1h-1zM22 34h1v1h-1zM24 34h1v1h-1zM25 34h1v1h-1zM27 34h1v1h-1zM30 34h1v1h-1zM31 34h1v1h-1zM34 34h1v1h-1zM4 35h1v1h-1zM10 35h1v1h-1zM13 35h1v1h-1zM14 35h1v1h-1zM15 35h1v1h-1zM17 35h1v1h-1zM19 35h1v1h-1zM23 35h1v1h-1zM25 35h1v1h-1zM26 35h1v1h-1zM27 35h1v1h-1zM32 35h1v1h-1zM33 35h1v1h-1zM34 35h1v1h-1zM4 36h1v1h-1zM5 36h1v1h-1zM6 36h1v1h-1zM7 36h1v1h-1zM8 36h1v1h-1zM9 36h1v1h-1zM10 36h1v1h-1zM12 36h1v1h-1zM14 36h1v1h-1zM17 36h1v1h-1zM19 36h1v1h-1zM20 36h1v1h-1zM21 36h1v1h-1zM28 36h1v1h-1zM29 36h1v1h-1zM30 36h1v1h-1zM31 36h1v1h-1zM34 36h1v1h-1zM35 36h1v1h-1z\" fill=\"#000\"/></svg>", "chkUrl": "https://chunyge.github.io/donghak1894/#check"};</script>
+</body>
+</html>
