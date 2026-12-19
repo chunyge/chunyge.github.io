@@ -130,6 +130,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .bpol span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px}
 .bmk{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:24px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px;margin-top:18px;align-items:start}
 .bmk h3{font-size:24px;margin:0 0 10px}
+.jin{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:start;background:color-mix(in srgb,#ffcf5a 22%,var(--card));border:2px solid #ffcf5a;border-radius:16px;padding:12px 14px;margin:0 0 14px}
+.jin img{width:76px;height:auto}
+.jin .js{margin:0;font-family:Jua;font-size:17px;line-height:1.4;word-break:keep-all}
+.jin .jq{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--sub)}
+.jin .jb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.jin .jb button{min-height:38px;padding:0 12px;border-radius:999px;background:var(--card);color:var(--ink);border:2px solid #ffcf5a;font-family:Jua;font-size:15px}
+.jin.pulse{animation:jinP .8s ease 3}
+@keyframes jinP{50%{box-shadow:0 0 0 6px #ffcf5a88}}
 .bf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .bf label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--sub)}
 .bf label b{color:#c2410c}
@@ -187,6 +195,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   </div></div>
   <div class="bmk"><div>
     <h3>내 부스 세우기</h3>
+    <div class="jin" id="jinNote"><img src="chars/jinmyo.png" alt="진묘"><div>
+      <p class="js" id="jinSay">“여기까지 와 줘서 고마워! 칸을 하나씩 채우고, 맨 아래 <b>활동 소감</b>도 꼭 남겨 줘. 네 생각이 바뀐 이야기가 친구들에게 가장 큰 울림이 돼.”</p>
+      <ul class="jq"><li>처음에 이 인물을 어떻게 생각했어?</li><li>조사하면서 가장 놀랐던 사실은 뭐야?</li><li>지금 이 인물에게 한마디 한다면?</li></ul>
+      <div class="jb" role="group" aria-label="소감 문장 시작 단추"><button type="button" data-t="처음에는 ">처음에는…</button><button type="button" data-t="조사하면서 가장 놀랐던 것은 ">가장 놀랐던 것은…</button><button type="button" data-t="이제는 ">이제는…</button><button type="button" data-t="이 인물에게 하고 싶은 말은 ">하고 싶은 말은…</button></div>
+    </div></div>
     <div class="bf">
       <label><b>우리 반</b><select id="bCls"></select></label>
       <label>이름표 (실명 대신 모둠·번호)<input id="bBy" maxlength="16" placeholder="예: 3모둠 12번"></label>
@@ -198,7 +211,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
       <label class="full"><b>어떻게</b><input id="bHow" maxlength="40" placeholder="예: 무드등 전시와 카드뉴스, 퀴즈로"></label>
       <label>배경 무대<select id="bScene"></select></label>
       <label>불빛 색<select id="bC"></select></label>
-      <label class="full"><b>활동을 마치고, 이 인물에 대한 생각이 어떻게 달라졌나요?</b><textarea id="bThink" maxlength="200" placeholder="처음에는 …라고 생각했는데, 활동을 하며 …"></textarea></label>
+      <label class="full"><b>활동 소감 · 이 인물에 대한 생각이 어떻게 달라졌나요?</b><textarea id="bThink" maxlength="200" placeholder="처음에는 …라고 생각했는데, 활동을 하며 …"></textarea></label>
     </div>
     <div class="btns"><button class="b1" id="bSend">부스 세우기</button><button class="b2" id="bGoMine">내 부스로 가기</button><button class="b2" id="bClear" hidden>이 반 부스 모두 치우기</button></div>
     <div class="msg" id="bMsg"></div>
@@ -680,7 +693,10 @@ function start(){LS.me=pick;save();$('pick').style.display='none';started=true;
  NPC=CH.filter(c=>c.id!==pick&&HZ[c.id]).map(c=>{const z=HZ[c.id],[x,y]=spot(z);return{c,x,y,z,tx:null,ty:null,w:0,mv:0,face:1,say:0}});
  let ti=0;['p','s','j','h','m'].forEach(z=>{const L=S.filter(s=>s.z===z).sort((a,b)=>a.x-b.x),Q=z==='m'?[.3,.8]:[.15,.5,.85];
   Q.forEach(q=>{const a=L[Math.min(L.length-1,Math.floor(L.length*q))],home=a?[a.x,a.y+90]:null,[x,y]=home?homeSpot(home,z):spot(z);
-   NPC.push({c:{id:'jinmyo',n:'진묘',say:JMT[z][0]},jm:1,ti:ti++,home,x,y,z,tx:null,ty:null,w:0,mv:0,face:1,say:0})})})}
+   NPC.push({c:{id:'jinmyo',n:'진묘',say:JMT[z][0]},jm:1,ti:ti++,home,x,y,z,tx:null,ty:null,w:0,mv:0,face:1,say:0})})});
+ /* 출발하면 진묘가 곁에 붙어 평택마이스터고 부스까지 안내해요 */
+ const z0=zoneOf(P.x),buddy={c:{id:'jinmyo',n:'진묘',say:''},jm:1,ti:ti++,home:null,x:P.x-62,y:P.y+16,z:z0,tx:null,ty:null,w:0,mv:0,face:1,say:0};NPC.push(buddy);
+ jcStart(buddy);buddy.c.say='안녕! 나는 진묘야. 평택마이스터고 독립운동가 부스까지 같이 가자! 파란 화살표를 따라와.';buddy.say=performance.now()+5500;buddy.hint=performance.now()+8000}
 function homeSpot(h,z){for(let k=0;k<80;k++){const x=h[0]+(Math.random()-.5)*460,y=h[1]+(Math.random()-.5)*380;if(y>100&&y<H-30&&zoneOf(x)===z&&walk(x,y))return[x,y]}return spot(z)}
 $('go').onclick=start;
 function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;VW=r.width;VH=r.height;Z=VW<600?.72:1;cx.setTransform(d,0,0,d,0,0)}
@@ -832,7 +848,7 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function warp(to){sailing=true;$('act').classList.remove('on');const st=$('stage');st.classList.add('fade');setTimeout(()=>{[P.x,P.y]=to;P.tx=null;st.classList.remove('fade');sailing=false;if(zoneOf(to[0])==='m'&&!LS.gd){LS.gd=1;save();setTimeout(openGuide,300)}},RM?150:450)}
 
 function act(){if(!near||sailing)return;if(near.n){if(near.n.jm){near.n.w=200;openJinmyo(near.n);return}near.n.say=performance.now()+4200;near.n.w=200;return}if(near.b){openBooth(near.b);return}const s=near.s;
- if(s.tp){openRoute(cityOf(s.x));return}if(s.warp){warp(s.warp);return}if(s.guide){if(s.guide==='lamp')openLampGuide();else if(s.guide==='say')openSite(s);else openGuide();return}if(s.to){$(s.to).scrollIntoView({behavior:'smooth'});return}if(s.link){box.innerHTML=`<div class="kick">${s.sub}</div><h3>${s.n}</h3><p>${s.desc} 한 기기로 돌려 하거나 모둠마다 휴대폰으로 같은 방 코드를 넣어 겨뤄요.</p><a class="close" style="display:block;text-align:center;text-decoration:none;line-height:44px;background:#e2453a" href="${s.link}">보드게임 하러 가기</a><button class="close" id="cl">지도로 돌아가기</button>`;$('cl').onclick=closeD;dlg.classList.add('on');return}openSite(s)}
+ if(s.tp){openRoute(cityOf(s.x));return}if(s.warp){warp(s.warp);return}if(s.guide){if(s.guide==='lamp')openLampGuide();else if(s.guide==='say')openSite(s);else openGuide();return}if(s.to){if(s.to==='booth')jinBooth();$(s.to).scrollIntoView({behavior:'smooth'});return}if(s.link){box.innerHTML=`<div class="kick">${s.sub}</div><h3>${s.n}</h3><p>${s.desc} 한 기기로 돌려 하거나 모둠마다 휴대폰으로 같은 방 코드를 넣어 겨뤄요.</p><a class="close" style="display:block;text-align:center;text-decoration:none;line-height:44px;background:#e2453a" href="${s.link}">보드게임 하러 가기</a><button class="close" id="cl">지도로 돌아가기</button>`;$('cl').onclick=closeD;dlg.classList.add('on');return}openSite(s)}
 $('act').onclick=act;
 const dlg=$('dlg'),box=$('box');
 function closeD(){dlg.classList.remove('on')}
@@ -896,23 +912,28 @@ const JMS={p:'평택에는 나라를 위해 싸운 독립운동가가 많아요.
  j:'도쿄도 평택과 이어져 있어요. 고덕 출신 안재홍은 와세다대학에서 공부했고, 팽성 출신 원심창은 일본에서 흑우회에 들어가 활동했어요.',
  h:'안중근처럼 나라 밖에서 싸운 평택 사람도 있어요. 세교리 출신 김하진은 중국으로 건너가 한국광복군에서 국내 진공 훈련을 받았어요.',
  m:'여기는 평택마이스터고 알림 부스 마당이에요. 친구들이 평택의 독립운동가를 알리려고 세운 부스를 구경하고, 내 부스도 세워 봐요.'};
-let JC=null;const JWP={s:'bund',j:'jport',h:'htrain',p:'mgo'};
+let JC=null;const JWP={s:'bund',j:'jport',h:'htrain',p:'mgo',m:'mhall'};
 const JWT={s:['와이탄 부두로 가자! 배를 타면 평택항까지 갈 수 있어.','파란 화살표를 따라와. 부두에서 평택을 고르면 돼.'],
  j:['도쿄 부두로 가자! 배를 타고 평택으로 돌아가자.','파란 화살표를 따라와. 부두에서 평택을 고르면 돼.'],
  h:['하얼빈역 기차를 타고 평택으로 가자!','파란 화살표를 따라와. 기차역에서 평택을 고르면 돼.'],
- p:['평택마이스터고 가는 버스 정류장으로 가자!','버스를 타면 학교 부스 마당에 금방 도착해.']};
+ p:['평택마이스터고 가는 버스 정류장으로 가자!','버스를 타면 학교 부스 마당에 금방 도착해.'],
+ m:['본관으로 가자! ‘알림 부스 신청’ 간판이 보이지?','본관에서 내 부스를 세우고, 활동 소감도 꼭 남겨 줘!']};
 function jcGoal(){const id=JWP[zoneOf(P.x)];return id?S.find(s=>s.id===id):null}
 function jcStart(n){if(JC&&JC!==n){JC.z=zoneOf(JC.x);JC.home=[JC.x,JC.y]}const now=performance.now();JC=n;n.home=null;n.tx=null;n.w=0;n.arr=0;n.c.say='좋아, 같이 가자! 파란 화살표를 따라와.';n.say=now+4000;n.hint=now+6500}
 function jcStop(){if(!JC)return;const n=JC;JC=null;n.z=zoneOf(n.x);n.home=[n.x,n.y];n.tx=null;n.c.say='언제든 다시 말 걸어 줘!';n.say=performance.now()+3000}
 function jcStep(dt,now){const n=JC,z=zoneOf(P.x);
- if(z==='m'&&!n.arr){n.arr=1;n.c.say='도착! 여기가 평택마이스터고 독립운동가 부스 마당이야. 친구들의 부스를 둘러봐!';n.say=now+6000;setTimeout(()=>{if(JC===n){JC=null;n.z='m';n.home=null;n.tx=null}},6200)}
+ if(z==='m'&&!n.arr){n.arr=1;n.c.say='도착! 여기가 평택마이스터고야. 화살표를 따라 본관으로 가서 내 부스를 세우자!';n.say=now+6000;n.hint=now+8000}
+ {const g=jcGoal();if(g&&Math.hypot(g.x-P.x,g.y-P.y)<190&&n.near!==g.id){n.near=g.id;n.c.say=g.id==='mgo'?'버스 앞이야! 아래 ‘버스 타고 평택마이스터고로’ 단추(또는 Space)를 눌러!':g.id==='mhall'?'여기가 본관이야! ‘들어가기’(또는 Space)를 누르면 내 부스를 세울 수 있어.':'여기서 평택을 골라 타자!';n.say=now+6000;n.hint=now+8500}}
  const bx=P.x-P.face*62,by=P.y+16,ex=bx-n.x,ey=by-n.y,d=Math.hypot(ex,ey);
  if(d>520){n.x=bx;n.y=by;n.z=z;n.mv=0}else if(d>14){n.mv=1;n.face=ex>0?1:-1;const sp=Math.min(d/10,5.2)*dt,ox=n.x,oy=n.y;step(n,ex/d*sp,ey/d*sp);if(ox===n.x&&oy===n.y&&d>200){n.x=bx;n.y=by}}else{n.mv=0;n.face=P.face}
- if(z!=='m'&&n.say<now&&now>n.hint){const T=JWT[z];n.c.say=T[(n.hk=(n.hk||0)+1)%T.length];n.say=now+4200;n.hint=now+9500}}
+  if(n.say<now&&now>n.hint){const T=JWT[z];n.c.say=T[(n.hk=(n.hk||0)+1)%T.length];n.say=now+4200;n.hint=now+9500}}
 function jcArrow(){const g=jcGoal();if(!g)return;const ex=g.x-P.x,ey=g.y-P.y,d=Math.hypot(ex,ey),t=performance.now()/260;
  cx.save();cx.globalAlpha=.8;cx.strokeStyle='#1f4fb5';cx.lineWidth=5;cx.beginPath();cx.arc(g.x,g.y+8,50+Math.sin(t)*6,0,7);cx.stroke();cx.restore();
  if(d<150)return;const ux=ex/d,uy=ey/d,r=84+Math.sin(t)*7;
  cx.save();cx.translate(P.x+ux*r,P.y-40+uy*r);cx.rotate(Math.atan2(uy,ux));cx.fillStyle='#1f4fb5';cx.strokeStyle='#fff';cx.lineWidth=3;cx.beginPath();cx.moveTo(24,0);cx.lineTo(-12,-17);cx.lineTo(-3,0);cx.lineTo(-12,17);cx.closePath();cx.fill();cx.stroke();cx.restore()}
+/* 본관에 들어서면: 동행을 마치고 부스 양식 위 진묘 칸에서 소감 쓰기를 이끌어요 */
+function jinBooth(){if(JC){const n=JC;n.c.say='다 왔어! 부스를 세우고 소감도 꼭 남겨 줘. 나는 여기서 기다릴게!';n.say=performance.now()+5000;JC=null;n.z='m';n.home=[n.x,n.y];n.tx=null}
+ const j=document.getElementById('jinNote');if(j){j.classList.add('on','pulse');setTimeout(()=>j.classList.remove('pulse'),2400)}}
 function openJinmyo(n){const z=zoneOf(P.x),inM=z==='m',me=n===JC;
  box.innerHTML=`<div class="hd"><img src="chars/jinmyo.png" alt=""><div><div class="kick">평택마이스터고 독립운동가 부스 안내자</div><h3>진묘</h3></div></div>
  <p style="margin:12px 0 0">${me?'지금 나랑 같이 평택마이스터고로 가는 중이야. 파란 화살표를 따라오면 내가 옆에서 길을 알려 줄게.':JMS[z]}</p>${me?'':`<dl>${PT.map(p=>`<dt>${p.n} <small style="color:var(--sub);font-family:'Gowun Dodum'">${p.yr}</small></dt><dd>${p.ln}</dd>`).join('')}</dl>`}
@@ -1118,7 +1139,7 @@ let bVis=false;new IntersectionObserver(e=>{bVis=e[0].isIntersecting}).observe(b
 function goB(b){if(!started)start();P.x=b.x;P.y=b.y+80;P.tx=null;$('play').scrollIntoView({behavior:'smooth'})}
 const myBy=()=>(BDOCS.find(b=>b.id===buid)||{}).by||(CMD[buid]||{}).by||$('bBy').value.trim();
 function openBooth(b){openBooth0(b);openId=b.id;const sec=document.createElement('div');sec.className='q';
- sec.innerHTML=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="hb" id="hb"></button><b class="jua" style="font-weight:400;font-size:18px">응원 댓글 <span id="cmN"></span></b></div><div class="cml" id="cmL"></div><div class="cmf"><input id="cmBy" maxlength="16" placeholder="이름표" aria-label="이름표" style="flex:0 1 110px"><input id="cmX" maxlength="60" placeholder="바르고 고운 말로 응원해요 (60자)" aria-label="응원 댓글"><button class="b1" id="cmS" style="padding:0 14px;font-family:Jua">달기</button></div><p class="kick" id="cmM" style="margin:6px 0 0"></p>`;
+ sec.innerHTML=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="hb" id="hb"></button><b class="jua" style="font-weight:400;font-size:18px">응원 댓글 <span id="cmN"></span></b></div><div class="cml" id="cmL"></div><div class="cmf"><input id="cmBy" maxlength="16" placeholder="이름표" aria-label="이름표" style="flex:0 1 110px"><input id="cmX" maxlength="60" placeholder="이 부스를 보고 느낀 점이나 응원 한마디 (60자)" aria-label="응원 댓글"><button class="b1" id="cmS" style="padding:0 14px;font-family:Jua">달기</button></div><p class="kick" id="cmM" style="margin:6px 0 0"></p>`;
  box.insertBefore(sec,$('cl'));$('cmBy').value=myBy();const my=((CMD[buid]||{}).c||[]).find(k=>k&&k.b===b.id);if(my)$('cmX').value=String(my.x||'');
  $('hb').onclick=()=>toggleHeart(b.id);$('cmS').onclick=()=>sendCm(b.id);$('cmX').addEventListener('keydown',e=>{if(e.key==='Enter')sendCm(b.id)});
  $('cmL').onclick=e=>{const u=e.target.dataset.cu;if(u)delCm(u,b.id)};refreshDlg()}
@@ -1162,6 +1183,9 @@ function openGuide(){box.innerHTML=`<div class="hd"><img src="chars/kimgu.png" a
  <p class="kick" style="margin-top:10px">마당 첫 두 자리의 예시 부스(안재홍·원심창)를 먼저 구경하면 쓰기 쉬워요.</p>
  <button class="close" id="gGo" style="background:var(--red);display:block;text-align:center;text-decoration:none;line-height:44px">내 부스 세우러 가기 →</button><button class="close" id="gEx" style="background:var(--blue)">예시 부스 보러 가기</button><button class="close" id="cl">지도로 돌아가기</button>`;
  $('gGo').onclick=()=>{closeD();document.querySelector('.bth .bmk').scrollIntoView({behavior:'smooth'})};$('gEx').onclick=()=>{closeD();if(BO[0])goB(BO[0])};$('cl').onclick=closeD;dlg.classList.add('on');$('cl').focus()}
+document.querySelector('#jinNote .jb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=$('bThink'),add=b.dataset.t;t.value=(t.value.trim()?t.value.replace(/\s*$/,' '):'')+add;t.value=t.value.slice(0,200);t.focus();try{t.setSelectionRange(t.value.length,t.value.length)}catch(er){};t.scrollIntoView({behavior:'smooth',block:'center'})});
+new MutationObserver(()=>{const m=$('bMsg').textContent;if(/부스를 세웠어요/.test(m)){$('jinSay').innerHTML=$('bThink').value.trim()?'“멋진 부스야! 이제 친구들 부스를 구경하고 <b>응원 댓글</b>로 소감을 나눠 줘. 하트도 잊지 마!”':'“부스가 섰어! 그런데 <b>활동 소감</b> 칸이 비어 있어. 한두 문장만 적고 ‘내 부스 고치기’를 눌러 줘.”'}}).observe($('bMsg'),{childList:true,characterData:true,subtree:true});
+$('bThink').addEventListener('focus',()=>{if(!$('bThink').value.trim())$('jinSay').innerHTML='“좋아! 처음 생각 → 알게 된 사실 → 지금 생각 순서로 써 봐. 아래 단추를 누르면 문장 앞부분이 들어가.”'});
 $('gdEx').onclick=()=>{if(BO[0])goB(BO[0])};
 function goMine(n){const b=BO.find(x=>x.mine);if(b){goB(b);return}if(n>0)setTimeout(()=>goMine(n-1),400)}
 $('bSend').onclick=async()=>{const L=bDraft();if(!L.by){bmsg('이름표(모둠·번호)를 적어 주세요.');$('bBy').focus();return}if(!L.name){bmsg('나눔 활동 이름을 적어 주세요.');$('bName').focus();return}
