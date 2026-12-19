@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>평택리지 빙고게임</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 모험 지도 위의 탐험대 — 신나고 또렷하게
+   IDEA: 실제 평택리지 보드판(양피지 지도 + 둘레 칸)을 휴대폰 위에 그대로
+   PICTURE: 보드판 자체가 그림, 가운데 평택 지도와 카드 더미 4개
+   COLOUR: 양피지 #f3e3c3 바탕, 고동색 글자, 카드 4색(생태 초록·사회 노랑·교류 파랑·역사 주황빨강)
+   TYPE: Black Han Sans 제목 + Gowun Dodum 본문 / LAYOUT: 위 보드판, 아래 주사위·빙고판 */
+:root{color-scheme:light dark;--bg:light-dark(#f3e3c3,#2a1e12);--paper:light-dark(#fbf3e1,#3a2a1a);--ink:light-dark(#3d2614,#f6e8cf);--soft:light-dark(#7a5a3a,#cdb08a);--line:light-dark(#5a3a1e,#e9cfa4);
+--g:#5f9e45;--y:#f2bd2f;--b:#1f9ae0;--r:#ea5430;--board:light-dark(#f7ead0,#4a3520)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.bh{font-family:"Black Han Sans","Gowun Dodum",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--paper);padding:8px 14px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn-main{background:var(--line);color:var(--bg);border-color:var(--line);font-family:"Black Han Sans",sans-serif;font-size:20px;padding:10px 22px}
+input,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);padding:6px 10px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style id="phone-fit">
+/* 휴대폰: 주사위·차례 패널을 화면 아래에 고정해 보드판을 보면서 바로 굴릴 수 있게 */
+@media (max-width:760px){
+  .turn{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:15;box-shadow:0 8px 28px rgba(0,0,0,.28);padding:10px 12px!important}
+  body{padding-bottom:calc(128px + env(safe-area-inset-bottom))}
+  .tm button,.bar button,.tabs button{min-height:44px!important}
+  .die{width:56px!important;height:56px!important;font-size:32px!important}
+}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:10px;padding:12px max(3vw,12px) 6px;max-width:1100px;margin:auto}
+.top h1{font-size:clamp(26px,6vw,40px)}
+.top .sub{color:var(--soft);font-size:14px}
+.top .sp{flex:1}
+</style>
+<header class="top">
+  <div><h1>평택리지 Bingo게임</h1><div class="sub">평택의 곳곳을 돌아다니며 지식카드를 모아 평택리지를 완성하라!</div></div>
+  <span class="sp"></span>
+  <button id="btnRules" aria-label="게임 규칙 보기" style="white-space:nowrap;flex:none">규칙</button>
+</header>
+
+<style>
+.setup{max-width:560px;margin:10px auto 40px;padding:0 max(3vw,12px)}
+.setup .card{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 6px 0 var(--line)}
+.setup h2{font-size:26px;margin-bottom:10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.teamIn{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:center;margin:6px 0}
+.dot{width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.seg button{min-width:52px}
+.seg button[aria-pressed=true]{background:var(--line);color:var(--bg)}
+.note{font-size:14px;color:var(--soft)}
+</style>
+<section class="setup" id="setup">
+  <div class="card">
+    <h2>탐험대 꾸리기</h2>
+    <div class="row seg" id="modeSeg" role="group" aria-label="게임 방식">
+      <button data-m="room">모둠마다 각자 휴대폰</button><button data-m="one">한 기기로 돌려 하기</button>
+    </div>
+    <div id="roomBox">
+      <p class="note" style="margin:4px 0 8px">한 모둠이 <b>새 방 코드</b>를 만들어 칠판에 적고, 다른 모둠은 그 코드를 입력해요. 같은 코드를 쓰면 모든 휴대폰의 카드 더미가 똑같이 섞이고, 모둠마다 겹치지 않는 카드를 뽑아요.</p>
+      <div class="row"><input id="roomCode" inputmode="numeric" maxlength="5" placeholder="방 코드 5자리" aria-label="방 코드" style="width:9em;font-size:22px;letter-spacing:3px"><button id="btnNewCode">새 방 코드 만들기</button></div>
+      <div class="row seg" id="meSeg" role="group" aria-label="우리 모둠"></div>
+      <label class="teamIn"><span class="dot" id="meDot"></span><input id="meName" maxlength="10" aria-label="우리 모둠 이름"></label>
+      <div id="meChars"></div>
+    </div>
+    <div class="row seg" id="teamCount" role="group" aria-label="모둠 수">
+      <span>모둠 수</span><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button>
+    </div>
+    <div id="teamInputs"></div>
+    <p class="note hide" id="roomErr" role="alert" style="color:#c0392b"></p>
+    <div class="row seg" id="goalSeg" role="group" aria-label="승리 빙고 수">
+      <span>승리 조건</span><button data-n="1">1빙고</button><button data-n="2">2빙고</button><button data-n="3">3빙고</button>
+    </div>
+    <div class="row">
+      <button class="btn-main" id="btnStart">탐험 시작!</button>
+      <button id="btnResume" class="hide">이어하기</button>
+    </div>
+    <p class="note" id="modeNote"></p>
+  </div>
+</section>
+
+<style>
+.game{max-width:1100px;margin:0 auto;padding:0 max(2vw,8px) 40px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.game{grid-template-columns:minmax(0,560px) minmax(0,1fr);align-items:start}}
+.boardWrap{position:relative;width:100%;aspect-ratio:1/1.02;background:var(--board);border:3px solid var(--line);border-radius:22px;padding:2%;box-shadow:0 6px 0 var(--line)}
+.board{display:grid;grid-template-columns:1.15fr repeat(8,1fr) 1.15fr;grid-template-rows:1.15fr repeat(9,1fr) 1.15fr;gap:2px;width:100%;height:100%}
+.cell{position:relative;border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:"Black Han Sans",sans-serif;font-size:clamp(9px,2.4vw,15px);color:#2b1a0c;text-align:center;line-height:1;overflow:visible;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.c-g{background:var(--g)}.c-y{background:var(--y)}.c-b{background:var(--b)}.c-r{background:var(--r)}.c-s{background:#fff4dc;border:1.5px dashed #8a6a44}
+.cell .lab{background:rgba(255,255,255,.85);border-radius:999px;padding:2px 4px}
+.cell.pick{outline:3px solid #fff;animation:pulse 1s infinite;cursor:pointer}
+@keyframes pulse{50%{outline-color:#3d2614}}
+.toks{position:absolute;inset:auto 0 1px 0;display:flex;justify-content:center;gap:1px;flex-wrap:wrap;pointer-events:none}
+.toks{inset:auto 0 0 0;flex-wrap:nowrap}
+.tok{width:clamp(18px,5.2vw,32px);height:clamp(18px,5.2vw,32px);object-fit:contain;margin:0 -3px;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 2px 2px rgba(0,0,0,.45));border-bottom:3px solid;border-radius:0 0 6px 6px;transition:transform .2s;transform-origin:bottom center}
+.tok.now{transform:scale(1.4);z-index:2;animation:hop 1.2s infinite}
+@keyframes hop{50%{transform:scale(1.4) translateY(-3px)}}
+.cpick{display:flex;gap:4px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x mandatory}
+.cpick button{flex:none;width:58px;min-height:58px;padding:2px;border-radius:12px;scroll-snap-align:start;display:grid;place-items:center;font-size:10px;line-height:1.1}
+.cpick button img{width:44px;height:40px;object-fit:contain}
+.cpick button[aria-pressed=true]{background:#ffe9a8;border-width:3px}
+.cpick button:disabled{opacity:.3}
+.av{width:30px;height:30px;object-fit:contain;vertical-align:middle}
+.tok.other{opacity:.9}
+.turn.myturn{border-color:#e8a400;box-shadow:0 0 0 4px #ffd84d;animation:glow 1.2s infinite}
+@keyframes glow{50%{box-shadow:0 0 0 9px rgba(255,216,77,.35)}}
+.turn.myturn #btnRoll{animation:pulse2 1s infinite}
+@keyframes pulse2{50%{transform:scale(1.08)}}
+.turn.waiting #btnRoll{background:var(--paper);color:var(--ink)}
+.nowbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.orow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center;padding:8px 0;border-top:1.5px dashed rgba(0,0,0,.2)}
+.orow:first-of-type{border-top:0}
+.orow .avb{min-height:52px;padding:2px 6px;border-radius:12px;display:grid;place-items:center;font-size:12px;line-height:1.1}
+.orow .avb img{width:40px;height:36px;object-fit:contain}
+.dbtns{display:flex;flex-wrap:wrap;gap:4px}
+.dbtns button{min-width:42px;padding:4px 8px;font-family:"Black Han Sans";font-size:18px}
+.center{grid-column:2/10;grid-row:2/11;border-radius:10px;overflow:hidden;position:relative;background:#f6ecd4 url(map.jpg) left top/cover no-repeat;border:2px solid var(--line)}
+.decks{position:absolute;left:4%;right:4%;bottom:4%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4%}
+.deck{min-height:0;aspect-ratio:3/3.4;border:0;border-radius:10px;color:#fff;font-family:"Black Han Sans",sans-serif;font-size:clamp(11px,3vw,18px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 4px 0 rgba(0,0,0,.25);padding:2px;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.deck small{font-family:"Gowun Dodum";font-size:clamp(10px,2.4vw,13px)}
+.deck.y{color:#3d2614;text-shadow:none}
+</style>
+<main class="game hide" id="game">
+  <div>
+    <div class="boardWrap"><div class="board" id="board"></div></div>
+  </div>
+
+<style>
+.panel{display:grid;gap:12px}
+.turn{transition:box-shadow .3s;background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.die{width:64px;height:64px;border-radius:14px;background:#fff;color:#3d2614;border:3px solid var(--line);display:grid;place-items:center;font-family:"Black Han Sans";font-size:36px}
+.die.roll{animation:shake .5s}
+@keyframes shake{25%{transform:rotate(-14deg)}50%{transform:rotate(12deg)}75%{transform:rotate(-6deg)}}
+.who{font-family:"Black Han Sans";font-size:clamp(18px,5vw,22px);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.msg{font-size:15px;color:var(--soft)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{display:flex;gap:6px;align-items:center}
+.tabs button[aria-selected=true]{background:var(--line);color:var(--bg)}
+.bingo{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:12px}
+.bgrid{display:grid;grid-template-columns:72px repeat(4,minmax(0,1fr));gap:4px}
+.bgrid .hd{text-align:center;font-family:"Black Han Sans";color:#d9a400;font-size:14px;letter-spacing:-1px}
+.bgrid .rh{border-radius:8px;color:#fff;font-family:"Black Han Sans";font-size:14px;display:grid;place-items:center;text-align:center;line-height:1.1;padding:4px}
+.slot{min-height:54px;border-radius:8px;border:2px dashed rgba(0,0,0,.2);font-size:13px;line-height:1.2;display:grid;place-items:center;text-align:center;padding:3px;word-break:keep-all}
+.slot.on{border-style:solid;cursor:pointer;font-weight:700}
+.slot.line{box-shadow:0 0 0 3px #ffd84d inset}
+.bstat{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap}
+.bstat b{font-family:"Black Han Sans";font-weight:400;font-size:20px}
+.hand{margin-top:10px;font-size:14px}
+.chip{display:inline-block;border-radius:999px;padding:2px 10px;margin:2px;color:#fff;font-size:13px}
+.chip.y{color:#3d2614}
+.log{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:10px 14px;font-size:14px;max-height:170px;overflow:auto}
+.log p{margin:2px 0}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+  <div class="panel">
+    <div class="turn">
+      <div class="die" id="die" aria-live="polite">?</div>
+      <div><div class="who" id="who"></div><div class="msg" id="msg"></div></div>
+      <button class="btn-main" id="btnRoll">굴리기</button>
+    </div>
+    <div class="bar hide" id="roomBar"><span class="chip" style="background:var(--line);color:var(--bg);font-size:15px;padding:6px 12px" id="roomTag"></span><button id="btnMySwap">⇄ 다른 모둠과 교환 기록</button></div>
+    <div class="bingo hide" id="othersBox"></div>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="bingo" id="bingo"></div>
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="bar">
+      <a id="bcLink" href="https://read.bookcreator.com/library/-OXa5WWguK_Aifw51iiE" target="_blank" rel="noopener"><button tabindex="-1">카드 전체 내용 보기 (북크리에이터)</button></a>
+      <button id="btnNew">새 게임</button>
+      <a href="../"><button tabindex="-1">평택리지 메타버스관으로</button></a>
+    </div>
+  </div>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(30,18,8,.6);display:grid;place-items:center;padding:14px;z-index:20}
+.sheet{background:var(--paper);color:var(--ink);border:3px solid var(--line);border-radius:22px;max-width:460px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 10px 0 var(--line);animation:pop .25s}
+@keyframes pop{from{transform:scale(.85) translateY(20px);opacity:0}}
+.kc-hd{padding:14px 16px;color:#fff;border-radius:18px 18px 0 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kc-hd.y{color:#3d2614}
+.kc-hd .cat{font-family:"Black Han Sans";font-size:18px}
+.stars{font-size:22px;letter-spacing:2px;color:#ffd84d;text-shadow:0 0 2px #3d2614}
+.kc-bd{padding:16px}
+.kc-bd h3{font-size:30px;margin-bottom:2px}
+.kc-bd .en{color:var(--soft);font-size:14px;margin-bottom:10px}
+.kc-bd .tag{display:inline-block;background:var(--bg);border:1.5px solid var(--line);border-radius:999px;padding:2px 10px;font-size:14px;margin-bottom:10px}
+.kc-bd ul{padding-left:20px;margin:6px 0}
+.kc-bd li{margin:4px 0}
+.kc-ft{padding:0 16px 16px;display:grid;gap:8px}
+.pick-list{display:grid;gap:6px;max-height:50vh;overflow:auto;padding:4px}
+.pick-list button{text-align:left;display:flex;justify-content:space-between;gap:8px}
+.big{font-size:28px;text-align:center;margin:8px 0}
+</style>
+<div class="modal hide" id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+
+<script>
+{
+const CAT={g:{n:'생태 카드',c:'var(--g)',hex:'#5f9e45'},y:{n:'사회 카드',c:'var(--y)',hex:'#f2bd2f'},b:{n:'교류 카드',c:'var(--b)',hex:'#1f9ae0'},r:{n:'역사 카드',c:'var(--r)',hex:'#ea5430'}};
+const ORDER=['r','y','g','b'];
+const C=(cat,star,t,en,tag,info)=>({cat,star,t,en,tag,info});
+const CARDS=[
+C('g',1,'각시붕어','Korean Rose Bitterling','서식: 평택시 진위천',['잉어목 잉어과, 멸종위기 야생생물 Ⅱ급','몸집은 작지만 화려한 무늬를 지니며, 민물조개 안에 알을 낳음','진위천의 소중한 서식종으로 하천 생태계의 건강성과 생물 다양성을 보여 주는 지표']),
+C('g',1,'삼성 반도체','Samsung Semiconductor Factory','위치: 평택시 고덕면',['세계 최대 규모 반도체 생산 단지','첨단 기술과 친환경 경영을 결합한 산업 공간','인근 하천 모니터링, RE100 가입, 업사이클링 캠페인으로 생물다양성 보전과 탄소 저감에 기여','반도체 과학교실·업사이클링 수업으로 교육 결과물을 지역사회에 기부']),
+C('g',1,'오성복합화력발전소','Oseong Combined Thermal Power Plant','위치: 평택시 오성면',['LNG를 연료로 사용, 국내 최대 규모(833MW)의 열병합 발전소','가스터빈과 증기터빈을 연계해 높은 효율과 친환경성을 함께 추구','화석연료 사용을 줄이고 지속 가능한 에너지 전환을 앞당기는 친환경 에너지 시설']),
+C('g',2,'황새','Oriental Stork','서식: 평택시 진위천',['황새목 황새과, 멸종위기 야생생물 Ⅰ급, 천연기념물 제199호','\'큰 새\'라는 뜻의 \'한새\'로 불림','최근 평택항, 안중읍, 진위천 일원에서 발견','습지 생태계 건강을 보여 주는 지표종']),
+C('g',2,'평택 에코센터','Pyeongtaek Eco Center','위치: 평택시 고덕면',['폐기물 처리와 주민 편의시설을 결합한 복합 자원순환 시설','지하에는 자원화·에너지화 시설, 지상에는 주민 친화형 문화·체육 공간','폐기물 자원화로 탄소 배출을 줄이는 지속 가능한 환경 관리 모델','전시관·환경교육센터로 생활 속 환경 인식 확산']),
+C('g',2,'창내 습지','Changnae Wetland','위치: 평택시 오성면',['내륙습지, 국토환경성 평가 생태자연도 1등급 지역','개발로 서식지가 훼손되어 생태축 복원사업 추진 중','삵, 수달, 금개구리, 큰고니 등 희귀보호종 6종이 서식하는 도심 습지 복원 사례']),
+C('g',3,'맹꽁이','Boreal Digging Frog','서식: 평택시 비전동',['개구리목 맹꽁이과, 멸종위기 야생생물 Ⅱ급','평택 덕동산에 서식지 존재','여름철 장마기에만 모습을 드러내며 "맹꽁" 소리를 내는 양서류','논·습지 생태계의 건강성을 보여 주는 지표종']),
+C('g',3,'큰고니','Whooper Swan','서식: 평택시 배다리 저수지',['기러기목 오리과, 천연기념물 제201-2호, 멸종위기 야생생물 Ⅱ급','\'백조\'로 불리는 겨울 철새, 배다리 저수지에서 관찰','긴 목과 큰 날개를 가진 아름다운 새, 생물 다양성 유지에 중요한 존재']),
+C('g',3,'평택시 농업생태공원','Pyeongtaek Agricultural Ecological Park','위치: 평택시 오성면',['농업과 자연을 주제로 한 체험형 생태 학습장','벼, 우렁이·논잠자리 등 다양한 논 생물 관찰 가능','평택 특산물 \'쌀\'','전통 농업 생태계를 체험하며 먹거리와 생물 다양성의 소중함을 이해하는 곳']),
+C('g',4,'수달','Eurasian Otter','서식: 평택시 안성천',['식육목 족제비과, 멸종위기 야생생물 Ⅰ급이자 천연기념물 제330호','최상위 포식자로 안성천에서 다양한 수생생물을 먹으며 살아감','하천 생태계 건강을 보여 주는 지표종이자 종다양성 유지의 핵심종']),
+C('g',4,'배다리 저수지','Baedari Reservoir','위치: 평택시 비전동',['도심 속 저수지를 활용한 공원형 생태 학습장','수원청개구리(멸종위기 Ⅰ급)와 금개구리(멸종위기 Ⅱ급)가 서식','큰부리큰기러기 등 14가지 조류 관찰','도심 한가운데서 멸종위기종을 보전하는 생물다양성 거점']),
+C('g',4,'꼬리명주나비 숲','Dragon Swallowtail Forest','위치: 통복천 바람길숲',['도심 하천을 따라 조성된 생태 숲길','꼬리명주나비 애벌레는 쥐방울덩굴만 먹고 자라는 특수종','서식지가 파괴되거나 먹이식물이 줄면 멸종 위험이 높음','나비와 서식 식물이 함께 공존할 수 있는 생태 축']),
+C('g',4,'소풍정원','Sopung Garden','위치: 평택시 고덕면',['자연과 사람이 조화롭게 어우러지는 생태 체험형 습지공원','뜻: \'미소바람(微笑 風)이 머무는 정원(庭園)\'','진위천 주변, 식물과 곤충 서식처 제공','백제 \'다라고비진 나루터\', 궁리 지명 유래','동요 \'노을\'의 배경지']),
+C('y',1,'평택 국제중앙시장','Pyeongtaek International Central Market','사회 · 평택 송탄',['1958년 미군기지 인근에서 자연 발생','신장 쇼핑몰 거리 + 중앙시장(골목형)','다국적 음식, 밀리터리 소품, 이국적인 분위기','영업시간 오전 11시~오후 7시, 송탄역 도보 10분']),
+C('y',1,'평택 법원','Suwon District Court Pyeongtaek Branch','수원지방법원 평택지원',['평택시와 안성시 사건 관할','수원지방법원 소속','주한미군·다문화 사회 법률 지원','산업·무역 분쟁 해결']),
+C('y',2,'평택항','Port of Pyeongtaek','위치: 평택시 포승읍 일원',['수도권 배후지 항만, 1986년 10월 개항한 국제무역항','우리나라 자동차 수출입 처리량 1위','중국 산둥반도와 가까운 한·중 교역의 거점(여객·화물 노선)']),
+C('y',2,'평택 세무서','Pyeongtaek Tax Office','사회 · 행정',['국세의 부과와 징수 업무','세무 상담 및 민원 처리','1년 세입 규모 약 9천억 원','세무 교육 및 홍보']),
+C('y',2,'소사벌 레포츠타운','Sosabeol Leports Town','사회 · 체육 시설',['평택 시민의 스포츠·여가 공간','자세한 내용은 북크리에이터 카드에서 확인해요']),
+C('y',3,'평택시청','Pyeongtaek City Hall','사회 · 행정',['평택시의 행정을 이끄는 곳','자세한 내용은 북크리에이터 카드에서 확인해요']),
+C('y',3,'평택 경찰서','Pyeongtaek Police Station','사회 · 치안',['평택 시민의 안전을 지키는 곳','자세한 내용은 북크리에이터 카드에서 확인해요']),
+C('y',3,'평택 문화예술회관','Pyeongtaek Arts and Culture Center','사회 · 문화',['공연과 전시가 열리는 평택의 문화 공간','자세한 내용은 북크리에이터 카드에서 확인해요']),
+C('y',4,'평택 전통시장(통복시장)','Tongboksijang Market','사회 · 경제',['평택의 대표 전통시장','자세한 내용은 북크리에이터 카드에서 확인해요']),
+C('y',4,'평택호 관광단지','Pyeongtaek Lake Tourist Complex','사회 · 관광',['평택호를 따라 펼쳐진 관광지','자세한 내용은 북크리에이터 카드에서 확인해요']),
+C('b',1,'안정리 문화의 거리','Anjeong-ri Culture Street','교류 · 팽성읍 안정리',['캠프 험프리스 앞 한미 문화가 어우러진 거리','자세한 내용은 북크리에이터 카드에서 확인해요']),
+C('b',1,'한미 친선 축제','Korean-American One Heart Festival','교류 · 평택 축제',['한국과 미국 시민이 함께 즐기는 평택의 축제','자세한 내용은 북크리에이터 카드에서 확인해요']),
+C('b',1,'할로윈','Halloween','교류 · 미국 문화',['미국 문화 카드','자세한 내용은 북크리에이터 카드에서 확인해요']),
+C('b',2,'미국 독립기념일','Independence Day (7/4)','교류 · 미국 문화',['미국 문화 카드 — 7월 4일','자세한 내용은 북크리에이터 카드에서 확인해요']),
+C('b',2,'캠프 험프리스','Camp Humphreys','교류 · 팽성읍',['평택에 있는 주한미군 기지','자세한 내용은 북크리에이터 카드에서 확인해요']),
+C('b',2,'프롬','Prom','교류 · 미국 문화',['미국 학교 문화 카드','자세한 내용은 북크리에이터 카드에서 확인해요']),
+C('b',3,'자유의 여신상','Statue of Liberty','교류 · 미국 문화',['미국을 상징하는 조형물','자세한 내용은 북크리에이터 카드에서 확인해요']),
+C('b',3,'카우보이','Cowboy','교류 · 미국 문화',['미국 서부 문화 카드','자세한 내용은 북크리에이터 카드에서 확인해요']),
+C('b',4,'대머리 독수리','Bald Eagle','교류 · 미국 상징',['미국의 국조(나라 새)','자세한 내용은 북크리에이터 카드에서 확인해요']),
+C('b',4,'성조기','American Flag','교류 · 미국 상징',['미국의 국기','자세한 내용은 북크리에이터 카드에서 확인해요']),
+C('b',4,'추수감사절','Thanksgiving','교류 · 미국 문화',['미국의 대표 명절 카드','자세한 내용은 북크리에이터 카드에서 확인해요']),
+C('r',1,'평택 향교','Pyeongtaek Hyanggyo','시대: 조선시대(1456년 세조)',['역할: 평택 지역의 대표 유교 교육기관','지방의 인재 양성과 유교적 교화 중심지','가치: 조선시대 지방 교육과 유교 문화의 상징']),
+C('r',1,'역사유적공원','Historic Site Park','시대: 청동기시대(생활 유적지)',['청동기 시대 사람들의 생활 유적지','자세한 내용은 북크리에이터 카드에서 확인해요']),
+C('r',1,'대동법 기념비','Daedongbeop Monument','시대: 조선시대',['조선 후기 대동법 시행을 기념하는 비석','자세한 내용은 북크리에이터 카드에서 확인해요']),
+C('r',2,'원효 대사','Monk Wonhyo','시대: 삼국시대(617~686)',['삼국시대의 승려','자세한 내용은 북크리에이터 카드에서 확인해요']),
+C('r',2,'농성','Nongseong Fortress','시대: 삼국시대~조선시대',['삼국시대부터 이어진 평택의 대표 성곽(흙성)','자세한 내용은 북크리에이터 카드에서 확인해요']),
+C('r',2,'불국사 & 석굴암','Bulguksa & Seokguram','시대: 통일신라 · 세계문화유산',['통일신라의 세계문화유산','자세한 내용은 북크리에이터 카드에서 확인해요']),
+C('r',3,'수원화성','Hwaseong Fortress','시대: 조선시대(정조) · 세계문화유산',['정조 때 쌓은 세계문화유산','자세한 내용은 북크리에이터 카드에서 확인해요']),
+C('r',3,'심복사 불상','Simboksa Buddha Statue','시대: 통일신라 시대',['통일신라의 아름다운 석불, 평택의 보물','자세한 내용은 북크리에이터 카드에서 확인해요']),
+C('r',3,'서대문형무소','Seodaemun Prison','시대: 일제강점기',['독립운동가들이 갇혔던 곳','자세한 내용은 북크리에이터 카드에서 확인해요']),
+C('r',4,'안재홍(독립운동가)','Ahn Jae-hong','시대: 근현대사',['독립운동가이자 언론인, 평택의 인물','자세한 내용은 북크리에이터 카드에서 확인해요']),
+C('r',4,'원심창(독립운동가)','Won Sim-chang','시대: 근현대사',['평택 출신 독립운동가','자세한 내용은 북크리에이터 카드에서 확인해요']),
+C('r',4,'평택읍 객사','Pyeongtaek-eup Gaeksa','시대: 조선시대',['조선시대 지방 관아의 중심 건물','자세한 내용은 북크리에이터 카드에서 확인해요'])
+];
+CARDS.forEach((c,i)=>c.id=i);
+const SPECIAL={fuse:{t:'융합 카드',d:'원하는 카드 1장으로 변신! 모든 더미에서 갖고 싶은 카드를 골라요.'},two:{t:'복불복: 카드 2장 뽑기',d:'같은 색 카드 더미에서 2장을 더 뽑아요.'},back:{t:'복불복: 카드 1장 반납',d:'가진 카드 중 1장을 더미 맨 아래로 돌려놓아요.'},rest:{t:'복불복: 한 번 쉬기',d:'다음 내 차례에 한 번 쉬어요.'}};
+
+// board cells in move order (START 아래 왼쪽, 아래줄 오른쪽 방향)
+const S=(k,c,x)=>({k,c,x});
+const CELLS=[S('start'),S('c','y'),S('c','b'),S('c','g'),S('c','y'),S('x2','b'),S('c','r'),S('c','g'),S('swap'),S('x2','y'),
+S('c','r'),S('c','g'),S('plane'),S('c','y'),S('c','b'),S('dice',null,[2,4,6]),S('c','y'),S('c','b'),S('c','g'),
+S('c','r'),S('x2','g'),S('c','y'),S('swap'),S('c','b'),S('c','r'),S('rest'),S('c','b'),S('c','g'),S('x2','r'),
+S('c','b'),S('c','y'),S('c','b'),S('dice',null,[1,3,5]),S('c','y'),S('c','r'),S('c','b'),S('c','y'),S('c','g')];
+const N=CELLS.length;
+function pos(i){if(i<=9)return[11,i+1];if(i<=18)return[11-(i-9),10];if(i<=28)return[1,10-(i-19)];return[2+(i-29),1]}
+const TCOL=['#c0392b','#2e86de','#27ae60','#8e44ad'];
+const CH=[['goindol','평택 고인돌','선사시대의 거석문화'],['nongseong','농성(흙성)','삼국시대부터 이어진 평택의 대표 성곽'],['simboksa','심복사 석조비로자나불좌상','통일신라의 아름다운 석불'],['mangisa','만기사 철조여래좌상','고려시대 철불의 걸작'],['hyanggyo','진위향교','조선시대 지방 교육의 중심'],['daedong','대동법시행기념비','조선후기 대동법 시행을 기념하는 비석'],['gaeksa','팽성객사','조선시대 지방 관아의 중심 건물'],['anjaehong','안재홍 생가','독립운동가이자 언론인, 평택의 인물'],['nongak','평택농악','신명나는 평택의 흥']];
+/* 캐릭터 그림: 한국사 타임머신(timemachine/img)의 평택 문화유산 친구 그림을 함께 써요 */
+const CHIMG={goindol:'pt_dolmen',nongseong:'pt_nongseong',simboksa:'pt_simboksa',mangisa:'pt_mangisa',hyanggyo:'pt_jinwi_hyanggyo',daedong:'pt_daedong',gaeksa:'pt_paengseong',anjaehong:'pt_ahnjaehong_house',nongak:'pt_nongak'};
+let pickCh=[0,1,2,3];
+const chImg=(ci,cls,col)=>`<img class="${cls}" src="../../timemachine/img/${CHIMG[CH[ci][0]]}.webp" alt="${CH[ci][1]}" ${col?`style="border-color:${col}"`:''}>`;
+const chStrip=(ti)=>`<div class="cpick" role="group" aria-label="${ti+1}모둠 캐릭터">${CH.map((c,i)=>`<button data-t="${ti}" data-c="${i}" aria-pressed="${pickCh[ti]===i}" ${mode==='one'&&pickCh.slice(0,nTeams).some((x,j)=>j!==ti&&x===i)?'disabled':''} title="${c[1]}">${chImg(i,'')}<span>${['고인돌','농성','심복사','만기사','진위향교','대동법비','팽성객사','안재홍생가','평택농악'][i]}</span></button>`).join('')}</div>`;
+const DEF=['1모둠','2모둠','3모둠','4모둠'];
+
+let G=null, busy=false, nTeams=2, goal=2, mode='room', me=0;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const sshuffle=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const save=()=>{try{localStorage.setItem('ptrj-bingo',JSON.stringify(G))}catch(e){}};
+const load=()=>{try{return JSON.parse(localStorage.getItem('ptrj-bingo'))}catch(e){return null}};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+// ---------- setup ----------
+function renderSetup(){
+  document.querySelectorAll('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+  $('roomBox').classList.toggle('hide',mode!=='room');$('teamInputs').classList.toggle('hide',mode==='room');
+  $('modeNote').textContent=mode==='room'?'주사위는 각자 휴대폰에서 굴리고, 차례 순서와 교환은 모둠끼리 말로 맞춰요. 내 휴대폰에는 우리 모둠 말과 빙고판이 저장돼요.':'휴대폰 한 대(또는 교실 TV)를 모둠이 돌려 가며 차례대로 주사위를 굴리는 방식이에요. 진행 상황은 이 기기에 자동 저장돼요.';
+  if(me>=nTeams)me=0;
+  $('meSeg').innerHTML='<span>우리 모둠</span>'+Array.from({length:nTeams},(_,i)=>`<button data-i="${i}" aria-pressed="${i===me}">${i+1}모둠</button>`).join('');
+  $('meDot').style.background=TCOL[me];
+  if(!$('meName').value||DEF.includes($('meName').value))$('meName').value=DEF[me];
+  document.querySelectorAll('#teamCount button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===nTeams));
+  document.querySelectorAll('#goalSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===goal));
+  const old=[...document.querySelectorAll('#teamInputs input')].map(i=>i.value);
+  $('teamInputs').innerHTML=Array.from({length:nTeams},(_,i)=>`<label class="teamIn"><span class="dot" style="background:${TCOL[i]}"></span><input id="tn${i}" maxlength="10" value="${esc(old[i]||DEF[i])}" aria-label="${i+1}번째 모둠 이름"></label>${chStrip(i)}`).join('');
+  $('meChars').innerHTML='<span class="note">우리 모둠 캐릭터</span>'+chStrip(me);
+}
+$('teamCount').addEventListener('click',e=>{if(e.target.dataset.n){nTeams=+e.target.dataset.n;renderSetup()}});
+$('setup').addEventListener('click',e=>{const b=e.target.closest('.cpick button');if(!b||b.disabled)return;const old=[...document.querySelectorAll('#teamInputs input')].map(i=>i.value);pickCh[+b.dataset.t]=+b.dataset.c;renderSetup();old.forEach((v,i)=>{const el=$('tn'+i);if(el)el.value=v})});
+$('modeSeg').addEventListener('click',e=>{if(e.target.dataset.m){mode=e.target.dataset.m;renderSetup()}});
+$('meSeg').addEventListener('click',e=>{if(e.target.dataset.i){me=+e.target.dataset.i;renderSetup()}});
+$('btnNewCode').onclick=()=>{$('roomCode').value=String(1000+(Math.random()*9000|0))+nTeams;$('roomErr').classList.add('hide')};
+$('roomCode').addEventListener('input',()=>{const v=$('roomCode').value.replace(/\D/g,'');$('roomCode').value=v;const n=+v[4];if(v.length===5&&n>=2&&n<=4&&n!==nTeams){nTeams=n;renderSetup()}});
+$('goalSeg').addEventListener('click',e=>{if(e.target.dataset.n){goal=+e.target.dataset.n;renderSetup()}});
+$('btnStart').onclick=()=>{
+  if(mode==='room'){
+    const v=$('roomCode').value;const n=+v[4];
+    if(!/^\d{5}$/.test(v)||n<2||n>4){$('roomErr').textContent='방 코드 5자리를 입력하거나 "새 방 코드 만들기"를 눌러요. (마지막 숫자 = 모둠 수 2~4)';$('roomErr').classList.remove('hide');return}
+    nTeams=n;const r=rng(+v);const lanes={};const bb=sshuffle(['two','back','rest','two'],r);
+    ORDER.forEach((k,i)=>{const d=sshuffle([...CARDS.filter(c=>c.cat===k).map(c=>c.id),'fuse',bb[i]],r);lanes[k]=d.filter((_,j)=>j%n===me)});
+    const nm=$('meName').value.trim()||DEF[me];
+    G={mode:'room',room:v,me,nTeams:n,teams:[{n:nm,col:TCOL[me],ch:pickCh[me],pos:0,cards:[],rest:0,trap:null}],next:0,others:Array.from({length:n},(_,i)=>i).filter(i=>i!==me).map((i,j)=>({i,n:DEF[i],col:TCOL[i],ch:[0,1,2,3,4,5,6,7,8].filter(c=>c!==pickCh[me])[j],pos:0})),turn:0,decks:lanes,goal,log:[],view:0,over:false};
+    addLog(`방 ${v} 입장 — ${nm} (${me+1}모둠) 출발!`);showGame();if(me===0)notifyMyTurn();return;
+  }
+  const names=Array.from({length:nTeams},(_,i)=>($('tn'+i).value.trim()||DEF[i]));
+  const decks={};
+  const bb=shuffle(['two','back','rest','two']);
+  ORDER.forEach((k,i)=>{decks[k]=shuffle([...CARDS.filter(c=>c.cat===k).map(c=>c.id),'fuse',bb[i]])});
+  G={teams:names.map((n,i)=>({n,col:TCOL[i],ch:pickCh[i],pos:0,cards:[],rest:0,trap:null})),turn:0,decks,goal,log:[],view:0,over:false};
+  addLog('탐험 시작! '+names.join(', ')+' 탐험대 출발');
+  showGame();
+};
+$('btnResume').onclick=()=>{G=load();if(G){busy=false;showGame()}};
+$('btnNew').onclick=()=>openModal(`<div class="kc-bd"><h3>새 게임을 시작할까요?</h3><p>지금 게임 기록은 지워져요.</p></div><div class="kc-ft"><button class="btn-main" id="yesNew">새 게임</button><button id="noNew">계속하기</button></div>`,m=>{m.querySelector('#yesNew').onclick=()=>{try{localStorage.removeItem('ptrj-bingo')}catch(e){}G=null;closeModal();$('game').classList.add('hide');$('setup').classList.remove('hide');$('btnResume').classList.add('hide');renderSetup()};m.querySelector('#noNew').onclick=closeModal});
+
+function showGame(){$('setup').classList.add('hide');$('game').classList.remove('hide');buildBoard();render();save()}
+
+// ---------- board ----------
+function cellLabel(c){
+  if(c.k==='start')return '<span class="lab">START</span>';
+  if(c.k==='x2')return '<span class="lab">X2</span>';
+  if(c.k==='swap')return '<span class="lab">⇄<br>교환</span>';
+  if(c.k==='plane')return '<span class="lab">✈<br>이동</span>';
+  if(c.k==='rest')return '<span class="lab">쉬기</span>';
+  if(c.k==='dice')return `<span class="lab">${c.x.join('·')}</span>`;
+  return '';
+}
+function buildBoard(){
+  const b=$('board');
+  b.innerHTML=CELLS.map((c,i)=>{const[r,co]=pos(i);const cls=c.c?'c-'+c.c:'c-s';
+    return `<div class="cell ${cls}" id="cell${i}" data-i="${i}" style="grid-row:${r};grid-column:${co}" aria-label="${i}번 칸">${cellLabel(c)}<div class="toks"></div></div>`}).join('')+
+    `<div class="center"><div class="decks">${ORDER.map(k=>`<button class="deck ${k==='y'?'y':''}" style="background:${CAT[k].c}" data-cat="${k}" aria-label="${CAT[k].n} 도감 보기">${CAT[k].n.replace(' 카드','')}<small id="dk${k}"></small></button>`).join('')}</div></div>`;
+  b.querySelectorAll('.deck').forEach(d=>d.onclick=()=>showDex(d.dataset.cat));
+}
+function render(){
+  if(!G)return;
+  document.querySelectorAll('.toks').forEach(t=>t.innerHTML='');
+  (G.others||[]).forEach(o=>document.querySelector(`#cell${o.pos} .toks`).insertAdjacentHTML('beforeend',chImg(o.ch,'tok other',o.col)));
+  G.teams.forEach((t,i)=>{const el=document.querySelector(`#cell${t.pos} .toks`);el.insertAdjacentHTML('beforeend',chImg(t.ch??i,'tok'+(i===G.turn?' now':''),t.col))});
+  ORDER.forEach(k=>$('dk'+k).textContent=G.decks[k].length+'장'+(G.mode==='room'?' 남음':''));
+  const RM=G.mode==='room';
+  $('roomBar').classList.toggle('hide',!RM);
+  const OB=$('othersBox');OB.classList.toggle('hide',!RM||!(G.others||[]).length);
+  if(RM&&G.others){OB.innerHTML=`<div class="bstat"><b>다른 모둠 말</b><span class="note">다른 모둠이 말한 주사위 숫자를 눌러요</span></div><div class="nowbar"><span class="chip" style="background:var(--line);color:var(--bg);font-size:15px;padding:6px 12px">지금 차례: ${esc(tName(G.next))}</span><button id="fixTurn" style="font-size:14px">차례가 다르면 눌러 바꾸기</button></div>`+G.others.map((o,j)=>`<div class="orow"><button class="avb" data-oc="${j}" aria-label="${esc(o.n)} 캐릭터 바꾸기" style="border-color:${o.col}">${chImg(o.ch,'')}<span>${esc(o.n)}</span></button><div><div class="dbtns">${[1,2,3,4,5,6].map(d=>`<button data-o="${j}" data-d="${d}" aria-label="${esc(o.n)} ${d}칸 이동">${d}</button>`).join('')}<button data-op="${j}" style="font-family:inherit;font-size:14px">칸 고르기</button><button data-orest="${j}" style="font-family:inherit;font-size:14px">쉬기(차례 넘김)</button></div><div class="note">지금 ${o.pos===0?'START':o.pos+'번 칸'}</div></div></div>`).join('');
+    OB.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(busy)return;const o=G.others[+b.dataset.o];o.pos=(o.pos+(+b.dataset.d))%N;addLog(`${o.n} ${b.dataset.d}칸 이동`);advanceFrom(o.i);render();save()});
+    OB.querySelectorAll('[data-orest]').forEach(b=>b.onclick=()=>{if(busy)return;const o=G.others[+b.dataset.orest];addLog(`${o.n} 쉬는 차례`);advanceFrom(o.i);render();save()});
+    $('fixTurn').onclick=()=>{G.next=(G.next+1)%G.nTeams;addLog(`차례 바꿈 → ${tName(G.next)}`);if(G.next===G.me)notifyMyTurn();render();save()};
+    OB.querySelectorAll('[data-op]').forEach(b=>b.onclick=async()=>{if(busy)return;busy=true;const o=G.others[+b.dataset.op];
+      const t=await new Promise(res=>{document.querySelectorAll('.cell').forEach(el=>{el.classList.add('pick');el.onclick=()=>{document.querySelectorAll('.cell.pick').forEach(x=>{x.classList.remove('pick');x.onclick=null});res(+el.dataset.i)}});$('msg').textContent=o.n+' 말이 있는 칸을 눌러요';window.scrollTo({top:0,behavior:'smooth'})});
+      o.pos=t;busy=false;addLog(`${o.n} 말을 ${t===0?'START':t+'번 칸'}으로 옮김`);render();save()});
+    OB.querySelectorAll('[data-oc]').forEach(b=>b.onclick=async()=>{const o=G.others[+b.dataset.oc];
+      const c=await ask(`<div class="kc-bd"><h3>${esc(o.n)} 캐릭터</h3><p>그 모둠이 고른 캐릭터를 눌러요.</p><div class="cpick" style="flex-wrap:wrap">${CH.map((x,i)=>`<button data-c="${i}" aria-pressed="${o.ch===i}">${chImg(i,'')}<span>${['고인돌','농성','심복사','만기사','진위향교','대동법비','팽성객사','안재홍생가','평택농악'][i]}</span></button>`).join('')}</div></div>`,(m,done)=>m.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>done(+x.dataset.c)));
+      o.ch=c;render();save()});
+  }
+  if(RM)$('roomTag').textContent=`방 ${G.room} · ${G.me+1}모둠`;
+  if(RM&&G.next===undefined)G.next=0;
+  const mine=RM?G.next===G.me:false;
+  document.querySelector('.turn').classList.toggle('myturn',RM&&mine&&!G.over);
+  document.querySelector('.turn').classList.toggle('waiting',RM&&!mine);
+  const t=G.teams[G.turn];
+  $('who').innerHTML=`${chImg(t.ch??G.turn,'av')}<span class="dot" style="background:${t.col}"></span>${esc(t.n)}${RM?'':' 차례'}`;
+  $('msg').textContent=G.over?'게임이 끝났어요':RM&&!mine?`지금은 ${tName(G.next)} 차례예요. 우리 차례가 되면 알려 줄게요!`:RM&&mine&&!t.rest&&!t.trap?'우리 차례예요! 주사위를 굴려요':(t.trap?`${t.trap.join('·')} 중 하나가 나와야 탈출!`:t.rest?`쉬는 중 (${t.rest}회 남음) — 버튼을 누르면 넘어가요`:'주사위를 굴려 이동하세요');
+  $('btnRoll').textContent=t.rest&&!t.trap?'쉬기':'굴리기';
+  $('btnRoll').disabled=busy||G.over;
+  $('tabs').classList.toggle('hide',RM);
+  $('tabs').innerHTML=G.teams.map((tm,i)=>`<button role="tab" aria-selected="${i===G.view}" data-i="${i}">${chImg(tm.ch??i,'av')}${esc(tm.n)} · ${bingoInfo(tm).lines.length}빙고</button>`).join('');
+  $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{G.view=+b.dataset.i;render()});
+  renderBingo();
+  $('log').innerHTML=G.log.slice(-30).reverse().map(l=>`<p>${esc(l)}</p>`).join('');
+}
+function slots(tm){const s={};tm.cards.forEach(id=>{const c=CARDS[id];const k=c.cat+c.star;if(!(k in s))s[k]=id});return s}
+function bingoInfo(tm){
+  const s=slots(tm);const has=(r,c)=>(ORDER[r]+(c+1)) in s;const lines=[];
+  for(let r=0;r<4;r++)if([0,1,2,3].every(c=>has(r,c)))lines.push([0,1,2,3].map(c=>[r,c]));
+  for(let c=0;c<4;c++)if([0,1,2,3].every(r=>has(r,c)))lines.push([0,1,2,3].map(r=>[r,c]));
+  if([0,1,2,3].every(i=>has(i,i)))lines.push([0,1,2,3].map(i=>[i,i]));
+  if([0,1,2,3].every(i=>has(i,3-i)))lines.push([0,1,2,3].map(i=>[i,3-i]));
+  return{s,lines,stars:tm.cards.reduce((a,id)=>a+CARDS[id].star,0)};
+}
+function renderBingo(){
+  const tm=G.teams[G.view];const{s,lines,stars}=bingoInfo(tm);
+  const lit=new Set(lines.flat().map(([r,c])=>r+'-'+c));
+  const placed=new Set(Object.values(s));
+  const extra=tm.cards.filter(id=>!placed.has(id));
+  $('bingo').innerHTML=`<div class="bstat"><b>${esc(tm.n)} 빙고판</b><span>빙고 ${lines.length}/${G.goal} · 별 ${stars}개 · 카드 ${tm.cards.length}장</span></div>
+  <div class="bgrid"><span></span>${[1,2,3,4].map(n=>`<span class="hd">${'★'.repeat(n)}</span>`).join('')}
+  ${ORDER.map((k,r)=>`<div class="rh" style="background:${CAT[k].c};${k==='y'?'color:#3d2614':''}">${CAT[k].n.replace(' 카드','')}<br>카드</div>`+[1,2,3,4].map((n,c)=>{const id=s[k+n];return id===undefined?`<div class="slot" style="background:color-mix(in srgb,${CAT[k].hex} 14%,transparent)"></div>`:`<button class="slot on ${lit.has(r+'-'+c)?'line':''}" data-id="${id}" style="background:color-mix(in srgb,${CAT[k].hex} 40%,var(--paper))">${esc(CARDS[id].t)}</button>`}).join('')).join('')}</div>
+  ${extra.length?`<div class="hand">보관 카드(같은 칸이 이미 찼어요): ${extra.map(id=>`<span class="chip ${CARDS[id].cat==='y'?'y':''}" style="background:${CAT[CARDS[id].cat].c}">${esc(CARDS[id].t)}</span>`).join('')}</div>`:''}`;
+  $('bingo').querySelectorAll('.slot.on').forEach(b=>b.onclick=()=>showCard(CARDS[+b.dataset.id],null,true));
+}
+function addLog(s){G.log.push(s)}
+const tName=i=>i===G.me?G.teams[0].n:(G.others.find(o=>o.i===i)||{n:(i+1)+'모둠'}).n;
+function advanceFrom(i){if(G.mode!=='room'||G.next!==i)return;G.next=(i+1)%G.nTeams;if(G.next===G.me)notifyMyTurn()}
+function notifyMyTurn(){
+  try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+  const t=G.teams[0];const rest=t.rest>0&&!t.trap;
+  openModal(`<div class="kc-hd" style="background:${t.col}"><span class="cat">${esc(t.n)}</span>${chImg(t.ch??0,'av')}</div><div class="kc-bd" style="text-align:center"><h3>우리 차례예요!</h3><p class="big">${rest?'이번엔 쉬는 차례':'주사위를 굴려요'}</p><p>${rest?'아래 \'쉬기\' 버튼을 눌러 다음 모둠에게 넘겨요.':t.trap?`${t.trap.join('·')} 중 하나가 나와야 탈출해요!`:'굴리기 버튼을 눌러 주사위를 굴려요.'}</p></div><div class="kc-ft"><button class="btn-main" id="ok">${rest?'알겠어요':'굴리러 가기'}</button></div>`,m=>m.querySelector('#ok').onclick=()=>{closeModal();$('btnRoll').scrollIntoView({behavior:'smooth',block:'center'})});
+}
+
+// ---------- modal ----------
+let modalResolve=null;
+function openModal(html,bind){$('sheet').innerHTML=html;$('modal').classList.remove('hide');bind&&bind($('sheet'));const f=$('sheet').querySelector('button');f&&f.focus()}
+function closeModal(){$('modal').classList.add('hide')}
+function ask(html,bind){return new Promise(res=>openModal(html,m=>bind(m,v=>{closeModal();res(v)})))}
+function cardHTML(c){
+  return `<div class="kc-hd ${c.cat==='y'?'y':''}" style="background:${CAT[c.cat].c}"><span class="cat">${CAT[c.cat].n}</span><span class="stars" aria-label="별 ${c.star}개">${'★'.repeat(c.star)}</span></div>
+  <div class="kc-bd"><h3>${esc(c.t)}</h3><div class="en">${esc(c.en)}</div><span class="tag">${esc(c.tag)}</span><ul>${c.info.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+}
+function showCard(c,team,viewOnly){
+  return ask(cardHTML(c)+`<div class="kc-ft">${team?`<p class="note" style="margin:0">카드를 소리 내어 읽고, 빙고판 <b>${CAT[c.cat].n} ${'★'.repeat(c.star)}</b> 칸에 기록해요.</p>`:''}
+    <button class="btn-main" id="ok">${viewOnly?'닫기':'읽었어요! 빙고판에 기록'}</button>
+    <a href="https://read.bookcreator.com/library/-OXa5WWguK_Aifw51iiE" target="_blank" rel="noopener" style="text-align:center;color:var(--soft);font-size:14px">북크리에이터에서 카드 전체 보기</a></div>`,(m,done)=>m.querySelector('#ok').onclick=()=>done(1));
+}
+function showDex(k){
+  const list=CARDS.filter(c=>c.cat===k);
+  openModal(`<div class="kc-hd ${k==='y'?'y':''}" style="background:${CAT[k].c}"><span class="cat">${CAT[k].n} 도감</span><span>${list.length}장</span></div>
+  <div class="kc-bd"><div class="pick-list">${list.map(c=>`<button data-id="${c.id}"><span>${esc(c.t)}</span><span class="stars" style="font-size:15px">${'★'.repeat(c.star)}</span></button>`).join('')}</div></div>
+  <div class="kc-ft"><button id="cl">닫기</button></div>`,m=>{m.querySelector('#cl').onclick=closeModal;m.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>showCard(CARDS[+b.dataset.id],null,true))});
+}
+function pickCard(title,ids,descr){
+  return ask(`<div class="kc-bd"><h3>${esc(title)}</h3><p>${esc(descr||'')}</p><div class="pick-list">${ids.map(id=>{const c=CARDS[id];return `<button data-id="${id}" style="border-left:8px solid ${CAT[c.cat].hex}"><span>${esc(c.t)}</span><span class="stars" style="font-size:15px">${'★'.repeat(c.star)}</span></button>`}).join('')}</div></div>`,
+    (m,done)=>m.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>done(+b.dataset.id)));
+}
+function info(title,body,btn){return ask(`<div class="kc-bd"><h3>${title}</h3><p>${body}</p></div><div class="kc-ft"><button class="btn-main" id="ok">${btn||'확인'}</button></div>`,(m,done)=>m.querySelector('#ok').onclick=()=>done(1))}
+
+// ---------- card logic ----------
+function giveCard(ti,id){const tm=G.teams[ti];tm.cards.push(id);ORDER.forEach(k=>{const i=G.decks[k].indexOf(id);if(i>=0)G.decks[k].splice(i,1)})}
+async function draw(ti,cat){
+  const tm=G.teams[ti];const deck=G.decks[cat];
+  if(!deck.length){addLog(`${CAT[cat].n} 더미가 비었어요`);await info('카드가 없어요',`${CAT[cat].n} 더미가 모두 떨어졌어요.`);return}
+  const top=deck.shift();
+  if(typeof top==='number'){
+    tm.cards.push(top);addLog(`${tm.n}: ${CAT[cat].n} '${CARDS[top].t}' 획득 (${'★'.repeat(CARDS[top].star)})`);render();
+    await showCard(CARDS[top],tm);
+  }else{
+    deck.push(top);const sp=SPECIAL[top];
+    await ask(`<div class="kc-hd" style="background:#7a4fc0"><span class="cat">${top==='fuse'?'융합 카드':'복불복 카드'}</span><span class="stars">?</span></div><div class="kc-bd"><h3>${sp.t}</h3><p class="big">${top==='fuse'?'✦':top==='two'?'+2':top==='back'?'−1':'STOP'}</p><p>${sp.d}</p></div><div class="kc-ft"><button class="btn-main" id="ok">좋아요</button></div>`,(m,done)=>m.querySelector('#ok').onclick=()=>done(1));
+    addLog(`${tm.n}: ${sp.t}`);
+    if(top==='fuse'){const ids=wantList();
+      if(ids.length){const id=await pickCard('원하는 카드 고르기',ids,'빙고에 필요한 카드를 골라요!');giveCard(ti,id);addLog(`${tm.n}: 융합으로 '${CARDS[id].t}' 획득`);render();await showCard(CARDS[id],tm)}}
+    if(top==='two'){await draw(ti,cat);await draw(ti,cat)}
+    if(top==='back'){if(tm.cards.length){const id=await pickCard('반납할 카드 고르기',tm.cards,'고른 카드는 더미 맨 아래로 돌아가요.');tm.cards.splice(tm.cards.indexOf(id),1);G.decks[CARDS[id].cat].push(id);addLog(`${tm.n}: '${CARDS[id].t}' 반납`)}else await info('반납할 카드가 없어요','운이 좋네요!')}
+    if(top==='rest'){tm.rest+=1}
+  }
+  render();save();
+}
+function wantList(){const ids=[];if(G.mode==='room'){ORDER.forEach(k=>G.decks[k].forEach(x=>typeof x==='number'&&ids.push(x)));if(!ids.length){const own=new Set(G.teams[0].cards);CARDS.forEach(c=>!own.has(c.id)&&ids.push(c.id))}}else ORDER.forEach(k=>G.decks[k].forEach(x=>typeof x==='number'&&ids.push(x)));return ids}
+async function chooseWanted(ti){
+  const ids=wantList();
+  if(!ids.length)return;
+  const id=await pickCard('START 보너스! 원하는 카드 1장',ids,G.mode==='room'?'START에 들어오면 우리 모둠 카드 더미에서 원하는 카드 1장을 골라요.':'START에 들어오면 원하는 카드 1장을 받아요.');
+  giveCard(ti,id);addLog(`${G.teams[ti].n}: START 보너스로 '${CARDS[id].t}' 획득`);render();await showCard(CARDS[id],G.teams[ti]);
+}
+async function roomSwap(){
+  const mine=G.teams[0];
+  if(!mine.cards.length){await info('교환','우리 모둠 카드가 아직 없어요.');return}
+  const give=await pickCard('다른 모둠에게 준 카드',mine.cards,'상대 모둠과 말로 정한 뒤, 우리가 건넨 카드를 골라요.');
+  const own=new Set(mine.cards);const ids=CARDS.filter(c=>!own.has(c.id)).map(c=>c.id);
+  const take=await pickCard('다른 모둠에게 받은 카드',ids,'상대 모둠이 불러 준 카드 이름을 찾아 골라요.');
+  mine.cards.splice(mine.cards.indexOf(give),1);mine.cards.push(take);
+  addLog(`교환: '${CARDS[give].t}' 주고 '${CARDS[take].t}' 받음`);render();save();
+}
+async function doSwap(ti){
+  if(G.mode==='room'){await info('⇄ 교환 칸!','다른 모둠 한 곳을 골라 카드 1장씩 바꿔요. 서로 정했으면 아래 버튼으로 기록해요. (상대 모둠도 자기 휴대폰의 \'교환 기록\' 버튼으로 기록해요)','교환 기록하기');await roomSwap();return}
+  const me=G.teams[ti];const others=G.teams.map((t,i)=>i).filter(i=>i!==ti&&G.teams[i].cards.length);
+  if(!me.cards.length||!others.length){await info('교환 칸','교환할 카드가 아직 없어요. 다음 기회에!');return}
+  const oi=await ask(`<div class="kc-bd"><h3>⇄ 카드 교환</h3><p>누구와 카드를 바꿀까요?</p><div class="pick-list">${others.map(i=>`<button data-i="${i}"><span><span class="dot" style="display:inline-block;vertical-align:middle;background:${G.teams[i].col}"></span> ${esc(G.teams[i].n)}</span><span>${G.teams[i].cards.length}장</span></button>`).join('')}</div></div>`,(m,done)=>m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>done(+b.dataset.i)));
+  const o=G.teams[oi];
+  const take=await pickCard(`${o.n}에게서 받을 카드`,o.cards);
+  const give=await pickCard(`${o.n}에게 줄 내 카드`,me.cards);
+  o.cards.splice(o.cards.indexOf(take),1);me.cards.splice(me.cards.indexOf(give),1);me.cards.push(take);o.cards.push(give);
+  addLog(`${me.n} ⇄ ${o.n}: '${CARDS[take].t}' ↔ '${CARDS[give].t}'`);render();save();
+}
+
+// ---------- turn ----------
+async function stepTo(ti,steps){
+  const tm=G.teams[ti];let passed=false;
+  for(let s=0;s<steps;s++){tm.pos=(tm.pos+1)%N;if(tm.pos===0)passed=true;render();await wait(230)}
+  return passed;
+}
+async function resolve(ti,fromPlane){
+  const tm=G.teams[ti];const c=CELLS[tm.pos];
+  if(c.k==='c'){await draw(ti,c.c)}
+  else if(c.k==='x2'){addLog(`${tm.n}: X2 칸! ${CAT[c.c].n} 2장`);await draw(ti,c.c);await draw(ti,c.c)}
+  else if(c.k==='swap'){await doSwap(ti)}
+  else if(c.k==='rest'){tm.rest+=1;addLog(`${tm.n}: 무인도에서 한 번 쉬기`);await info('무인도 도착!','다음 차례에 한 번 쉬어요.')}
+  else if(c.k==='dice'){tm.trap=c.x;addLog(`${tm.n}: 주사위 감옥! ${c.x.join('·')}이 나와야 탈출`);await info('주사위 칸!',`다음 차례에 ${c.x.join(', ')} 중 하나가 나와야 탈출할 수 있어요. 실패하면 2번 쉬어요.`)}
+  else if(c.k==='plane'&&!fromPlane){
+    await info('✈ 비행기 칸!','가고 싶은 칸을 보드판에서 눌러요. (특수칸 제외)','칸 고르기');
+    const target=await new Promise(res=>{const ok=CELLS.map((x,i)=>i).filter(i=>i!==tm.pos&&(CELLS[i].k==='c'||CELLS[i].k==='x2'||CELLS[i].k==='start'));
+      ok.forEach(i=>{const el=$('cell'+i);el.classList.add('pick');el.onclick=()=>{document.querySelectorAll('.cell.pick').forEach(x=>{x.classList.remove('pick');x.onclick=null});res(i)}});
+      $('msg').textContent='날아갈 칸을 눌러요!'});
+    tm.pos=target;render();addLog(`${tm.n}: 비행기로 ${target}번 칸 이동`);
+    if(target===0)await chooseWanted(ti);else await resolve(ti,true);
+  }
+  else if(c.k==='start'){}
+}
+function checkWin(){
+  const res=G.teams.map((t,i)=>({i,...bingoInfo(t)})).filter(r=>r.lines.length>=G.goal);
+  if(!res.length)return false;
+  res.sort((a,b)=>b.stars-a.stars);const w=G.teams[res[0].i];
+  if(G.mode==='room'){addLog(`${w.n} ${res[0].lines.length}빙고 완성!`);G.over=true;render();save();
+    openModal(`<div class="kc-hd" style="background:#3d2614;color:#ffd84d"><span class="cat">평택리지 완성!</span><span class="stars">★★★★</span></div><div class="kc-bd" style="text-align:center"><h3>${esc(w.n)} ${res[0].lines.length}빙고!</h3><p class="big">별 ${res[0].stars}개</p><p>"평택리지!"를 외치고 선생님께 이 화면을 보여 주세요.<br>다른 모둠도 같은 차례에 빙고가 되면 별이 많은 모둠이 이겨요.</p><p class="note">마무리: 우리 카드 하나를 골라 영어로 소개해 봐요!</p></div><div class="kc-ft"><button class="btn-main" id="ok">빙고판 보기</button><button id="go">계속 하기(별 모으기)</button></div>`,m=>{m.querySelector('#ok').onclick=closeModal;m.querySelector('#go').onclick=()=>{G.over=false;G.goal=99;closeModal();render();save()}});
+    return true}G.over=true;G.view=res[0].i;addLog(`${w.n} 승리!`);render();save();
+  openModal(`<div class="kc-hd" style="background:#3d2614;color:#ffd84d"><span class="cat">평택리지 완성!</span><span class="stars">★★★★</span></div><div class="kc-bd" style="text-align:center"><h3>${esc(w.n)} 승리!</h3><p>${res[0].lines.length}빙고 · 별 ${res[0].stars}개${res.length>1?' (동시 빙고 — 별이 더 많은 팀 승리)':''}</p><p>마무리 활동: 우리 모둠 카드 중 하나를 골라 영어로 소개해 봐요!<br><span class="note">예) This is ○○. It is in Pyeongtaek. It is special because …</span></p></div><div class="kc-ft"><button class="btn-main" id="ok">빙고판 보기</button></div>`,m=>m.querySelector('#ok').onclick=closeModal);
+  return true;
+}
+async function play(){
+  if(busy||G.over)return;busy=true;render();
+  const ti=G.turn;const tm=G.teams[ti];G.waitPass=false;
+  try{
+    if(tm.rest>0&&!tm.trap){tm.rest--;addLog(`${tm.n}: 쉬는 차례`);}
+    else{
+      const d=1+(Math.random()*6|0);const die=$('die');die.classList.remove('roll');void die.offsetWidth;die.classList.add('roll');
+      for(let k=0;k<6;k++){die.textContent=1+(Math.random()*6|0);await wait(70)}die.textContent=d;
+      if(tm.trap){
+        if(tm.trap.includes(d)){addLog(`${tm.n}: ${d}! 탈출 성공`);tm.trap=null;const p=await stepTo(ti,d);if(p&&tm.pos!==0)await chooseWanted(ti);if(tm.pos===0)await chooseWanted(ti);else await resolve(ti)}
+        else{addLog(`${tm.n}: ${d}… 탈출 실패, 2번 쉬기`);tm.trap=null;tm.rest=2;await info('탈출 실패',`${d}이(가) 나왔어요. 2번 쉬고 다시 출발해요.`)}
+      }else{
+        addLog(`${tm.n}: 주사위 ${d}`);
+        const p=await stepTo(ti,d);
+        if(tm.pos===0){await chooseWanted(ti)}
+        else{if(p)await chooseWanted(ti);await resolve(ti)}
+      }
+    }
+    if(!checkWin()){G.turn=(G.turn+1)%G.teams.length;G.view=G.turn;if(G.mode==='room'){G.waitPass=true;G.next=(G.me+1)%G.nTeams;addLog(`차례 끝 — 다음은 ${tName(G.next)}`)}}
+  }finally{busy=false;render();save()}
+}
+$('btnRoll').onclick=play;
+$('btnMySwap').onclick=()=>{if(!busy)roomSwap()};
+
+// ---------- rules ----------
+$('btnRules').onclick=()=>openModal(`<div class="kc-hd" style="background:#3d2614;color:#f3e3c3"><span class="cat">평택리지 게임 규칙</span></div><div class="kc-bd">
+<p><b>카드 종류</b> 생태·사회·교류·역사 카드, 융합 카드(원하는 카드로 변신), 복불복 카드(2장 뽑기·1장 반납·한 번 쉬기)</p>
+<ul><li>주사위를 굴려 나온 숫자만큼 이동해요.</li><li>도착한 칸 색깔의 카드를 뽑아 읽어요.</li><li>별 숫자를 확인해 빙고판 같은 줄·같은 별 칸에 기록돼요.</li><li>START에 들어오거나 지나가면 원하는 카드 1장을 받아요.</li></ul>
+<p><b>특수 칸</b></p><ul><li>X2: 그 칸 색깔 카드 2장 뽑기</li><li>주사위 칸(1·3·5 / 2·4·6): 다음 차례에 그 숫자가 나와야 탈출, 실패하면 2회 쉬기</li><li>무인도: 한 번 쉬기</li><li>⇄ 교환: 다른 모둠 카드와 내 카드 바꾸기</li><li>✈ 비행기: 원하는 칸으로 이동</li></ul>
+<p><b>승리 조건</b> 빙고 2줄 먼저! 동시에 빙고가 되면 별이 더 많은 팀이 이겨요.</p>
+<p><b>마무리</b> 카드 하나를 골라 미국 학생에게 평택을 소개하듯 영어로 알려 주기</p></div><div class="kc-ft"><button class="btn-main" id="ok">알겠어요</button></div>`,m=>m.querySelector('#ok').onclick=closeModal);
+
+renderSetup();
+if(load()?.teams)$('btnResume').classList.remove('hide');
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').classList.contains('hide')&&($('sheet').querySelector('#cl')||$('sheet').querySelector('#noNew')))closeModal()});
+}
+</script>
+</body>
+</html>
