@@ -81,7 +81,7 @@ function setAdmin(on,pw){
   if(!on){S.rows.clear();S.ledger=[];S.issues=[];S.returns=[];S.flow=[];S.codes=[];S.sessions=[];S.logs.clear();S.loaded=false;S.open.clear();S.sel.clear();S.selInit=false;
     for(const p of ["pList","pWish","pCsv","pAdd"])$(p).hidden=true;if(S.kiosk)setKiosk(false);relist();$("iForm").hidden=true;}
   else load();
-  renderPick();
+  renderPick();renderSum();
 }
 $("aForm").onsubmit=async e=>{
   e.preventDefault();const pw=$("aPw").value.trim();if(!pw)return;$("aMsg").textContent="확인하는 중…";
@@ -704,10 +704,17 @@ function renderSum(){
   if(!m){box.append(mk("li",null,S.v>0&&S.v<3?"구글 시트 연결 코드를 3판으로 바꾸면 보여요.":"불러오는 중…"));$("sumAt").textContent="";return}
   const st=m.stages||{};
   const items=[["반납 완료",m.returned+"/"+m.staff,"go"],["점검 대기",st["점검 대기"],st["점검 대기"]?"hot":""],["지급 가능",st["지급 가능"],"go"],["배정 완료",st["배정 완료"]],["승인 대기",st["승인 대기"],st["승인 대기"]?"hot":""],["지급 완료",st["지급 완료"],"go"],["사용 중",st["사용 중"]],["수리·불용",(st["수리 필요"]||0)+(st["불용 예정"]||0)]];
-  for(const [k,v,c] of items){const li=mk("li",c||"");li.append(mk("span",null,k),mk("b",null,String(v??0)));box.append(li)}
+  for(const [k,v,c] of items){const li=mk("li",c||""),a=mk("a","stepGo");const [href,stage]=sumTarget(k);a.href=href;a.title=S.admin?`${k} 기기 보기`:"눌러서 이동";
+    a.onclick=()=>{S.stage=stage;if(location.hash===href)route()};a.append(mk("span",null,k),mk("b",null,String(v??0)));li.append(a);box.append(li)}
   $("sumAt").textContent=`기기 ${m.devices}대 · ${String(m.at||"").slice(5,16).replace("-","/")} 기준`;
 }
+/* 흐름 숫자를 누르면 그 화면으로: 관리자는 기기 흐름(그 단계만), 일반 화면은 반납·받기 */
+function sumTarget(k){const st={"점검 대기":"점검 대기","지급 가능":"지급 가능","배정 완료":"배정 완료","승인 대기":"승인 대기","지급 완료":"지급 완료","사용 중":"사용 중","수리·불용":"수리 필요"}[k]||"";
+  if(k==="반납 완료")return [S.admin?"#status":"#return",""];
+  if(!S.admin&&(k==="배정 완료"||k==="승인 대기"))return ["#receive",""];
+  return ["#flow",st]}
 $("hCert").onclick=()=>{S.homeCert=true};
+for(const a of document.querySelectorAll(".how a[data-st]"))a.onclick=()=>{S.stage=a.dataset.st;if(location.hash==="#flow")route()};
 
 /* 🎁 노트북 받기: 이름 찾기 */
 let rT=0,rSeq=0;
@@ -784,6 +791,8 @@ $("fq").oninput=e=>{S.fq=e.target.value.trim();renderFlow()};
 $("bFlowReload").onclick=()=>{note("불러오는 중…");load()};
 function flowCard(f){
   const li=mk("li","fc");li.dataset.s=f.stage;
+  if(f.stage==="배정 완료"){li.classList.add("fcEdit");li.tabIndex=0;li.title="눌러서 배정 수정";
+    li.onclick=e=>{if(!e.target.closest("button,a"))openAssign(f,true)};li.onkeydown=e=>{if(e.target===li&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openAssign(f,true)}}}
   const top=mk("div","fcTop");top.append(mk("span","fcDev",devTxt(f)),mk("span","fcId",f.device_id),mk("span","fcSt",f.stage));
   const who=[];
   if(HOLD(f)&&f.holder)who.push("사용자 "+f.holder);
@@ -796,7 +805,7 @@ function flowCard(f){
   const act=mk("div","act");const B=(t,fn,cls)=>{const b=mk("button","small"+(cls?" "+cls:""),t);b.type="button";b.onclick=fn;act.append(b)};
   if(["점검 대기","수리 필요"].includes(f.stage))B("점검하기",()=>openInspect(f),"primary");
   if(f.stage==="지급 가능"){B("배정하기",()=>openAssign(f),"primary");B("다시 점검",()=>openInspect(f))}
-  if(f.stage==="배정 완료"){B("배정 취소",()=>flowAct({action:"unassign",device_id:f.device_id},"배정을 취소했어요.","배정을 취소할까요?"),"danger")}
+  if(f.stage==="배정 완료"){B("배정 수정",()=>openAssign(f,true),"primary");B("배정 취소",()=>flowAct({action:"unassign",device_id:f.device_id},"배정을 취소했어요.","배정을 취소할까요?"),"danger")}
   if(f.stage==="승인 대기"){B("수령 서명 보기",()=>showRecords("issue",[f.issue_rid],"지급 확인증 (승인 대기)"));B("최종 승인",()=>approve(f),"primary");B("반려",()=>{const r=prompt("반려 사유를 적어 주세요 (선생님이 다시 서명해야 해요)","");if(r!==null)flowAct({action:"reject",device_id:f.device_id,reason:r},"반려했어요. 선생님이 노트북 받기에서 다시 서명하면 돼요.")},"danger")}
   if(f.stage==="지급 완료"&&f.issue_rid)B("지급 확인증",()=>showRecords("issue",[f.issue_rid],"지급 확인증"));
   B("이력",()=>toggleLog(f,li));
@@ -826,9 +835,14 @@ $("inForm").onsubmit=async e=>{e.preventDefault();if(!inCur)return;const ck={};f
 /* 배정 */
 const asDlg=$("asDlg");let asCur=null,asWho=null;
 $("asItems").append(...ITEMS.map(x=>{const l=mk("label","chk");const c=mk("input");c.type="checkbox";c.value=x;l.append(c," "+x);return l}));
-function openAssign(f){asCur=f;asWho=null;$("asDev").textContent=`${devTxt(f)} · ${f.device_id}`;$("asQ").value="";$("asSug").replaceChildren();$("asWho").textContent="";$("asErr").textContent="";
-  for(const c of $("asItems").querySelectorAll("input"))c.checked=c.value==="노트북"||c.value==="충전기";$("asEtc").value="";$("asDate").value="";$("asIssuer").value=ls.get("laptopIssuer");$("asCond").value="양호";$("asNote").value="";
-  $("asOk").disabled=true;asDlg.showModal();$("asQ").focus()}
+let asEdit=null;
+function openAssign(f,edit){asCur=f;asWho=null;asEdit=edit?{tid:f.assign_id,name:f.assign_name,plan:{...(f.plan||{})}}:null;
+  $("asTitle").textContent=edit?"배정 수정":"노트북 배정";$("asOk").textContent=edit?"수정 저장":"배정하기";
+  $("asDev").textContent=`${devTxt(f)} · ${f.device_id}`+(edit?` · 지금 배정: ${f.assign_name||""} 선생님`:"");$("asQ").value="";$("asSug").replaceChildren();$("asWho").textContent="";$("asErr").textContent="";
+  const p=edit?asEdit.plan:{};const its=edit&&Array.isArray(p.items)?p.items:["노트북","충전기"];
+  for(const c of $("asItems").querySelectorAll("input"))c.checked=its.includes(c.value);$("asEtc").value=p.items_etc||"";$("asDate").value=p.issue_date||"";$("asIssuer").value=p.issuer||ls.get("laptopIssuer");$("asCond").value=p.condition||"양호";$("asNote").value=p.note||"";
+  if(edit){const r=S.rows.get(f.assign_id);asWho=r||{id:f.assign_id,name:f.assign_name,dept:""};$("asWho").textContent=`${asWho.name} 선생님 (${asWho.dept||""}) — 다른 선생님으로 바꾸려면 위에서 찾아 고르세요.`}
+  $("asOk").disabled=!edit;asDlg.showModal();$("asQ").focus()}
 const busy=id=>S.flow.find(z=>z.assign_id===id&&["배정 완료","승인 대기"].includes(z.stage));
 $("asQ").oninput=()=>{const q=norm($("asQ").value).toLowerCase(),box=$("asSug");box.replaceChildren();if(!q)return;
   const rows=sorted().filter(r=>r.status!=="skip"&&(norm(r.name).includes(q)||chos(norm(r.name)).includes(q)||norm(r.dept).toLowerCase().includes(q))).slice(0,10);
@@ -838,9 +852,28 @@ $("asQ").oninput=()=>{const q=norm($("asQ").value).toLowerCase(),box=$("asSug");
 $("asCancel").onclick=()=>asDlg.close();
 $("asForm").onsubmit=async e=>{e.preventDefault();if(!asCur||!asWho)return;ls.set("laptopIssuer",$("asIssuer").value.trim());
   const plan={items:[...$("asItems").querySelectorAll("input:checked")].map(c=>c.value),items_etc:$("asEtc").value.trim(),issue_date:$("asDate").value,issuer:$("asIssuer").value.trim(),condition:$("asCond").value,note:$("asNote").value.trim()};
+  if(asEdit){await saveEdit(plan);return}
   let x=await flowAct({action:"assign",device_id:asCur.device_id,tid:asWho.id,plan},`${asWho.name} 선생님에게 배정했어요.`);
   if(!x&&confirm("쓰던 노트북을 반납하기 전에 새 노트북을 먼저 배정할까요? (교체 지급일 때만)"))x=await flowAct({action:"assign",device_id:asCur.device_id,tid:asWho.id,plan,force:true},`${asWho.name} 선생님에게 배정했어요.`);
   if(x){asDlg.close();note(`${asWho.name} 선생님에게 배정했어요. 선생님이 ‘노트북 받기’에서 이름을 입력하고 서명하면 승인 대기로 올라와요.`)}};
+/* 배정 수정: 서버의 '배정 취소'와 '배정'을 차례로 불러요. 새 배정이 안 되면 원래 배정을 되살려요. */
+const samePlan=(a,b)=>JSON.stringify([a.items||[],a.items_etc||"",a.issue_date||"",a.issuer||"",a.condition||"",a.note||""])===JSON.stringify([b.items||[],b.items_etc||"",b.issue_date||"",b.issuer||"",b.condition||"",b.note||""]);
+async function saveEdit(plan){
+  const ed=asEdit,dev=asCur.device_id,who=asWho;
+  if(who.id===ed.tid&&samePlan(plan,ed.plan)){asDlg.close();note("바뀐 내용이 없어요.");return}
+  const msg=who.id===ed.tid?`${who.name} 선생님 배정 내용을 고칠까요?`:`배정을 ${ed.name} 선생님에서 ${who.name} 선생님으로 바꿀까요?`;
+  if(!confirm(msg))return;
+  pending++;note("저장하는 중…");$("asOk").disabled=true;$("asErr").textContent="";
+  try{
+    let x=await adm({action:"unassign",device_id:dev});if(!x.ok)throw x;
+    x=await adm({action:"assign",device_id:dev,tid:who.id,plan});
+    if(!x.ok&&x.error==="not_returned_yet"&&confirm(`${who.name} 선생님은 아직 쓰던 노트북을 반납하지 않았어요. 그래도 배정할까요? (교체 지급일 때만)`))x=await adm({action:"assign",device_id:dev,tid:who.id,plan,force:true});
+    if(!x.ok){const why=errMsg(x);const back=await adm({action:"assign",device_id:dev,tid:ed.tid,plan:ed.plan,force:true}).catch(()=>({ok:false}));
+      $("asErr").textContent=why+(back.ok?` 원래 배정(${ed.name} 선생님)은 그대로 두었어요.`:" 원래 배정도 되살리지 못했어요. 기기 흐름에서 이 노트북을 다시 배정해 주세요.");return}
+    asDlg.close();note(who.id===ed.tid?`${who.name} 선생님 배정 내용을 고쳤어요.`:`${who.name} 선생님으로 배정을 바꿨어요.`);
+  }catch(e){$("asErr").textContent=errMsg(e)}
+  finally{pending--;$("asOk").disabled=false;await load()}
+}
 /* 확인코드 */
 const codeDlg=$("codeDlg");let codeTxt="";
 async function makeCode(f){

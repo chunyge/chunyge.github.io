@@ -296,3 +296,10 @@ ul.flowList{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
 
 /* 서버가 아직 2판이면 3판 기능은 숨기고 예전처럼 반납 화면부터 */
 body.v2 .menu a[data-v=home],body.v2 .menu a[data-v=receive],body.v2 .menu a[data-v=flow]{display:none!important}
+
+/* 흐름 숫자·단계 누르기, 배정 수정 */
+.steps li{padding:0}.steps li a.stepGo{display:flex;flex-direction:column;padding:10px 12px;border-radius:12px;color:inherit;text-decoration:none}
+.steps li a.stepGo:hover,.steps li a.stepGo:focus-visible{background:#e3ecfb;outline:2px solid #3b7be0;outline-offset:-2px}
+.steps li a.stepGo::after{content:"눌러서 이동 →";font-size:11px;color:var(--mute);margin-top:2px}
+.how a{color:inherit}
+.fc.fcEdit{cursor:pointer}.fc.fcEdit:hover,.fc.fcEdit:focus-visible{background:#f3f7ff;outline:2px solid #3b7be0;outline-offset:-1px}
