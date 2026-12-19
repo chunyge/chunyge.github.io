@@ -8,14 +8,14 @@ const ISSUE_CK=[["exterior","노트북 외관 및 작동 상태 확인"],["acces
 function krDate(v){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(v||"");return m?`${+m[1]}년 ${+m[2]}월 ${+m[3]}일`:""}
 function sigImg(s){return typeof s==="string"&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(s)?`<img src="${s}" alt="서명">`:'<span style="color:#555;font-size:9pt">(서명 그림 없음)</span>'}
 const box=on=>`<span class="box">${on?"✓":""}</span>`;
-const head=()=>`<div class="dOrg"><span>${SCHOOL} ${DEPT}</span><span>교원용 노트북 관리</span></div>`;
+const head=()=>`<div class="dOrg"><span>${SCHOOL} ${DEPT}</span><span>노트북 ON · 교원용 노트북 관리</span></div>`;
 const foot=(no,now)=>`<div class="foot"><span>${SCHOOL} ${DEPT}</span><span>${no?"발급번호 "+esc(no)+" · ":""}출력 ${esc(now)}</span></div>`;
 const arr=v=>Array.isArray(v)?v:[];
 
 function certIssue(r,now){
   const items=arr(r.items),ck=r.checks||{};
   return `<div class="sheet portrait">${head()}
-<div class="dTitle">교원용 노트북 지급 확인증</div>
+<div class="dTitle">교원용 노트북 지급 확인증</div>${r.state==="승인 대기"?'<div class="dNo" style="font-weight:700">※ 최종 승인 대기 — 교육정보부 승인 후 지급 확정</div>':r.state==="반려"?'<div class="dNo" style="font-weight:700">※ 반려된 수령 서명 — 효력 없음</div>':""}
 <div class="dNo">발급번호: ${esc(r.cert)}</div>
 <table class="dt"><colgroup><col style="width:32mm"><col></colgroup>
 <tr><th>학년도</th><td>${esc(r.year)}학년도</td></tr>

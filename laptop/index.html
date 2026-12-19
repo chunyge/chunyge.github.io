@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>교원용 노트북 지급·반납 관리</title>
-<meta name="description" content="평택마이스터고등학교 교육정보부의 교원용 노트북 지급·반납 관리 페이지. 지급과 반납을 전자서명으로 확인하고, 확인증과 관리대장을 A4로 인쇄하거나 PDF로 저장합니다.">
+<title>노트북 ON · 교원용 노트북 지급·반납</title>
+<meta name="description" content="노트북 ON — 평택마이스터고등학교 교육정보부의 교원용 노트북 지급·반납 관리 페이지. 반납, 점검, 배정, 수령 서명, 최종 승인을 기기별로 잇고, 지급과 반납을 전자서명으로 확인하고, 확인증과 관리대장을 A4로 인쇄하거나 PDF로 저장합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -15,7 +15,7 @@
 <header>
  <div class="wrap">
   <p class="org">평택마이스터고등학교 교육정보부</p>
-  <h1>교원용 노트북 지급·반납 관리</h1>
+  <h1>노트북 ON <span class="h1s">교원용 노트북 지급·반납</span></h1>
   <div class="big admOnly"><div class="fig" id="fig">–<small> / – 반납</small></div><div class="fig2" id="fig2"></div></div>
   <div class="bar admOnly"><i id="barI"></i></div>
   <div class="save" id="save" role="status">연결하는 중이에요.</div>
@@ -25,18 +25,80 @@
 
 <nav class="menu" aria-label="메뉴">
  <div class="wrap menuRow">
-  <a href="#return" data-v="return">📥 노트북 반납</a>
-  <a href="#issue" data-v="issue">📤 노트북 지급</a>
-  <a href="#status" data-v="status">📊 지급·반납 현황</a>
-  <a href="#print" data-v="print">🖨️ 확인증 및 관리대장 출력</a>
+  <a href="#home" data-v="home">🏠 노트북 ON</a>
+  <a href="#return" data-v="return">📥 반납</a>
+  <a href="#receive" data-v="receive">🎁 노트북 받기</a>
+  <a href="#flow" data-v="flow" class="admOnly">🔄 기기 흐름</a>
+  <a href="#issue" data-v="issue" class="admOnly">📤 바로 지급</a>
+  <a href="#status" data-v="status">📊 현황</a>
+  <a href="#print" data-v="print">🖨️ 출력</a>
   <a href="#admin" data-v="admin" id="mAdmin">⚙️ 관리자 모드</a>
  </div>
 </nav>
 
 <main class="wrap">
 
+<!-- 🏠 노트북 ON -->
+<section class="view" id="v-home" aria-labelledby="h-home">
+ <h2 id="h-home" class="sr">노트북 ON</h2>
+ <div class="homeGo">
+  <a class="hBtn" href="#return"><span class="hi">📥</span><b>노트북 반납</b><small>쓰던 노트북을 돌려줄 때</small></a>
+  <a class="hBtn" href="#receive"><span class="hi">🎁</span><b>노트북 받기</b><small>배정된 노트북을 받고 서명할 때</small></a>
+  <a class="hBtn" href="#return" id="hCert"><span class="hi">📄</span><b>내 확인증</b><small>지급·반납 확인증 다시 보기</small></a>
+ </div>
+ <section class="flowSum" aria-labelledby="h-sum">
+  <div class="fsHead"><h3 id="h-sum">지금 노트북 흐름</h3><span class="hint" id="sumAt"></span></div>
+  <ol class="steps" id="sumSteps"></ol>
+  <p class="hint">숫자만 보여 줘요. 이름·서명·개인별 상태는 관리자 모드에서만 보여요.</p>
+ </section>
+ <div class="card hHow">
+  <h3>이렇게 흘러가요</h3>
+  <ol class="how">
+   <li><b>반납</b> 이름 입력과 서명으로 반납하면 그 노트북은 <b>점검 대기</b>가 돼요.</li>
+   <li><b>점검</b> 교육정보부가 초기화·전원·외관·부속품을 확인하면 <b>지급 가능</b>이 돼요.</li>
+   <li><b>배정</b> 지급 가능한 노트북을 선생님에게 배정해요.</li>
+   <li><b>수령 서명</b> 선생님이 <b>확인코드</b>(또는 교육정보부 현장 접수대)로 본인 확인 후 서명해요.</li>
+   <li><b>최종 승인</b> 교육정보부가 승인하면 <b>지급 완료</b>, 지급 확인증이 나와요.</li>
+  </ol>
+ </div>
+</section>
+
+<!-- 🎁 노트북 받기 -->
+<section class="view" id="v-receive" aria-labelledby="h-receive" hidden>
+ <h2 id="h-receive">노트북 받기</h2>
+ <p class="lead">교육정보부에서 노트북을 배정받은 선생님이 직접 확인하고 서명하는 곳이에요. 교육정보부에서 받은 <b>6자리 확인코드</b>가 필요해요. (현장 접수대에서는 코드 없이 돼요.)</p>
+ <div class="row1">
+  <input type="search" id="rq" placeholder="이름을 두 글자 이상 입력 (초성도 돼요)" aria-label="이름 검색" autocomplete="off">
+ </div>
+ <div class="sug" id="rsug" aria-live="polite"></div>
+</section>
+
+<!-- 🔄 기기 흐름 (관리자) -->
+<section class="view" id="v-flow" aria-labelledby="h-flow" hidden>
+ <h2 id="h-flow">기기 흐름</h2>
+ <div class="pubOnly lockBox"><p>기기 흐름은 <a href="#admin">⚙️ 관리자 모드</a>에서만 보여요.</p></div>
+ <div class="admOnly">
+  <p class="lead">노트북마다 <b>기기 고유번호</b>로 반납 → 점검 → 지급 가능 → 배정 → 수령 서명 → 최종 승인이 이어져요. 단계를 누르면 그 단계 기기만 보여요.</p>
+  <div class="stageBar" id="stageBar" role="group" aria-label="단계"></div>
+  <div class="row1">
+   <input type="search" id="fq" placeholder="모델, IP, 관리번호, 선생님 이름으로 찾기" aria-label="기기 찾기">
+  </div>
+  <div class="act">
+   <button class="small primary" id="bSession" type="button">현장 키오스크 시작</button>
+   <button class="small" id="bSessEnd" type="button">키오스크 세션 모두 끝내기</button>
+   <button class="small" id="bSync" type="button">반납 기록 다시 맞추기</button>
+   <button class="small" id="bFlowCsv" type="button">기기 흐름 CSV</button>
+   <button class="small" id="bFlowPrint" type="button">기기 흐름 현황표 인쇄</button>
+   <button class="small" id="bFlowReload" type="button">새로 불러오기</button>
+  </div>
+  <div class="hint" id="sessInfo"></div>
+  <div class="count" id="fCount"></div>
+  <ul class="flowList" id="flowList"></ul>
+ </div>
+</section>
+
 <!-- 📥 반납 -->
-<section class="view" id="v-return" aria-labelledby="h-return">
+<section class="view" id="v-return" aria-labelledby="h-return" hidden>
  <h2 id="h-return">노트북 반납</h2>
  <p class="lead">본인 이름을 검색해서 고르고 <b>반납하기</b>를 눌러 주세요. 지급받은 물품을 확인하고 이름 입력과 서명을 하면 반납 확인증이 나와요.</p>
  <div class="row1">
@@ -61,10 +123,10 @@
 
 <!-- 📤 지급 -->
 <section class="view" id="v-issue" aria-labelledby="h-issue" hidden>
- <h2 id="h-issue">노트북 지급</h2>
+ <h2 id="h-issue">바로 지급 <span class="hint">(예전 방식 · 관리자 자리에서 한 번에)</span></h2>
  <div class="pubOnly lockBox"><p>노트북 지급은 교육정보부 자리에서 진행해요. 담당 선생님이 <a href="#admin">⚙️ 관리자 모드</a>로 들어오면 지급 화면이 열려요.</p></div>
  <div class="admOnly">
-  <p class="lead">교원을 고르면 명단과 노트북 관리대장의 정보가 자동으로 채워져요. 교육정보부가 지급 정보를 확인한 뒤, <b>받는 선생님이 직접</b> 확인 사항 체크, 이름 입력, 서명을 하면 지급이 확정돼요.</p>
+  <p class="lead">평소에는 <a href="#flow">🔄 기기 흐름</a>에서 배정 → 수령 서명 → 최종 승인으로 지급해요. 이 화면은 관리자 자리에서 바로 지급할 때만 써요. 교원을 고르면 명단과 노트북 관리대장의 정보가 자동으로 채워져요. 교육정보부가 지급 정보를 확인한 뒤, <b>받는 선생님이 직접</b> 확인 사항 체크, 이름 입력, 서명을 하면 지급이 확정돼요.</p>
   <div class="row1">
    <input type="search" id="iq" placeholder="지급할 교원 이름 검색" aria-label="지급 교원 검색" autocomplete="off">
   </div>
@@ -200,7 +262,14 @@
   <div class="card">
    <h3>① 무엇을 출력할까요?</h3>
    <div class="docs" id="docTypes" role="radiogroup" aria-label="출력할 자료"></div>
-   <h3>② 대상 고르기</h3>
+   <h3>② 인쇄 방식</h3>
+   <div class="radios" id="prMode" role="radiogroup" aria-label="인쇄 방식">
+    <label><input type="radio" name="pmode" value="preview" checked> 미리보기 뒤 고르기</label>
+    <label><input type="radio" name="pmode" value="print"> 바로 인쇄</label>
+    <label><input type="radio" name="pmode" value="pdf"> 바로 PDF 저장</label>
+   </div>
+   <p class="hint">고른 방식은 이 기기에 기억되고, 확인증·관리대장·기기 흐름 현황표에 함께 쓰여요.</p>
+   <h3>③ 대상 고르기</h3>
    <div class="ed">
     <label>학년도 <select id="prYear"></select></label>
     <label>부서 <select id="prDept"><option value="">모든 부서</option></select></label>
@@ -210,7 +279,7 @@
     <span class="hint" id="prCount"></span>
    </div>
    <div class="whoGrid" id="prWho"></div>
-   <div class="dfoot"><span class="hint" id="prNote" role="status"></span><button class="primary" id="prGo" type="button">미리보기</button></div>
+   <div class="dfoot"><span class="hint" id="prNote" role="status"></span><button class="primary" id="prGo" type="button">출력하기</button></div>
   </div>
  </div>
 </section>
@@ -360,6 +429,121 @@
   <p class="kHint">성의 첫 글자를 누르고, 본인 이름을 눌러 주세요.</p>
   <div class="cho" id="kCho" role="group" aria-label="이름 첫 글자"></div>
   <div class="kGrid" id="kGrid"></div>
+ </div>
+</div>
+
+<!-- 노트북 받기(수령 서명) 창 -->
+<dialog id="rDlg" aria-labelledby="rTitle">
+ <form class="dl" id="rForm" method="dialog" autocomplete="off">
+  <h2 id="rTitle">노트북 받기</h2>
+  <div class="step">
+   <label for="rName">① 본인 이름을 직접 입력해 주세요</label>
+   <input type="text" id="rName" placeholder="이름">
+   <div id="rNameMsg" class="hint">명단의 이름과 같으면 배정된 노트북을 보여 줘요.</div>
+  </div>
+  <div id="rSteps" hidden>
+   <div class="step">
+    <label>② 배정된 노트북</label>
+    <dl class="info" id="rDev"></dl>
+   </div>
+   <div class="step" id="rCodeBox">
+    <label for="rCode">③ 확인코드 6자리</label>
+    <input type="text" id="rCode" inputmode="numeric" maxlength="6" placeholder="교육정보부에서 받은 숫자 6자리" class="codeIn">
+    <div class="hint">코드는 20분 동안 한 번만 쓸 수 있어요.</div>
+   </div>
+   <div class="step" id="rSessBox" hidden><p class="ok">교육정보부 현장 접수대예요. 확인코드 없이 진행해요.</p></div>
+   <div class="step">
+    <label>④ 받기 전 확인 사항</label>
+    <div class="checks" id="rChecks"></div>
+   </div>
+   <div class="step">
+    <label>⑤ 아래 칸에 서명해 주세요</label>
+    <canvas class="pad" id="rPad" aria-label="수령 서명 칸"></canvas>
+    <div class="padrow"><span class="hint" id="rPadMsg">손가락이나 마우스로 써 주세요.</span><button type="button" class="small" id="rPadClr">다시 쓰기</button></div>
+   </div>
+  </div>
+  <div class="step" id="rNone" hidden><p class="no" id="rNoneMsg"></p></div>
+  <div class="hint" id="rNeed" style="margin-top:14px"></div>
+  <div class="dfoot"><button type="button" id="rCancel">취소</button><button type="submit" class="primary" id="rOk" disabled hidden>수령 서명 보내기</button></div>
+  <div class="err" id="rErr" role="alert"></div>
+ </form>
+</dialog>
+
+<!-- 점검 창 (관리자) -->
+<dialog id="inDlg" aria-labelledby="inTitle">
+ <form class="dl" id="inForm" method="dialog" autocomplete="off">
+  <h2 id="inTitle">반납 노트북 점검</h2>
+  <p class="hint" id="inDev"></p>
+  <div class="step"><label>점검 항목 <span class="hint">(지급 가능은 4개 모두 확인해야 해요)</span></label>
+   <div class="checks">
+    <label class="chk"><input type="checkbox" data-k="wiped"> 초기화(개인 자료 삭제·계정 정리)</label>
+    <label class="chk"><input type="checkbox" data-k="power"> 전원·충전·부팅 정상</label>
+    <label class="chk"><input type="checkbox" data-k="exterior"> 외관·화면·키보드 이상 없음</label>
+    <label class="chk"><input type="checkbox" data-k="accessory"> 충전기 등 부속품 갖춤</label>
+   </div></div>
+  <div class="step"><label>점검 결과</label>
+   <div class="radios">
+    <label><input type="radio" name="inRes" value="ok" checked> 지급 가능</label>
+    <label><input type="radio" name="inRes" value="repair"> 수리 필요</label>
+    <label><input type="radio" name="inRes" value="dispose"> 불용 예정</label>
+   </div></div>
+  <div class="grid2"><label>점검자<input type="text" id="inBy" placeholder="예: 이영춘"></label><label>메모<input type="text" id="inNote" placeholder="예: 배터리 교체함"></label></div>
+  <div class="err" id="inErr" role="alert"></div>
+  <div class="dfoot"><button type="button" id="inCancel">취소</button><button type="submit" class="primary" id="inOk">점검 저장</button></div>
+ </form>
+</dialog>
+
+<!-- 배정 창 (관리자) -->
+<dialog id="asDlg" aria-labelledby="asTitle">
+ <form class="dl" id="asForm" method="dialog" autocomplete="off">
+  <h2 id="asTitle">노트북 배정</h2>
+  <p class="hint" id="asDev"></p>
+  <div class="step"><label for="asQ">받을 선생님</label>
+   <input type="search" id="asQ" placeholder="이름·부서 검색" autocomplete="off">
+   <div class="sug" id="asSug"></div>
+   <div class="ok" id="asWho"></div></div>
+  <fieldset><legend>지급 물품</legend><div class="checks inline" id="asItems"></div>
+   <input type="text" id="asEtc" placeholder="기타 물품" aria-label="기타 물품"></fieldset>
+  <div class="grid2">
+   <label>지급(예정)일<input type="date" id="asDate"></label>
+   <label>지급 담당자<input type="text" id="asIssuer" placeholder="예: 이영춘"></label>
+   <label>기기 상태<select id="asCond"><option>양호</option><option>사용감 있음</option><option>일부 이상 있음</option></select></label>
+   <label>특이사항<input type="text" id="asNote"></label>
+  </div>
+  <div class="err" id="asErr" role="alert"></div>
+  <div class="dfoot"><button type="button" id="asCancel">취소</button><button type="submit" class="primary" id="asOk" disabled>배정하기</button></div>
+ </form>
+</dialog>
+
+<!-- 확인코드 창 (관리자) -->
+<dialog id="codeDlg" aria-labelledby="codeTitle">
+ <div class="dl rc">
+  <h2 id="codeTitle" style="font-size:22px;color:inherit">확인코드</h2>
+  <div class="rcName" id="codeWho"></div>
+  <div class="bigCode" id="codeNum" aria-live="polite"></div>
+  <div class="rcSub" id="codeExp"></div>
+  <p class="hint">선생님에게 이 숫자를 알려 주세요. 20분 동안 한 번만 쓸 수 있고, 새 코드를 만들면 이전 코드는 못 써요.</p>
+  <div class="act center"><button type="button" class="primary" id="codeCopy">안내 문구 복사</button><a class="btnLink" id="codeSms" href="#">문자로 보내기</a><button type="button" id="codeClose">닫기</button></div>
+  <div class="hint" id="codeNote" role="status"></div>
+ </div>
+</dialog>
+
+<!-- 현장 키오스크 (세션) -->
+<div id="kiosk2" hidden role="region" aria-label="노트북 ON 현장 접수">
+ <div class="kTop"><div class="wrap">
+  <h2>노트북 ON · 현장 접수</h2>
+  <span class="kc" id="k2Exp"></span>
+  <button type="button" id="k2End">접수 끝내기</button>
+ </div></div>
+ <div class="wrap">
+  <div class="k2Mode" role="group" aria-label="무엇을 할까요">
+   <button type="button" class="k2Btn" data-m="return" aria-pressed="true">📥 반납하기</button>
+   <button type="button" class="k2Btn" data-m="receive" aria-pressed="false">🎁 노트북 받기</button>
+  </div>
+  <p class="kHint" id="k2Hint">본인 이름을 두 글자 이상 입력하고 이름을 눌러 주세요.</p>
+  <input type="search" id="k2q" class="k2q" placeholder="이름 (초성도 돼요)" aria-label="이름 검색" autocomplete="off">
+  <div class="kGrid" id="k2Grid" aria-live="polite"></div>
+  <p class="hint">2분 동안 아무것도 누르지 않으면 처음 화면으로 돌아가요.</p>
  </div>
 </div>
 

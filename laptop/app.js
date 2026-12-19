@@ -1,7 +1,7 @@
-/* 교원용 노트북 지급·반납 관리 — 화면 동작
+/* 노트북 ON — 교원용 노트북 지급·반납 관리 · 화면 동작 (3판: 기기 흐름·수령 서명·현장 키오스크)
    데이터는 교육정보부 구글 시트(Apps Script 웹 앱)에 있어요. 관리자 비밀번호는 이 파일에 없어요. */
 {
-const API="https://script.google.com/macros/s/AKfycbyuZe-POfh3jxaOx4UhwDtleHX5FKKivoHuvNdzPiH0d5H8ROeMVrXLoLlgEmNc0UB_/exec";
+const API=window.LAPTOP_API||"https://script.google.com/macros/s/AKfycbyuZe-POfh3jxaOx4UhwDtleHX5FKKivoHuvNdzPiH0d5H8ROeMVrXLoLlgEmNc0UB_/exec";
 const D=window.Docs,esc=D.esc,ITEMS=D.ITEMS;
 const $=id=>document.getElementById(id);
 const pad2=n=>String(n).padStart(2,"0");
@@ -22,13 +22,16 @@ function initial(n){const c=String(n||"").trim().charCodeAt(0);if(c>=0xAC00&&c<=
 const ls={get(k,d=""){try{return localStorage.getItem(k)??d}catch{return d}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 
 const S={admin:false,pw:"",v:0,rows:new Map(),ledger:[],issues:[],returns:[],cfg:{from:"2027-02-01",to:"2027-02-26",weekend:false},
-  loaded:false,f:"all",sq:"",dept:"",open:new Set(),calMonth:"",calDay:"",calFold:false,kiosk:false,cho:"",pick:null,view:"return",sel:new Set(),selInit:false,pv:null};
+  flow:[],codes:[],sessions:[],sum:null,stage:"",fq:"",logs:new Map(),loaded:false,f:"all",sq:"",dept:"",open:new Set(),calMonth:"",calDay:"",calFold:false,kiosk:false,cho:"",pick:null,view:"return",sel:new Set(),selInit:false,pv:null};
 
 async function api(body){const r=await fetch(API,{method:"POST",body:JSON.stringify(body)});if(!r.ok)throw new Error("http "+r.status);return r.json()}
 const adm=b=>api({...b,pw:S.pw});
 const ERR={name_mismatch:"이름이 명단과 달라요. 다시 확인해 주세요.",not_found:"명단에서 찾지 못했어요.",no_sig:"서명을 해 주세요.",checks:"확인 사항을 모두 체크해 주세요.",
   skipped:"반납 대상에서 제외된 선생님이에요. 교육정보부에 문의해 주세요.",not_admin:"관리자 인증이 끝났어요. 다시 들어와 주세요.",teacher_has_active:"이미 지급 중인 기록이 있어요. 먼저 반납을 받아 주세요.",
-  device_in_use:"이 노트북은 다른 선생님에게 지급 중이에요.",no_laptop:"지급 물품에 노트북을 체크해 주세요.",no_record:"아직 확인증으로 남은 기록이 없어요.",server:"구글 시트에서 오류가 났어요. 잠시 뒤 다시 해 주세요."};
+  device_in_use:"이 노트북은 다른 선생님에게 지급 중이에요.",bad_code:"확인코드가 맞지 않아요. 숫자 6자리를 다시 확인해 주세요.",code_expired:"확인코드 시간(20분)이 지났어요. 교육정보부에서 새 코드를 받아 주세요.",
+  code_locked:"확인코드를 여러 번 틀려서 10분 동안 잠겼어요. 교육정보부에 문의해 주세요.",no_assign:"아직 배정된 노트북이 없어요. 교육정보부에 문의해 주세요.",already_signed:"이미 수령 서명을 보냈어요. 교육정보부 최종 승인을 기다려 주세요.",
+  not_ready:"아직 지급 가능 단계가 아니에요. 점검을 먼저 해 주세요.",already_assigned:"이 선생님에게는 이미 다른 노트북이 배정돼 있어요.",not_returned_yet:"쓰던 노트북을 아직 반납하지 않았어요.",
+  device_not_ready:"이 노트북은 점검이 끝나지 않았어요. 기기 흐름에서 점검부터 해 주세요.",device_assigned:"이 노트북은 다른 선생님에게 배정돼 있어요.",bad_stage:"지금 단계에서는 할 수 없어요. 새로 불러와 주세요.",not_assigned:"배정된 선생님이 없어요.",no_laptop:"지급 물품에 노트북을 체크해 주세요.",no_record:"아직 확인증으로 남은 기록이 없어요.",server:"구글 시트에서 오류가 났어요. 잠시 뒤 다시 해 주세요."};
 const errMsg=x=>(x&&ERR[x.error])||(x&&x.error==="device_in_use"&&x.detail?`이 노트북은 ${x.detail} 선생님에게 지급 중이에요.`:"")||"저장하지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.";
 
 /* ---------- 데이터 도우미 ---------- */
@@ -42,13 +45,16 @@ function splitDevice(device){const s=String(device||"");const m=/IP\s*(\d+)/.exe
 function wishOk(v){const d=pd(v);if(!d)return false;if(v<S.cfg.from||v>S.cfg.to)return false;return S.cfg.weekend||(d.getDay()%6!==0)}
 
 /* ---------- 화면 이동 ---------- */
-const VIEWS=["return","issue","status","print","admin"];
+const VIEWS=["home","return","receive","flow","issue","status","print","admin"];
 function route(){
-  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"return";
+  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"home";
   S.view=v;
   for(const x of VIEWS)$("v-"+x).hidden=x!==v;
   for(const a of document.querySelectorAll(".menu a"))a.toggleAttribute("aria-current",a.dataset.v===v),a.dataset.v===v&&a.setAttribute("aria-current","page");
   if(v==="print")renderWho();
+  if(v==="home")loadSum();
+  if(v==="flow")renderFlow();
+  if(v==="return"&&S.homeCert){S.homeCert=false;$("q").focus()}
 }
 addEventListener("hashchange",route);
 
@@ -72,7 +78,7 @@ function setAdmin(on,pw){
   try{on?sessionStorage.setItem("laptopPw",pw):sessionStorage.removeItem("laptopPw")}catch{}
   document.body.classList.toggle("adm",on);
   $("mAdmin").textContent=on?"⚙️ 관리자 모드 (켜짐)":"⚙️ 관리자 모드";
-  if(!on){S.rows.clear();S.ledger=[];S.issues=[];S.returns=[];S.loaded=false;S.open.clear();S.sel.clear();S.selInit=false;
+  if(!on){S.rows.clear();S.ledger=[];S.issues=[];S.returns=[];S.flow=[];S.codes=[];S.sessions=[];S.logs.clear();S.loaded=false;S.open.clear();S.sel.clear();S.selInit=false;
     for(const p of ["pList","pWish","pCsv","pAdd"])$(p).hidden=true;if(S.kiosk)setKiosk(false);relist();$("iForm").hidden=true;}
   else load();
   renderPick();
@@ -93,6 +99,7 @@ async function load(){
     if(my!==loadSeq)return;
     if(!x||!x.ok){if(x&&x.error==="not_admin"){setAdmin(false);note("관리자 비밀번호가 바뀌었어요. 다시 들어와 주세요.")}return}
     S.cfg=x.cfg||S.cfg;S.ledger=x.ledger||[];S.issues=x.issues||[];S.returns=x.returns||[];
+    S.flow=x.flow||[];S.codes=x.codes||[];S.sessions=x.sessions||[];if(x.sum)S.sum=x.sum;if(S.stage&&!S.flow.some(f=>f.stage===S.stage))S.stage="";
     const seen=new Set();
     for(const d of x.rows||[]){seen.add(d.id);S.rows.set(d.id,{...d})}
     for(const id of [...S.rows.keys()])if(!seen.has(id))S.rows.delete(id);
@@ -101,8 +108,8 @@ async function load(){
     renderAll();
   }catch{note("구글 시트에서 불러오지 못했어요. 잠시 뒤 [새로 불러오기]를 눌러 주세요.")}
 }
-function renderAll(){relist();renderStats();renderCal();renderKiosk();renderWho();renderAdmInfo();renderPick();if(!$("pWish").hidden){fillRange();renderWish()}refreshNotice()}
-setInterval(()=>{if(S.admin&&!document.hidden&&!document.querySelector("dialog[open]")&&!pending&&S.view!=="issue")load()},45000);
+function renderAll(){renderFlow();renderSum();relist();renderStats();renderCal();renderKiosk();renderWho();renderAdmInfo();renderPick();if(!$("pWish").hidden){fillRange();renderWish()}refreshNotice()}
+setInterval(()=>{if(S.admin&&!document.hidden&&!document.querySelector("dialog[open]")&&!pending&&S.view!=="issue")load();else if(!S.admin&&S.view==="home"&&!document.hidden)loadSum()},45000);
 function renderAdmInfo(){
   const ul=$("admInfo");ul.replaceChildren();
   for(const t of [`연결된 구글 시트 코드: ${S.v}판`,`명단 ${S.rows.size}명, 노트북 관리대장 ${S.ledger.length}대, 지급 기록 ${S.issues.length}건, 반납 기록 ${S.returns.length}건`,
@@ -235,12 +242,12 @@ $("cForm").onsubmit=async e=>{
 const okDlg=$("okDlg");let done=null;
 function certPage(kind,rec){return kind==="issue"?D.certIssue(rec,nowStamp()):D.certReturn(rec,nowStamp())}
 function doneDoc(){return {pages:[certPage(done.kind,done.rec)],orient:"portrait",title:done.kind==="issue"?"지급 확인증":"반납 확인증",file:`${done.kind==="issue"?"지급":"반납"}확인증_${done.rec.name}_${done.rec.cert}.pdf`}}
-function showDone(kind,rec,already){
+function showDone(kind,rec,already,signed){
   if(!rec)return;done={kind,rec};
-  $("okTitle").textContent=already?"이미 반납된 기록이에요.":kind==="issue"?"지급되었습니다.":"반납되었습니다.";
+  $("okTitle").textContent=already?"이미 반납된 기록이에요.":signed?"수령 서명을 보냈어요.":kind==="issue"?"지급되었습니다.":"반납되었습니다.";
   $("okName").textContent=`${rec.name} 선생님`;
   $("okSub").textContent=`발급번호 ${rec.cert} · ${kind==="issue"?rec.issue_date:(rec.return_date+" "+(rec.return_time||""))}`;
-  $("okNote").textContent="";setupSms();if(!okDlg.open)okDlg.showModal();$("okPrev").focus();
+  $("okNote").textContent=signed?"교육정보부가 최종 승인하면 지급이 확정돼요. 지금 확인증에는 ‘승인 대기’로 표시돼요.":"";setupSms();if(!okDlg.open)okDlg.showModal();$("okPrev").focus();
 }
 $("okPrev").onclick=()=>{if(done)openPreview(doneDoc())};
 $("okPrint").onclick=()=>{if(done)doPrint(doneDoc())};
@@ -248,7 +255,7 @@ $("okPdf").onclick=()=>{if(done)doPdf(doneDoc(),$("okNote"))};
 $("okClose").onclick=()=>okDlg.close();
 const SMS_KEY="laptopSmsTo",SMS_DEFAULT="01051771435";
 const smsTo=()=>ls.get(SMS_KEY).replace(/\D/g,"")||SMS_DEFAULT;
-function smsBody(){const r=done.rec;return [`[교육정보부] ${r.name} 선생님 노트북 ${done.kind==="issue"?"지급":"반납"} 완료`,`발급번호 ${r.cert}`,done.kind==="issue"?r.issue_date:`${r.return_date} ${r.return_time||""}`,r.model?"기기: "+r.model:""].filter(Boolean).join("\n")}
+function smsBody(){const r=done.rec;return [`[교육정보부] ${r.name} 선생님 노트북 ${done.kind==="issue"?(r.state==="승인 대기"?"수령 서명(승인 대기)":"지급"):"반납"} 완료`,`발급번호 ${r.cert}`,done.kind==="issue"?r.issue_date:`${r.return_date} ${r.return_time||""}`,r.model?"기기: "+r.model:""].filter(Boolean).join("\n")}
 function setupSms(){const to=smsTo();$("smsGo").hidden=false;$("smsSet").hidden=true;$("smsTo").value=to;$("smsLink").href=`sms:${to}?&body=${encodeURIComponent(smsBody())}`;$("smsNote").textContent="휴대폰에서 누르면 문구가 채워진 문자 앱이 열려요. 보내기는 직접 눌러 주세요."}
 $("smsEdit").onclick=()=>{$("smsGo").hidden=true;$("smsSet").hidden=false;$("smsTo").focus()};
 $("smsSave").onclick=()=>{const n=$("smsTo").value.replace(/\D/g,"");if(n.length<9||n.length>12){$("smsNote").textContent="숫자 9~12자리로 적어 주세요.";return}ls.set(SMS_KEY,n);setupSms();$("smsNote").textContent="번호를 이 기기에 저장했어요."};
@@ -557,6 +564,7 @@ const DOCS=[
   ["issueLedger","전체 노트북 지급대장","A4 가로"],["returnLedger","전체 노트북 반납대장","A4 가로"],
   ["notIssued","미지급 교원 명단","A4 가로"],["notReturned","미반납 교원 명단","A4 가로"],
   ["damage","파손 및 고장 기자재 현황","A4 가로"],["history","교원별 지급·반납 이력","A4 가로"],
+  ["flowBoard","기기 흐름 현황표 (기기별 단계)","A4 가로"],["assignSheet","배정표 · 수령 안내","A4 가로"],
   ["certIssue","선택한 교원의 지급 확인증","A4 세로 · 한 명당 한 장"],["certReturn","선택한 교원의 반납 확인증","A4 세로 · 한 명당 한 장"]];
 $("docTypes").append(...DOCS.map(([k,t,s],i)=>{const l=mk("label");const r=mk("input");r.type="radio";r.name="doc";r.value=k;r.checked=i===0;const sp=mk("span",null,t);sp.append(mk("small",null,s));l.append(r,sp);return l}));
 function years(){const ys=new Set([schoolYear(today())]);for(const x of [...S.issues,...S.returns])if(x.year)ys.add(String(x.year));return [...ys].sort().reverse()}
@@ -605,6 +613,12 @@ $("prGo").onclick=async()=>{
       .map(l=>["관리대장",[l.model,l.asset_no,l.ip&&"IP "+l.ip].filter(Boolean).join(" · "),l.holder||"(보관)",String(l.updated||"").slice(0,10),l.note||"",l.status]);
     doc={title:"파손 및 고장 기자재 현황",cols:[{h:"연번",w:12,c:1},{h:"구분",w:24,c:1},{h:"기기",w:70},{h:"사용자",w:35,c:1},{h:"일자",w:24,c:1},{h:"내용",w:80},{h:"현재 상태",w:30,c:1}],
       rows:[...a,...b].map((r,i)=>[i+1,...r.map(e2)])};
+  }else if(kind==="flowBoard"){
+    doc=flowDoc(true);
+  }else if(kind==="assignSheet"){
+    const fs=S.flow.filter(f=>(f.stage==="배정 완료"||f.stage==="승인 대기")&&(!f.assign_id||sel.has(f.assign_id)));
+    doc={title:"노트북 배정표 · 수령 안내",cols:[{h:"연번",w:12,c:1},{h:"부서",w:34},{h:"성명",w:26,c:1},{h:"기기(모델·관리번호·IP)",w:70},{h:"기기 고유번호",w:32,c:1},{h:"지급 물품",w:38},{h:"지급(예정)일",w:26,c:1},{h:"단계",w:20,c:1},{h:"수령 서명",w:27,c:1}],
+      rows:fs.map((f,i)=>{const p=f.plan||{},r=S.rows.get(f.assign_id)||{};return [i+1,e2(r.dept),e2(f.assign_name),e2(devTxt(f)),e2(f.device_id),e2(itemsTxt(p.items,p.items_etc)),e2(p.issue_date||""),e2(f.stage),f.stage==="승인 대기"?"서명함":""]})};
   }else if(kind==="history"){
     const rows=[];
     for(const r of sorted()){if(!sel.has(r.id))continue;
@@ -621,12 +635,12 @@ $("prGo").onclick=async()=>{
     try{const x=await adm({action:"records",kind:isI?"issue":"return",rids:recs.map(r=>r.rid),log:true});if(!x.ok)throw x;
       const order=new Map(recs.map((r,i)=>[r.rid,i]));x.recs.sort((a,b)=>order.get(a.rid)-order.get(b.rid));
       $("prNote").textContent="";
-      openPreview({pages:x.recs.map(r=>isI?D.certIssue(r,now):D.certReturn(r,now)),orient:"portrait",title:isI?"지급 확인증":"반납 확인증",file:`${isI?"지급":"반납"}확인증_${Y||"전체"}_${today()}.pdf`})}
+      output({pages:x.recs.map(r=>isI?D.certIssue(r,now):D.certReturn(r,now)),orient:"portrait",title:isI?"지급 확인증":"반납 확인증",file:`${isI?"지급":"반납"}확인증_${Y||"전체"}_${today()}.pdf`})}
     catch(e){$("prNote").textContent=errMsg(e)}
     return;
   }
   $("prNote").textContent="";
-  openPreview({pages:D.ledger({...doc,sub,now}),orient:"landscape",title:doc.title,file:`${doc.title.replace(/\s/g,"")}_${Y||"전체"}_${today()}.pdf`});
+  output({pages:D.ledger({...doc,sub,now}),orient:"landscape",title:doc.title,file:`${doc.title.replace(/\s/g,"")}_${Y||"전체"}_${today()}.pdf`});
 };
 
 /* ---------- 미리보기 · 인쇄 · PDF ---------- */
@@ -672,14 +686,225 @@ async function doPdf(doc,noteEl){
   finally{host.remove()}
 }
 
+
+/* =================== 3판: 노트북 ON =================== */
+const STAGES=["사용 중","점검 대기","지급 가능","수리 필요","불용 예정","배정 완료","승인 대기","지급 완료"];
+const devTxt=f=>[f.model,f.asset_no&&"관리번호 "+f.asset_no,f.ip&&"IP "+f.ip].filter(Boolean).join(" · ")||f.device_id;
+const hhmm=ms=>{const d=new Date(ms);return pad2(d.getHours())+":"+pad2(d.getMinutes())};
+const PMODE="laptopPrintMode";
+function output(doc){const m=ls.get(PMODE,"preview");if(m==="print")doPrint(doc);else if(m==="pdf"){openPreview(doc);doPdf(doc,$("pvInfo"))}else openPreview(doc)}
+for(const r of document.querySelectorAll('input[name=pmode]')){r.checked=r.value===ls.get(PMODE,"preview");r.onchange=()=>ls.set(PMODE,r.value)}
+
+/* 홈: 집계 숫자만 */
+let sumT=0;
+async function loadSum(){if(S.v<3)return renderSum();if(Date.now()-sumT<15000&&S.sum)return renderSum();sumT=Date.now();
+  try{const x=await api({action:"summary"});if(x.ok){S.sum=x.sum;renderSum()}}catch{}}
+function renderSum(){
+  const box=$("sumSteps");box.replaceChildren();const m=S.sum;
+  if(!m){box.append(mk("li",null,S.v>0&&S.v<3?"구글 시트 연결 코드를 3판으로 바꾸면 보여요.":"불러오는 중…"));$("sumAt").textContent="";return}
+  const st=m.stages||{};
+  const items=[["반납 완료",m.returned+"/"+m.staff,"go"],["점검 대기",st["점검 대기"],st["점검 대기"]?"hot":""],["지급 가능",st["지급 가능"],"go"],["배정 완료",st["배정 완료"]],["승인 대기",st["승인 대기"],st["승인 대기"]?"hot":""],["지급 완료",st["지급 완료"],"go"],["사용 중",st["사용 중"]],["수리·불용",(st["수리 필요"]||0)+(st["불용 예정"]||0)]];
+  for(const [k,v,c] of items){const li=mk("li",c||"");li.append(mk("span",null,k),mk("b",null,String(v??0)));box.append(li)}
+  $("sumAt").textContent=`기기 ${m.devices}대 · ${String(m.at||"").slice(5,16).replace("-","/")} 기준`;
+}
+$("hCert").onclick=()=>{S.homeCert=true};
+
+/* 🎁 노트북 받기: 이름 찾기 */
+let rT=0,rSeq=0;
+async function findFor(q,box,onPick,big){
+  q=norm(q).toLowerCase();box.replaceChildren();
+  if(q.length<2){if(q.length===1)box.append(mk("span","hint","두 글자 이상 입력해 주세요."));return}
+  const my=++rSeq;box.append(mk("span","hint","찾는 중…"));
+  let rows;try{const x=await api({action:"find",q});if(my!==rSeq)return;rows=x.ok?x.rows:[]}catch{box.replaceChildren(mk("span","hint","연결하지 못했어요."));return}
+  box.replaceChildren();if(!rows.length){box.append(mk("span","hint","찾는 이름이 없어요."));return}
+  for(const r of rows){const b=mk("button",big?"kCard":null);b.type="button";b.append(mk("span",big?"kn":null,r.name),mk("span",big?"kd":"sd",r.dept||""));b.onclick=()=>onPick(r);box.append(b)}
+}
+$("rq").oninput=()=>{clearTimeout(rT);rT=setTimeout(()=>findFor($("rq").value,$("rsug"),r=>openReceive(r)),300)};
+
+/* 수령 서명 창 */
+const rDlg=$("rDlg"),rPadS=makePad($("rPad"),()=>rCheck());let rCur=null,rChecked="";
+$("rPadClr").onclick=()=>rPadS.reset();
+$("rChecks").append(...D.ISSUE_CK.map(([k,t])=>{const l=mk("label","chk");const c=mk("input");c.type="checkbox";c.dataset.k=k;c.onchange=rCheck;l.append(c," "+t);return l}));
+function kioskTok(){try{const k=JSON.parse(sessionStorage.getItem("laptopKiosk")||"null");return k&&k.exp>Date.now()?k.token:""}catch{return ""}}
+function openReceive(t){
+  rCur={...t,assign:null};rChecked="";
+  $("rTitle").textContent=`${t.name} 선생님 노트북 받기`;$("rName").value="";$("rCode").value="";$("rErr").textContent="";
+  for(const c of $("rChecks").querySelectorAll("input"))c.checked=false;
+  $("rSteps").hidden=true;$("rNone").hidden=true;$("rOk").hidden=true;
+  const sess=!!kioskTok();$("rCodeBox").hidden=sess;$("rSessBox").hidden=!sess;
+  if(!rDlg.open)rDlg.showModal();rCheck();$("rName").focus();
+}
+async function rVerify(){
+  const v=$("rName").value.trim();if(!rCur||norm(v)!==norm(rCur.name)||rChecked===norm(v))return;
+  rChecked=norm(v);$("rNameMsg").className="hint";$("rNameMsg").textContent="배정 정보를 불러오는 중…";
+  let x;try{x=await api({action:"my_assign",id:rCur.id,name:v})}catch{rChecked="";$("rNameMsg").textContent="연결하지 못했어요.";return}
+  if(!x.ok){rChecked="";$("rNameMsg").className="no";$("rNameMsg").textContent=errMsg(x);return}
+  $("rNameMsg").className="ok";$("rNameMsg").textContent="이름이 확인됐어요.";
+  if(!x.assign||x.pending){$("rNone").hidden=false;$("rNoneMsg").textContent=x.pending?ERR.already_signed:ERR.no_assign;return}
+  rCur.assign=x.assign;const a=x.assign;
+  infoRows($("rDev"),[["기기",devTxt(a)],["기기 고유번호",a.device_id],["지급 물품",itemsTxt(a.items,a.items_etc)],["기기 상태",a.condition],["지급(예정)일",a.issue_date?D.krDate(a.issue_date):"승인하는 날"],["특이사항",a.note]]);
+  $("rSteps").hidden=false;$("rOk").hidden=false;rPadS.reset();rCheck();
+}
+function rCheck(){
+  if(!rCur)return;const v=$("rName").value.trim();
+  if(v&&norm(v)!==norm(rCur.name)){$("rNameMsg").className="no";$("rNameMsg").textContent="명단의 이름과 달라요."}
+  $("rPadMsg").textContent=rPadS.inked()?"서명했어요.":"손가락이나 마우스로 써 주세요.";
+  if($("rSteps").hidden){$("rOk").disabled=true;$("rNeed").textContent="";return}
+  const need=[];
+  if(!kioskTok()&&!/^\d{6}$/.test($("rCode").value))need.push("확인코드 6자리");
+  if([...$("rChecks").querySelectorAll("input")].some(c=>!c.checked))need.push("확인 사항 5개");
+  if(!rPadS.inked())need.push("서명");
+  $("rNeed").textContent=need.length?"남은 단계: "+need.join(", "):"모두 됐어요. ‘수령 서명 보내기’를 눌러 주세요.";$("rNeed").className=need.length?"hint":"ok";$("rOk").disabled=need.length>0;
+}
+$("rName").oninput=()=>{rCheck();rVerify()};$("rCode").oninput=()=>{$("rCode").value=$("rCode").value.replace(/\D/g,"").slice(0,6);rCheck()};
+$("rCancel").onclick=()=>rDlg.close();
+$("rForm").onsubmit=async e=>{
+  e.preventDefault();rCheck();if(!rCur||$("rOk").disabled)return;
+  const ck={};for(const c of $("rChecks").querySelectorAll("input"))ck[c.dataset.k]=c.checked;
+  $("rOk").disabled=true;$("rErr").textContent="보내는 중…";
+  try{const x=await api({action:"receive",id:rCur.id,name:$("rName").value.trim(),code:$("rCode").value,session:kioskTok(),data:{sig:rPadS.data(),checks:ck}});
+    if(!x.ok)throw x;rDlg.close();$("rErr").textContent="";showDone("issue",x.rec,false,true);if(S.admin)load();sumT=0}
+  catch(err){$("rErr").textContent=errMsg(err);$("rOk").disabled=false}
+};
+
+/* 🔄 기기 흐름 (관리자) */
+function stageCount(){const c={};for(const s of STAGES)c[s]=0;for(const f of S.flow)c[f.stage]=(c[f.stage]||0)+1;return c}
+function renderFlow(){
+  if(!S.admin)return;const c=stageCount(),bar=$("stageBar");bar.replaceChildren();
+  for(const s of ["",...STAGES]){const b=mk("button");b.type="button";b.append(s||"전체",mk("b",null,String(s?c[s]:S.flow.length)));b.setAttribute("aria-pressed",String(S.stage===s));b.onclick=()=>{S.stage=s;renderFlow()};bar.append(b)}
+  $("mFlowBadge")&&($("mFlowBadge").textContent=c["점검 대기"]+c["승인 대기"]||"");
+  const q=S.fq.toLowerCase(),ul=$("flowList");ul.replaceChildren();
+  const rank=s=>({"승인 대기":0,"점검 대기":1,"배정 완료":2,"지급 가능":3,"수리 필요":4,"불용 예정":5,"지급 완료":6,"사용 중":7})[s]??9;
+  const list=S.flow.filter(f=>(!S.stage||f.stage===S.stage)&&(!q||[f.device_id,devTxt(f),f.holder,f.assign_name,f.note].join(" ").toLowerCase().includes(q)))
+    .sort((a,b)=>rank(a.stage)-rank(b.stage)||String(a.ip||a.device_id).localeCompare(String(b.ip||b.device_id),"ko",{numeric:true}));
+  $("fCount").textContent=`${list.length}대`;
+  for(const f of list.slice(0,300))ul.append(flowCard(f));
+  const ss=S.sessions;$("sessInfo").textContent=ss.length?`열린 현장 접수: ${ss.map(x=>`${x.label} (~${hhmm(x.expires)})`).join(", ")}`:"열린 현장 접수가 없어요.";
+}
+$("fq").oninput=e=>{S.fq=e.target.value.trim();renderFlow()};
+$("bFlowReload").onclick=()=>{note("불러오는 중…");load()};
+function flowCard(f){
+  const li=mk("li","fc");li.dataset.s=f.stage;
+  const top=mk("div","fcTop");top.append(mk("span","fcDev",devTxt(f)),mk("span","fcId",f.device_id),mk("span","fcSt",f.stage));
+  const who=[];
+  if(HOLD(f)&&f.holder)who.push("사용자 "+f.holder);
+  if(f.assign_name&&["배정 완료","승인 대기"].includes(f.stage))who.push("배정 "+f.assign_name+(f.plan&&f.plan.issue_date?` · ${fmtDay(f.plan.issue_date)} 지급 예정`:""));
+  if(f.stage==="점검 대기"&&f.return_date){const rt=S.returns.find(x=>x.rid===f.return_rid);who.push(`반납 ${f.return_date}${rt?` · ${rt.name}`:""}${rt&&(rt.missing||[]).length?" · 누락 "+rt.missing.join(","):""}${rt&&rt.damage&&rt.damage.condition==="issue"?" · 파손/고장: "+(rt.damage.issue||"있음"):""}`)}
+  if(f.inspect&&["지급 가능","수리 필요","불용 예정","배정 완료"].includes(f.stage))who.push(`점검 ${String(f.inspect_at||"").slice(5,10)} ${f.inspector||""}${f.inspect.note?" · "+f.inspect.note:""}`);
+  if(f.stage==="승인 대기")who.push("수령 서명 "+String(f.sign_at||"").slice(5,16));
+  const code=S.codes.find(c=>c.device_id===f.device_id);if(code&&f.stage==="배정 완료")who.push(`확인코드 유효 ~${hhmm(code.expires)}`);
+  if(f.note)who.push("메모 "+f.note);
+  const act=mk("div","act");const B=(t,fn,cls)=>{const b=mk("button","small"+(cls?" "+cls:""),t);b.type="button";b.onclick=fn;act.append(b)};
+  if(["점검 대기","수리 필요"].includes(f.stage))B("점검하기",()=>openInspect(f),"primary");
+  if(f.stage==="지급 가능"){B("배정하기",()=>openAssign(f),"primary");B("다시 점검",()=>openInspect(f))}
+  if(f.stage==="배정 완료"){B("확인코드 만들기",()=>makeCode(f),"primary");B("배정 취소",()=>flowAct({action:"unassign",device_id:f.device_id},"배정을 취소했어요.","배정을 취소할까요?"),"danger")}
+  if(f.stage==="승인 대기"){B("수령 서명 보기",()=>showRecords("issue",[f.issue_rid],"지급 확인증 (승인 대기)"));B("최종 승인",()=>approve(f),"primary");B("반려",()=>{const r=prompt("반려 사유를 적어 주세요 (선생님이 다시 서명해야 해요)","");if(r!==null)flowAct({action:"reject",device_id:f.device_id,reason:r},"반려했어요. 새 확인코드로 다시 서명받아 주세요.")},"danger")}
+  if(f.stage==="지급 완료"&&f.issue_rid)B("지급 확인증",()=>showRecords("issue",[f.issue_rid],"지급 확인증"));
+  B("이력",()=>toggleLog(f,li));
+  B("메모",()=>{const v=prompt("이 기기 메모",f.note||"");if(v!==null)flowAct({action:"flow_note",device_id:f.device_id,note:v},"메모를 저장했어요.")});
+  li.append(top,mk("div","fcWho",who.join(" · ")||" "),act);
+  if(S.logs.has(f.device_id))li.append(logBox(S.logs.get(f.device_id)));
+  return li;
+}
+const HOLD=f=>f.stage==="사용 중"||f.stage==="지급 완료";
+function logBox(rows){const d=mk("div","fcLog");for(const r of rows)d.append(mk("div",null,`${String(r.at).slice(5,16)} · ${r.from||"처음"} → ${r.to} · ${r.by||""}${r.detail?" · "+r.detail:""}`));if(!rows.length)d.append(mk("div",null,"이력이 없어요."));return d}
+async function toggleLog(f,li){if(S.logs.has(f.device_id)){S.logs.delete(f.device_id);renderFlow();return}
+  try{const x=await adm({action:"flowlog",device_id:f.device_id});if(!x.ok)throw x;S.logs.set(f.device_id,x.rows);renderFlow()}catch(e){note(errMsg(e))}}
+async function flowAct(body,okMsg,ask){
+  if(ask&&!confirm(ask))return null;pending++;note("저장하는 중…");
+  try{const x=await adm(body);if(!x.ok)throw x;note(okMsg);await load();return x}catch(e){note(errMsg(e));alert(errMsg(e));return null}finally{pending--}
+}
+/* 점검 */
+const inDlg=$("inDlg");let inCur=null;
+function openInspect(f){inCur=f;$("inDev").textContent=`${devTxt(f)} · ${f.device_id} · 지금 단계: ${f.stage}`;for(const c of inDlg.querySelectorAll("input[type=checkbox]"))c.checked=false;
+  inDlg.querySelector('input[name=inRes][value=ok]').checked=true;$("inBy").value=ls.get("laptopReceiver");$("inNote").value="";$("inErr").textContent="";inDlg.showModal()}
+$("inCancel").onclick=()=>inDlg.close();
+$("inForm").onsubmit=async e=>{e.preventDefault();if(!inCur)return;const ck={};for(const c of inDlg.querySelectorAll("input[type=checkbox]"))ck[c.dataset.k]=c.checked;
+  const res=inDlg.querySelector('input[name=inRes]:checked').value;
+  if(res==="ok"&&Object.values(ck).some(v=>!v)){$("inErr").textContent="지급 가능으로 하려면 점검 항목 4개를 모두 확인해 주세요.";return}
+  ls.set("laptopReceiver",$("inBy").value.trim());
+  const x=await flowAct({action:"inspect",device_id:inCur.device_id,result:res,checks:ck,inspector:$("inBy").value.trim(),note:$("inNote").value.trim()},"점검을 저장했어요.");if(x)inDlg.close()};
+/* 배정 */
+const asDlg=$("asDlg");let asCur=null,asWho=null;
+$("asItems").append(...ITEMS.map(x=>{const l=mk("label","chk");const c=mk("input");c.type="checkbox";c.value=x;l.append(c," "+x);return l}));
+function openAssign(f){asCur=f;asWho=null;$("asDev").textContent=`${devTxt(f)} · ${f.device_id}`;$("asQ").value="";$("asSug").replaceChildren();$("asWho").textContent="";$("asErr").textContent="";
+  for(const c of $("asItems").querySelectorAll("input"))c.checked=c.value==="노트북"||c.value==="충전기";$("asEtc").value="";$("asDate").value="";$("asIssuer").value=ls.get("laptopIssuer");$("asCond").value="양호";$("asNote").value="";
+  $("asOk").disabled=true;asDlg.showModal();$("asQ").focus()}
+const busy=id=>S.flow.find(z=>z.assign_id===id&&["배정 완료","승인 대기"].includes(z.stage));
+$("asQ").oninput=()=>{const q=norm($("asQ").value).toLowerCase(),box=$("asSug");box.replaceChildren();if(!q)return;
+  const rows=sorted().filter(r=>r.status!=="skip"&&(norm(r.name).includes(q)||chos(norm(r.name)).includes(q)||norm(r.dept).toLowerCase().includes(q))).slice(0,10);
+  for(const r of rows){const hold=S.flow.find(z=>z.holder_id===r.id&&HOLD(z)),b2=busy(r.id);const b=mk("button");b.type="button";
+    b.append(mk("span",null,r.name),mk("span","sd",[r.dept,r.status==="in"?"반납 완료":hold?"쓰던 기기 미반납":"",b2?"이미 배정됨":""].filter(Boolean).join(" · ")));
+    b.onclick=()=>{asWho=r;$("asWho").textContent=`${r.name} 선생님 (${r.dept||""})`+(hold?" — 아직 쓰던 노트북을 반납하지 않았어요.":"");$("asOk").disabled=false};box.append(b)}};
+$("asCancel").onclick=()=>asDlg.close();
+$("asForm").onsubmit=async e=>{e.preventDefault();if(!asCur||!asWho)return;ls.set("laptopIssuer",$("asIssuer").value.trim());
+  const plan={items:[...$("asItems").querySelectorAll("input:checked")].map(c=>c.value),items_etc:$("asEtc").value.trim(),issue_date:$("asDate").value,issuer:$("asIssuer").value.trim(),condition:$("asCond").value,note:$("asNote").value.trim()};
+  let x=await flowAct({action:"assign",device_id:asCur.device_id,tid:asWho.id,plan},`${asWho.name} 선생님에게 배정했어요.`);
+  if(!x&&confirm("쓰던 노트북을 반납하기 전에 새 노트북을 먼저 배정할까요? (교체 지급일 때만)"))x=await flowAct({action:"assign",device_id:asCur.device_id,tid:asWho.id,plan,force:true},`${asWho.name} 선생님에게 배정했어요.`);
+  if(x){asDlg.close();const f=S.flow.find(z=>z.device_id===asCur.device_id);if(f&&confirm("바로 확인코드를 만들까요?"))makeCode(f)}};
+/* 확인코드 */
+const codeDlg=$("codeDlg");let codeTxt="";
+async function makeCode(f){
+  const x=await flowAct({action:"code",device_id:f.device_id},"확인코드를 만들었어요.");if(!x)return;
+  $("codeWho").textContent=`${x.name} 선생님 · ${devTxt(f)}`;$("codeNum").textContent=x.code.replace(/(\d{3})(\d{3})/,"$1 $2");$("codeExp").textContent=`${hhmm(x.expires)}까지 (20분)`;$("codeNote").textContent="";
+  codeTxt=`[교육정보부] ${x.name} 선생님 노트북 수령 확인코드: ${x.code}\n${hhmm(x.expires)}까지 한 번만 쓸 수 있어요.\n노트북 ON(${location.origin+location.pathname}#receive)에서 이름을 찾고 코드를 넣은 뒤 서명해 주세요.`;
+  $("codeSms").href=`sms:?&body=${encodeURIComponent(codeTxt)}`;codeDlg.showModal();
+}
+$("codeCopy").onclick=async()=>{try{await navigator.clipboard.writeText(codeTxt);$("codeNote").textContent="복사했어요."}catch{$("codeNote").textContent="복사하지 못했어요. 숫자를 직접 알려 주세요."}};
+$("codeClose").onclick=()=>codeDlg.close();
+/* 최종 승인 */
+async function approve(f){const by=ls.get("laptopIssuer")||"";
+  if(!confirm(`${f.assign_name} 선생님 · ${devTxt(f)}\n수령 서명을 확인했고 지급을 최종 승인할까요?`))return;
+  const x=await flowAct({action:"approve",device_id:f.device_id,approver:by},`${f.assign_name} 선생님 지급을 최종 승인했어요.`);if(x)showDone("issue",x.rec,false)}
+$("bSync").onclick=async()=>{const x=await flowAct({action:"sync"},"반납 기록과 대장을 다시 맞췄어요.");if(x)note(`다시 맞추기: 새 기기 ${x.added}대, 점검 대기로 옮김 ${x.moved}대`)};
+$("bSessEnd").onclick=async()=>{const x=await flowAct({action:"session_end_all"},"현장 접수를 모두 끝냈어요.","열린 현장 접수(키오스크)를 모두 끝낼까요?");if(x)note(`현장 접수 ${x.ended}곳을 끝냈어요.`)};
+/* CSV · 현황표 */
+function flowDoc(all){const fs=S.flow.filter(f=>all||!S.stage||f.stage===S.stage);
+  return {title:"노트북 ON 기기 흐름 현황표",cols:[{h:"연번",w:11,c:1},{h:"기기 고유번호",w:30,c:1},{h:"기기(모델·관리번호·IP)",w:62},{h:"단계",w:22,c:1},{h:"사용자/배정",w:28,c:1},{h:"반납일",w:22,c:1},{h:"점검",w:40},{h:"최근 변경",w:30,c:1},{h:"메모",w:32}],
+    rows:fs.map((f,i)=>[i+1,e2(f.device_id),e2(devTxt(f)),e2(f.stage),e2(HOLD(f)?f.holder:f.assign_name||""),e2(f.return_date||""),e2(f.inspect?`${f.inspect.result||""} ${String(f.inspect_at||"").slice(0,10)} ${f.inspector||""}`:""),e2(String(f.updated||"").slice(0,16)),e2(f.note||"")])}}
+$("bFlowPrint").onclick=()=>{const d=flowDoc();output({pages:D.ledger({...d,sub:S.stage||"전체 단계",now:nowStamp()}),orient:"landscape",title:d.title,file:`기기흐름현황표_${today()}.pdf`})};
+$("bFlowCsv").onclick=()=>{const q=v=>{v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const head=["기기 고유번호","모델","관리번호","IP","단계","사용자","배정","반납일","점검일","점검자","점검 결과","수령 서명","최종 승인","승인자","메모"];
+  const rows=S.flow.map(f=>[f.device_id,f.model,f.asset_no,f.ip,f.stage,HOLD(f)?f.holder:"",f.assign_name,f.return_date,f.inspect_at,f.inspector,f.inspect&&f.inspect.result,f.sign_at,f.approve_at,f.approver,f.note]);
+  const text=[head,...rows].map(a=>a.map(q).join(",")).join("\r\n");
+  try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+text],{type:"text/csv;charset=utf-8"}));a.download=`노트북ON_기기흐름_${today()}.csv`;document.body.append(a);a.click();a.remove();note("기기 흐름 CSV를 저장했어요.")}catch{note("CSV를 저장하지 못했어요.")}};
+
+/* 현장 키오스크 (세션) */
+let k2Mode="return",k2Idle=0;
+$("bSession").onclick=async()=>{
+  const h=prompt("현장 접수(키오스크)를 몇 시간 열까요? (1~10시간)\n열면 이 화면은 관리자 모드가 꺼지고, 선생님들이 확인코드 없이 반납·수령 서명을 할 수 있어요.","4");if(h===null)return;
+  const lab=prompt("접수 장소 이름","교육정보부 접수대");if(lab===null)return;
+  const x=await flowAct({action:"session_start",hours:+h||4,label:lab},"현장 접수를 열었어요.");if(!x)return;
+  try{sessionStorage.setItem("laptopKiosk",JSON.stringify({token:x.token,exp:x.expires}))}catch{}
+  setAdmin(false);openK2();
+};
+function openK2(){const k=kioskTok();if(!k)return;$("kiosk2").hidden=false;document.body.style.overflow="hidden";resetK2();
+  try{const e=JSON.parse(sessionStorage.getItem("laptopKiosk")).exp;$("k2Exp").textContent=`${hhmm(e)}까지`}catch{}}
+function resetK2(){k2Mode="return";$("k2q").value="";$("k2Grid").replaceChildren();setK2Mode("return");for(const d of document.querySelectorAll("dialog[open]"))d.close();$("k2q").focus()}
+function setK2Mode(m){k2Mode=m;for(const b of document.querySelectorAll(".k2Btn"))b.setAttribute("aria-pressed",String(b.dataset.m===m));
+  $("k2Hint").textContent=m==="return"?"반납할 선생님 이름을 두 글자 이상 입력하고 이름을 눌러 주세요.":"노트북을 받을 선생님 이름을 입력하고 이름을 눌러 주세요. (확인코드 없이 돼요)";$("k2q").oninput()}
+for(const b of document.querySelectorAll(".k2Btn"))b.onclick=()=>setK2Mode(b.dataset.m);
+$("k2q").oninput=()=>{clearTimeout(rT);rT=setTimeout(()=>findFor($("k2q").value,$("k2Grid"),r=>{if(!kioskTok()){closeK2(true);return}k2Mode==="return"?openReturn(r):openReceive(r)},true),250)};
+async function closeK2(expired){const t=kioskTok();
+  if(!expired&&!confirm("현장 접수를 끝낼까요? 다시 열려면 관리자 모드가 필요해요."))return;
+  if(t)try{await api({action:"session_end",token:t})}catch{}
+  try{sessionStorage.removeItem("laptopKiosk")}catch{}$("kiosk2").hidden=true;document.body.style.overflow="";location.hash="#home";note(expired?"현장 접수 시간이 끝났어요.":"현장 접수를 끝냈어요.")}
+$("k2End").onclick=()=>closeK2(false);
+for(const ev of ["pointerdown","keydown"])addEventListener(ev,()=>{k2Idle=Date.now()},true);
+setInterval(()=>{if($("kiosk2").hidden)return;if(!kioskTok()){closeK2(true);return}if(k2Idle&&Date.now()-k2Idle>120000){k2Idle=0;resetK2()}},5000);
+$("okClose").addEventListener("click",()=>{if(!$("kiosk2").hidden)setTimeout(resetK2,50)});
+
 /* ---------- 시작 ---------- */
 (async()=>{
   route();
   try{const x=await api({action:"ping"});S.v=x&&x.v||1}catch{S.v=-1}
-  if(S.v<2){$("banner").hidden=false;$("banner").textContent=S.v<0?"구글 시트에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.":"관리자 안내: 구글 시트 연결 코드(Apps Script)를 2판으로 바꿔야 새 기능이 동작해요."}
+  if(S.v<3){$("banner").hidden=false;$("banner").textContent=S.v<0?"구글 시트에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.":"관리자 안내: 구글 시트 연결 코드(Apps Script)를 3판으로 바꿔야 노트북 받기·기기 흐름이 동작해요.";
+    if(S.v>0){$("banner").classList.add("admOnly");document.body.classList.add("v2");if(["","#","#home","#receive","#flow"].includes(location.hash))location.replace("#return")}}
+  if(S.v>=3)loadSum();
+  if(kioskTok()){try{const x=await api({action:"session_check",token:kioskTok()});if(x.live){openK2();return}}catch{}try{sessionStorage.removeItem("laptopKiosk")}catch{}}
   let pw="";try{pw=sessionStorage.getItem("laptopPw")||""}catch{}
   if(pw&&S.v>=2){try{const x=await api({action:"login",pw});if(x.ok){setAdmin(true,pw);return}}catch{}}
-  if(S.v>=2)note("이름을 검색해서 반납해 주세요.");
+  if(S.v>=2)note("반납, 노트북 받기, 내 확인증 중에서 골라 주세요.");
   try{if(S.v>=2){const x=await api({action:"cfg"});if(x.ok)S.cfg=x.cfg}}catch{}
 })();
 }
