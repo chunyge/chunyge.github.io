@@ -1,0 +1,498 @@
+<!-- 노트북 ON 미리보기 판: 구글 시트 코드 3판을 배포한 뒤 laptop/ 으로 옮겨요 -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>노트북 ON · 평택마이스터고등학교 교직원 노트북 통합 관리</title>
+<meta name="description" content="노트북 ON — 평택마이스터고등학교 교육정보부의 교직원 노트북 통합 관리 시스템. 반납, 점검, 지급, 수령 서명, 확인증 인쇄와 관리대장을 한곳에서 처리합니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style id="pageStyle">@page{size:A4 portrait;margin:0}</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <div class="wrap">
+  <a class="homeBtn" href="#home"><div class="brand"><span class="logo">노트북 <b>ON</b></span><span class="sys">교직원 노트북 통합 관리 시스템</span></div></a>
+  <p class="org" id="orgLine">평택마이스터고등학교 · 교육정보부</p>
+  <div class="save" id="save" role="status">연결하는 중이에요.</div>
+  <div class="banner" id="banner" hidden></div>
+ </div>
+</header>
+
+<main class="wrap">
+
+<!-- 메인 -->
+<section class="view" id="v-home" aria-labelledby="h-home">
+ <p class="lead2" id="h-home">선생님의 새로운 시작을 응원합니다.</p>
+ <p class="lead">필요한 서비스를 선택해 주세요.</p>
+ <div class="cards" id="homeCards">
+  <a class="bigCard c1" href="#return" data-k="return"><span class="n">1</span><h3>노트북 반납하기</h3><p><span class="yR">2026</span>학년도 근무 교직원</p></a>
+  <a class="bigCard c2" href="#receive" data-k="receive"><span class="n">2</span><h3>노트북 지급받기</h3><p><span class="yI">2027</span>학년도 신규·전입 교직원</p></a>
+  <a class="bigCard c3" href="#cert" data-k="cert"><span class="n">3</span><h3>지급·반납 확인증</h3><p>본인 확인 후 조회 및 인쇄</p></a>
+  <a class="bigCard c4" href="#repair" data-k="repair"><span class="n">4</span><h3>고장 및 수리 신청</h3><p>노트북에 문제가 생겼을 때</p></a>
+ </div>
+ <nav class="admLinks" aria-label="관리자 전용">
+  <span>관리자 전용</span>
+  <a href="#admin/issue">교육정보부 관리자</a>
+  <a href="#admin/config">접수용 키오스크</a>
+  <a href="#admin/print">관리대장</a>
+  <a href="#admin/config">환경설정</a>
+ </nav>
+</section>
+
+<!-- 📥 반납 -->
+<section class="view" id="v-return" aria-labelledby="h-return" hidden>
+ <h2 id="h-return">노트북 반납하기</h2>
+ <p class="lead">본인 이름이나 부서를 검색해서 고르고 <b>반납하기</b>를 눌러 주세요. 지급받은 물품을 확인하고 이름 입력과 서명을 하면 반납 확인증과 확인코드가 나와요.</p>
+ <div class="row1">
+  <input type="search" id="q" placeholder="이름이나 부서를 두 글자 이상 (초성도 돼요: ㅎㄱㄷ)" aria-label="이름 검색" autocomplete="off">
+ </div>
+ <div class="sug" id="sug" aria-live="polite"></div>
+ <div class="pick" id="pick" hidden>
+  <div class="pickTop"><div><span class="nm" id="pName"></span><span class="dp" id="pDept"></span></div><span class="stt" id="pState"></span></div>
+  <div class="act"><button class="go bigBtn" id="pReturn" type="button">반납하기</button></div>
+  <div class="wrow" id="pWishRow">
+   <label for="pWish">반납 희망일</label>
+   <input type="date" id="pWish">
+   <button class="small" id="pWishClr" type="button">지우기</button>
+   <span class="hint" id="pWishNote"></span>
+  </div>
+ </div>
+ <a class="back" href="#home">← 처음으로</a>
+</section>
+
+<!-- 📤 지급받기 -->
+<section class="view" id="v-receive" aria-labelledby="h-receive" hidden>
+ <div class="steps" id="rcSteps"><span data-s="1">1 이름 입력</span><span data-s="2">2 배정 기기 확인</span><span data-s="3">3 구성품 확인</span><span data-s="4">4 수령 확인</span></div>
+ <div class="panelBig">
+  <form id="rc1" autocomplete="off">
+   <h2 id="h-receive">선생님, 환영합니다!</h2>
+   <p>평택마이스터고등학교에서의 새로운 시작을 응원합니다.<br>성함을 입력해 주세요.</p>
+   <input type="text" id="rcName" placeholder="이름 입력" aria-label="이름">
+   <details class="hint" style="text-align:left"><summary>교육정보부에서 확인코드를 받으셨나요?</summary><input type="text" id="rcCode" inputmode="numeric" maxlength="6" placeholder="확인코드 6자리" aria-label="확인코드"></details>
+   <div class="act"><button class="primary bigBtn" type="submit">다음 단계</button></div>
+   <div class="err" id="rc1Err" role="alert"></div>
+  </form>
+  <form id="rcNew" hidden autocomplete="off">
+   <h2>사전 명단에서 찾지 못했어요</h2>
+   <p>처음 오신 선생님이라면 아래를 적고 등록해 주세요. 교육정보부에서 확인한 뒤 지급 절차를 진행해요.</p>
+   <div class="grid2" style="text-align:left">
+    <label>성명 (필수)<input type="text" id="nwName" readonly></label>
+    <label>부서<select id="nwDept"><option value="">미정</option></select></label>
+    <label>담당 교과<input type="text" id="nwSubj" placeholder="미정이면 비워 두세요"></label>
+   </div>
+   <div class="act"><button class="primary bigBtn" type="submit">신규 교직원 등록하기</button><button type="button" id="nwBack">이름 다시 입력</button></div>
+   <div class="err" id="nwErr" role="alert"></div>
+  </form>
+  <div id="rcWait" hidden>
+   <h2>교육정보부에서 노트북을 배정하고 있습니다.<br>잠시만 기다려 주세요.</h2>
+   <p>접수번호</p><div class="recvNo" id="rcNo"></div>
+   <div class="waitDot" aria-hidden="true"></div>
+   <p class="hint">담당자에게 접수번호를 알려 주세요. 배정되면 이 화면이 저절로 바뀌어요.</p>
+   <button type="button" id="rcCancel">접수 취소</button>
+  </div>
+  <div id="rc2" hidden>
+   <h2 id="rcWho">선생님께 배정된 노트북입니다.</h2>
+   <div class="mnLab">관리번호</div><div class="mnBig" id="rcMn"></div>
+   <dl class="devDl" id="rcDev"></dl>
+   <div class="checkList"><label><input type="checkbox" id="rcMatch"> 받은 노트북에 붙은 관리번호와 같아요</label></div>
+   <div class="act"><button class="primary bigBtn" id="rc2Next" type="button" disabled>다음 단계</button></div>
+  </div>
+  <div id="rc3" hidden>
+   <h2>구성품을 확인해 주세요</h2>
+   <p>실제로 받은 것만 체크해 주세요.</p>
+   <div class="checkList" id="rcItems"></div>
+   <h3>기기 상태</h3>
+   <div class="radios" style="justify-content:center" role="radiogroup" aria-label="기기 상태">
+    <label><input type="radio" name="rcCond" value="ok"> 이상 없음</label>
+    <label><input type="radio" name="rcCond" value="issue"> 이상 있음</label>
+   </div>
+   <input type="text" id="rcCondNote" placeholder="어떤 문제가 있는지 적어 주세요" aria-label="이상 내용" hidden>
+   <p class="hint" id="rcCondHint" hidden>이상이 있으면 담당자가 확인한 뒤에 지급이 완료돼요.</p>
+   <div class="act"><button type="button" id="rc3Back">이전</button><button class="primary bigBtn" id="rc3Next" type="button" disabled>다음 단계</button></div>
+  </div>
+  <div id="rc4" hidden>
+   <h2>수령 확인</h2>
+   <p class="pledge" id="rcPledge"></p>
+   <div class="checkList"><label><input type="checkbox" id="rcAgree"> 동의 및 수령 확인</label></div>
+   <p class="hint">아래 칸에 손가락, 마우스, 터치펜으로 서명해 주세요.</p>
+   <canvas class="pad" id="rcPad" aria-label="수령인 서명 칸"></canvas>
+   <div class="padrow"><span class="hint" id="rcPadMsg">서명해 주세요.</span><span><button type="button" class="small" id="rcPadClr">다시 쓰기</button> <button type="button" class="small" id="rcPadDel">서명 지우기</button></span></div>
+   <div class="act"><button type="button" id="rc4Back">이전</button><button class="primary bigBtn" id="rcSubmit" type="button" disabled>수령 확인 제출</button></div>
+   <div class="err" id="rc4Err" role="alert"></div>
+  </div>
+  <div id="rcSigned" hidden>
+   <h2>수령 확인이 제출되었어요.</h2>
+   <p id="rcSignedMsg">교육정보부 담당자가 노트북을 건네며 확인하면 지급이 완료돼요.</p>
+   <div class="waitDot" aria-hidden="true"></div>
+  </div>
+  <div id="rcDone" hidden>
+   <div class="rc"><div class="mark" aria-hidden="true">✓</div></div>
+   <h2>지급이 완료되었습니다!</h2>
+   <p id="rcDoneWho"></p>
+   <dl class="devDl" id="rcDoneDl"></dl>
+   <div class="okBox" id="rcCodeBox" hidden></div>
+   <div class="act"><button class="primary" id="rcCert" type="button">지급 확인증 보기</button><button id="rcPrint" type="button">인쇄하기</button><button id="rcPdf" type="button">PDF 저장</button><button id="rcHome" type="button">처음으로</button></div>
+   <p class="hint" id="rcNote" role="status"></p>
+   <div class="cntdown" id="rcCount"></div>
+  </div>
+ </div>
+ <a class="back" href="#home">← 처음으로</a>
+</section>
+
+<!-- 확인증 -->
+<section class="view" id="v-cert" aria-labelledby="h-cert" hidden>
+ <h2 id="h-cert">지급·반납 확인증</h2>
+ <p class="lead">반납이나 지급을 마칠 때 받은 <b>확인코드 6자리</b>와 이름을 넣으면 본인 확인증을 볼 수 있어요. 확인코드를 잃어버렸다면 교육정보부에 문의해 주세요.</p>
+ <form class="card" id="cForm" autocomplete="off" style="max-width:520px">
+  <div class="radios" role="radiogroup" aria-label="확인증 종류">
+   <label><input type="radio" name="ckind" value="return" checked> 반납 확인증</label>
+   <label><input type="radio" name="ckind" value="issue"> 지급 확인증</label>
+  </div>
+  <div class="grid2"><label>이름<input type="text" id="cName"></label><label>확인코드<input type="text" id="cCode" inputmode="numeric" maxlength="6"></label></div>
+  <div class="dfoot"><button type="submit" class="primary">확인증 열기</button></div>
+  <div class="err" id="cErr" role="alert"></div>
+ </form>
+ <a class="back" href="#home">← 처음으로</a>
+</section>
+
+<!-- 수리 신청 -->
+<section class="view" id="v-repair" aria-labelledby="h-repair" hidden>
+ <h2 id="h-repair">고장 및 수리 신청</h2>
+ <p class="lead">교육정보부가 확인하고 연락드려요. 급하면 교육정보부로 직접 가져와 주세요.</p>
+ <form class="card" id="pForm" autocomplete="off" style="max-width:620px">
+  <div class="grid2">
+   <label>이름<input type="text" id="pqName"></label>
+   <label>노트북 관리번호 (스티커 번호)<input type="text" id="pqMn" placeholder="모르면 비워 두세요"></label>
+   <label>연락 방법 (선택)<input type="text" id="pqContact" placeholder="예: 내선 123"></label>
+  </div>
+  <label class="step1" for="pqSym">증상</label>
+  <textarea id="pqSym" placeholder="예: 전원이 켜지지 않아요 / 키보드 일부가 안 눌려요"></textarea>
+  <div class="dfoot"><button type="submit" class="primary">수리 신청</button></div>
+  <div class="err" id="pqErr" role="alert"></div>
+ </form>
+ <a class="back" href="#home">← 처음으로</a>
+</section>
+
+<!-- 관리자 -->
+<section class="view" id="v-admin" aria-labelledby="h-admin" hidden>
+ <form class="card pubOnly" id="aForm" autocomplete="off" style="max-width:520px">
+  <h2 id="h-admin">교육정보부 관리자</h2>
+  <p class="hint">비밀번호는 구글 시트 쪽에서 확인해요. 로그인은 6시간 동안 유지되고, 탭을 닫으면 풀려요.</p>
+  <label for="aPw">관리자 비밀번호</label>
+  <div class="row1"><input type="password" id="aPw" inputmode="numeric" autocomplete="off"><button type="submit" class="primary">들어가기</button></div>
+  <div class="err" id="aMsg" role="alert"></div>
+ </form>
+ <div class="admOnly">
+  <nav class="subnav" aria-label="관리 메뉴">
+   <a href="#admin/issue" data-sv="issue">노트북 지급 관리</a>
+   <a href="#admin/inspect" data-sv="inspect">반납 기기 점검</a>
+   <a href="#admin/status" data-sv="status">반납 현황</a>
+   <a href="#admin/assets" data-sv="assets">기기·교직원</a>
+   <a href="#admin/print" data-sv="print">확인증·관리대장</a>
+   <a href="#admin/repairs" data-sv="repairs">수리 신청 <b id="repCnt"></b></a>
+   <a href="#admin/config" data-sv="config">환경설정</a>
+   <span class="sp"></span>
+   <button type="button" class="small" id="aReload">새로 불러오기</button>
+   <button type="button" class="small" id="aOff">로그아웃</button>
+  </nav>
+
+  <div class="sv" id="sv-issue">
+   <div class="stats" id="stats"></div>
+   <div class="card" id="waitBox"><h3>현장 접수 대기 <span class="bd amber" id="waitCnt"></span></h3><div id="waitList" class="rowsBox"></div></div>
+   <div class="card" id="apprBox"><h3>지급 확인 대기 (최종 승인) <span class="bd amber" id="apprCnt"></span></h3><div id="apprList" class="rowsBox"></div></div>
+   <div class="match">
+    <div class="col">
+     <h3><span class="yI">2027</span>학년도 신규·전입 교직원 <span class="mini" id="lCnt"></span></h3>
+     <input type="search" id="lq" placeholder="이름·부서·교과 검색" aria-label="교직원 검색">
+     <div class="rowsBox" id="lList"></div>
+    </div>
+    <div class="col">
+     <h3><span class="yR">2026</span>학년도 반납 노트북 <span class="mini" id="rCnt"></span></h3>
+     <input type="search" id="rq" placeholder="기존 반납자 이름 · 관리번호 · IP 끝자리" aria-label="기기 검색">
+     <label class="mini"><input type="checkbox" id="rAll"> 지급 가능 외 기기도 보기</label>
+     <div class="rowsBox" id="rList"></div>
+    </div>
+   </div>
+   <div class="link" id="linkBox" hidden>
+    <div class="lab"><span class="yR">2026</span>학년도 반납자</div><div class="lk" id="lkFrom"></div>
+    <div class="ar">↓</div>
+    <div class="lab"><span class="yI">2027</span>학년도 신규 수령자</div><div class="lk" id="lkTo"></div>
+    <div class="grid2" style="text-align:left;margin-top:10px">
+     <label>새 IP (비우면 기존 IP 유지)<input type="text" id="aIp"></label>
+     <label>구성품<input type="text" id="aAcc" placeholder="노트북,충전기"></label>
+     <label>메모<input type="text" id="aMemo"></label>
+     <label>담당자<input type="text" id="aOp"></label>
+    </div>
+    <label class="mini"><input type="checkbox" id="aExc"> 예외 지급(한 사람에게 두 번째 기기) — 사유 <input type="text" id="aExcWhy" style="min-height:34px"></label>
+    <div class="act center">
+     <button class="primary" id="bAssign" type="button">배정하기</button>
+     <button id="bOther" type="button">다른 기기 선택</button>
+     <button class="btnOk" id="bNow" type="button">즉시 지급하기</button>
+     <button class="btnWarn" id="bUnassign" type="button">배정 취소</button>
+    </div>
+    <div class="err" id="aErr" role="alert"></div>
+   </div>
+   <div class="card">
+    <h3>편의 기능</h3>
+    <div class="act"><button type="button" id="bAutoAssign">지급 가능 노트북 일괄 배정</button><button type="button" id="bNotice2">미수령자 안내 문구</button></div>
+    <textarea id="tNotice2" readonly hidden aria-label="미수령자 안내 문구"></textarea>
+    <div class="mini" id="autoNote" role="status"></div>
+   </div>
+  </div>
+
+  <div class="sv" id="sv-inspect" hidden>
+   <p class="lead">반납된 노트북을 하나씩 확인하고 체크해 주세요. 여러 대를 골라 한 번에 점검 완료할 수 있어요. 점검을 마친 기기만 지급 가능 목록에 올라가요.</p>
+   <div class="card">
+    <div class="inspGrid" id="ckList"></div>
+    <div class="grid2">
+     <label>점검 결과<select id="ckResult"><option>지급 가능</option><option>수리 중</option><option>폐기·보관</option></select></label>
+     <label>메모<input type="text" id="ckMemo"></label>
+     <label>점검자<input type="text" id="ckBy"></label>
+    </div>
+    <div class="act"><button class="primary" id="bInspect" type="button">고른 기기 점검 완료</button><button type="button" id="ckAll">모두 고르기</button><span class="mini" id="ckNote" role="status"></span></div>
+   </div>
+   <div class="scroll"><table class="tbl" id="ckTable"></table></div>
+  </div>
+
+  <div class="sv" id="sv-status" hidden>
+   <div class="big"><div class="fig" id="fig">–<small> / – 반납</small></div><div class="fig2" id="fig2"></div></div>
+   <div class="bar"><i id="barI"></i></div>
+   <div class="tools">
+    <div class="row1"><input type="search" id="sq" placeholder="이름, 부서, 기기, 메모로 찾기" aria-label="현황 검색"><select id="dept" aria-label="부서"><option value="">모든 부서</option></select></div>
+    <div class="act"><div class="tabs" role="group" aria-label="상태">
+     <button class="tab small" data-f="out" aria-pressed="false" type="button">미반납<b id="cOut">–</b></button>
+     <button class="tab small" data-f="in" aria-pressed="false" type="button">반납<b id="cIn">–</b></button>
+     <button class="tab small" data-f="all" aria-pressed="true" type="button">전체<b id="cAll">–</b></button>
+     <button class="tab small" data-f="skip" aria-pressed="false" type="button">제외<b id="cSkip">–</b></button>
+    </div></div>
+    <div class="act">
+     <button class="small" id="bKiosk" type="button">반납 접수 화면(이름 카드)</button>
+     <button class="small" id="bList" type="button">미반납 안내 문구</button>
+     <button class="small" id="bWish" type="button">반납 희망일</button>
+     <button class="small" id="bCsv" type="button">CSV 저장</button>
+     <button class="small" id="bAdd" type="button">명단 추가</button>
+    </div>
+   </div>
+   <section class="panel" id="pList" hidden>
+    <h3>미반납 안내 문구</h3>
+    <label for="tTpl" class="hint"><b>{명단}</b> 자리에 아직 반납하지 않은 선생님이 부서별로, <b>{인원}</b> 자리에 인원수가 들어가요.</label>
+    <textarea id="tTpl" aria-label="안내 문구 틀"></textarea>
+    <textarea id="tList" readonly aria-label="보낼 문구"></textarea>
+    <div class="act"><button class="primary small" id="bCopyList" type="button">안내 문구 복사</button><button class="small" id="bCopyNames" type="button">명단만 복사</button><button class="small" id="bTplReset" type="button">기본 문구로</button><button class="small" id="bCloseList" type="button">닫기</button><span class="hint" id="copyNote" role="status"></span></div>
+   </section>
+   <section class="panel" id="pWish" hidden>
+    <h3>반납 희망일</h3>
+    <div class="ed"><span>고를 수 있는 기간</span><input type="date" id="wFrom" aria-label="희망일 시작"><span>~</span><input type="date" id="wTo" aria-label="희망일 끝"><label class="chk"><input type="checkbox" id="wWeekend"> 주말도 받기</label><button class="small primary" id="wSave" type="button">기간 저장</button></div>
+    <div class="hint" id="wNote" role="status"></div>
+    <div id="wList"></div>
+    <div class="act"><button class="small" id="wCopy" type="button">날짜별 명단 복사</button><button class="small" id="wClose" type="button">닫기</button><span class="hint" id="wCopyNote" role="status"></span></div>
+    <textarea id="wText" readonly aria-label="날짜별 명단" hidden></textarea>
+   </section>
+   <section class="panel" id="pCsv" hidden><h3>CSV</h3><textarea id="tCsv" readonly aria-label="CSV 내용"></textarea><div class="act"><button class="primary small" id="bCopyCsv" type="button">복사</button><button class="small" id="bCloseCsv" type="button">닫기</button><span class="hint" id="csvNote"></span></div></section>
+   <section class="panel" id="pAdd" hidden>
+    <h3>반납 명단 추가</h3>
+    <p class="hint">한 줄에 한 명씩 <b>이름, 부서, 기기 정보, 메모</b> 순서로 적어 주세요.</p>
+    <textarea id="tAdd" aria-label="추가할 명단"></textarea>
+    <div class="act"><button class="primary small" id="bDoAdd" type="button">추가하기</button><button class="small" id="bCloseAdd" type="button">닫기</button><span class="hint" id="addNote"></span></div>
+   </section>
+   <section class="cal" id="cal" aria-label="반납 달력">
+    <div class="calHead"><h3>반납 달력</h3><button class="small" id="calPrev" aria-label="이전 달" type="button">◀</button><span class="mo" id="calMo"></span><button class="small" id="calNext" aria-label="다음 달" type="button">▶</button><button class="small" id="calToday" type="button">오늘</button><button class="small" id="calFold" aria-expanded="true" type="button">접기</button></div>
+    <div id="calBody"><div class="legend"><span><span class="pill pw">희망 3</span> 반납 희망 인원</span><span><span class="pill pr">반납 2</span> 그날 반납한 인원</span></div><div class="grid7" id="calGrid"></div><div class="dayInfo" id="dayInfo" aria-live="polite"></div></div>
+   </section>
+   <div class="count" id="count"></div>
+   <ul class="list" id="list"></ul>
+   <div class="empty" id="empty" hidden>명단이 비어 있어요.</div>
+  </div>
+
+  <div class="sv" id="sv-assets" hidden>
+   <div class="card">
+    <h3>노트북 자산대장 <span class="mini" id="dCnt"></span></h3>
+    <div class="row1"><input type="search" id="dq" placeholder="관리번호·자산번호·모델·사용자·IP" aria-label="기기 검색"><select id="dSt" aria-label="상태"><option value="">모든 상태</option></select><label class="mini"><input type="checkbox" id="dRev"> 관리자 확인 필요만</label></div>
+    <div class="act"><button class="small" id="bQr" type="button">보이는 기기 QR 스티커 인쇄</button></div>
+    <div class="scroll"><table class="tbl" id="dTable"></table></div>
+   </div>
+   <div class="card" id="dDetail" hidden></div>
+   <div class="card">
+    <h3>신규 구입 노트북 등록</h3>
+    <p class="hint">한 줄에 한 대씩 <b>관리번호, 자산번호, 모델명, 제조번호, IP, 구성품(노트북/충전기/마우스/가방/기타)</b>. 등록하면 점검 대기로 들어가요.</p>
+    <textarea class="paste" id="tDevAdd" placeholder="101, 2027-정보-101, 삼성 갤럭시북4, R9X0AB12, 201, 노트북/충전기/마우스"></textarea>
+    <div class="act"><button class="primary small" id="bDevAdd" type="button">기기 등록</button><span class="mini" id="devAddNote"></span></div>
+   </div>
+   <div class="card">
+    <h3>교직원 명단 <select id="sYear" aria-label="학년도"></select> <span class="mini" id="sCnt"></span></h3>
+    <p class="hint">엑셀에서 <b>성명, 부서, 담당 교과, 구분(신규/전입/재직)</b> 열을 복사해 붙여 넣으면 한 번에 등록돼요. 같은 학년도에 같은 이름·부서는 건너뛰어요.</p>
+    <textarea class="paste" id="tStaff" placeholder="이영춘	교육정보부	한국사	전입"></textarea>
+    <div class="act"><button class="primary small" id="bStaffAdd" type="button">교직원 일괄 등록</button><span class="mini" id="staffNote"></span></div>
+    <div class="scroll"><table class="tbl" id="sTable"></table></div>
+   </div>
+   <div class="card">
+    <h3>기존 노트북 계속 사용 (이월)</h3>
+    <p class="hint">다음 학년도에도 같은 노트북을 쓰는 선생님을 고르면 반납·재지급 없이 다음 학년도로 넘어가요.</p>
+    <input type="search" id="coq" placeholder="이름 검색" aria-label="이월 대상 검색"><div class="whoGrid" id="coList"></div>
+    <div class="act"><button class="primary small" id="bCarry" type="button">고른 선생님 이월</button><span class="mini" id="coNote"></span></div>
+   </div>
+  </div>
+
+  <div class="sv" id="sv-print" hidden>
+   <div class="card">
+    <h3>① 무엇을 출력할까요?</h3>
+    <div class="docs" id="docTypes" role="radiogroup" aria-label="출력할 자료"></div>
+    <div class="radios" id="prModeRow" role="radiogroup" aria-label="인쇄 방식">
+     <label><input type="radio" name="prMode" value="one" checked> A4 한 장에 확인증 1부</label>
+     <label><input type="radio" name="prMode" value="two"> A4 한 장에 학교 보관용 + 교직원 보관용 2부</label>
+    </div>
+    <h3>② 대상 고르기</h3>
+    <div class="ed">
+     <label>학년도 <select id="prYear"></select></label>
+     <label>부서 <select id="prDept"><option value="">모든 부서</option></select></label>
+     <button class="small" id="prAll" type="button">전체 선택</button>
+     <button class="small" id="prNone" type="button">선택 해제</button>
+     <button class="small" id="prDeptSel" type="button">이 부서만 선택</button>
+     <span class="hint" id="prCount"></span>
+    </div>
+    <div class="whoGrid" id="prWho"></div>
+    <div class="dfoot"><span class="hint" id="prNote" role="status"></span><button id="prXlsx" type="button">지급·반납·점검 현황 엑셀</button><button class="primary" id="prGo" type="button">미리보기</button></div>
+   </div>
+  </div>
+
+  <div class="sv" id="sv-repairs" hidden><div class="scroll"><table class="tbl" id="pTable"></table></div></div>
+
+  <div class="sv" id="sv-config" hidden>
+   <div class="card">
+    <h3>접수용 키오스크</h3>
+    <p class="hint">교육정보부 태블릿이나 노트북을 접수 전용 화면으로 바꿔요. 키오스크에 들어가면 관리자 로그인이 풀리고, 나올 때 비밀번호를 다시 넣어야 해요.</p>
+    <div class="act"><button class="primary" data-km="return" type="button">반납 전용 모드</button><button class="primary" data-km="receive" type="button">지급 전용 모드</button><button class="primary" data-km="both" type="button">지급·반납 통합 모드</button></div>
+   </div>
+   <form class="card" id="cfForm" autocomplete="off">
+    <h3>환경설정</h3>
+    <div class="grid2" id="cfGrid"></div>
+    <div class="dfoot"><span class="mini" id="cfNote" role="status"></span><button class="primary" type="submit">설정 저장</button></div>
+   </form>
+   <div class="card">
+    <h3>학년도 전환</h3>
+    <p class="hint" id="ysInfo"></p>
+    <div class="row1"><input type="text" id="ysConfirm" inputmode="numeric" placeholder="확인을 위해 새 지급 학년도 숫자 입력"><button class="btnWarn" id="bYear" type="button">학년도 전환</button></div>
+    <div class="mini" id="ysNote" role="status"></div>
+   </div>
+   <div class="card">
+    <h3>데이터 점검·백업</h3>
+    <div class="act"><button id="bInteg" type="button">정합성 점검(부분 저장 확인)</button><button id="bBackup" type="button">백업 내려받기(JSON)</button><label class="small" style="display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px 12px">복구본 만들기 <input type="file" id="fRestore" accept=".json,application/json"></label></div>
+    <div id="integOut" class="mini" role="status"></div>
+   </div>
+  </div>
+ </div>
+ <a class="back" href="#home">← 처음으로</a>
+</section>
+</main>
+
+<footer><div class="wrap" id="footLine">평택마이스터고등학교 교육정보부 · 노트북 ON. 전체 명단, 서명, 관리대장은 관리자 로그인 뒤에만 보여요. 지급·반납 이력은 지우거나 덮어쓰지 않고 쌓아요.</div></footer>
+</div>
+
+<dialog id="dlg" aria-labelledby="dTitle">
+ <form class="dl" id="dForm" method="dialog" autocomplete="off">
+  <h2 id="dTitle">노트북 반납</h2>
+  <div class="step">
+   <label for="dName">① 본인 이름을 직접 입력해 주세요</label>
+   <input type="text" id="dName" placeholder="이름">
+   <div id="dNameMsg" class="hint">명단의 이름과 같으면 지급 기록을 불러와요.</div>
+  </div>
+  <div class="step" id="dDone" hidden><p id="dDoneMsg" class="ok"></p></div>
+  <div id="dSteps" hidden>
+   <div class="step">
+    <label>② 지급 내역과 반납 물품 비교</label>
+    <div class="hint" id="dIssueInfo"></div>
+    <table class="cmp"><thead><tr><th>물품</th><th>지급</th><th>반납</th></tr></thead><tbody id="dItems"></tbody></table>
+    <div class="miss" id="dMiss" hidden></div>
+   </div>
+   <div class="step">
+    <label>③ 반납 전 점검</label>
+    <div class="checks">
+     <label class="chk"><input type="checkbox" id="cWipe"> 개인 자료를 옮기고 노트북에서 지웠어요</label>
+     <label class="chk"><input type="checkbox" id="cLogout"> 웹 브라우저와 메신저 등 계정에서 로그아웃했어요</label>
+    </div>
+    <div class="hint">파손 및 고장 여부</div>
+    <div class="radios" role="radiogroup" aria-label="노트북 상태">
+     <label><input type="radio" name="cond" value="ok"> 이상 없음</label>
+     <label><input type="radio" name="cond" value="issue"> 파손이나 고장 있음</label>
+    </div>
+    <input type="text" id="dIssue" placeholder="어떤 문제인지 적어 주세요 (예: 키보드 일부 안 눌림)" aria-label="이상 내용" hidden>
+    <input type="text" id="dNote" placeholder="특이사항 (없으면 비워 두세요)" aria-label="특이사항">
+   </div>
+   <div class="step">
+    <label>④ 아래 칸에 서명해 주세요</label>
+    <canvas class="pad" id="pad" aria-label="서명 칸"></canvas>
+    <div class="padrow"><span class="hint" id="padMsg">손가락이나 마우스로 써 주세요.</span><button type="button" class="small" id="padClear">다시 쓰기</button></div>
+   </div>
+   <div class="step"><label for="dRecv">인수 담당자 (교육정보부)</label><input type="text" id="dRecv" placeholder="예: 이영춘"></div>
+  </div>
+  <div class="hint" id="dNeed" style="margin-top:14px"></div>
+  <div class="dfoot"><button type="button" id="dCancel">취소</button><button type="submit" class="primary" id="dOk" disabled hidden>반납 확인</button></div>
+  <div class="err" id="dErr" role="alert"></div>
+ </form>
+</dialog>
+
+<dialog id="okDlg" aria-labelledby="okTitle">
+ <div class="dl rc">
+  <div class="mark" aria-hidden="true">✓</div>
+  <h2 id="okTitle" aria-live="polite">반납되었습니다.</h2>
+  <div class="rcName" id="okName"></div>
+  <div class="rcSub" id="okSub"></div>
+  <div class="okBox" id="okCode" hidden></div>
+  <div class="act center">
+   <button type="button" class="primary" id="okPrev">확인증 미리보기</button>
+   <button type="button" id="okPrint">확인증 인쇄</button>
+   <button type="button" id="okPdf">PDF 저장</button>
+   <button type="button" id="okClose">닫기</button>
+  </div>
+  <div class="sms" id="smsBox">
+   <div class="row" id="smsGo"><a class="btnLink" id="smsLink" href="#" target="_blank" rel="noopener">문자 보내기</a><button type="button" class="small" id="smsCopy">문구 복사</button><button type="button" class="small" id="smsEdit">받는 번호 바꾸기</button></div>
+   <div id="smsSet" hidden><label for="smsTo">완료 문자를 받을 번호</label><div class="row"><input type="tel" id="smsTo" inputmode="numeric" placeholder="숫자만 입력"><button type="button" class="small primary" id="smsSave">이 기기에 저장</button></div></div>
+   <p class="hint" id="smsNote" aria-live="polite"></p>
+  </div>
+  <div class="hint" id="okNote" role="status"></div>
+  <div class="cntdown" id="okCount"></div>
+ </div>
+</dialog>
+
+<dialog id="pvDlg" class="pv" aria-labelledby="pvTitle">
+ <div class="pvBar">
+  <h2 id="pvTitle">미리보기</h2>
+  <span class="hint" id="pvInfo"></span>
+  <select id="pvMode" aria-label="인쇄 방식" hidden><option value="one">A4 한 장에 1부</option><option value="two">A4 한 장에 2부(절취선)</option></select>
+  <button type="button" class="primary" id="pvPrint">인쇄</button>
+  <button type="button" id="pvPdf">PDF 저장</button>
+  <button type="button" id="pvClose">닫기</button>
+ </div>
+ <p class="hint pvTip">인쇄 창에서 대상(프린터)을 <b>PDF로 저장</b>으로 바꿔도 PDF가 만들어져요. 휴대폰은 <b>PDF 저장</b> 단추를 누르면 바로 파일이 생겨요.</p>
+ <div class="pvBody" id="pvBody"></div>
+</dialog>
+
+<dialog id="kxDlg" aria-labelledby="kxTitle">
+ <form class="dl" id="kxForm" method="dialog" autocomplete="off">
+  <h2 id="kxTitle">키오스크 나가기</h2>
+  <p class="hint">관리자 화면으로 가려면 비밀번호를 다시 넣어 주세요.</p>
+  <input type="password" id="kxPw" inputmode="numeric" aria-label="관리자 비밀번호">
+  <div class="err" id="kxErr" role="alert"></div>
+  <div class="dfoot"><button type="button" id="kxCancel">취소</button><button type="submit" class="primary">나가기</button></div>
+ </form>
+</dialog>
+
+<div id="kiosk" hidden role="region" aria-label="반납 접수 화면">
+ <div class="kTop"><div class="wrap"><h2>노트북 반납 접수 · 교육정보부</h2><span class="kc" id="kCount"></span><button type="button" id="kClose">접수 화면 닫기</button></div></div>
+ <div class="wrap"><p class="kHint">성의 첫 글자를 누르고, 본인 이름을 눌러 주세요.</p><div class="cho" id="kCho" role="group" aria-label="이름 첫 글자"></div><div class="kGrid" id="kGrid"></div></div>
+</div>
+<div class="kioskBar"><span id="kioskMode"></span><button type="button" id="kioskExit">관리자</button></div>
+
+<div id="printRoot" aria-hidden="true"></div>
+
+<script src="docs.js"></script>
+<script src="core.js"></script>
+<script src="public.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
