@@ -303,3 +303,13 @@ body.v2 .menu a[data-v=home],body.v2 .menu a[data-v=receive],body.v2 .menu a[dat
 .steps li a.stepGo::after{content:"눌러서 이동 →";font-size:11px;color:var(--mute);margin-top:2px}
 .how a{color:inherit}
 .fc.fcEdit{cursor:pointer}.fc.fcEdit:hover,.fc.fcEdit:focus-visible{background:#f3f7ff;outline:2px solid #3b7be0;outline-offset:-1px}
+
+/* 🙋 신규 등록 */
+.nwBox{border-color:#e0a100;background:#fffaf0}
+.nwList{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.nwItem{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;background:var(--bg)}
+.nwItem .sd{font-size:14px;color:var(--mute)}.nwItem .act{margin:0 0 0 auto}
+.nwItem.done{opacity:.75}
+.chk.big{font-size:18px;font-weight:700}
+.okCard{border-color:var(--green)}
+.btnLink{display:inline-flex;align-items:center;min-height:44px;padding:0 14px}

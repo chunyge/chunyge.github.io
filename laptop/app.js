@@ -22,7 +22,7 @@ function initial(n){const c=String(n||"").trim().charCodeAt(0);if(c>=0xAC00&&c<=
 const ls={get(k,d=""){try{return localStorage.getItem(k)??d}catch{return d}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 
 const S={admin:false,pw:"",v:0,rows:new Map(),ledger:[],issues:[],returns:[],cfg:{from:"2027-02-01",to:"2027-02-26",weekend:false},
-  flow:[],codes:[],sessions:[],sum:null,stage:"",fq:"",logs:new Map(),loaded:false,f:"all",sq:"",dept:"",open:new Set(),calMonth:"",calDay:"",calFold:false,kiosk:false,cho:"",pick:null,view:"return",sel:new Set(),selInit:false,pv:null};
+  flow:[],codes:[],sessions:[],newcomers:[],sum:null,stage:"",fq:"",logs:new Map(),loaded:false,f:"all",sq:"",dept:"",open:new Set(),calMonth:"",calDay:"",calFold:false,kiosk:false,cho:"",pick:null,view:"return",sel:new Set(),selInit:false,pv:null};
 
 async function api(body){const r=await fetch(API,{method:"POST",body:JSON.stringify(body)});if(!r.ok)throw new Error("http "+r.status);return r.json()}
 const adm=b=>api({...b,pw:S.pw});
@@ -31,7 +31,7 @@ const ERR={name_mismatch:"이름이 명단과 달라요. 다시 확인해 주세
   device_in_use:"이 노트북은 다른 선생님에게 지급 중이에요.",bad_code:"확인코드가 맞지 않아요. 숫자 6자리를 다시 확인해 주세요.",code_expired:"확인코드 시간(20분)이 지났어요. 교육정보부에서 새 코드를 받아 주세요.",
   code_locked:"확인코드를 여러 번 틀려서 10분 동안 잠겼어요. 교육정보부에 문의해 주세요.",no_assign:"아직 배정된 노트북이 없어요. 교육정보부에 문의해 주세요.",already_signed:"이미 수령 서명을 보냈어요. 교육정보부 최종 승인을 기다려 주세요.",
   not_ready:"아직 지급 가능 단계가 아니에요. 점검을 먼저 해 주세요.",already_assigned:"이 선생님에게는 이미 다른 노트북이 배정돼 있어요.",not_returned_yet:"쓰던 노트북을 아직 반납하지 않았어요.",
-  device_not_ready:"이 노트북은 점검이 끝나지 않았어요. 기기 흐름에서 점검부터 해 주세요.",device_assigned:"이 노트북은 다른 선생님에게 배정돼 있어요.",bad_stage:"지금 단계에서는 할 수 없어요. 새로 불러와 주세요.",not_assigned:"배정된 선생님이 없어요.",no_laptop:"지급 물품에 노트북을 체크해 주세요.",no_record:"아직 확인증으로 남은 기록이 없어요.",server:"구글 시트에서 오류가 났어요. 잠시 뒤 다시 해 주세요."};
+  device_not_ready:"이 노트북은 점검이 끝나지 않았어요. 기기 흐름에서 점검부터 해 주세요.",device_assigned:"이 노트북은 다른 선생님에게 배정돼 있어요.",bad_stage:"지금 단계에서는 할 수 없어요. 새로 불러와 주세요.",bad_name:"이름을 두 글자 이상 적어 주세요.",not_received:"‘노트북 받았어요’를 체크해 주세요.",too_many:"확인을 기다리는 등록이 많아요. 교육정보부에 말씀해 주세요.",no_device:"그 선생님이 쓰고 있는 노트북을 찾지 못했어요. 기기 체크로 골라 주세요.",same_person:"같은 선생님이에요. 다른 선생님을 골라 주세요.",bad_mode:"이관 또는 기기 체크를 골라 주세요.",unknown_action:"아직 준비 중이에요. 교육정보부에 말씀해 주세요.",not_assigned:"배정된 선생님이 없어요.",no_laptop:"지급 물품에 노트북을 체크해 주세요.",no_record:"아직 확인증으로 남은 기록이 없어요.",server:"구글 시트에서 오류가 났어요. 잠시 뒤 다시 해 주세요."};
 const errMsg=x=>(x&&ERR[x.error])||(x&&x.error==="device_in_use"&&x.detail?`이 노트북은 ${x.detail} 선생님에게 지급 중이에요.`:"")||"저장하지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.";
 
 /* ---------- 데이터 도우미 ---------- */
@@ -45,7 +45,7 @@ function splitDevice(device){const s=String(device||"");const m=/IP\s*(\d+)/.exe
 function wishOk(v){const d=pd(v);if(!d)return false;if(v<S.cfg.from||v>S.cfg.to)return false;return S.cfg.weekend||(d.getDay()%6!==0)}
 
 /* ---------- 화면 이동 ---------- */
-const VIEWS=["home","return","receive","flow","issue","status","print","admin"];
+const VIEWS=["home","return","receive","new","flow","issue","status","print","admin"];
 function route(){
   const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"home";
   S.view=v;
@@ -78,7 +78,7 @@ function setAdmin(on,pw){
   try{on?sessionStorage.setItem("laptopPw",pw):sessionStorage.removeItem("laptopPw")}catch{}
   document.body.classList.toggle("adm",on);
   $("mAdmin").textContent=on?"⚙️ 관리자 모드 (켜짐)":"⚙️ 관리자 모드";
-  if(!on){S.rows.clear();S.ledger=[];S.issues=[];S.returns=[];S.flow=[];S.codes=[];S.sessions=[];S.logs.clear();S.loaded=false;S.open.clear();S.sel.clear();S.selInit=false;
+  if(!on){S.rows.clear();S.ledger=[];S.issues=[];S.returns=[];S.flow=[];S.codes=[];S.sessions=[];S.newcomers=[];S.logs.clear();S.loaded=false;S.open.clear();S.sel.clear();S.selInit=false;
     for(const p of ["pList","pWish","pCsv","pAdd"])$(p).hidden=true;if(S.kiosk)setKiosk(false);relist();$("iForm").hidden=true;}
   else load();
   renderPick();renderSum();
@@ -99,7 +99,7 @@ async function load(){
     if(my!==loadSeq)return;
     if(!x||!x.ok){if(x&&x.error==="not_admin"){setAdmin(false);note("관리자 비밀번호가 바뀌었어요. 다시 들어와 주세요.")}return}
     S.cfg=x.cfg||S.cfg;S.ledger=x.ledger||[];S.issues=x.issues||[];S.returns=x.returns||[];
-    S.flow=x.flow||[];S.codes=x.codes||[];S.sessions=x.sessions||[];if(x.sum)S.sum=x.sum;if(S.stage&&!S.flow.some(f=>f.stage===S.stage))S.stage="";
+    S.flow=x.flow||[];S.codes=x.codes||[];S.sessions=x.sessions||[];S.newcomers=x.newcomers||[];if(x.sum)S.sum=x.sum;if(S.stage&&!S.flow.some(f=>f.stage===S.stage))S.stage="";
     const seen=new Set();
     for(const d of x.rows||[]){seen.add(d.id);S.rows.set(d.id,{...d})}
     for(const id of [...S.rows.keys()])if(!seen.has(id))S.rows.delete(id);
@@ -108,7 +108,7 @@ async function load(){
     renderAll();
   }catch{note("구글 시트에서 불러오지 못했어요. 잠시 뒤 [새로 불러오기]를 눌러 주세요.")}
 }
-function renderAll(){renderFlow();renderSum();relist();renderStats();renderCal();renderKiosk();renderWho();renderAdmInfo();renderPick();if(!$("pWish").hidden){fillRange();renderWish()}refreshNotice()}
+function renderAll(){renderNew();renderFlow();renderSum();relist();renderStats();renderCal();renderKiosk();renderWho();renderAdmInfo();renderPick();if(!$("pWish").hidden){fillRange();renderWish()}refreshNotice()}
 setInterval(()=>{if(S.admin&&!document.hidden&&!document.querySelector("dialog[open]")&&!pending&&S.view!=="issue")load();else if(!S.admin&&S.view==="home"&&!document.hidden)loadSum()},45000);
 function renderAdmInfo(){
   const ul=$("admInfo");ul.replaceChildren();
@@ -704,13 +704,61 @@ function renderSum(){
   if(!m){box.append(mk("li",null,S.v>0&&S.v<3?"구글 시트 연결 코드를 3판으로 바꾸면 보여요.":"불러오는 중…"));$("sumAt").textContent="";return}
   const st=m.stages||{};
   const items=[["반납 완료",m.returned+"/"+m.staff,"go"],["점검 대기",st["점검 대기"],st["점검 대기"]?"hot":""],["지급 가능",st["지급 가능"],"go"],["배정 완료",st["배정 완료"]],["승인 대기",st["승인 대기"],st["승인 대기"]?"hot":""],["지급 완료",st["지급 완료"],"go"],["사용 중",st["사용 중"]],["수리·불용",(st["수리 필요"]||0)+(st["불용 예정"]||0)]];
+  if(m.newcomers!==undefined)items.unshift(["신규 등록",m.newcomers,m.newcomers?"hot":""]);
   for(const [k,v,c] of items){const li=mk("li",c||""),a=mk("a","stepGo");const [href,stage]=sumTarget(k);a.href=href;a.title=S.admin?`${k} 기기 보기`:"눌러서 이동";
     a.onclick=()=>{S.stage=stage;if(location.hash===href)route()};a.append(mk("span",null,k),mk("b",null,String(v??0)));li.append(a);box.append(li)}
   $("sumAt").textContent=`기기 ${m.devices}대 · ${String(m.at||"").slice(5,16).replace("-","/")} 기준`;
 }
+/* 🙋 새로 오신 선생님: 이름 등록 + 수령 체크 */
+$("nwForm").onsubmit=async e=>{e.preventDefault();const name=$("nwName").value.trim(),dept=$("nwDept").value.trim();$("nwErr").textContent="";
+  if(norm(name).length<2){$("nwErr").textContent=ERR.bad_name;$("nwName").focus();return}
+  if(!$("nwGot").checked){$("nwErr").textContent=ERR.not_received;return}
+  if(S.v>0&&S.v<6){$("nwErr").textContent=ERR.unknown_action;return}
+  $("nwOk").disabled=true;
+  try{const x=await api({action:"newcomer",name,dept,memo:$("nwMemo").value.trim(),received:true});if(!x.ok)throw x;
+    $("nwDoneName").textContent=name;$("nwForm").hidden=true;$("nwDone").hidden=false;sumT=0;if(S.admin)load()}
+  catch(e){$("nwErr").textContent=e&&e.error?(ERR[e.error]||errMsg(e)):"연결하지 못했어요. 다시 해 주세요."}finally{$("nwOk").disabled=false}};
+$("nwAgain").onclick=()=>{for(const id of ["nwName","nwDept","nwMemo"])$(id).value="";$("nwGot").checked=false;$("nwDone").hidden=true;$("nwForm").hidden=false;$("nwName").focus()};
+function renderNew(){
+  const box=$("nwBox");if(!box)return;const wait=S.newcomers.filter(n=>n.state==="대기"),done=S.newcomers.filter(n=>n.state==="완료");
+  box.hidden=!S.admin||(!wait.length&&!done.length);$("nwCount").textContent=`기다리는 ${wait.length}명`+(done.length?` · 연결 끝 ${done.length}명`:"");
+  const ul=$("nwList");ul.replaceChildren();
+  for(const n of wait){const li=mk("li","nwItem");li.append(mk("b",null,n.name),mk("span","sd",[n.dept,String(n.at).slice(5,16),n.memo&&"메모: "+n.memo].filter(Boolean).join(" · ")));
+    const act=mk("div","act");const b1=mk("button","small primary","연결하기");b1.type="button";b1.onclick=()=>openLink(n);
+    const b2=mk("button","small danger","취소");b2.type="button";b2.onclick=async()=>{if(!confirm(`${n.name} 선생님 등록을 취소할까요?`))return;const x=await flowAct({action:"newcomer_cancel",nid:n.nid,by:ls.get("laptopIssuer")},"등록을 취소했어요.")};
+    act.append(b1,b2);li.append(act);ul.append(li)}
+  for(const n of done.slice(-5).reverse()){const li=mk("li","nwItem done");li.append(mk("b",null,n.name+" ✓"),mk("span","sd",`${n.mode==="이관"?"이관":"기기 체크"} · ${n.device||n.device_id}${n.from_name?" · 이전 "+n.from_name:""} · ${String(n.done_at).slice(5,16)}`));ul.append(li)}
+}
+const nlDlg=$("nlDlg");let nlCur=null,nlFrom=null;
+const nlMode=()=>nlDlg.querySelector('input[name=nlMode]:checked').value;
+function nlSync(){const t=nlMode()==="transfer";$("nlT").hidden=!t;$("nlC").hidden=t;$("nlOk").disabled=t?!nlFrom:!$("nlDev").value}
+for(const r of nlDlg.querySelectorAll('input[name=nlMode]'))r.onchange=nlSync;
+$("nlDev").onchange=nlSync;
+function openLink(n){nlCur=n;nlFrom=null;$("nlWho").textContent=`${n.name} 선생님 (${n.dept||"부서 미기재"}) · 등록 ${String(n.at).slice(5,16)}${n.memo?" · 메모: "+n.memo:""}`;
+  nlDlg.querySelector('input[value=transfer]').checked=true;$("nlQ").value="";$("nlSug").replaceChildren();$("nlFrom").textContent="";$("nlErr").textContent="";$("nlBy").value=ls.get("laptopIssuer");
+  const sel=$("nlDev");sel.replaceChildren(new Option("노트북을 골라 주세요",""));
+  const free=S.flow.filter(f=>["지급 가능","점검 대기","수리 필요"].includes(f.stage));
+  for(const f of free){const rt=S.returns.filter(x=>x.key===(f.ledger_key||f.device_id)).pop();sel.append(new Option(`${devTxt(f)} · ${f.stage}${rt?" · 이전 사용: "+rt.name:""}`,f.device_id))}
+  if(!free.length)sel.append(new Option("고를 수 있는 노트북이 없어요 (반납·보관 중인 기기 없음)",""));
+  nlSync();nlDlg.showModal();$("nlQ").focus()}
+$("nlQ").oninput=()=>{const q=norm($("nlQ").value).toLowerCase(),box=$("nlSug");box.replaceChildren();if(!q)return;
+  const rows=sorted().filter(r=>norm(r.name).includes(q)||chos(norm(r.name)).includes(q)||norm(r.dept).toLowerCase().includes(q)).slice(0,10);
+  for(const r of rows){const hold=S.flow.find(z=>z.holder_id===r.id&&HOLD(z));const b=mk("button");b.type="button";
+    b.append(mk("span",null,r.name),mk("span","sd",[r.dept,hold?devTxt(hold):"쓰는 노트북 없음"].filter(Boolean).join(" · ")));
+    b.onclick=()=>{nlFrom=r;$("nlFrom").textContent=`${r.name} 선생님`+(hold?` · ${devTxt(hold)}을(를) 넘겨받아요.`:" — 쓰고 있는 노트북이 기록에 없어요. 기기 체크를 써 주세요.");nlSync()};box.append(b)}};
+$("nlCancel").onclick=()=>nlDlg.close();
+$("nlForm").onsubmit=async e=>{e.preventDefault();if(!nlCur)return;const by=$("nlBy").value.trim();ls.set("laptopIssuer",by);
+  const t=nlMode()==="transfer",body={action:"newcomer_link",nid:nlCur.nid,mode:t?"transfer":"check",by};
+  if(t){if(!nlFrom)return;body.from_tid=nlFrom.id}else{body.device_id=$("nlDev").value;if(!body.device_id)return}
+  const q=t?`${nlFrom.name} 선생님 노트북을 ${nlCur.name} 선생님에게 이관할까요?\n${nlFrom.name} 선생님은 '이관'으로 반납 처리돼요.`:`고른 노트북을 ${nlCur.name} 선생님에게 지급한 것으로 기록할까요?`;
+  if(!confirm(q))return;$("nlOk").disabled=true;$("nlErr").textContent="";pending++;note("저장하는 중…");
+  try{const x=await adm(body);if(!x.ok)throw x;nlDlg.close();note(`${nlCur.name} 선생님 지급 기록을 완성했어요.${x.from?" (이전 사용: "+x.from+")":""}`);await load()}
+  catch(e2){$("nlErr").textContent=e2&&e2.error?(ERR[e2.error]||errMsg(e2))+(e2.detail?` (${e2.detail})`:""):"저장하지 못했어요."}finally{pending--;nlSync()}};
+
 /* 흐름 숫자를 누르면 그 화면으로: 관리자는 기기 흐름(그 단계만), 일반 화면은 반납·받기 */
 function sumTarget(k){const st={"점검 대기":"점검 대기","지급 가능":"지급 가능","배정 완료":"배정 완료","승인 대기":"승인 대기","지급 완료":"지급 완료","사용 중":"사용 중","수리·불용":"수리 필요"}[k]||"";
   if(k==="반납 완료")return [S.admin?"#status":"#return",""];
+  if(k==="신규 등록")return [S.admin?"#flow":"#new",""];
   if(!S.admin&&(k==="배정 완료"||k==="승인 대기"))return ["#receive",""];
   return ["#flow",st]}
 $("hCert").onclick=()=>{S.homeCert=true};
