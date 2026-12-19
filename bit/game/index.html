@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>평택의 독립운동가, 빛이 되다 보드게임</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 밤길을 밝히며 걷는 독립의 여정 — 신나고 또렷하게
+   IDEA: 평택에서 상하이까지 이어진 둘레 길 보드판, 가운데는 평택·황해·상하이 지도
+   PICTURE: 보드판 자체가 그림. 카드를 맞힐 때마다 빙고판의 무드등이 하나씩 켜진다
+   COLOUR: 밤 남색 바탕, 크림 보드, 카드 4색(평택 사람 초록·3·1운동 빨강·임시정부 파랑·역사 흐름 노랑)
+   TYPE/LAYOUT: Jua 제목 + Gowun Dodum 본문 / 위 보드판, 아래 주사위·무드등 빙고판 */
+:root{color-scheme:light dark;--bg:light-dark(#e9eef8,#10121c);--paper:light-dark(#fffaf0,#1d2030);--ink:light-dark(#1c1a2a,#efeae0);--soft:light-dark(#5d5a6e,#b3aec4);--line:light-dark(#1c1a2a,#e8e2d2);
+--g:#3d9b5a;--r:#e2453a;--b:#2f7fd6;--y:#f0b429}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400;line-height:1.1;margin:0;word-break:keep-all}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--paper);padding:8px 14px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.main{background:var(--r);border-color:var(--r);color:#fff;font-family:Jua;font-size:20px;padding:10px 22px}
+input{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);padding:6px 10px}
+.hide{display:none!important}.note{font-size:14px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style id="phone-fit">
+/* 휴대폰: 주사위·차례 패널을 화면 아래에 고정해 보드판을 보면서 바로 굴릴 수 있게 */
+@media (max-width:760px){
+  .turn{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:15;box-shadow:0 8px 28px rgba(0,0,0,.28);padding:10px 12px!important}
+  body{padding-bottom:calc(128px + env(safe-area-inset-bottom))}
+  .tm button,.bar button,.tabs button{min-height:44px!important}
+  .die{width:56px!important;height:56px!important;font-size:32px!important}
+}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:10px;padding:14px max(3vw,12px) 6px;max-width:1120px;margin:auto}
+.top h1{font-size:clamp(26px,6vw,40px)}.top h1 b{color:var(--r);font-weight:400}
+.top .sp{flex:1}
+</style>
+<header class="top">
+  <div><h1>평택의 독립운동가, <b>빛이 되다!</b></h1><div class="note">평택에서 상하이까지 길을 돌며 지식 카드를 맞히고, 무드등 빙고판을 밝혀요</div></div>
+  <span class="sp"></span><button id="bRules" style="flex:none">규칙</button>
+</header>
+
+<style>
+.setup{max-width:600px;margin:10px auto 40px;padding:0 max(3vw,12px)}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 6px 0 var(--line)}
+.card h2{font-size:26px;margin-bottom:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.seg button[aria-pressed=true]{background:var(--line);color:var(--paper)}
+.tin{border:2px dashed color-mix(in srgb,var(--line) 30%,transparent);border-radius:14px;padding:8px 10px;margin:8px 0}
+.tin .hd{display:flex;gap:8px;align-items:center}
+.dot{width:22px;height:22px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.cpick{display:flex;gap:4px;overflow-x:auto;padding:6px 2px}
+.cpick button{flex:none;width:60px;min-height:60px;padding:2px;display:grid;place-items:center;font-size:11px;line-height:1.1}
+.cpick img{width:44px;height:40px;object-fit:contain}
+.cpick button[aria-pressed=true]{background:#ffe9a8;color:#1c1a2a;border-width:3px}
+</style>
+<section class="setup" id="setup">
+  <div class="card">
+    <h2>조사원 모둠 꾸리기</h2>
+    <div class="row seg" id="modeSeg" role="group" aria-label="게임 방식"><button data-m="one">한 기기로 돌려 하기</button><button data-m="room">모둠마다 각자 휴대폰</button></div>
+    <div id="roomBox" class="hide">
+      <p class="note" style="margin:4px 0 8px">선생님이나 한 모둠이 <b>새 방 코드</b>를 만들어 칠판에 적고, 모든 모둠이 같은 코드를 넣어요. 같은 코드면 모든 휴대폰의 빙고판과 카드 순서가 같아져서 공정하게 겨룰 수 있어요. 휴대폰마다 우리 모둠 하나만 움직여요.</p>
+      <div class="row"><input id="roomCode" inputmode="numeric" maxlength="5" placeholder="방 코드 5자리" aria-label="방 코드" style="width:9em;font-size:22px;letter-spacing:3px"><button id="bCode">새 방 코드 만들기</button></div>
+    </div>
+    <div class="row seg" id="cntSeg" role="group" aria-label="모둠 수"><span>모둠 수</span><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></div>
+    <div id="teamIn"></div>
+    <div class="row seg" id="goalSeg" role="group" aria-label="승리 빙고 수"><span>승리 조건</span><button data-n="1">1빙고</button><button data-n="2">2빙고</button><button data-n="3">3빙고</button></div>
+    <p class="note" id="err" role="alert" style="color:var(--r)"></p>
+    <div class="row"><button class="main" id="bStart">출발!</button><button id="bResume" class="hide">이어하기</button></div>
+  </div>
+</section>
+
+<style>
+.game{max-width:1120px;margin:0 auto;padding:0 max(2vw,8px) 40px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.game{grid-template-columns:minmax(0,600px) minmax(0,1fr);align-items:start}}
+.bw{background:#f6ecd3;border:3px solid #1c1a2a;border-radius:22px;padding:2%;box-shadow:0 6px 0 #1c1a2a}
+.board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(9,minmax(0,1fr));gap:3px;aspect-ratio:1}
+.cell{position:relative;border-radius:6px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Jua;font-size:clamp(9px,2.3vw,14px);line-height:1.05;color:#1c1a2a;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);padding:1px;word-break:keep-all}
+.c-g{background:#7cc58f}.c-r{background:#f08a80}.c-b{background:#86b8ee}.c-y{background:#f7d272}
+.c-s{background:#fff;border:2px solid #1c1a2a;font-size:clamp(8px,2vw,12px)}
+.c-s.corner{background:#1c1a2a;color:#ffcf5a}
+.toks{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;pointer-events:none}
+.toks img{width:62%;max-height:70%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45));margin:-14% -18%}
+.toks img.now{width:86%;z-index:2;animation:hop 1s infinite}
+@keyframes hop{50%{transform:translateY(-4px)}}
+.mid{grid-area:2/2/9/9;position:relative;border-radius:12px;overflow:hidden;background:#2f78bd;display:flex;flex-direction:column}
+.mid svg{position:absolute;inset:0;width:100%;height:100%}
+.decks{position:relative;margin-top:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px}
+.deck{min-height:0;border:0;border-radius:10px;padding:6px 2px;color:#fff;font-family:Jua;font-size:clamp(11px,2.6vw,15px);line-height:1.1;box-shadow:0 3px 0 rgba(0,0,0,.3);cursor:default}
+.deck small{display:block;font-family:"Gowun Dodum";font-size:11px;opacity:.9}
+.deck.y{color:#1c1a2a}
+.midT{position:relative;text-align:center;color:#fff;font-family:Jua;font-size:clamp(14px,3.6vw,22px);padding:8px 6px 0;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+</style>
+<main class="game hide" id="game">
+  <div>
+    <div class="bw"><div class="board" id="board" role="img" aria-label="보드판"></div></div>
+    <p class="note" style="margin:8px 4px">색 칸에 서면 그 색 카드를 뽑아요 · 평택항에서는 배를 타고 와이탄 부두로 건너가요</p>
+  </div>
+
+<style>
+.side{display:grid;gap:12px}
+.turn{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.die{width:64px;height:64px;border-radius:14px;background:#fff;color:#1c1a2a;border:3px solid var(--line);display:grid;place-items:center;font-family:Jua;font-size:36px}
+.die.roll{animation:shake .5s}@keyframes shake{25%{transform:rotate(-14deg)}50%{transform:rotate(12deg)}75%{transform:rotate(-6deg)}}
+.who{font-family:Jua;font-size:clamp(18px,5vw,22px);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.who img{width:34px;height:34px;object-fit:contain}
+#msg{font-size:14px;color:var(--soft);margin-top:2px}
+.box{background:#10121c;color:#efeae0;border:2px solid var(--line);border-radius:18px;padding:12px}
+.bst{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.bst b{font-family:Jua;font-weight:400;font-size:20px}
+.bingo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.lamp{aspect-ratio:1/1.08;border-radius:12px 12px 4px 4px;border:2px solid #3b3f52;background:rgba(255,255,255,.04);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px;font-family:Jua;font-size:clamp(11px,2.8vw,15px);line-height:1.1;color:#6d7186;position:relative;cursor:pointer}
+.lamp::after{content:"";position:absolute;left:8%;right:8%;bottom:-6px;height:6px;border-radius:0 0 6px 6px;background:#7a4f2a}
+.lamp small{font-family:"Gowun Dodum";font-size:10px;opacity:.8}
+.lamp.on{color:var(--c);border-color:var(--c);background:radial-gradient(ellipse at 50% 100%,color-mix(in srgb,var(--c) 45%,transparent),transparent 75%);box-shadow:0 0 16px color-mix(in srgb,var(--c) 60%,transparent);text-shadow:0 0 8px var(--c)}
+.lamp.line{animation:lit 1.4s infinite}@keyframes lit{50%{box-shadow:0 0 26px var(--c)}}
+.lamp.pop{animation:pop .6s}@keyframes pop{40%{transform:scale(1.15)}}
+.teams{display:grid;gap:6px}
+.tm{display:flex;align-items:center;gap:8px;background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:6px 10px}
+.tm img{width:30px;height:30px;object-fit:contain}.tm b{font-family:Jua;font-weight:400}.tm .sp{flex:1}
+.tm.now{border-color:var(--y);box-shadow:0 0 0 3px #ffd84d}
+.tm button{min-height:34px;padding:2px 10px;font-size:13px}
+.log{max-height:150px;overflow:auto;font-size:14px;background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:8px 10px}
+.log p{margin:0 0 4px}
+</style>
+  <div class="side">
+    <div class="turn" id="turn">
+      <div class="die" id="die">?</div>
+      <div><div class="who" id="who"></div><div id="msg"></div></div>
+      <button class="main" id="bRoll">주사위</button>
+    </div>
+    <div class="box">
+      <div class="bst"><b id="bTitle">무드등 빙고판</b><span id="bLines" style="font-family:Jua;color:#ffcf5a"></span></div>
+      <div class="bingo" id="bingo"></div>
+      <p class="note" style="color:#aaa3c0;margin:12px 0 0">카드를 맞히면 그 인물·사건의 무드등이 켜져요. 켜진 무드등을 눌러 다시 읽을 수 있어요.</p>
+    </div>
+    <div class="teams" id="teams"></div>
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="row"><button id="bNew">처음으로</button></div>
+  </div>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(10,12,20,.65);display:none;align-items:center;justify-content:center;padding:14px;z-index:30}
+.ov.on{display:flex}
+.ovb{background:var(--paper);color:var(--ink);border:3px solid var(--line);border-radius:22px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
+.kc .hd{padding:14px 18px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kc .hd.y{color:#1c1a2a}
+.kc .hd h3{font-size:26px}.kc .hd span{font-family:Jua;opacity:.9}
+.kc .bd{padding:16px 18px}
+.kc .q{font-weight:700;margin-bottom:10px}
+.opts{display:grid;gap:8px}
+.opts button{text-align:start}
+.opts button.ok{border-color:var(--g);background:color-mix(in srgb,var(--g) 18%,var(--paper))}
+.opts button.no{border-color:var(--r)}
+.fact{margin-top:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--y) 18%,var(--paper))}
+.ovb .act{width:100%;margin-top:14px;background:var(--line);color:var(--paper);font-family:Jua;font-size:19px}
+.plain{padding:18px}.plain h3{font-size:26px;margin-bottom:8px}
+.plain ol{padding-left:20px;margin:6px 0}.plain li{margin:4px 0}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.cats button{color:#fff;border:0;font-family:Jua;font-size:18px}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="ovb" id="ovb"></div></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CAT={g:{n:'평택 사람',c:'#3d9b5a'},r:{n:'3·1운동',c:'#e2453a'},b:{n:'임시정부·상하이',c:'#2f7fd6'},y:{n:'역사 흐름',c:'#f0b429'}};
+const CARDS=[
+ {id:'jae',c:'g',n:'안재홍',yr:'1891~1965',q:'안재홍의 호 ‘민세’에 담긴 뜻은?',o:['민중의 세상','민족의 세대','백성의 세금'],t:'고덕 두릉리 출신 안재홍은 조선일보 주필·사장으로 민족의식을 일깨우고 신간회에 참여했어요. 일제에 아홉 번 갇혔어요.'},
+ {id:'won',c:'g',n:'원심창',yr:'1906~1971',q:'1933년 원심창이 동지들과 의거를 준비한 상하이의 장소는?',o:['육삼정','훙커우 공원','하얼빈역'],t:'팽성 안정리 출신 원심창은 백정기·이강훈과 함께 주중 일본공사 처단을 준비했다가 붙잡혀 13년 동안 옥고를 치렀어요.'},
+ {id:'ha',c:'g',n:'김하진',yr:'1924~1992',q:'세교리 출신 김하진이 1944년에 들어간 군대는?',o:['한국광복군','대한독립군','북로군정서'],t:'김하진은 한국광복군에서 OSS 훈련대 훈련생으로 뽑혀 정보 수집과 낙하산 침투 훈련을 받았어요.'},
+ {id:'kwon',c:'g',n:'권익수',yr:'3·1운동',q:'권익수가 3·1운동 뒤 기자로 일한 신문은?',o:['조선일보','독립신문','황성신문'],t:'평택 출신 권익수는 기자로 일하며 일제 황태자 방문 반대 경고문을 뿌리는 등 세 차례 옥고를 치렀어요.'},
+ {id:'oh',c:'g',n:'오창선',yr:'지역도감',q:'지역도감에 따르면 오창선이 평택에서 모아 임시정부에 보낸 것은?',o:['독립운동 자금','무기 설계도','외교 문서'],t:'오창선은 임시정부의 연통제를 도우며 평택에서 독립운동 자금을 모아 임시정부 재정을 지원했어요. (지역도감 학생 조사)'},
+ {id:'agh',c:'g',n:'안구현',yr:'지역도감',q:'지역도감에 따르면 안구현이 임시정부를 돕기 위해 한 일은?',o:['군자금 모집','신문 발행','학교 설립'],t:'안구현은 임시정부 군자금을 모으고 비밀 조직과 손잡았어요. (지역도감 학생 조사)'},
+ {id:'jwg',c:'g',n:'정우근',yr:'1919.4.1',q:'지역도감에 따르면 정우근이 참여한 1919년 4월 1일 만세운동 지역(지금 이름)은?',o:['팽성읍','송탄','포승읍'],t:'정우근은 진위군 부용면(지금의 팽성읍) 만세운동에 참여했다가 일제 진압 과정에서 희생되었어요. (지역도감 학생 조사)'},
+ {id:'ssw',c:'g',n:'신순우',yr:'지역도감',q:'지역도감에 따르면 신순우가 들어가 활동한 군대는?',o:['한국광복군','대한독립군','조선의용대'],t:'신순우는 한국광복군에 들어가 대원을 모으는 공작에 참여했어요. (지역도감 학생 조사)'},
+ {id:'gye',c:'r',n:'계두봉 만세',yr:'1919.3.9',q:'평택의 3·1운동이 처음 시작된 날은?',o:['1919년 3월 9일','1919년 3월 1일','1919년 4월 11일'],t:'평택의 만세운동은 1919년 3월 9일 현덕면 계두봉에서 시작해 평택 곳곳으로 번졌어요.'},
+ {id:'buy',c:'r',n:'부용산 만세',yr:'1919.4.1',q:'팽성 부용산에서 해마다 다시 재연하는 만세운동의 날짜는?',o:['4월 1일','3월 9일','8월 15일'],t:'팽성에서는 원심창 의사의 육삼정 의거 기념식과 함께 부용산 4·1 만세운동을 재연해요.'},
+ {id:'tap',c:'r',n:'탑골공원',yr:'1919.3.1',q:'1919년 3월 1일 학생과 시민이 독립선언서를 읽고 만세를 외친 서울의 공원은?',o:['탑골공원','효창공원','남산공원'],t:'3월 1일 서울 탑골공원에서 시작된 만세 시위는 전국과 해외로 퍼졌어요.'},
+ {id:'yu',c:'r',n:'유관순',yr:'1902~1920',q:'유관순이 앞장선 만세운동이 일어난 곳은?',o:['아우내 장터','평택역','훙커우 공원'],t:'유관순은 천안 아우내 장터 만세운동에 앞장섰고, 감옥에서도 만세를 외쳤어요.'},
+ {id:'gov',c:'b',n:'임시정부 수립',yr:'1919.4',q:'대한민국 임시정부가 1919년 4월에 세워진 도시는?',o:['상하이','충칭','블라디보스토크'],t:'3·1운동 뒤 상하이에서 대한민국 임시정부가 세워졌어요. 연통제와 교통국으로 국내와 연락했어요.'},
+ {id:'hun',c:'b',n:'임시헌장',yr:'1919',q:'대한민국 임시헌장 제1조에 밝힌 나라의 정치 체제는?',o:['민주공화제','입헌군주제','전제군주제'],t:'임시헌장 제1조는 ‘대한민국은 민주공화제로 함’이에요. 오늘 우리 헌법으로 이어졌어요.'},
+ {id:'gu',c:'b',n:'김구',yr:'1876~1949',q:'김구가 1931년 상하이에서 만든 의열 투쟁 단체는?',o:['한인애국단','의열단','신민회'],t:'김구는 한인애국단을 만들어 이봉창·윤봉길 의거를 이끌었고, 뒤에 임시정부 주석이 되었어요.'},
+ {id:'yun',c:'b',n:'윤봉길',yr:'1932',q:'윤봉길 의거가 일어난 상하이의 장소는?',o:['훙커우 공원','육삼정','와이탄 부두'],t:'1932년 4월 29일 훙커우 공원 의거로 중국 정부가 임시정부를 적극 돕게 되었어요.'},
+ {id:'k1910',c:'y',n:'국권 피탈',yr:'1910',q:'1910년대 일제가 땅을 조사해 많은 농민이 땅을 잃게 만든 정책은?',o:['토지 조사 사업','산미 증식 계획','국가 총동원법'],t:'1910년 일제는 국권을 빼앗고 조선총독부를 세웠어요. 헌병 경찰이 감시하는 무단 통치가 이어졌어요.'},
+ {id:'sin',c:'y',n:'신간회',yr:'1927',q:'1927년 민족주의자와 사회주의자가 함께 만든 항일 단체는?',o:['신간회','신민회','독립협회'],t:'신간회는 일제강점기 가장 큰 항일 단체였어요. 평택 출신 안재홍도 창립에 참여했어요.'},
+ {id:'kb',c:'y',n:'한국광복군',yr:'1940',q:'1940년 대한민국 임시정부가 충칭에서 만든 군대는?',o:['한국광복군','대한독립군','조선의용대'],t:'한국광복군은 미국 OSS와 함께 국내 진공 작전을 준비했지만, 일본이 먼저 항복했어요.'},
+ {id:'lib',c:'y',n:'광복',yr:'1945.8.15',q:'우리 민족이 광복을 맞은 날은?',o:['1945년 8월 15일','1919년 3월 1일','1948년 8월 15일'],t:'1945년 8월 15일, 나라 안팎에서 이어진 독립운동 끝에 광복을 맞았어요.'}];
+const CD=Object.fromEntries(CARDS.map(c=>[c.id,c]));
+const CH=[['anjaehong','안재홍'],['anjunggeun','안중근'],['hongbeomdo','홍범도'],['sinchaeho','신채호'],['anchangho','안창호'],['yugwansun','유관순'],['kimwonbong','김원봉'],['kimgu','김구'],['yunbonggil','윤봉길']];
+const TCOL=['#e2453a','#2f7fd6','#3d9b5a','#f0b429'];
+
+/* 보드: 9×9 둘레 32칸, 0=왼쪽 아래 출발, 시계 방향 */
+const N=9,PATH=[];for(let r=N-1;r>=0;r--)PATH.push([r,0]);for(let c=1;c<N;c++)PATH.push([0,c]);for(let r=1;r<N;r++)PATH.push([r,N-1]);for(let c=N-2;c>0;c--)PATH.push([N-1,c]);
+const SP={0:{n:'평택역\n출발',k:'start'},4:{n:'밀정\n3칸 뒤로',k:'spy'},8:{n:'서대문\n형무소',k:'jail'},12:{n:'등불\n골라 뽑기',k:'lamp'},16:{n:'평택항\n배 타기',k:'ship'},20:{n:'밀정\n3칸 뒤로',k:'spy'},24:{n:'와이탄\n부두',k:'bund'},28:{n:'등불\n골라 뽑기',k:'lamp'}};
+const CYC=['g','r','b','y'];let ci=0;const CELL=PATH.map((p,i)=>SP[i]?{...SP[i],s:1}:{c:CYC[ci++%4]});
+const CORNER=new Set([0,8,16,24]);
+
+/* 상태 */
+let S=null,mode='one',cnt=2,goal=1,teamsIn=[];
+const save=()=>{try{localStorage.setItem('bitgame',JSON.stringify(S))}catch(e){}};
+try{if(localStorage.getItem('bitgame'))$('bResume').classList.remove('hide')}catch(e){}
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuf(arr,r){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* 설정 화면 */
+function seg(id,val,attr){document.querySelectorAll(`#${id} button`).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(val))))}
+function renderSetup(){seg('modeSeg',mode,'m');seg('cntSeg',cnt,'n');seg('goalSeg',goal,'n');$('roomBox').classList.toggle('hide',mode!=='room');$('cntSeg').classList.toggle('hide',mode==='room');
+ const n=mode==='room'?1:cnt;while(teamsIn.length<n)teamsIn.push({name:`${teamsIn.length+1}모둠`,ch:CH[teamsIn.length][0]});teamsIn.length=n;
+ $('teamIn').innerHTML=teamsIn.map((t,i)=>`<div class="tin"><div class="hd"><span class="dot" style="background:${TCOL[i]}"></span><input data-i="${i}" value="${esc(t.name)}" maxlength="10" aria-label="${i+1}번 모둠 이름"></div>
+ <div class="cpick">${CH.map(([id,nm])=>`<button data-i="${i}" data-ch="${id}" aria-pressed="${t.ch===id}" ${teamsIn.some((o,j)=>j!==i&&o.ch===id)?'disabled':''}><img src="../chars/${id}.png" alt="">${nm}</button>`).join('')}</div></div>`).join('')}
+$('modeSeg').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;renderSetup()}};
+$('cntSeg').onclick=e=>{const b=e.target.closest('button');if(b){cnt=+b.dataset.n;renderSetup()}};
+$('goalSeg').onclick=e=>{const b=e.target.closest('button');if(b){goal=+b.dataset.n;renderSetup()}};
+$('teamIn').addEventListener('input',e=>{if(e.target.dataset.i!=null&&e.target.tagName==='INPUT')teamsIn[+e.target.dataset.i].name=e.target.value});
+$('teamIn').addEventListener('click',e=>{const b=e.target.closest('button[data-ch]');if(b){teamsIn[+b.dataset.i].ch=b.dataset.ch;renderSetup()}});
+$('bCode').onclick=()=>{$('roomCode').value=String(10000+Math.floor(Math.random()*90000))};
+renderSetup();
+
+$('bStart').onclick=()=>{let seed;
+ if(mode==='room'){const c=$('roomCode').value.trim();if(!/^\d{5}$/.test(c)){$('err').textContent='방 코드 5자리를 넣거나 새로 만들어 주세요.';return}seed=+c}else seed=Math.floor(Math.random()*1e9);
+ $('err').textContent='';
+ S={mode,room:mode==='room'?$('roomCode').value.trim():'',goal,turn:0,over:false,log:[],
+  teams:teamsIn.map((t,i)=>{const r=rng(seed+(mode==='room'?0:i*977));const lay=shuf(CARDS.map(c=>c.id),r).slice(0,16);
+   const decks={};for(const k of 'grby'){decks[k]=shuf(CARDS.filter(c=>c.c===k&&lay.includes(c.id)).map(c=>c.id),rng(seed*7+k.charCodeAt(0)+(mode==='room'?0:i*31)))}
+   return{name:(t.name||`${i+1}모둠`).slice(0,10),ch:t.ch,col:TCOL[i],pos:0,skip:0,got:[],lay,decks}})};
+ addLog(mode==='room'?`방 ${S.room}에서 출발! 모든 모둠의 빙고판이 같아요.`:'출발! 주사위를 굴려 평택역을 떠나요.');start()};
+$('bResume').onclick=()=>{try{S=JSON.parse(localStorage.getItem('bitgame'));start()}catch(e){$('bResume').classList.add('hide')}};
+$('bNew').onclick=()=>{$('game').classList.add('hide');$('setup').classList.remove('hide');try{localStorage.removeItem('bitgame')}catch(e){}$('bResume').classList.add('hide')};
+function start(){$('setup').classList.add('hide');$('game').classList.remove('hide');renderBoard();render()}
+
+/* 보드 그리기 */
+const MAP=`<svg viewBox="0 0 700 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="700" height="700" fill="#2f78bd"/>
+<g stroke="rgba(255,255,255,.3)" stroke-width="3" fill="none">${[90,170,250,330,410,490,570].map(y=>`<path d="M150 ${y} q20 -8 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0"/>`).join('')}</g>
+<path d="M0 0H210L230 90L190 180L240 280L200 380L250 480L220 600L240 700H0Z" fill="#d7c3a5"/>
+<path d="M700 0H470L440 110L490 230L430 330L470 430L520 520L470 600L500 700H700Z" fill="#8cc96f"/>
+<path d="M700 470C640 480 600 450 540 470S470 500 470 520" stroke="#5aa8e0" stroke-width="16" fill="none" stroke-linecap="round"/>
+<path d="M120 700C130 560 170 460 190 330S200 130 210 60" stroke="#6fa3c9" stroke-width="20" fill="none" stroke-linecap="round"/>
+<path d="M250 420Q350 330 450 230" stroke="#fff" stroke-width="5" stroke-dasharray="14 12" fill="none"/>
+<g font-family="Jua" text-anchor="middle"><text x="95" y="90" font-size="40" fill="#5b4632">상하이</text><text x="600" y="90" font-size="40" fill="#1e4d2b">평택</text><text x="350" y="610" font-size="30" fill="#fff">황해</text></g>
+<g transform="translate(330 300)"><path d="M-40 10h80l-12 22h-56z" fill="#7a3d22"/><rect x="-16" y="-14" width="32" height="24" fill="#f1efe7"/><rect x="-2" y="-40" width="4" height="28" fill="#5b4632"/><rect x="2" y="-40" width="26" height="16" fill="#fff"/><circle cx="15" cy="-32" r="5" fill="#d7262f"/><path d="M10 -32a5 5 0 0 0 10 0z" fill="#1f4fb5"/></g></svg>`;
+function renderBoard(){const b=$('board');let h='';
+ PATH.forEach(([r,c],i)=>{const k=CELL[i];const cls=k.s?`c-s${CORNER.has(i)?' corner':''}`:`c-${k.c}`;const label=k.s?k.n.replace('\n','<br>'):({g:'평택 사람',r:'3·1운동',b:'임시정부',y:'역사 흐름'})[k.c];
+  h+=`<div class="cell ${cls}" style="grid-area:${r+1}/${c+1}" data-i="${i}">${label}<div class="toks" id="t${i}"></div></div>`});
+ h+=`<div class="mid">${MAP}<div class="midT">평택에서 상하이로, 다시 평택으로</div><div class="decks" id="decks"></div></div>`;b.innerHTML=h}
+function render(){const T=S.teams[S.turn];
+ document.querySelectorAll('.toks').forEach(t=>t.innerHTML='');
+ S.teams.forEach((t,i)=>{const el=$('t'+t.pos);if(el)el.insertAdjacentHTML('beforeend',`<img src="../chars/${t.ch}.png" alt="${esc(t.name)}" class="${i===S.turn?'now':''}" style="border-bottom:3px solid ${t.col}">`)});
+ $('decks').innerHTML=Object.entries(CAT).map(([k,v])=>`<button class="deck ${k==='y'?'y':''}" style="background:${v.c}" tabindex="-1">${v.n}<small>남은 ${T.decks[k].length}장</small></button>`).join('');
+ $('who').innerHTML=`<img src="../chars/${T.ch}.png" alt=""><span style="color:${T.col}">${esc(T.name)}</span> 차례`;
+ $('bRoll').disabled=S.over||busy;
+ const lines=countLines(T);$('bTitle').textContent=S.teams.length>1?`${T.name}의 무드등 빙고판`:'무드등 빙고판';$('bLines').textContent=`빙고 ${lines.n}/${S.goal} · 켜진 등 ${T.got.length}/16`;
+ $('bingo').innerHTML=T.lay.map((id,i)=>{const c=CD[id],on=T.got.includes(id);return`<div class="lamp ${on?'on':''} ${lines.cells.has(i)?'line':''}" style="--c:${CAT[c.c].c}" data-id="${id}">${c.n}<small>${on?c.yr:CAT[c.c].n}</small></div>`}).join('');
+ $('teams').innerHTML=S.teams.map((t,i)=>`<div class="tm ${i===S.turn?'now':''}"><img src="../chars/${t.ch}.png" alt=""><b style="color:${t.col}">${esc(t.name)}</b><span class="note">${t.skip?'한 번 쉬기 · ':''}빙고 ${countLines(t).n} · 등 ${t.got.length}</span><span class="sp"></span>${S.teams.length>1?`<button data-v="${i}">빙고판</button>`:''}</div>`).join('');
+ $('log').innerHTML=S.log.slice(-30).map(l=>`<p>${esc(l)}</p>`).reverse().join('');save()}
+function countLines(t){const g=t.lay.map(id=>t.got.includes(id));const L=[];for(let r=0;r<4;r++)L.push([0,1,2,3].map(c=>r*4+c));for(let c=0;c<4;c++)L.push([0,1,2,3].map(r=>r*4+c));L.push([0,5,10,15],[3,6,9,12]);
+ const done=L.filter(l=>l.every(i=>g[i]));return{n:done.length,cells:new Set(done.flat())}}
+function addLog(t){S.log.push(t)}
+$('teams').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;const t=S.teams[+b.dataset.v];
+ open(`<div class="plain"><h3>${esc(t.name)}의 무드등</h3><div class="bingo" style="background:#10121c;padding:10px;border-radius:14px">${t.lay.map(id=>{const c=CD[id];return`<div class="lamp ${t.got.includes(id)?'on':''}" style="--c:${CAT[c.c].c}">${c.n}</div>`}).join('')}</div><button class="act" data-close>닫기</button></div>`)});
+$('bingo').addEventListener('click',e=>{const l=e.target.closest('.lamp.on');if(!l)return;const c=CD[l.dataset.id];
+ open(`<div class="kc"><div class="hd ${c.c==='y'?'y':''}" style="background:${CAT[c.c].c}"><h3>${c.n}</h3><span>${c.yr}</span></div><div class="bd"><div class="fact">${c.t}</div><button class="act" data-close>닫기</button></div></div>`)});
+
+/* 진행 */
+let busy=false;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('bRoll').onclick=()=>{if(busy||S.over)return;const T=S.teams[S.turn];
+ if(T.skip>0){T.skip--;addLog(`${T.name}: 서대문형무소에서 한 번 쉬어요.`);$('msg').textContent='이번 차례는 쉬어요.';next();return}
+ busy=true;$('bRoll').disabled=true;const d=1+Math.floor(Math.random()*6);const die=$('die');die.classList.remove('roll');void die.offsetWidth;die.classList.add('roll');
+ let k=0;const sp=setInterval(()=>{die.textContent=1+Math.floor(Math.random()*6);if(++k>6){clearInterval(sp);die.textContent=d;$('msg').textContent=`${d}칸 이동!`;walk(T,d,()=>land(T))}},RM?10:70)};
+function walk(T,n,done){let k=0;const st=setInterval(()=>{T.pos=(T.pos+1)%PATH.length;if(T.pos===0)addLog(`${T.name}: 평택역을 한 바퀴 돌아 다시 출발!`);render();if(++k>=n){clearInterval(st);setTimeout(done,RM?0:250)}},RM?20:230)}
+function land(T){const c=CELL[T.pos];
+ if(!c.s){draw(T,c.c);return}
+ switch(c.k){
+  case'spy':addLog(`${T.name}: 밀정을 만나 3칸 뒤로!`);T.pos=(T.pos-3+PATH.length)%PATH.length;render();info('밀정을 만났어요!','일제의 밀정 때문에 계획이 새어 나갔어요. 3칸 뒤로 물러나요. 독립운동가들은 밀정을 늘 조심해야 했어요.',()=>{const cc=CELL[T.pos];if(!cc.s)draw(T,cc.c);else next()});break;
+  case'jail':T.skip=1;addLog(`${T.name}: 서대문형무소에 갇혀 다음 차례를 쉬어요.`);info('서대문형무소','많은 독립운동가가 이곳에 갇혀 고초를 겪었어요. 안재홍도 여러 번 옥고를 치렀지요. 다음 차례를 한 번 쉬어요.',next);break;
+  case'ship':addLog(`${T.name}: 평택항에서 배를 타고 와이탄 부두로!`);info('평택항에서 배 타기','배를 타고 황해를 건너 상하이 와이탄 부두로 가요! 상하이에는 대한민국 임시정부가 있었어요.',()=>{T.pos=24;render();setTimeout(()=>pick(T,'와이탄 부두에 내렸어요! 상하이에서 뽑을 카드 색을 골라요.'),RM?0:300)});break;
+  case'lamp':pick(T,'등불 칸이에요. 뽑고 싶은 카드 색을 골라요.');break;
+  case'bund':pick(T,'와이탄 부두예요. 뽑고 싶은 카드 색을 골라요.');break;
+  default:next()}}
+function pick(T,txt){const ks=Object.keys(CAT).filter(k=>T.decks[k].length);if(!ks.length){next();return}
+ open(`<div class="plain"><h3>카드 고르기</h3><p>${txt}</p><div class="cats">${ks.map(k=>`<button data-cat="${k}" style="background:${CAT[k].c}${k==='y'?';color:#1c1a2a':''}">${CAT[k].n}<br><small>${T.decks[k].length}장</small></button>`).join('')}</div></div>`);
+ $('ovb').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{close();draw(T,b.dataset.cat)})}
+function draw(T,k){const dk=T.decks[k];if(!dk.length){info(`${CAT[k].n} 카드 끝!`,'이 색 카드는 모두 모았어요. 다음 모둠 차례예요.',next);return}
+ const id=dk.shift(),c=CD[id];const ord=c.o.map((t,i)=>[t,i]).sort(()=>Math.random()-.5);
+ open(`<div class="kc"><div class="hd ${k==='y'?'y':''}" style="background:${CAT[k].c}"><h3>${c.n}</h3><span>${CAT[k].n} · ${c.yr}</span></div><div class="bd"><div class="q">${c.q}</div><div class="opts">${ord.map(([t,i])=>`<button data-i="${i}">${t}</button>`).join('')}</div><div id="res"></div></div></div>`);
+ $('ovb').querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const ok=+b.dataset.i===0;$('ovb').querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(+x.dataset.i===0)x.classList.add('ok')});if(!ok)b.classList.add('no');
+  if(ok){T.got.push(id);addLog(`${T.name}: ‘${c.n}’ 무드등이 켜졌어요!`)}else{dk.push(id);addLog(`${T.name}: ‘${c.n}’ 카드는 다시 더미 아래로.`)}
+  $('res').innerHTML=`<div class="fact"><b>${ok?'정답! 무드등이 켜졌어요.':'아쉬워요. 카드는 더미 맨 아래로 돌아가요.'}</b><br>${c.t}</div><button class="act" id="go">${ok?'무드등 보기':'다음 차례'}</button>`;
+  $('go').onclick=()=>{close();render();if(ok){const el=$('bingo').querySelector(`[data-id="${id}"]`);if(el)el.classList.add('pop')}if(!checkWin(T))next(true)}})}
+function checkWin(T){if(countLines(T).n>=S.goal){S.over=true;addLog(`${T.name} 우승! 빙고 ${S.goal}줄 완성`);render();
+  open(`<div class="plain" style="text-align:center"><img src="../chars/${T.ch}.png" alt="" style="height:110px"><h3>${esc(T.name)} 승리!</h3><p>무드등 빙고 ${S.goal}줄을 밝혔어요. 독립운동가의 이름이 꺼지지 않도록 친구들에게도 알려 주세요.</p><button class="act" data-close>무드등 빙고판 보기</button></div>`);return true}return false}
+function next(){busy=false;if(S.over){render();return}S.turn=(S.turn+1)%S.teams.length;render();if(S.teams.length>1)$('msg').textContent=`${S.teams[S.turn].name} 주사위를 굴려요!`;else $('msg').textContent='주사위를 굴려요!'}
+function info(t,b,then){open(`<div class="plain"><h3>${t}</h3><p>${b}</p><button class="act" id="go">확인</button></div>`);$('go').onclick=()=>{close();then&&then()}}
+function open(h){$('ovb').innerHTML=h;$('ov').classList.add('on');$('ovb').querySelectorAll('[data-close]').forEach(b=>b.onclick=close);const f=$('ovb').querySelector('button');if(f)f.focus()}
+function close(){$('ov').classList.remove('on')}
+$('bRules').onclick=()=>open(`<div class="plain"><h3>게임 규칙</h3><ol>
+<li>모둠 차례마다 주사위를 굴려 평택역에서 시계 방향으로 움직여요.</li>
+<li>초록(평택 사람)·빨강(3·1운동)·파랑(임시정부·상하이)·노랑(역사 흐름) 칸에 서면 그 색 카드를 뽑아 문제를 풀어요.</li>
+<li>맞히면 내 빙고판의 그 무드등이 켜져요. 틀리면 카드는 더미 맨 아래로 돌아가요.</li>
+<li>평택항에서는 배를 타고 와이탄 부두로 건너가 원하는 색 카드를 뽑아요. 등불 칸에서도 색을 골라 뽑아요.</li>
+<li>밀정 칸은 3칸 뒤로, 서대문형무소는 다음 차례 한 번 쉬기예요.</li>
+<li>카드는 모두 20장이고, 빙고판에는 그중 16장이 무작위로 들어가요. 오창선·안구현·정우근·신순우 카드는 지역도감에 학생들이 조사한 내용으로 만들었어요.</li>
+<li>가로·세로·대각선으로 무드등 4개를 한 줄로 켜면 1빙고! 정한 빙고 수를 먼저 채운 모둠이 이겨요.</li></ol>
+<p class="note">‘모둠마다 각자 휴대폰’에서는 같은 방 코드를 쓴 모든 휴대폰의 빙고판과 카드 순서가 같아요. 휴대폰끼리 실시간으로 이어지지는 않으니, 빙고를 먼저 외친 모둠이 선생님께 화면을 보여 주세요.</p><button class="act" data-close>알겠어요</button></div>`);
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov'&&$('ovb').querySelector('[data-close]'))close()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ovb').querySelector('[data-close]'))close()});
+}
+</script>
+<style>#ptBack{position:fixed;left:12px;bottom:12px;z-index:2147483000;display:flex;align-items:center;gap:6px;background:#1c1a17;color:#ffcf5a;text-decoration:none;font-family:Jua,system-ui,sans-serif;font-size:16px;padding:10px 16px;border-radius:999px;border:2px solid #ffcf5a;box-shadow:0 4px 14px rgba(0,0,0,.3);min-height:44px}#ptBack:hover{transform:translateY(-2px)}#ptBack:focus-visible{outline:3px solid #1f4fb5;outline-offset:2px}</style>
+<a id="ptBack" href="https://chunyge.github.io/bit/">💡 빛이 되다 메타버스로 돌아가기</a>
+</body>
+</html>
