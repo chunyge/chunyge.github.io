@@ -731,7 +731,7 @@ function openReceive(t){
   $("rTitle").textContent=`${t.name} 선생님 노트북 받기`;$("rName").value="";$("rCode").value="";$("rErr").textContent="";
   for(const c of $("rChecks").querySelectorAll("input"))c.checked=false;
   $("rSteps").hidden=true;$("rNone").hidden=true;$("rOk").hidden=true;
-  const sess=!!kioskTok();$("rCodeBox").hidden=sess;$("rSessBox").hidden=!sess;
+  $("rCodeBox").hidden=true;$("rSessBox").hidden=true;
   if(!rDlg.open)rDlg.showModal();rCheck();$("rName").focus();
 }
 async function rVerify(){
@@ -751,7 +751,6 @@ function rCheck(){
   $("rPadMsg").textContent=rPadS.inked()?"서명했어요.":"손가락이나 마우스로 써 주세요.";
   if($("rSteps").hidden){$("rOk").disabled=true;$("rNeed").textContent="";return}
   const need=[];
-  if(!kioskTok()&&!/^\d{6}$/.test($("rCode").value))need.push("확인코드 6자리");
   if([...$("rChecks").querySelectorAll("input")].some(c=>!c.checked))need.push("확인 사항 5개");
   if(!rPadS.inked())need.push("서명");
   $("rNeed").textContent=need.length?"남은 단계: "+need.join(", "):"모두 됐어요. ‘수령 서명 보내기’를 눌러 주세요.";$("rNeed").className=need.length?"hint":"ok";$("rOk").disabled=need.length>0;
@@ -792,13 +791,13 @@ function flowCard(f){
   if(f.stage==="점검 대기"&&f.return_date){const rt=S.returns.find(x=>x.rid===f.return_rid);who.push(`반납 ${f.return_date}${rt?` · ${rt.name}`:""}${rt&&(rt.missing||[]).length?" · 누락 "+rt.missing.join(","):""}${rt&&rt.damage&&rt.damage.condition==="issue"?" · 파손/고장: "+(rt.damage.issue||"있음"):""}`)}
   if(f.inspect&&["지급 가능","수리 필요","불용 예정","배정 완료"].includes(f.stage))who.push(`점검 ${String(f.inspect_at||"").slice(5,10)} ${f.inspector||""}${f.inspect.note?" · "+f.inspect.note:""}`);
   if(f.stage==="승인 대기")who.push("수령 서명 "+String(f.sign_at||"").slice(5,16));
-  const code=S.codes.find(c=>c.device_id===f.device_id);if(code&&f.stage==="배정 완료")who.push(`확인코드 유효 ~${hhmm(code.expires)}`);
+  if(f.stage==="배정 완료")who.push("선생님 수령 서명 기다리는 중");
   if(f.note)who.push("메모 "+f.note);
   const act=mk("div","act");const B=(t,fn,cls)=>{const b=mk("button","small"+(cls?" "+cls:""),t);b.type="button";b.onclick=fn;act.append(b)};
   if(["점검 대기","수리 필요"].includes(f.stage))B("점검하기",()=>openInspect(f),"primary");
   if(f.stage==="지급 가능"){B("배정하기",()=>openAssign(f),"primary");B("다시 점검",()=>openInspect(f))}
-  if(f.stage==="배정 완료"){B("확인코드 만들기",()=>makeCode(f),"primary");B("배정 취소",()=>flowAct({action:"unassign",device_id:f.device_id},"배정을 취소했어요.","배정을 취소할까요?"),"danger")}
-  if(f.stage==="승인 대기"){B("수령 서명 보기",()=>showRecords("issue",[f.issue_rid],"지급 확인증 (승인 대기)"));B("최종 승인",()=>approve(f),"primary");B("반려",()=>{const r=prompt("반려 사유를 적어 주세요 (선생님이 다시 서명해야 해요)","");if(r!==null)flowAct({action:"reject",device_id:f.device_id,reason:r},"반려했어요. 새 확인코드로 다시 서명받아 주세요.")},"danger")}
+  if(f.stage==="배정 완료"){B("배정 취소",()=>flowAct({action:"unassign",device_id:f.device_id},"배정을 취소했어요.","배정을 취소할까요?"),"danger")}
+  if(f.stage==="승인 대기"){B("수령 서명 보기",()=>showRecords("issue",[f.issue_rid],"지급 확인증 (승인 대기)"));B("최종 승인",()=>approve(f),"primary");B("반려",()=>{const r=prompt("반려 사유를 적어 주세요 (선생님이 다시 서명해야 해요)","");if(r!==null)flowAct({action:"reject",device_id:f.device_id,reason:r},"반려했어요. 선생님이 노트북 받기에서 다시 서명하면 돼요.")},"danger")}
   if(f.stage==="지급 완료"&&f.issue_rid)B("지급 확인증",()=>showRecords("issue",[f.issue_rid],"지급 확인증"));
   B("이력",()=>toggleLog(f,li));
   B("메모",()=>{const v=prompt("이 기기 메모",f.note||"");if(v!==null)flowAct({action:"flow_note",device_id:f.device_id,note:v},"메모를 저장했어요.")});
@@ -841,7 +840,7 @@ $("asForm").onsubmit=async e=>{e.preventDefault();if(!asCur||!asWho)return;ls.se
   const plan={items:[...$("asItems").querySelectorAll("input:checked")].map(c=>c.value),items_etc:$("asEtc").value.trim(),issue_date:$("asDate").value,issuer:$("asIssuer").value.trim(),condition:$("asCond").value,note:$("asNote").value.trim()};
   let x=await flowAct({action:"assign",device_id:asCur.device_id,tid:asWho.id,plan},`${asWho.name} 선생님에게 배정했어요.`);
   if(!x&&confirm("쓰던 노트북을 반납하기 전에 새 노트북을 먼저 배정할까요? (교체 지급일 때만)"))x=await flowAct({action:"assign",device_id:asCur.device_id,tid:asWho.id,plan,force:true},`${asWho.name} 선생님에게 배정했어요.`);
-  if(x){asDlg.close();const f=S.flow.find(z=>z.device_id===asCur.device_id);if(f&&confirm("바로 확인코드를 만들까요?"))makeCode(f)}};
+  if(x){asDlg.close();note(`${asWho.name} 선생님에게 배정했어요. 선생님이 ‘노트북 받기’에서 이름을 입력하고 서명하면 승인 대기로 올라와요.`)}};
 /* 확인코드 */
 const codeDlg=$("codeDlg");let codeTxt="";
 async function makeCode(f){
@@ -882,7 +881,7 @@ function openK2(){const k=kioskTok();if(!k)return;$("kiosk2").hidden=false;docum
   try{const e=JSON.parse(sessionStorage.getItem("laptopKiosk")).exp;$("k2Exp").textContent=`${hhmm(e)}까지`}catch{}}
 function resetK2(){k2Mode="return";$("k2q").value="";$("k2Grid").replaceChildren();setK2Mode("return");for(const d of document.querySelectorAll("dialog[open]"))d.close();$("k2q").focus()}
 function setK2Mode(m){k2Mode=m;for(const b of document.querySelectorAll(".k2Btn"))b.setAttribute("aria-pressed",String(b.dataset.m===m));
-  $("k2Hint").textContent=m==="return"?"반납할 선생님 이름을 두 글자 이상 입력하고 이름을 눌러 주세요.":"노트북을 받을 선생님 이름을 입력하고 이름을 눌러 주세요. (확인코드 없이 돼요)";$("k2q").oninput()}
+  $("k2Hint").textContent=m==="return"?"반납할 선생님 이름을 두 글자 이상 입력하고 이름을 눌러 주세요.":"노트북을 받을 선생님 이름을 입력하고 이름을 눌러 주세요. (이름 입력과 서명만 하면 돼요)";$("k2q").oninput()}
 for(const b of document.querySelectorAll(".k2Btn"))b.onclick=()=>setK2Mode(b.dataset.m);
 $("k2q").oninput=()=>{clearTimeout(rT);rT=setTimeout(()=>findFor($("k2q").value,$("k2Grid"),r=>{if(!kioskTok()){closeK2(true);return}k2Mode==="return"?openReturn(r):openReceive(r)},true),250)};
 async function closeK2(expired){const t=kioskTok();

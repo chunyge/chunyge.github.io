@@ -57,7 +57,7 @@
    <li><b>반납</b> 이름 입력과 서명으로 반납하면 그 노트북은 <b>점검 대기</b>가 돼요.</li>
    <li><b>점검</b> 교육정보부가 초기화·전원·외관·부속품을 확인하면 <b>지급 가능</b>이 돼요.</li>
    <li><b>배정</b> 지급 가능한 노트북을 선생님에게 배정해요.</li>
-   <li><b>수령 서명</b> 선생님이 <b>확인코드</b>(또는 교육정보부 현장 접수대)로 본인 확인 후 서명해요.</li>
+   <li><b>수령 서명</b> 선생님이 🎁 노트북 받기에서 <b>본인 이름을 입력</b>하고 서명해요.</li>
    <li><b>최종 승인</b> 교육정보부가 승인하면 <b>지급 완료</b>, 지급 확인증이 나와요.</li>
   </ol>
  </div>
@@ -66,7 +66,7 @@
 <!-- 🎁 노트북 받기 -->
 <section class="view" id="v-receive" aria-labelledby="h-receive" hidden>
  <h2 id="h-receive">노트북 받기</h2>
- <p class="lead">교육정보부에서 노트북을 배정받은 선생님이 직접 확인하고 서명하는 곳이에요. 교육정보부에서 받은 <b>6자리 확인코드</b>가 필요해요. (현장 접수대에서는 코드 없이 돼요.)</p>
+ <p class="lead">교육정보부에서 노트북을 배정받은 선생님이 직접 확인하고 서명하는 곳이에요. 이름을 찾고, <b>본인 이름을 입력</b>한 뒤 확인 사항 체크와 서명을 하면 돼요. 교육정보부가 최종 승인하면 지급이 확정돼요.</p>
  <div class="row1">
   <input type="search" id="rq" placeholder="이름을 두 글자 이상 입력 (초성도 돼요)" aria-label="이름 검색" autocomplete="off">
  </div>
@@ -446,18 +446,18 @@
     <label>② 배정된 노트북</label>
     <dl class="info" id="rDev"></dl>
    </div>
-   <div class="step" id="rCodeBox">
-    <label for="rCode">③ 확인코드 6자리</label>
+   <div class="step" id="rCodeBox" hidden>
+    <label for="rCode">확인코드</label>
     <input type="text" id="rCode" inputmode="numeric" maxlength="6" placeholder="교육정보부에서 받은 숫자 6자리" class="codeIn">
     <div class="hint">코드는 20분 동안 한 번만 쓸 수 있어요.</div>
    </div>
    <div class="step" id="rSessBox" hidden><p class="ok">교육정보부 현장 접수대예요. 확인코드 없이 진행해요.</p></div>
    <div class="step">
-    <label>④ 받기 전 확인 사항</label>
+    <label>③ 받기 전 확인 사항</label>
     <div class="checks" id="rChecks"></div>
    </div>
    <div class="step">
-    <label>⑤ 아래 칸에 서명해 주세요</label>
+    <label>④ 아래 칸에 서명해 주세요</label>
     <canvas class="pad" id="rPad" aria-label="수령 서명 칸"></canvas>
     <div class="padrow"><span class="hint" id="rPadMsg">손가락이나 마우스로 써 주세요.</span><button type="button" class="small" id="rPadClr">다시 쓰기</button></div>
    </div>
