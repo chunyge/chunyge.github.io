@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K-유네스코 보드게임</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 평택 문화유산 친구들이 세계유산을 꿈꾸는 여행 — 밝고 다정하게
+   IDEA: 평택에서 유네스코 본부까지 이어진 둘레 길 보드판, 가운데는 평택과 세계를 잇는 지도
+   PICTURE: 보드판 자체가 그림. 카드를 맞힐 때마다 여권 같은 도장판에 유산 도장이 찍힌다
+   COLOUR: 하늘색 바탕, 크림 보드, 카드 4색(평택 국가유산 초록·세계유산 파랑·인류무형유산 빨강·세계기록유산 노랑)
+   TYPE/LAYOUT: Jua 제목 + Gowun Dodum 본문 / 위 보드판, 아래 주사위·유산 도장판 */
+:root{color-scheme:light dark;--bg:light-dark(#e6f3f7,#10181c);--paper:light-dark(#fffaf0,#1d2030);--ink:light-dark(#1c1a2a,#efeae0);--soft:light-dark(#5d5a6e,#b3aec4);--line:light-dark(#1c1a2a,#e8e2d2);
+--g:#3d9b5a;--r:#e2453a;--b:#2f7fd6;--y:#f0b429}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400;line-height:1.1;margin:0;word-break:keep-all}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--paper);padding:8px 14px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.main{background:var(--r);border-color:var(--r);color:#fff;font-family:Jua;font-size:20px;padding:10px 22px}
+input{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);padding:6px 10px}
+.hide{display:none!important}.note{font-size:14px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style id="phone-fit">
+/* 휴대폰: 주사위·차례 패널을 화면 아래에 고정해 보드판을 보면서 바로 굴릴 수 있게 */
+@media (max-width:760px){
+  .turn{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:15;box-shadow:0 8px 28px rgba(0,0,0,.28);padding:10px 12px!important}
+  body{padding-bottom:calc(128px + env(safe-area-inset-bottom))}
+  .tm button,.bar button,.tabs button{min-height:44px!important}
+  .die{width:56px!important;height:56px!important;font-size:32px!important}
+}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:10px;padding:14px max(3vw,12px) 6px;max-width:1120px;margin:auto}
+.top h1{font-size:clamp(26px,6vw,40px)}.top h1 b{color:var(--r);font-weight:400}
+.top .sp{flex:1}
+</style>
+<header class="top">
+  <div><h1>K-유네스코 <b>보드게임</b></h1><div class="note">평택 문화유산 친구들! 세계유산을 꿈꾸다 · 평택의 가치, 세계로!</div></div>
+  <span class="sp"></span><button id="bDex" style="flex:none">유산 도감</button><button id="bRules" style="flex:none">규칙</button>
+</header>
+
+<style>
+.setup{max-width:600px;margin:10px auto 40px;padding:0 max(3vw,12px)}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 6px 0 var(--line)}
+.card h2{font-size:26px;margin-bottom:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.seg button[aria-pressed=true]{background:var(--line);color:var(--paper)}
+.tin{border:2px dashed color-mix(in srgb,var(--line) 30%,transparent);border-radius:14px;padding:8px 10px;margin:8px 0}
+.tin .hd{display:flex;gap:8px;align-items:center}
+.dot{width:22px;height:22px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.cpick{display:flex;gap:4px;overflow-x:auto;padding:6px 2px}
+.cpick button{flex:none;width:60px;min-height:60px;padding:2px;display:grid;place-items:center;font-size:11px;line-height:1.1}
+.cpick img{width:44px;height:40px;object-fit:contain}
+.cpick button[aria-pressed=true]{background:#ffe9a8;color:#1c1a2a;border-width:3px}
+</style>
+<section class="setup" id="setup">
+  <div class="card">
+    <h2>유산 탐험대 꾸리기</h2>
+    <div class="row seg" id="modeSeg" role="group" aria-label="게임 방식"><button data-m="one">한 기기로 돌려 하기</button><button data-m="room">모둠마다 각자 휴대폰</button></div>
+    <div id="roomBox" class="hide">
+      <p class="note" style="margin:4px 0 8px">선생님이나 한 모둠이 <b>새 방 코드</b>를 만들어 칠판에 적고, 모든 모둠이 같은 코드를 넣어요. 같은 코드면 모든 휴대폰의 빙고판과 카드 순서가 같아져서 공정하게 겨룰 수 있어요. 휴대폰마다 우리 모둠 하나만 움직여요.</p>
+      <div class="row"><input id="roomCode" inputmode="numeric" maxlength="5" placeholder="방 코드 5자리" aria-label="방 코드" style="width:9em;font-size:22px;letter-spacing:3px"><button id="bCode">새 방 코드 만들기</button></div>
+    </div>
+    <div class="row seg" id="cntSeg" role="group" aria-label="모둠 수"><span>모둠 수</span><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></div>
+    <div id="teamIn"></div>
+    <div class="row seg" id="goalSeg" role="group" aria-label="승리 빙고 수"><span>승리 조건</span><button data-n="1">1빙고</button><button data-n="2">2빙고</button><button data-n="3">3빙고</button></div>
+    <p class="note" id="err" role="alert" style="color:var(--r)"></p>
+    <div class="row"><button class="main" id="bStart">출발!</button><button id="bResume" class="hide">이어하기</button></div>
+  </div>
+</section>
+
+<style>
+.game{max-width:1120px;margin:0 auto;padding:0 max(2vw,8px) 40px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.game{grid-template-columns:minmax(0,600px) minmax(0,1fr);align-items:start}}
+.bw{background:#f6ecd3;border:3px solid #1c1a2a;border-radius:22px;padding:2%;box-shadow:0 6px 0 #1c1a2a}
+.board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(9,minmax(0,1fr));gap:3px;aspect-ratio:1}
+.cell{position:relative;border-radius:6px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Jua;font-size:clamp(9px,2.3vw,14px);line-height:1.05;color:#1c1a2a;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);padding:1px;word-break:keep-all}
+.c-g{background:#7cc58f}.c-r{background:#f08a80}.c-b{background:#86b8ee}.c-y{background:#f7d272}
+.c-s{background:#fff;border:2px solid #1c1a2a;font-size:clamp(8px,2vw,12px)}
+.c-s.corner{background:#1c1a2a;color:#ffcf5a}
+.toks{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;pointer-events:none}
+.toks img{width:62%;max-height:70%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45));margin:-14% -18%}
+.toks img.now{width:86%;z-index:2;animation:hop 1s infinite}
+@keyframes hop{50%{transform:translateY(-4px)}}
+.mid{grid-area:2/2/9/9;position:relative;border-radius:12px;overflow:hidden;background:#2f78bd;display:flex;flex-direction:column}
+.mid svg{position:absolute;inset:0;width:100%;height:100%}
+.decks{position:relative;margin-top:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px}
+.deck{min-height:0;border:0;border-radius:10px;padding:6px 2px;color:#fff;font-family:Jua;font-size:clamp(11px,2.6vw,15px);line-height:1.1;box-shadow:0 3px 0 rgba(0,0,0,.3);cursor:default}
+.deck small{display:block;font-family:"Gowun Dodum";font-size:11px;opacity:.9}
+.deck.y{color:#1c1a2a}
+.midT{position:relative;text-align:center;color:#fff;font-family:Jua;font-size:clamp(14px,3.6vw,22px);padding:8px 6px 0;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+</style>
+<main class="game hide" id="game">
+  <div>
+    <div class="bw"><div class="board" id="board" role="img" aria-label="보드판"></div></div>
+    <p class="note" style="margin:8px 4px">색 칸에 서면 그 색 카드를 뽑아요 · 평택항에서는 배를 타고 유네스코 본부로 건너가요</p>
+  </div>
+
+<style>
+.side{display:grid;gap:12px}
+.turn{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.die{width:64px;height:64px;border-radius:14px;background:#fff;color:#1c1a2a;border:3px solid var(--line);display:grid;place-items:center;font-family:Jua;font-size:36px}
+.die.roll{animation:shake .5s}@keyframes shake{25%{transform:rotate(-14deg)}50%{transform:rotate(12deg)}75%{transform:rotate(-6deg)}}
+.who{font-family:Jua;font-size:clamp(18px,5vw,22px);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.who img{width:34px;height:34px;object-fit:contain}
+#msg{font-size:14px;color:var(--soft);margin-top:2px}
+.box{background:#f6ecd3;color:#3d2614;border:2px solid var(--line);border-radius:18px;padding:12px}
+.bst{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.bst b{font-family:Jua;font-weight:400;font-size:20px}
+.bingo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.lamp{aspect-ratio:1/1.08;border-radius:12px;border:2px dashed #b9a27a;background:#fffaf0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px;font-family:Jua;font-size:clamp(10px,2.5vw,14px);line-height:1.1;word-break:keep-all;overflow-wrap:anywhere;color:#9a8a6e;position:relative;cursor:pointer}
+.lamp.on::after{content:"";position:absolute;inset:8%;border:3px solid var(--c);border-radius:50%;transform:rotate(-12deg);opacity:.55}
+.lamp small{font-family:"Gowun Dodum";font-size:10px;opacity:.8}
+.lamp.on{color:var(--c);border:2px solid var(--c);background:color-mix(in srgb,var(--c) 12%,#fffaf0)}
+.lamp.line{animation:lit 1.4s infinite}@keyframes lit{50%{box-shadow:0 0 0 4px #ffd84d}}
+.lamp.pop{animation:pop .6s}@keyframes pop{40%{transform:scale(1.15)}}
+.teams{display:grid;gap:6px}
+.tm{display:flex;align-items:center;gap:8px;background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:6px 10px}
+.tm img{width:30px;height:30px;object-fit:contain}.tm b{font-family:Jua;font-weight:400}.tm .sp{flex:1}
+.tm.now{border-color:var(--y);box-shadow:0 0 0 3px #ffd84d}
+.tm button{min-height:34px;padding:2px 10px;font-size:13px}
+.log{max-height:150px;overflow:auto;font-size:14px;background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:8px 10px}
+.log p{margin:0 0 4px}
+</style>
+  <div class="side">
+    <div class="turn" id="turn">
+      <div class="die" id="die">?</div>
+      <div><div class="who" id="who"></div><div id="msg"></div></div>
+      <button class="main" id="bRoll">주사위</button>
+    </div>
+    <div class="box">
+      <div class="bst"><b id="bTitle">유산 도장판</b><span id="bLines" style="font-family:Jua;color:#ffcf5a"></span></div>
+      <div class="bingo" id="bingo"></div>
+      <p class="note" style="color:#7a5a3a;margin:12px 0 0">카드를 맞히면 그 유산 칸에 도장이 찍혀요. 도장 찍힌 칸을 눌러 다시 읽을 수 있어요.</p>
+    </div>
+    <div class="teams" id="teams"></div>
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="row"><button id="bNew">처음으로</button></div>
+  </div>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(10,12,20,.65);display:none;align-items:center;justify-content:center;padding:14px;z-index:30}
+.ov.on{display:flex}
+.ovb{background:var(--paper);color:var(--ink);border:3px solid var(--line);border-radius:22px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
+.kc .hd{padding:14px 18px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kc .hd.y{color:#1c1a2a}
+.kc .hd h3{font-size:26px}.kc .hd span{font-family:Jua;opacity:.9}
+.kc .bd{padding:16px 18px}
+.kc .q{font-weight:700;margin-bottom:10px}
+.opts{display:grid;gap:8px}
+.opts button{text-align:start}
+.opts button.ok{border-color:var(--g);background:color-mix(in srgb,var(--g) 18%,var(--paper))}
+.opts button.no{border-color:var(--r)}
+.fact{margin-top:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--y) 18%,var(--paper))}
+.ovb .act{width:100%;margin-top:14px;background:var(--line);color:var(--paper);font-family:Jua;font-size:19px}
+.plain{padding:18px}.plain h3{font-size:26px;margin-bottom:8px}
+.plain ol{padding-left:20px;margin:6px 0}.plain li{margin:4px 0}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.cats button{color:#fff;border:0;font-family:Jua;font-size:18px}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="ovb" id="ovb"></div></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CAT={g:{n:'평택 국가유산',c:'#3d9b5a'},b:{n:'세계유산',c:'#2f7fd6'},r:{n:'인류무형유산',c:'#e2453a'},y:{n:'세계기록유산',c:'#f0b429'}};
+const CARDS=[
+ {id:'goindol',c:'g',n:'평택 고인돌',yr:'청동기',q:'고인돌은 어느 시대에 만든 무덤일까요?',o:['청동기 시대','고려 시대','조선 시대'],t:'고인돌은 청동기 시대 지배층의 무덤이에요. 평택에는 진위면 동천리 지석묘(고인돌)가 남아 있어요. 우리나라 고창·화순·강화 고인돌 유적은 2000년 세계유산이 되었어요. (평택시사)'},
+ {id:'nongseong',c:'g',n:'농성',yr:'경기도 기념물',q:'팽성읍 안정리의 농성은 어떤 방법으로 쌓은 성일까요?',o:['흙을 다져 쌓은 토성','돌을 쌓은 석성','나무 울타리를 두른 목책'],t:'농성은 흙을 다져(판축) 쌓은 타원형 토성으로, 둘레 약 300m, 성벽 높이 6~8m예요. 통일신라 토기 조각이 많이 나와 삼국~통일신라 때 쌓은 것으로 봐요. 1981년 경기도 기념물이 되었어요. (평택시사)'},
+ {id:'simboksa',c:'g',n:'심복사 석조비로자나불좌상',sn:'심복사 석불',yr:'보물 · 1972',q:'심복사 석조비로자나불좌상의 받침(대좌)에서 윗부분을 받치고 있는 동물은?',o:['사자 두 마리','거북 두 마리','용 두 마리'],t:'현덕면 심복사 대적광전에 모신 화강암 불상(높이 121cm)으로 1972년 보물이 되었어요. 받침에 사자 두 마리를 새긴 매우 드문 모습이에요. 평택리지 도감에도 학생들이 올렸어요. (평택시사)'},
+ {id:'mangisa',c:'g',n:'만기사 철조여래좌상',sn:'만기사 철불',yr:'보물 · 1972',q:'만기사 철조여래좌상이 하고 있는, 땅을 가리키는 손 모양(수인)은?',o:['항마촉지인','지권인','합장'],t:'진위면 만기사 대웅전의 고려 초 철불(높이 142.5cm)로 1972년 보물이 되었어요. 석가여래를 나타내는 항마촉지인을 했어요. 심복사 불상의 지권인과 비교해 보세요. (평택시사)'},
+ {id:'hyanggyo',c:'g',n:'진위향교',yr:'경기도 문화재자료',q:'진위향교 건물이 불에 타 없어졌다가 다시 지어진 계기가 된 전쟁은?',o:['병자호란','임진왜란','6·25전쟁'],t:'나라가 세운 지방 교육 기관이에요. 병자호란 때 불탔을 때 하리 최응수가 위패를 집에 모셔 지켰고, 1644년부터 다시 지었어요. 대성전이 경기도 문화재자료예요. (평택시사)'},
+ {id:'daedong',c:'g',n:'대동법시행기념비',sn:'대동법 기념비',yr:'1659 · 경기도 유형',q:'소사동 대동법시행기념비가 기리는, 대동법을 넓혀 시행한 인물은?',o:['김육','정약용','김정호'],t:'대동법은 특산물 대신 쌀 등으로 세금을 내게 한 제도예요. 1659년(효종 10) 김육이 삼남 지방에 대동법을 시행한 것을 기려 소사벌 길목에 세운 비로, 높이 약 2.1m, 거북받침과 용 무늬가 있어요. 평택리지 도감에도 있어요. (평택시사)'},
+ {id:'gaeksa',c:'g',n:'팽성읍 객사',yr:'경기도 유형',q:'객사 가운데 높은 건물(중대청)에 모신 것은?',o:['임금을 상징하는 전패','부처상','장군 초상'],t:'조선시대 평택현의 객사예요. 본채는 중대청과 동·서헌 9칸이고, 중대청에 임금을 상징하는 전패를 모셨어요. 향교와 함께 팽성읍 객사리가 옛 평택현의 중심이었음을 보여 줘요. 평택리지 도감에도 있어요. (평택시사)'},
+ {id:'anjaehong',c:'g',n:'안재홍 생가',yr:'경기도 기념물',q:'독립운동가이자 언론인 안재홍의 생가가 있는 곳은?',o:['고덕면 두릉리','팽성읍 안정리','진위면 동천리'],t:'신간회 총무를 지낸 안재홍(1891~1965)의 집으로 1992년 경기도 기념물이 되었어요. ㄱ자형 안채와 ㅡ자형 사랑채가 남아 있어요. (평택시사)'},
+ {id:'nongak',c:'g',n:'평택농악',yr:'국가무형유산 · 1985',q:'평택농악이 이어받은, 경기·충청 지역 농악의 갈래는?',o:['웃다리농악','호남우도농악','영동농악'],t:'평택농악은 1985년 국가무형유산(옛 중요무형문화재 제11-2호)이 되었어요. 웃다리농악의 가락을 이었고, 2014년 ‘농악’이 인류무형문화유산이 될 때 함께 이름을 올렸어요. 매년 10월 평택에서 대한민국 5대 농악 축제가 열려요. (평택시사)'},
+ {id:'wongyun',c:'g',n:'원균 선무공신교서',sn:'원균 교서',yr:'보물 · 1604',q:'임진왜란 뒤 원균이 이순신·권율과 함께 받은 공신 칭호는?',o:['선무공신 1등','정국공신','좌익공신'],t:'도일동에 전하는 보물로, 1604년 원균이 선무공신 1등에 오른 것을 증명하는 문서예요. 원균 장군 묘도 경기도 기념물이에요. (평택시사)'},
+ {id:'pthyanggyo',c:'g',n:'평택향교',yr:'경기도 문화재자료',q:'향교에서 학생들이 공부하던 강학 공간의 중심 건물은?',o:['명륜당','대성전','홍살문'],t:'팽성읍의 평택향교는 성현의 위패를 모신 대성전(제향 공간)과 공부하던 명륜당(강학 공간)으로 나뉘어요. 1979년에 복원되었고, 평택리지 도감에 학생들이 여러 번 올린 곳이에요. (평택시사)'},
+ {id:'sambong',c:'g',n:'삼봉집 목판',yr:'경기도 유형',q:'진위면 문헌사에 보관된 삼봉집 목판은 누구의 문집일까요?',o:['정도전','정약용','신숙주'],t:'조선 건국을 이끈 정도전의 문집 목판이에요. 1791년 정조의 명으로 다시 새겼고, 문헌사(정도전 사당)에 보관해요. (평택시사)'},
+ {id:'hong',c:'g',n:'홍학사비각',yr:'경기도 문화재자료',q:'팽성읍 홍학사비각에서 기리는 홍익한이 청과의 화의를 반대한 전쟁은?',o:['병자호란','임진왜란','정묘호란'],t:'병자호란 때 청과의 화의를 반대하다 끌려가 목숨을 잃은 삼학사 가운데 홍익한을 기리는 비각이에요. 매년 3월 31일 제향을 올려요. (평택시사)'},
+ {id:'bipa',c:'g',n:'비파산성',yr:'경기도 기념물',q:'안중읍 비파산성·자미산성처럼 평택 서쪽 산성들이 지키던 바다는?',o:['아산만','강화만','영일만'],t:'비파산성은 고려 초 고을의 중심이자 해안 방어의 거점이던 토성이에요. 삼국의 격전지였던 아산만 일대에 무성산성·자미산성·용성리성 등이 함께 있어요. (평택시사)'},
+ {id:'bongsu',c:'g',n:'원정리 봉수대',yr:'향토유적 제1호',q:'봉수대는 어떻게 소식을 전했을까요?',o:['낮에는 연기, 밤에는 불','북과 나팔 소리','말을 탄 전령'],t:'포승읍 원정리 봉화재에 있는 조선시대 봉수대로, 팽성 망해산을 거쳐 올라가는 직봉과 서해안을 따라온 간봉이 만나는 중요한 곳이었어요. 평택리지 도감의 ‘괴태곶 봉수’도 함께 찾아보세요. (평택시사)'},
+ {id:'minyo',c:'g',n:'평택민요',yr:'경기도 무형',q:'평택민요 가운데 경기 남부에서 거의 유일하게 전해지는, 고기잡이할 때 부르던 노래는?',o:['어로요','농요','장례요'],t:'평택민요는 농요(두레소리)·어로요·장례요로 이뤄진 경기도 무형유산이에요. 곡창지대 평택의 흥겨운 농요와 바닷가 마을의 어로요가 함께 전해요. (평택시사)'},
+ {id:'paechong',c:'g',n:'원정리 패총',yr:'향토유적 제7호',q:'1995년 평택항을 만들다 원정리에서 발견된, 옛사람들이 먹고 버린 조개껍데기 더미는?',o:['패총(조개더미)','고인돌','움집'],t:'원정리 멍거니산에서 신석기시대 패총과 조선시대 온돌 집터 20여 기가 나왔어요. 평택항 조성 공사 중에 발견되어 1년 동안 발굴했어요. (평택시사)'},
+ {id:'sg',c:'b',n:'석굴암·불국사',yr:'1995',q:'경주 토함산에 있는 돌방 사원으로, 1995년 세계유산이 된 곳은?',o:['석굴암','해인사','종묘'],t:'석굴암·불국사는 해인사 장경판전, 종묘와 함께 1995년 우리나라 첫 세계유산이 되었어요.'},
+ {id:'haein',sn:'장경판전',c:'b',n:'해인사 장경판전',yr:'1995',q:'해인사 장경판전이 보관하는 것은?',o:['팔만대장경 목판','조선왕조실록','훈민정음 해례본'],t:'장경판전은 바람이 잘 통하게 지어 팔만대장경 목판을 오랫동안 지켜 왔어요.'},
+ {id:'jongmyo',c:'b',n:'종묘',yr:'1995',q:'종묘에 모신 것은?',o:['조선 왕과 왕비의 신주','부처','공자'],t:'종묘는 조선 왕과 왕비의 신주를 모시고 제사를 지내는 사당이에요.'},
+ {id:'changdeok',c:'b',n:'창덕궁',yr:'1997',q:'자연 지형을 살려 지은 조선 궁궐로, 1997년 세계유산이 된 곳은?',o:['창덕궁','경복궁','덕수궁'],t:'창덕궁은 산자락 모양을 따라 건물을 앉힌 궁궐로, 1997년 수원 화성과 함께 세계유산이 되었어요.'},
+ {id:'hwaseong',c:'b',n:'수원 화성',yr:'1997',q:'수원 화성을 쌓게 한 임금은?',o:['정조','세종','영조'],t:'정조 때 정약용이 설계에 참여하고 거중기를 써서 쌓은 성이에요. 평택과 가까운 경기도의 세계유산이에요.'},
+ {id:'dolmen',sn:'고인돌 유적',c:'b',n:'고인돌 유적',yr:'2000',q:'2000년 세계유산이 된 고인돌 유적이 있는 곳은?',o:['고창·화순·강화','평택·안성·오산','경주·부여·공주'],t:'고창·화순·강화 고인돌 유적은 2000년 세계유산이 되었어요. 평택 고인돌 친구에게도 꿈을 주는 유산이에요.'},
+ {id:'namhan',c:'b',n:'남한산성',yr:'2014',q:'병자호란 때 인조가 피란해 싸운 산성은?',o:['남한산성','수원 화성','행주산성'],t:'남한산성은 2014년 세계유산이 되었어요. 조선의 비상 왕도로 쓰인 산성이에요.'},
+ {id:'seowon',c:'b',n:'한국의 서원',yr:'2019',q:'나라가 세운 향교와 달리, 지방 선비들이 세운 사립 교육 기관으로 2019년 세계유산이 된 것은?',o:['서원','서당','성균관'],t:'소수서원·도산서원 등 9곳이 ‘한국의 서원’으로 2019년 세계유산이 되었어요. 진위향교와 비교해 보세요.'},
+ {id:'getbeol',c:'b',n:'한국의 갯벌',yr:'2021',q:'2021년 우리나라 두 번째 세계자연유산이 된 것은?',o:['한국의 갯벌','제주 화산섬과 용암동굴','설악산'],t:'한국의 갯벌은 2021년 자연유산이 되었고, 2026년 부산 세계유산위원회에서 서산·여수 등으로 넓혀 등재되었어요.'},
+ {id:'bangu',c:'b',n:'반구천의 암각화',yr:'2025',q:'2025년 우리나라 17번째 세계유산이 된 것은?',o:['반구천의 암각화','가야고분군','한양도성'],t:'울산 반구천의 암각화는 2025년 7월 세계유산이 되었어요. 세계에서 가장 오래된 고래잡이 그림이 새겨져 있어요.'},
+ {id:'jerye',sn:'종묘제례',c:'r',n:'종묘제례·제례악',yr:'2001',q:'2001년 우리나라 첫 인류무형문화유산이 된 것은?',o:['종묘제례 및 종묘제례악','판소리','아리랑'],t:'종묘에서 조선 왕실의 제사를 지낼 때의 의식과 음악이 2001년 처음으로 인류무형문화유산이 되었어요.'},
+ {id:'pansori',c:'r',n:'판소리',yr:'2003',q:'소리꾼이 고수의 북장단에 맞춰 긴 이야기를 노래하는 것은?',o:['판소리','탈춤','농악'],t:'판소리는 2003년 인류무형문화유산이 되었어요. 춘향가·심청가 같은 이야기를 노래해요.'},
+ {id:'arirang',c:'r',n:'아리랑',yr:'2012',q:'지역마다 다른 가락으로 전해지는 우리 민요로, 2012년 등재된 것은?',o:['아리랑','강강술래','판소리'],t:'아리랑은 2012년 인류무형문화유산이 되었어요. 정선·진도·밀양 아리랑처럼 지역마다 달라요.'},
+ {id:'kimjang',c:'r',n:'김장 문화',yr:'2013',q:'‘김장, 김치를 담그고 나누는 문화’가 인류무형문화유산이 된 해는?',o:['2013년','2003년','2023년'],t:'이웃과 함께 김치를 담그고 나누는 김장 문화는 2013년 인류무형문화유산이 되었어요.'},
+ {id:'julda',c:'r',n:'줄다리기',yr:'2015',q:'2015년 여러 나라가 함께 등재한 공동체 놀이는?',o:['줄다리기','씨름','연날리기'],t:'줄다리기는 2015년 캄보디아·필리핀·베트남과 함께 공동으로 등재되었어요.'},
+ {id:'ssireum',c:'r',n:'씨름',yr:'2018',q:'2018년 남북한이 처음으로 함께 등재한 인류무형문화유산은?',o:['씨름','농악','탈춤'],t:'씨름은 2018년 남북한 공동 등재로 인류무형문화유산이 되었어요.'},
+ {id:'talchum',c:'r',n:'탈춤',yr:'2022',q:'탈을 쓰고 춤추며 세상을 풍자하는 공연으로, 2022년 등재된 것은?',o:['한국의 탈춤','판소리','줄타기'],t:'한국의 탈춤은 2022년 인류무형문화유산이 되었어요.'},
+ {id:'jang',sn:'장 담그기',c:'r',n:'장 담그기 문화',yr:'2024',q:'2024년 인류무형문화유산이 된 우리 문화는?',o:['장 담그기 문화','김장 문화','다도'],t:'된장·간장 같은 장을 담그고 나누는 문화가 2024년 인류무형문화유산이 되었어요.'},
+ {id:'hunmin',sn:'훈민정음',c:'y',n:'훈민정음 해례본',yr:'1997',q:'훈민정음 해례본이 설명하는 것은?',o:['한글을 만든 원리와 쓰는 법','조선의 법','의학 지식'],t:'훈민정음 해례본은 1997년 세계기록유산이 되었어요. 한글을 만든 원리를 밝힌 책이에요.'},
+ {id:'sillok',c:'y',n:'조선왕조실록',yr:'1997',q:'조선 임금들의 시대를 날짜 순서로 기록한 책은?',o:['조선왕조실록','동의보감','직지심체요절'],t:'조선왕조실록은 1997년 세계기록유산이 되었어요. 대동법 시행 같은 이야기도 실록에 남아 있어요.'},
+ {id:'jikji',c:'y',n:'직지심체요절',yr:'2001',q:'현존하는 가장 오래된 금속활자본으로, 지금 프랑스 국립도서관에 있는 책은?',o:['직지심체요절','팔만대장경','훈민정음 해례본'],t:'고려 때 찍은 직지는 2001년 세계기록유산이 되었어요. 지금은 국외에 있는 우리 유산이에요.'},
+ {id:'seungjeong',sn:'승정원일기',c:'y',n:'승정원일기',yr:'2001',q:'조선 임금의 비서 기관이 날마다 쓴 일기는?',o:['승정원일기','난중일기','열하일기'],t:'승정원일기는 2001년 세계기록유산이 되었어요. 임금의 하루를 아주 자세히 기록했어요.'},
+ {id:'dongui',c:'y',n:'동의보감',yr:'2009',q:'허준이 쓴 의학책은?',o:['동의보감','난중일기','목민심서'],t:'동의보감은 2009년 세계기록유산이 되었어요. 백성 누구나 쓸 수 있는 의학을 담았어요.'},
+ {id:'nanjung',c:'y',n:'난중일기',yr:'2013',q:'임진왜란 때 이순신이 쓴 일기는?',o:['난중일기','징비록','열하일기'],t:'난중일기는 2013년 세계기록유산이 되었어요.'},
+ {id:'donghak',sn:'동학 기록물',c:'y',n:'동학농민혁명기록물',yr:'2023',q:'1894년 농민들이 들고일어난 사건의 기록으로, 2023년 세계기록유산이 된 것은?',o:['동학농민혁명기록물','새마을운동 기록물','5·18 민주화운동 기록물'],t:'동학농민혁명기록물은 2023년 4·19혁명기록물과 함께 세계기록유산이 되었어요.'}];
+const CH=[['goindol','고인돌'],['nongseong','농성'],['simboksa','심복사'],['mangisa','만기사'],['hyanggyo','진위향교'],['daedong','대동법비'],['gaeksa','평택객사'],['anjaehong','안재홍 생가'],['nongak','평택농악']];
+/* 캐릭터 그림: 한국사 타임머신(timemachine/img)의 평택 문화유산 친구 그림을 함께 써요 */
+const CHIMG={goindol:'pt_dolmen',nongseong:'pt_nongseong',simboksa:'pt_simboksa',mangisa:'pt_mangisa',hyanggyo:'pt_jinwi_hyanggyo',daedong:'pt_daedong',gaeksa:'pt_paengseong',anjaehong:'pt_ahnjaehong_house',nongak:'pt_nongak'};
+const chi=id=>`../../timemachine/img/${CHIMG[id]}.webp`;
+const CD=Object.fromEntries(CARDS.map(c=>[c.id,c]));
+const TCOL=['#e2453a','#2f7fd6','#3d9b5a','#f0b429'];
+
+/* 보드: 9×9 둘레 32칸, 0=왼쪽 아래 출발, 시계 방향 */
+const N=9,PATH=[];for(let r=N-1;r>=0;r--)PATH.push([r,0]);for(let c=1;c<N;c++)PATH.push([0,c]);for(let r=1;r<N;r++)PATH.push([r,N-1]);for(let c=N-2;c>0;c--)PATH.push([N-1,c]);
+const SP={0:{n:'평택역\n출발',k:'start'},4:{n:'도굴꾼\n3칸 뒤로',k:'spy'},8:{n:'훼손\n위기',k:'jail'},12:{n:'국가\n유산청',k:'lamp'},16:{n:'평택항\n세계로',k:'ship'},20:{n:'도굴꾼\n3칸 뒤로',k:'spy'},24:{n:'유네스코\n본부',k:'bund'},28:{n:'환수의\n날',k:'lamp'}};
+const CYC=['g','r','b','y'];let ci=0;const CELL=PATH.map((p,i)=>SP[i]?{...SP[i],s:1}:{c:CYC[ci++%4]});
+const CORNER=new Set([0,8,16,24]);
+
+/* 상태 */
+let S=null,mode='one',cnt=2,goal=1,teamsIn=[];
+const save=()=>{try{localStorage.setItem('kgame',JSON.stringify(S))}catch(e){}};
+try{if(localStorage.getItem('kgame'))$('bResume').classList.remove('hide')}catch(e){}
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuf(arr,r){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* 설정 화면 */
+function seg(id,val,attr){document.querySelectorAll(`#${id} button`).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(val))))}
+function renderSetup(){seg('modeSeg',mode,'m');seg('cntSeg',cnt,'n');seg('goalSeg',goal,'n');$('roomBox').classList.toggle('hide',mode!=='room');$('cntSeg').classList.toggle('hide',mode==='room');
+ const n=mode==='room'?1:cnt;while(teamsIn.length<n)teamsIn.push({name:`${teamsIn.length+1}모둠`,ch:CH[teamsIn.length][0]});teamsIn.length=n;
+ $('teamIn').innerHTML=teamsIn.map((t,i)=>`<div class="tin"><div class="hd"><span class="dot" style="background:${TCOL[i]}"></span><input data-i="${i}" value="${esc(t.name)}" maxlength="10" aria-label="${i+1}번 모둠 이름"></div>
+ <div class="cpick">${CH.map(([id,nm])=>`<button data-i="${i}" data-ch="${id}" aria-pressed="${t.ch===id}" ${teamsIn.some((o,j)=>j!==i&&o.ch===id)?'disabled':''}><img src="${chi(id)}" alt="">${nm}</button>`).join('')}</div></div>`).join('')}
+$('modeSeg').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;renderSetup()}};
+$('cntSeg').onclick=e=>{const b=e.target.closest('button');if(b){cnt=+b.dataset.n;renderSetup()}};
+$('goalSeg').onclick=e=>{const b=e.target.closest('button');if(b){goal=+b.dataset.n;renderSetup()}};
+$('teamIn').addEventListener('input',e=>{if(e.target.dataset.i!=null&&e.target.tagName==='INPUT')teamsIn[+e.target.dataset.i].name=e.target.value});
+$('teamIn').addEventListener('click',e=>{const b=e.target.closest('button[data-ch]');if(b){teamsIn[+b.dataset.i].ch=b.dataset.ch;renderSetup()}});
+$('bCode').onclick=()=>{$('roomCode').value=String(10000+Math.floor(Math.random()*90000))};
+renderSetup();
+
+$('bStart').onclick=()=>{let seed;
+ if(mode==='room'){const c=$('roomCode').value.trim();if(!/^\d{5}$/.test(c)){$('err').textContent='방 코드 5자리를 넣거나 새로 만들어 주세요.';return}seed=+c}else seed=Math.floor(Math.random()*1e9);
+ $('err').textContent='';
+ S={mode,room:mode==='room'?$('roomCode').value.trim():'',goal,turn:0,over:false,log:[],
+  teams:teamsIn.map((t,i)=>{const r=rng(seed+(mode==='room'?0:i*977));const lay=shuf([...shuf(CARDS.filter(c=>c.c==='g').map(c=>c.id),r).slice(0,7),...shuf(CARDS.filter(c=>c.c!=='g').map(c=>c.id),r).slice(0,9)],r);
+   const decks={};for(const k of 'grby'){decks[k]=shuf(CARDS.filter(c=>c.c===k&&lay.includes(c.id)).map(c=>c.id),rng(seed*7+k.charCodeAt(0)+(mode==='room'?0:i*31)))}
+   return{name:(t.name||`${i+1}모둠`).slice(0,10),ch:t.ch,col:TCOL[i],pos:0,skip:0,got:[],lay,decks}})};
+ addLog(mode==='room'?`방 ${S.room}에서 출발! 모든 모둠의 도장판이 같아요.`:'출발! 주사위를 굴려 평택역을 떠나요.');start()};
+$('bResume').onclick=()=>{try{S=JSON.parse(localStorage.getItem('kgame'));start()}catch(e){$('bResume').classList.add('hide')}};
+$('bNew').onclick=()=>{$('game').classList.add('hide');$('setup').classList.remove('hide');try{localStorage.removeItem('kgame')}catch(e){}$('bResume').classList.add('hide')};
+function start(){$('setup').classList.add('hide');$('game').classList.remove('hide');renderBoard();render()}
+
+/* 보드 그리기 */
+const MAP=`<svg viewBox="0 0 700 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="700" height="700" fill="#8fd3f2"/>
+<circle cx="350" cy="330" r="230" fill="#2f78bd"/><g fill="#8cc96f"><path d="M240 170q40-30 70 10t-10 80q-40 40-20 90t-30 60q-50-10-40-80t30-160z"/><path d="M420 200q60-20 90 30t-20 90q-30 30-70 0t0-120z"/><path d="M360 400q50 0 60 40t-40 50q-40 0-50-40t30-50z"/></g>
+<g stroke="#fff" stroke-width="5" stroke-dasharray="14 12" fill="none"><path d="M250 300Q350 200 470 250"/></g>
+<circle cx="250" cy="300" r="12" fill="#e2453a" stroke="#fff" stroke-width="4"/><circle cx="470" cy="250" r="12" fill="#f0b429" stroke="#fff" stroke-width="4"/>
+<g font-family="Jua" text-anchor="middle"><text x="250" y="345" font-size="30" fill="#fff">평택</text><text x="470" y="215" font-size="28" fill="#fff">유네스코</text></g>
+<g transform="translate(350 120)" fill="#fff"><rect x="-60" y="-12" width="120" height="10"/><rect x="-50" y="-2" width="12" height="40"/><rect x="-20" y="-2" width="12" height="40"/><rect x="8" y="-2" width="12" height="40"/><rect x="38" y="-2" width="12" height="40"/><path d="M-66 -12L0 -46L66 -12Z"/><rect x="-66" y="38" width="132" height="10"/></g></svg>`;
+function renderBoard(){const b=$('board');let h='';
+ PATH.forEach(([r,c],i)=>{const k=CELL[i];const cls=k.s?`c-s${CORNER.has(i)?' corner':''}`:`c-${k.c}`;const label=k.s?k.n.replace('\n','<br>'):({g:'평택 유산',b:'세계유산',r:'무형유산',y:'기록유산'})[k.c];
+  h+=`<div class="cell ${cls}" style="grid-area:${r+1}/${c+1}" data-i="${i}">${label}<div class="toks" id="t${i}"></div></div>`});
+ h+=`<div class="mid">${MAP}<div class="midT">평택의 가치, 세계로!</div><div class="decks" id="decks"></div></div>`;b.innerHTML=h}
+function render(){const T=S.teams[S.turn];
+ document.querySelectorAll('.toks').forEach(t=>t.innerHTML='');
+ S.teams.forEach((t,i)=>{const el=$('t'+t.pos);if(el)el.insertAdjacentHTML('beforeend',`<img src="${chi(t.ch)}" alt="${esc(t.name)}" class="${i===S.turn?'now':''}" style="border-bottom:3px solid ${t.col}">`)});
+ $('decks').innerHTML=Object.entries(CAT).map(([k,v])=>`<button class="deck ${k==='y'?'y':''}" style="background:${v.c}" tabindex="-1">${v.n}<small>남은 ${T.decks[k].length}장</small></button>`).join('');
+ $('who').innerHTML=`<img src="${chi(T.ch)}" alt=""><span style="color:${T.col}">${esc(T.name)}</span> 차례`;
+ $('bRoll').disabled=S.over||busy;
+ const lines=countLines(T);$('bTitle').textContent=S.teams.length>1?`${T.name}의 유산 도장판`:'유산 도장판';$('bLines').textContent=`빙고 ${lines.n}/${S.goal} · 도장 ${T.got.length}/16`;
+ $('bingo').innerHTML=T.lay.map((id,i)=>{const c=CD[id],on=T.got.includes(id);return`<div class="lamp ${on?'on':''} ${lines.cells.has(i)?'line':''}" style="--c:${CAT[c.c].c}" data-id="${id}">${c.sn||c.n}<small>${on?c.yr:CAT[c.c].n}</small></div>`}).join('');
+ $('teams').innerHTML=S.teams.map((t,i)=>`<div class="tm ${i===S.turn?'now':''}"><img src="${chi(t.ch)}" alt=""><b style="color:${t.col}">${esc(t.name)}</b><span class="note">${t.skip?'한 번 쉬기 · ':''}빙고 ${countLines(t).n} · 도장 ${t.got.length}</span><span class="sp"></span>${S.teams.length>1?`<button data-v="${i}">빙고판</button>`:''}</div>`).join('');
+ $('log').innerHTML=S.log.slice(-30).map(l=>`<p>${esc(l)}</p>`).reverse().join('');save()}
+function countLines(t){const g=t.lay.map(id=>t.got.includes(id));const L=[];for(let r=0;r<4;r++)L.push([0,1,2,3].map(c=>r*4+c));for(let c=0;c<4;c++)L.push([0,1,2,3].map(r=>r*4+c));L.push([0,5,10,15],[3,6,9,12]);
+ const done=L.filter(l=>l.every(i=>g[i]));return{n:done.length,cells:new Set(done.flat())}}
+function addLog(t){S.log.push(t)}
+$('teams').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;const t=S.teams[+b.dataset.v];
+ open(`<div class="plain"><h3>${esc(t.name)}의 유산 도장판</h3><div class="bingo" style="background:#f6ecd3;padding:10px;border-radius:14px">${t.lay.map(id=>{const c=CD[id];return`<div class="lamp ${t.got.includes(id)?'on':''}" style="--c:${CAT[c.c].c}">${c.sn||c.n}</div>`}).join('')}</div><button class="act" data-close>닫기</button></div>`)});
+$('bingo').addEventListener('click',e=>{const l=e.target.closest('.lamp.on');if(!l)return;const c=CD[l.dataset.id];
+ open(`<div class="kc"><div class="hd ${c.c==='y'?'y':''}" style="background:${CAT[c.c].c}"><h3>${c.n}</h3><span>${c.yr}</span></div><div class="bd"><div class="fact">${c.t}</div><button class="act" data-close>닫기</button></div></div>`)});
+
+/* 진행 */
+let busy=false;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('bRoll').onclick=()=>{if(busy||S.over)return;const T=S.teams[S.turn];
+ if(T.skip>0){T.skip--;addLog(`${T.name}: 서대문형무소에서 한 번 쉬어요.`);$('msg').textContent='이번 차례는 쉬어요.';next();return}
+ busy=true;$('bRoll').disabled=true;const d=1+Math.floor(Math.random()*6);const die=$('die');die.classList.remove('roll');void die.offsetWidth;die.classList.add('roll');
+ let k=0;const sp=setInterval(()=>{die.textContent=1+Math.floor(Math.random()*6);if(++k>6){clearInterval(sp);die.textContent=d;$('msg').textContent=`${d}칸 이동!`;walk(T,d,()=>land(T))}},RM?10:70)};
+function walk(T,n,done){let k=0;const st=setInterval(()=>{T.pos=(T.pos+1)%PATH.length;if(T.pos===0)addLog(`${T.name}: 평택역을 한 바퀴 돌아 다시 출발!`);render();if(++k>=n){clearInterval(st);setTimeout(done,RM?0:250)}},RM?20:230)}
+function land(T){const c=CELL[T.pos];
+ if(!c.s){draw(T,c.c);return}
+ switch(c.k){
+  case'spy':addLog(`${T.name}: 도굴꾼을 만나 3칸 뒤로!`);T.pos=(T.pos-3+PATH.length)%PATH.length;render();info('도굴꾼을 만났어요!','유산을 몰래 파내 팔아넘기려는 도굴꾼을 막느라 3칸 뒤로 물러나요. 도굴과 불법 반출로 많은 우리 유산이 나라 밖으로 흩어졌어요.',()=>{const cc=CELL[T.pos];if(!cc.s)draw(T,cc.c);else next()});break;
+  case'jail':T.skip=1;addLog(`${T.name}: 훼손 위기! 보호 활동으로 다음 차례를 쉬어요.`);info('훼손 위기!','낙서와 방치로 유산이 다치고 있어요. 친구들과 지킴이 활동을 하느라 다음 차례를 한 번 쉬어요. 유산은 지키는 사람이 있어야 미래로 이어져요.',next);break;
+  case'ship':addLog(`${T.name}: 평택항에서 세계로 출발!`);info('평택항에서 세계로','평택의 가치를 세계에 알리러 유네스코 본부로 떠나요! 세계유산 등재는 유네스코 세계유산위원회에서 결정해요.',()=>{T.pos=24;render();setTimeout(()=>pick(T,'유네스코 본부에 도착했어요! 뽑을 카드 색을 골라요.'),RM?0:300)});break;
+  case'lamp':pick(T,T.pos===28?'환수의 날! 나라 밖에 있던 우리 유산이 돌아왔어요. 뽑을 카드 색을 골라요.':'국가유산청이에요. 유산을 지키는 기관에서 뽑을 카드 색을 골라요.');break;
+  case'bund':pick(T,'유네스코 본부예요. 뽑을 카드 색을 골라요.');break;
+  default:next()}}
+function pick(T,txt){const ks=Object.keys(CAT).filter(k=>T.decks[k].length);if(!ks.length){next();return}
+ open(`<div class="plain"><h3>카드 고르기</h3><p>${txt}</p><div class="cats">${ks.map(k=>`<button data-cat="${k}" style="background:${CAT[k].c}${k==='y'?';color:#1c1a2a':''}">${CAT[k].n}<br><small>${T.decks[k].length}장</small></button>`).join('')}</div></div>`);
+ $('ovb').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{close();draw(T,b.dataset.cat)})}
+function draw(T,k){const dk=T.decks[k];if(!dk.length){info(`${CAT[k].n} 카드 끝!`,'이 색 카드는 모두 모았어요. 다음 모둠 차례예요.',next);return}
+ const id=dk.shift(),c=CD[id];const ord=c.o.map((t,i)=>[t,i]).sort(()=>Math.random()-.5);
+ open(`<div class="kc"><div class="hd ${k==='y'?'y':''}" style="background:${CAT[k].c}"><h3>${c.n}</h3><span>${CAT[k].n} · ${c.yr}</span></div><div class="bd"><div class="q">${c.q}</div><div class="opts">${ord.map(([t,i])=>`<button data-i="${i}">${t}</button>`).join('')}</div><div id="res"></div></div></div>`);
+ $('ovb').querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const ok=+b.dataset.i===0;$('ovb').querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(+x.dataset.i===0)x.classList.add('ok')});if(!ok)b.classList.add('no');
+  if(ok){T.got.push(id);addLog(`${T.name}: ‘${c.n}’ 도장을 받았어요!`)}else{dk.push(id);addLog(`${T.name}: ‘${c.n}’ 카드는 다시 더미 아래로.`)}
+  $('res').innerHTML=`<div class="fact"><b>${ok?'정답! 유산 도장을 받았어요.':'아쉬워요. 카드는 더미 맨 아래로 돌아가요.'}</b><br>${c.t}</div><button class="act" id="go">${ok?'도장판 보기':'다음 차례'}</button>`;
+  $('go').onclick=()=>{close();render();if(ok){const el=$('bingo').querySelector(`[data-id="${id}"]`);if(el)el.classList.add('pop')}if(!checkWin(T))next(true)}})}
+function checkWin(T){if(countLines(T).n>=S.goal){S.over=true;addLog(`${T.name} 우승! 빙고 ${S.goal}줄 완성`);render();
+  open(`<div class="plain" style="text-align:center"><img src="${chi(T.ch)}" alt="" style="height:110px"><h3>${esc(T.name)} 승리!</h3><p>유산 도장 빙고 ${S.goal}줄을 완성했어요. 평택 문화유산 친구들의 꿈, 세계유산에 한 걸음 더 가까워졌어요!</p><button class="act" data-close>도장판 보기</button></div>`);return true}return false}
+function next(){busy=false;if(S.over){render();return}S.turn=(S.turn+1)%S.teams.length;render();if(S.teams.length>1)$('msg').textContent=`${S.teams[S.turn].name} 주사위를 굴려요!`;else $('msg').textContent='주사위를 굴려요!'}
+function info(t,b,then){open(`<div class="plain"><h3>${t}</h3><p>${b}</p><button class="act" id="go">확인</button></div>`);$('go').onclick=()=>{close();then&&then()}}
+function open(h){$('ovb').innerHTML=h;$('ov').classList.add('on');$('ovb').querySelectorAll('[data-close]').forEach(b=>b.onclick=close);const f=$('ovb').querySelector('button');if(f)f.focus()}
+function close(){$('ov').classList.remove('on')}
+$('bRules').onclick=()=>open(`<div class="plain"><h3>게임 규칙</h3><ol>
+<li>모둠 차례마다 주사위를 굴려 평택역에서 시계 방향으로 움직여요.</li>
+<li>초록(평택 국가유산)·파랑(세계유산)·빨강(인류무형유산)·노랑(세계기록유산) 칸에 서면 그 색 카드를 뽑아 문제를 풀어요.</li>
+<li>맞히면 내 유산 도장판의 그 칸에 도장이 찍혀요. 틀리면 카드는 더미 맨 아래로 돌아가요.</li>
+<li>평택항에서는 배를 타고 유네스코 본부로 건너가 원하는 색 카드를 뽑아요. 국가유산청·환수의 날 칸에서도 색을 골라 뽑아요.</li>
+<li>도굴꾼 칸은 3칸 뒤로, 훼손 위기 칸은 다음 차례 한 번 쉬기예요.</li>
+<li>카드는 모두 ${CARDS.length}장이에요. 도장판에는 평택 국가유산 7장과 우리나라 유네스코 유산 9장이 무작위로 들어가요. 평택 카드는 평택시사 문화재 자료와 평택리지 도감을 바탕으로 만들었어요.</li>
+<li>가로·세로·대각선으로 도장 4개를 한 줄로 모으면 1빙고! 정한 빙고 수를 먼저 채운 모둠이 이겨요.</li></ol>
+<p class="note">‘모둠마다 각자 휴대폰’에서는 같은 방 코드를 쓴 모든 휴대폰의 도장판과 카드 순서가 같아요. 휴대폰끼리 실시간으로 이어지지는 않으니, 빙고를 먼저 외친 모둠이 선생님께 화면을 보여 주세요.</p><button class="act" data-close>알겠어요</button></div>`);
+
+$('bDex').onclick=()=>{const got=new Set(S&&S.teams?S.teams[S.turn].got:[]);
+ open(`<div class="plain"><h3>평택·대한민국 유산 도감</h3><p class="note">게임 카드 ${CARDS.length}장의 내용을 모두 읽을 수 있어요. ${S?'지금 모둠이 도장을 받은 유산은 색으로 표시돼요.':''}</p>
+ ${Object.entries(CAT).map(([k,v])=>`<h3 style="font-size:20px;margin:14px 0 6px;color:${v.c}">${v.n} <small class="note">${CARDS.filter(c=>c.c===k).length}</small></h3>${CARDS.filter(c=>c.c===k).map(c=>`<details style="border:2px solid ${got.has(c.id)?v.c:'var(--line)'};border-radius:12px;padding:6px 10px;margin:6px 0;${got.has(c.id)?`background:color-mix(in srgb,${v.c} 12%,var(--paper))`:''}"><summary style="cursor:pointer;font-family:Jua;font-size:17px">${c.n} <small class="note">${c.yr}</small></summary><p style="margin:6px 0 2px">${c.t}</p></details>`).join('')}`).join('')}
+ <h3 style="font-size:20px;margin:16px 0 6px">더 알아보기</h3>
+ <p style="display:grid;gap:6px;margin:0"><a href="https://sisa.pyeongtaek.go.kr/bbs/board.php?bo_table=ca06&wr_id=1">평택시사 · 문화재</a><a href="https://script.google.com/macros/s/AKfycbya5V5FbjQPe6RKrJii2uczoHG2VYHMVQphLgHyFPhUouYWw-BrbYYwF-5W3ZmQp6KIug/exec">평택리지 · 나만의 평택 도감</a><a href="https://script.google.com/macros/s/AKfycbxC0vWLhUWBT762h-mBQVeCRM1-Ia8vlAlEWjGtYKLugnoccayoxQ88SPadblXItRUr/exec">우리 동네 지역도감</a><a href="https://www.heritage.go.kr">국가유산포털</a></p>
+ <button class="act" data-close>닫기</button></div>`)};
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov'&&$('ovb').querySelector('[data-close]'))close()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ovb').querySelector('[data-close]'))close()});
+}
+</script>
+<style>#ptBack{position:fixed;left:12px;bottom:12px;z-index:2147483000;display:flex;align-items:center;gap:6px;background:#1c1a17;color:#ffcf5a;text-decoration:none;font-family:Jua,system-ui,sans-serif;font-size:16px;padding:10px 16px;border-radius:999px;border:2px solid #ffcf5a;box-shadow:0 4px 14px rgba(0,0,0,.3);min-height:44px}#ptBack:focus-visible{outline:3px solid #1f4fb5;outline-offset:2px}@media (max-width:760px){#ptBack{display:none}}</style>
+<a id="ptBack" href="https://chunyge.github.io/heritage/">🏛 평택의 유산으로 돌아가기</a>
+</body>
+</html>
