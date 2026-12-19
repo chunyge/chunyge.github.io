@@ -1,0 +1,685 @@
+/* 교원용 노트북 지급·반납 관리 — 화면 동작
+   데이터는 교육정보부 구글 시트(Apps Script 웹 앱)에 있어요. 관리자 비밀번호는 이 파일에 없어요. */
+{
+const API="https://script.google.com/macros/s/AKfycbyuZe-POfh3jxaOx4UhwDtleHX5FKKivoHuvNdzPiH0d5H8ROeMVrXLoLlgEmNc0UB_/exec";
+const D=window.Docs,esc=D.esc,ITEMS=D.ITEMS;
+const $=id=>document.getElementById(id);
+const pad2=n=>String(n).padStart(2,"0");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())};
+const nowStamp=()=>{const d=new Date();return today()+" "+pad2(d.getHours())+":"+pad2(d.getMinutes())};
+const schoolYear=v=>{const m=/^(\d{4})-(\d{2})/.exec(v||"");if(!m)return "";return String(+m[2]<3?+m[1]-1:+m[1])};
+const norm=s=>String(s||"").replace(/\s+/g,"");
+const WD="일월화수목금토";
+const ST={out:"미반납",in:"반납",skip:"제외"};
+const AFTER=["지급 중","보관 중","재지급 가능","수리 필요","불용 예정"];
+function mk(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function pd(v){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||"");return m?new Date(+m[1],+m[2]-1,+m[3]):null}
+function fmtDay(v){const d=pd(v);return d?(d.getMonth()+1)+"/"+d.getDate()+"("+WD[d.getDay()]+")":""}
+function note(t){$("save").textContent=t}
+const CHO="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ",DBL={"ㄲ":"ㄱ","ㄸ":"ㄷ","ㅃ":"ㅂ","ㅆ":"ㅅ","ㅉ":"ㅈ"};
+const chos=s=>[...String(s||"")].map(ch=>{const c=ch.charCodeAt(0);return c>=0xAC00&&c<=0xD7A3?CHO[Math.floor((c-0xAC00)/588)]:ch}).join("");
+function initial(n){const c=String(n||"").trim().charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3){const k=CHO[Math.floor((c-0xAC00)/588)];return DBL[k]||k}return "기타"}
+const ls={get(k,d=""){try{return localStorage.getItem(k)??d}catch{return d}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+
+const S={admin:false,pw:"",v:0,rows:new Map(),ledger:[],issues:[],returns:[],cfg:{from:"2027-02-01",to:"2027-02-26",weekend:false},
+  loaded:false,f:"all",sq:"",dept:"",open:new Set(),calMonth:"",calDay:"",calFold:false,kiosk:false,cho:"",pick:null,view:"return",sel:new Set(),selInit:false,pv:null};
+
+async function api(body){const r=await fetch(API,{method:"POST",body:JSON.stringify(body)});if(!r.ok)throw new Error("http "+r.status);return r.json()}
+const adm=b=>api({...b,pw:S.pw});
+const ERR={name_mismatch:"이름이 명단과 달라요. 다시 확인해 주세요.",not_found:"명단에서 찾지 못했어요.",no_sig:"서명을 해 주세요.",checks:"확인 사항을 모두 체크해 주세요.",
+  skipped:"반납 대상에서 제외된 선생님이에요. 교육정보부에 문의해 주세요.",not_admin:"관리자 인증이 끝났어요. 다시 들어와 주세요.",teacher_has_active:"이미 지급 중인 기록이 있어요. 먼저 반납을 받아 주세요.",
+  device_in_use:"이 노트북은 다른 선생님에게 지급 중이에요.",no_laptop:"지급 물품에 노트북을 체크해 주세요.",no_record:"아직 확인증으로 남은 기록이 없어요.",server:"구글 시트에서 오류가 났어요. 잠시 뒤 다시 해 주세요."};
+const errMsg=x=>(x&&ERR[x.error])||(x&&x.error==="device_in_use"&&x.detail?`이 노트북은 ${x.detail} 선생님에게 지급 중이에요.`:"")||"저장하지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.";
+
+/* ---------- 데이터 도우미 ---------- */
+const sorted=()=>[...S.rows.values()].sort((a,b)=>(a.no||9999)-(b.no||9999)||String(a.name).localeCompare(String(b.name),"ko"));
+const issuesOf=id=>S.issues.filter(x=>x.tid===id);
+const returnsOf=id=>S.returns.filter(x=>x.tid===id);
+const activeIssue=id=>{const a=S.issues.filter(x=>x.tid===id&&x.state==="지급 중");return a[a.length-1]||null};
+const ledgerOf=id=>S.ledger.find(x=>x.holder_id===id)||null;
+function devOf(r){const a=activeIssue(r.id);if(a)return [a.model,a.asset_no&&"관리번호 "+a.asset_no,a.ip&&"IP "+a.ip].filter(Boolean).join(" · ");return r.device||""}
+function splitDevice(device){const s=String(device||"");const m=/IP\s*(\d+)/.exec(s);return {model:s.split("·")[0].trim(),ip:m?m[1]:""}}
+function wishOk(v){const d=pd(v);if(!d)return false;if(v<S.cfg.from||v>S.cfg.to)return false;return S.cfg.weekend||(d.getDay()%6!==0)}
+
+/* ---------- 화면 이동 ---------- */
+const VIEWS=["return","issue","status","print","admin"];
+function route(){
+  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"return";
+  S.view=v;
+  for(const x of VIEWS)$("v-"+x).hidden=x!==v;
+  for(const a of document.querySelectorAll(".menu a"))a.toggleAttribute("aria-current",a.dataset.v===v),a.dataset.v===v&&a.setAttribute("aria-current","page");
+  if(v==="print")renderWho();
+}
+addEventListener("hashchange",route);
+
+/* ---------- 서명 칸 ---------- */
+function makePad(canvas,onInk){
+  let ctx=null,inked=false,drawing=false,last=null;
+  const pt=e=>{const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+  function reset(){const r=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));
+    ctx=canvas.getContext("2d");ctx.scale(dpr,dpr);ctx.lineWidth=2.6;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#111";inked=false;onInk()}
+  canvas.addEventListener("pointerdown",e=>{if(!ctx)return;drawing=true;canvas.setPointerCapture(e.pointerId);last=pt(e);ctx.beginPath();ctx.arc(last[0],last[1],1.2,0,6.3);ctx.fillStyle="#111";ctx.fill()});
+  canvas.addEventListener("pointermove",e=>{if(!drawing)return;const p=pt(e);ctx.beginPath();ctx.moveTo(last[0],last[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();last=p;if(!inked){inked=true;onInk()}});
+  const end=()=>{drawing=false};canvas.addEventListener("pointerup",end);canvas.addEventListener("pointercancel",end);
+  function data(){const w=360,h=Math.round(360*canvas.height/canvas.width)||120,c=document.createElement("canvas");c.width=w;c.height=h;
+    const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(canvas,0,0,w,h);return c.toDataURL("image/png")}
+  return {reset,inked:()=>inked,data};
+}
+
+/* ---------- 관리자 ---------- */
+function setAdmin(on,pw){
+  S.admin=on;S.pw=on?pw:"";
+  try{on?sessionStorage.setItem("laptopPw",pw):sessionStorage.removeItem("laptopPw")}catch{}
+  document.body.classList.toggle("adm",on);
+  $("mAdmin").textContent=on?"⚙️ 관리자 모드 (켜짐)":"⚙️ 관리자 모드";
+  if(!on){S.rows.clear();S.ledger=[];S.issues=[];S.returns=[];S.loaded=false;S.open.clear();S.sel.clear();S.selInit=false;
+    for(const p of ["pList","pWish","pCsv","pAdd"])$(p).hidden=true;if(S.kiosk)setKiosk(false);relist();$("iForm").hidden=true;}
+  else load();
+  renderPick();
+}
+$("aForm").onsubmit=async e=>{
+  e.preventDefault();const pw=$("aPw").value.trim();if(!pw)return;$("aMsg").textContent="확인하는 중…";
+  let x;try{x=await api({action:"login",pw})}catch{$("aMsg").textContent="연결하지 못했어요. 다시 해 주세요.";return}
+  if(x&&x.ok){$("aPw").value="";$("aMsg").textContent="";setAdmin(true,pw);note("관리자 모드예요.");}
+  else{$("aMsg").textContent=S.v<2?"구글 시트 연결 코드(Apps Script)를 2판으로 바꿔야 해요.":"비밀번호가 맞지 않아요.";$("aPw").select()}
+};
+$("aOff").onclick=()=>{setAdmin(false);note("관리자 모드를 껐어요.");location.hash="#return"};
+
+let loadSeq=0,pending=0;
+async function load(){
+  if(!S.admin)return;const my=++loadSeq;
+  try{
+    const x=await adm({action:"list"});
+    if(my!==loadSeq)return;
+    if(!x||!x.ok){if(x&&x.error==="not_admin"){setAdmin(false);note("관리자 비밀번호가 바뀌었어요. 다시 들어와 주세요.")}return}
+    S.cfg=x.cfg||S.cfg;S.ledger=x.ledger||[];S.issues=x.issues||[];S.returns=x.returns||[];
+    const seen=new Set();
+    for(const d of x.rows||[]){seen.add(d.id);S.rows.set(d.id,{...d})}
+    for(const id of [...S.rows.keys()])if(!seen.has(id))S.rows.delete(id);
+    S.loaded=true;if(!S.selInit){S.sel=new Set(sorted().filter(r=>r.status!=="skip").map(r=>r.id));S.selInit=true}
+    if(!pending)note(`명단 ${S.rows.size}명 · 지급 기록 ${S.issues.length}건 · 반납 기록 ${S.returns.length}건을 불러왔어요.`);
+    renderAll();
+  }catch{note("구글 시트에서 불러오지 못했어요. 잠시 뒤 [새로 불러오기]를 눌러 주세요.")}
+}
+function renderAll(){relist();renderStats();renderCal();renderKiosk();renderWho();renderAdmInfo();renderPick();if(!$("pWish").hidden){fillRange();renderWish()}refreshNotice()}
+setInterval(()=>{if(S.admin&&!document.hidden&&!document.querySelector("dialog[open]")&&!pending&&S.view!=="issue")load()},45000);
+function renderAdmInfo(){
+  const ul=$("admInfo");ul.replaceChildren();
+  for(const t of [`연결된 구글 시트 코드: ${S.v}판`,`명단 ${S.rows.size}명, 노트북 관리대장 ${S.ledger.length}대, 지급 기록 ${S.issues.length}건, 반납 기록 ${S.returns.length}건`,
+    "구글 시트의 ‘노트북대장’ 탭에 물품관리번호와 모델명을 채워 두면 지급 화면에 자동으로 들어가요.","고친 내용은 ‘수정이력’ 탭에 이전 값과 함께 남아요."])ul.append(mk("li",null,t));
+}
+
+/* ---------- 📥 반납: 이름 찾기 ---------- */
+let findT=0,findSeq=0;
+$("q").oninput=()=>{clearTimeout(findT);findT=setTimeout(findNames,S.admin?0:300)};
+$("q").onkeydown=e=>{if(e.key!=="Enter")return;const bs=$("sug").querySelectorAll("button");if(bs.length===1){e.preventDefault();bs[0].click()}};
+async function findNames(){
+  const q=norm($("q").value).toLowerCase(),box=$("sug");
+  if(q.length<(S.admin?1:2)){box.replaceChildren();if(q.length===1)box.append(mk("span","hint","두 글자 이상 입력해 주세요."));return}
+  let rows;
+  if(S.admin){rows=sorted().filter(r=>r.status!=="skip"&&(norm(r.name).includes(q)||chos(norm(r.name)).includes(q)||norm(r.dept).toLowerCase().includes(q))).slice(0,12)}
+  else{const my=++findSeq;box.replaceChildren(mk("span","hint","찾는 중…"));
+    try{const x=await api({action:"find",q});if(my!==findSeq)return;if(!x.ok){box.replaceChildren(mk("span","hint",S.v<2?"아직 새 시스템 준비 중이에요. 교육정보부에 문의해 주세요.":"찾지 못했어요."));return}
+      rows=x.rows||[];if(x.cfg)S.cfg=x.cfg}catch{box.replaceChildren(mk("span","hint","연결하지 못했어요. 인터넷 연결을 확인해 주세요."));return}}
+  box.replaceChildren();
+  if(!rows.length){box.append(mk("span","hint","찾는 이름이 없어요. 철자를 확인해 주세요."));return}
+  for(const r of rows){const b=mk("button");b.type="button";b.append(mk("span",null,r.name),mk("span","sd",r.dept||""));
+    b.setAttribute("aria-pressed",String(S.pick?.id===r.id));b.onclick=()=>{S.pick={id:r.id,name:r.name,dept:r.dept,wish:r.wish||""};renderPick();findNames()};box.append(b)}
+}
+function renderPick(){
+  const p=S.pick,box=$("pick");box.hidden=!p;if(!p)return;
+  const r=S.admin?S.rows.get(p.id):null;if(r)Object.assign(p,{name:r.name,dept:r.dept,wish:r.wish||""});
+  $("pName").textContent=p.name;$("pDept").textContent=p.dept||"";
+  $("pState").textContent=r?(r.status==="in"?`반납 완료 ${fmtDay(r.date)}`:r.status==="skip"?"제외":"미반납"):"";
+  $("pReturn").hidden=!!(r&&r.status!=="out");
+  const w=$("pWish");w.min=S.cfg.from;w.max=S.cfg.to;if(document.activeElement!==w)w.value=p.wish||"";
+  $("pWishNote").textContent=p.wish?fmtDay(p.wish)+(wishOk(p.wish)?"":" (기간 밖)"):`${fmtDay(S.cfg.from)} ~ ${fmtDay(S.cfg.to)}${S.cfg.weekend?"":" 평일"} 중에서 골라 주세요.`;
+  $("pWishRow").hidden=!!(r&&r.status!=="out");$("pWishClr").hidden=!p.wish;
+}
+async function saveWish(v){
+  const p=S.pick;if(!p)return;
+  if(v&&!wishOk(v)){$("pWishNote").textContent=`${fmtDay(S.cfg.from)} ~ ${fmtDay(S.cfg.to)}${S.cfg.weekend?"":" 평일"} 안에서 골라 주세요.`;$("pWish").value=p.wish||"";return}
+  $("pWishNote").textContent="저장하는 중…";
+  try{const x=await api({action:"wish",id:p.id,wish:v});if(!x.ok)throw x;p.wish=v;const r=S.rows.get(p.id);if(r)r.wish=v;renderPick();$("pWishNote").textContent=v?"희망일을 저장했어요: "+fmtDay(v):"희망일을 지웠어요.";if(S.admin){paint(p.id);renderCal()}}
+  catch(e){$("pWishNote").textContent=errMsg(e)}
+}
+$("pWish").onchange=e=>saveWish(e.target.value);
+$("pWishClr").onclick=()=>saveWish("");
+$("pReturn").onclick=()=>S.pick&&openReturn(S.pick);
+$("pCert").onclick=()=>S.pick&&openCertDlg(S.pick);
+
+/* ---------- 반납 창 ---------- */
+const dlg=$("dlg");let cur=null,checkedName="";
+const rPad=makePad($("pad"),()=>check());
+$("padClear").onclick=()=>rPad.reset();
+function cond(){const r=document.querySelector('input[name=cond]:checked');return r?r.value:""}
+function openReturn(t){
+  cur={...t,info:null,returned:false};checkedName="";
+  $("dTitle").textContent=`${t.name} 선생님 노트북 반납`;
+  for(const id of ["dName","dIssue","dNote","dErr"])$(id)[id==="dErr"?"textContent":"value"]="";
+  $("cWipe").checked=false;$("cLogout").checked=false;for(const r of document.querySelectorAll('input[name=cond]'))r.checked=false;
+  $("dRecv").value=ls.get("laptopReceiver");$("dAfter").value="보관 중";
+  $("dSteps").hidden=true;$("dDone").hidden=true;$("dOk").hidden=true;
+  if(!dlg.open)dlg.showModal();check();$("dName").focus();
+}
+async function verifyName(){
+  const v=$("dName").value.trim();if(!cur||norm(v)!==norm(cur.name)||checkedName===norm(v))return;
+  checkedName=norm(v);$("dNameMsg").className="hint";$("dNameMsg").textContent="지급 기록을 불러오는 중…";
+  let x;try{x=await api({action:"status",id:cur.id,name:v})}catch{checkedName="";$("dNameMsg").className="no";$("dNameMsg").textContent="연결하지 못했어요. 다시 입력해 주세요.";return}
+  if(!x.ok){checkedName="";$("dNameMsg").className="no";$("dNameMsg").textContent=errMsg(x);return}
+  $("dNameMsg").className="ok";$("dNameMsg").textContent="이름이 확인됐어요.";
+  if(x.skip){$("dDone").hidden=false;$("dDoneMsg").textContent=ERR.skipped;$("dDoneRc").hidden=true;return}
+  if(x.returned){cur.returned=true;cur.rec=x.lastReturn;$("dDone").hidden=false;$("dDoneRc").hidden=!x.lastReturn;
+    $("dDoneMsg").textContent=`이미 반납이 끝났어요.${x.lastReturn?` (${x.lastReturn.return_date} ${x.lastReturn.return_time})`:""}`;check();return}
+  cur.info=x.issue;
+  const i=x.issue;
+  $("dIssueInfo").textContent=`최초 지급일: ${i.issue_date?D.krDate(i.issue_date):"기록 없음 (이 시스템 이전 지급)"} · 기기: ${[i.model,i.asset_no&&"관리번호 "+i.asset_no,i.ip&&"IP "+i.ip].filter(Boolean).join(" · ")||"-"}`;
+  const tb=$("dItems");tb.replaceChildren();
+  for(const it of (i.items&&i.items.length?i.items:["노트북","충전기"])){
+    const tr=mk("tr");const cb=mk("input");cb.type="checkbox";cb.checked=true;cb.dataset.item=it;cb.setAttribute("aria-label",it+" 반납");cb.onchange=check;
+    const td=mk("td");td.append(cb);tr.append(mk("td",null,it+(it==="기타"&&i.items_etc?` (${i.items_etc})`:"")),mk("td",null,"✓"),td);tb.append(tr);
+  }
+  $("dSteps").hidden=false;$("dOk").hidden=false;rPad.reset();check();
+}
+function check(){
+  if(!cur)return;
+  const v=$("dName").value.trim();
+  if(v&&norm(v)!==norm(cur.name)){$("dNameMsg").className="no";$("dNameMsg").textContent="명단의 이름과 달라요. 다시 확인해 주세요.";}
+  else if(!v){$("dNameMsg").className="hint";$("dNameMsg").textContent="명단의 이름과 같으면 지급 기록을 불러와요."}
+  $("padMsg").textContent=rPad.inked()?"서명했어요.":"손가락이나 마우스로 써 주세요.";
+  $("dIssue").hidden=cond()!=="issue";
+  const miss=[...document.querySelectorAll("#dItems input")].filter(c=>!c.checked).map(c=>c.dataset.item);
+  $("dMiss").hidden=!miss.length;$("dMiss").textContent=miss.length?`누락된 부속품: ${miss.join(", ")} — 반납 확인증과 관리대장에 누락으로 남아요.`:"";
+  if($("dSteps").hidden){$("dNeed").textContent=cur.returned?"":"남은 단계: 이름 입력";$("dNeed").className="hint";$("dOk").disabled=true;return}
+  const need=[];
+  if(!$("cWipe").checked||!$("cLogout").checked)need.push("점검 항목 체크");
+  if(!cond())need.push("파손·고장 여부 선택");else if(cond()==="issue"&&!$("dIssue").value.trim())need.push("이상 내용 적기");
+  if(!rPad.inked())need.push("서명");
+  $("dNeed").textContent=need.length?"남은 단계: "+need.join(", "):"모두 됐어요. ‘반납 확인’을 눌러 주세요.";
+  $("dNeed").className=need.length?"hint":"ok";$("dOk").disabled=need.length>0;
+}
+$("dName").oninput=()=>{check();verifyName()};
+for(const el of document.querySelectorAll('#cWipe,#cLogout,input[name=cond]'))el.onchange=check;
+$("dIssue").oninput=check;
+$("dCancel").onclick=()=>dlg.close();
+$("dDoneRc").onclick=()=>{if(cur&&cur.rec){dlg.close();showDone("return",cur.rec,true)}};
+$("dForm").onsubmit=async e=>{
+  e.preventDefault();check();if(!cur||$("dOk").disabled)return;
+  const recv=$("dRecv").value.trim();ls.set("laptopReceiver",recv);
+  const c=cond();
+  const data={sig:rPad.data(),checks:{wiped:$("cWipe").checked,logout:$("cLogout").checked},
+    returned_items:[...document.querySelectorAll("#dItems input")].filter(x=>x.checked).map(x=>x.dataset.item),
+    damage:{condition:c,issue:c==="issue"?$("dIssue").value.trim():""},note:$("dNote").value.trim(),receiver:recv,after_status:$("dAfter").value};
+  $("dOk").disabled=true;$("dErr").textContent="";pending++;note("저장하는 중…");
+  try{const x=await api({action:"return",id:cur.id,name:$("dName").value.trim(),data});
+    if(!x.ok)throw x;dlg.close();note(`${cur.name} 선생님 노트북이 반납되었습니다.`);
+    showDone("return",x.rec,!!x.already);if(S.admin)load();if(S.pick&&S.pick.id===cur.id)renderPick();}
+  catch(err){$("dErr").textContent=errMsg(err);$("dOk").disabled=false;note("저장하지 못했어요.")}
+  finally{pending--}
+};
+
+/* ---------- 내 확인증 다시 보기 ---------- */
+const cDlg=$("cDlg");let cTarget=null;
+function openCertDlg(t){cTarget=t;$("cWho").textContent=`${t.name} 선생님 (${t.dept||""}) — 본인 확인을 위해 이름을 입력해 주세요.`;$("cName").value="";$("cErr").textContent="";cDlg.showModal();$("cName").focus()}
+$("cCancel").onclick=()=>cDlg.close();
+$("cForm").onsubmit=async e=>{
+  e.preventDefault();if(!cTarget)return;
+  const kind=document.querySelector('input[name=ckind]:checked').value;
+  $("cErr").textContent="불러오는 중…";
+  try{const x=await api({action:"cert",id:cTarget.id,name:$("cName").value.trim(),kind});if(!x.ok)throw x;cDlg.close();
+    openPreview({pages:[kind==="issue"?D.certIssue(x.rec,nowStamp()):D.certReturn(x.rec,nowStamp())],orient:"portrait",title:kind==="issue"?"지급 확인증":"반납 확인증",file:`${kind==="issue"?"지급":"반납"}확인증_${x.rec.name}_${x.rec.cert}.pdf`})}
+  catch(err){$("cErr").textContent=errMsg(err)}
+};
+
+/* ---------- 완료 창 ---------- */
+const okDlg=$("okDlg");let done=null;
+function certPage(kind,rec){return kind==="issue"?D.certIssue(rec,nowStamp()):D.certReturn(rec,nowStamp())}
+function doneDoc(){return {pages:[certPage(done.kind,done.rec)],orient:"portrait",title:done.kind==="issue"?"지급 확인증":"반납 확인증",file:`${done.kind==="issue"?"지급":"반납"}확인증_${done.rec.name}_${done.rec.cert}.pdf`}}
+function showDone(kind,rec,already){
+  if(!rec)return;done={kind,rec};
+  $("okTitle").textContent=already?"이미 반납된 기록이에요.":kind==="issue"?"지급되었습니다.":"반납되었습니다.";
+  $("okName").textContent=`${rec.name} 선생님`;
+  $("okSub").textContent=`발급번호 ${rec.cert} · ${kind==="issue"?rec.issue_date:(rec.return_date+" "+(rec.return_time||""))}`;
+  $("okNote").textContent="";setupSms();if(!okDlg.open)okDlg.showModal();$("okPrev").focus();
+}
+$("okPrev").onclick=()=>{if(done)openPreview(doneDoc())};
+$("okPrint").onclick=()=>{if(done)doPrint(doneDoc())};
+$("okPdf").onclick=()=>{if(done)doPdf(doneDoc(),$("okNote"))};
+$("okClose").onclick=()=>okDlg.close();
+const SMS_KEY="laptopSmsTo",SMS_DEFAULT="01051771435";
+const smsTo=()=>ls.get(SMS_KEY).replace(/\D/g,"")||SMS_DEFAULT;
+function smsBody(){const r=done.rec;return [`[교육정보부] ${r.name} 선생님 노트북 ${done.kind==="issue"?"지급":"반납"} 완료`,`발급번호 ${r.cert}`,done.kind==="issue"?r.issue_date:`${r.return_date} ${r.return_time||""}`,r.model?"기기: "+r.model:""].filter(Boolean).join("\n")}
+function setupSms(){const to=smsTo();$("smsGo").hidden=false;$("smsSet").hidden=true;$("smsTo").value=to;$("smsLink").href=`sms:${to}?&body=${encodeURIComponent(smsBody())}`;$("smsNote").textContent="휴대폰에서 누르면 문구가 채워진 문자 앱이 열려요. 보내기는 직접 눌러 주세요."}
+$("smsEdit").onclick=()=>{$("smsGo").hidden=true;$("smsSet").hidden=false;$("smsTo").focus()};
+$("smsSave").onclick=()=>{const n=$("smsTo").value.replace(/\D/g,"");if(n.length<9||n.length>12){$("smsNote").textContent="숫자 9~12자리로 적어 주세요.";return}ls.set(SMS_KEY,n);setupSms();$("smsNote").textContent="번호를 이 기기에 저장했어요."};
+$("smsCopy").onclick=async()=>{try{await navigator.clipboard.writeText(smsBody());$("smsNote").textContent="문구를 복사했어요."}catch{$("smsNote").textContent="복사하지 못했어요."}};
+
+/* ---------- 📤 지급 ---------- */
+const iPad=makePad($("fPad"),()=>iCheck());
+let iCur=null;
+$("fPadClr").onclick=()=>iPad.reset();
+$("fItems").append(...ITEMS.map(x=>{const l=mk("label","chk");const c=mk("input");c.type="checkbox";c.value=x;c.onchange=iCheck;l.append(c," "+x);return l}));
+$("fChecks").append(...D.ISSUE_CK.map(([k,t])=>{const l=mk("label","chk");const c=mk("input");c.type="checkbox";c.dataset.k=k;c.onchange=iCheck;l.append(c," "+t);return l}));
+$("iq").oninput=()=>{
+  const q=norm($("iq").value).toLowerCase(),box=$("isug");box.replaceChildren();if(!q||!S.admin)return;
+  const rows=sorted().filter(r=>r.status!=="skip"&&(norm(r.name).includes(q)||chos(norm(r.name)).includes(q)||norm(r.dept).toLowerCase().includes(q))).slice(0,12);
+  if(!rows.length){box.append(mk("span","hint","찾는 이름이 없어요."));return}
+  for(const r of rows){const b=mk("button");b.type="button";b.append(mk("span",null,r.name),mk("span","sd",(r.dept||"")+(activeIssue(r.id)?" · 지급 중":"")));b.setAttribute("aria-pressed",String(iCur?.id===r.id));b.onclick=()=>{openIssue(r);$("iq").oninput()};box.append(b)}
+};
+function openIssue(r){
+  iCur=r;const led=ledgerOf(r.id),dv=splitDevice(r.device);
+  $("fYear").value=schoolYear(today());$("fName").value=r.name;$("fDept").value=r.dept||"";
+  $("fModel").value=led?.model||dv.model||"";$("fAsset").value=led?.asset_no||"";$("fIp").value=led?.ip||dv.ip||"";
+  $("fDate").value=today();$("fIssuer").value=ls.get("laptopIssuer");$("fCond").value="양호";$("fNote").value="";$("fEtc").value="";
+  for(const c of $("fItems").querySelectorAll("input"))c.checked=c.value==="노트북"||c.value==="충전기";
+  for(const c of $("fChecks").querySelectorAll("input"))c.checked=false;
+  $("fSignName").value="";$("fErr").textContent="";
+  $("iForm").hidden=false;iPad.reset();iCheck();$("iForm").scrollIntoView({block:"start",behavior:"smooth"});
+}
+function iDupes(){
+  if(!iCur)return [];
+  const out=[],a=activeIssue(iCur.id);
+  if(a)out.push(`${iCur.name} 선생님은 이미 지급 중인 기록이 있어요(${a.cert}). 먼저 반납을 받아야 새로 지급할 수 있어요.`);
+  else if(iCur.status==="out"&&ledgerOf(iCur.id))out.push("아직 반납 전이에요. 지금 쓰고 있는 노트북을 지급 기록으로 남기는 경우에만 그대로 진행하세요(확정할 때 한 번 더 물어봐요).");
+  const asset=norm($("fAsset").value),ip=norm($("fIp").value).replace(/[^0-9.]/g,"");
+  const c=S.issues.find(x=>x.state==="지급 중"&&x.tid!==iCur.id&&((asset&&norm(x.asset_no)===asset)||(ip&&norm(x.ip)===ip)));
+  if(c)out.push(`같은 노트북(관리번호/IP)이 ${c.name} 선생님에게 지급 중이에요. 중복 지급은 할 수 없어요.`);
+  const l=S.ledger.find(x=>x.status==="지급 중"&&x.holder_id&&x.holder_id!==iCur.id&&((asset&&norm(x.asset_no)===asset)||(!asset&&ip&&norm(x.ip)===ip)));
+  if(l&&!c)out.push(`관리대장에는 이 노트북이 ${l.holder} 선생님에게 지급 중으로 적혀 있어요.`);
+  return out;
+}
+function iCheck(){
+  if(!iCur)return;
+  const dup=iDupes();$("fDupe").hidden=!dup.length;$("fDupe").textContent=dup.join(" ");
+  const v=$("fSignName").value.trim(),ok=norm(v)===norm(iCur.name);
+  $("fSignMsg").className=v?(ok?"ok":"no"):"hint";$("fSignMsg").textContent=v?(ok?"이름이 확인됐어요.":"명단의 이름과 달라요."):"명단의 이름과 같아야 해요.";
+  $("fPadMsg").textContent=iPad.inked()?"서명했어요.":"손가락이나 마우스로 서명해 주세요.";
+  const need=[];
+  if(!/^\d{4}$/.test($("fYear").value))need.push("학년도");
+  if(!$("fModel").value.trim())need.push("모델명");
+  if(!$("fDate").value)need.push("지급일");
+  if(!$("fItems").querySelector('input[value="노트북"]').checked)need.push("지급 물품에 노트북");
+  if([...$("fChecks").querySelectorAll("input")].some(c=>!c.checked))need.push("지급 전 확인 사항 5개");
+  if(!ok)need.push("받는 선생님 이름");
+  if(!iPad.inked())need.push("서명");
+  if(dup.some(t=>t.includes("중복")||t.includes("이미 지급 중")))need.push("중복 해결");
+  $("fNeed").textContent=need.length?"남은 단계: "+need.join(", "):"모두 됐어요. ‘지급 확정’을 눌러 주세요.";$("fNeed").className=need.length?"hint":"ok";
+  $("fOk").disabled=need.length>0;
+}
+for(const id of ["fYear","fDept","fModel","fAsset","fIp","fDate","fSignName","fIssuer"])$(id).addEventListener("input",iCheck);
+$("fCancel").onclick=()=>{$("iForm").hidden=true;iCur=null};
+$("iForm").onsubmit=async e=>{
+  e.preventDefault();iCheck();if(!iCur||$("fOk").disabled)return;
+  ls.set("laptopIssuer",$("fIssuer").value.trim());
+  const ck={};for(const c of $("fChecks").querySelectorAll("input"))ck[c.dataset.k]=c.checked;
+  const data={name:$("fSignName").value.trim(),year:$("fYear").value.trim(),dept:$("fDept").value.trim(),model:$("fModel").value.trim(),asset_no:$("fAsset").value.trim(),ip:$("fIp").value.trim(),
+    issue_date:$("fDate").value,items:[...$("fItems").querySelectorAll("input:checked")].map(c=>c.value),items_etc:$("fEtc").value.trim(),
+    condition:$("fCond").value,note:$("fNote").value.trim(),checks:ck,sig:iPad.data(),issuer:$("fIssuer").value.trim()};
+  $("fOk").disabled=true;$("fErr").textContent="";pending++;note("지급 기록을 저장하는 중…");
+  try{
+    let x=await adm({action:"issue",id:iCur.id,data});
+    if(!x.ok&&x.error==="not_returned_yet"){
+      if(confirm(`${iCur.name} 선생님은 아직 반납 전이에요.\n지금 쓰고 있는 노트북을 지급 기록으로 남길까요?`))x=await adm({action:"issue",id:iCur.id,data,force:true});
+      else{$("fErr").textContent="지급을 멈췄어요. 반납을 먼저 받아 주세요.";$("fOk").disabled=false;return}
+    }
+    if(!x.ok)throw x;
+    note(`${iCur.name} 선생님에게 노트북이 지급되었습니다.`);$("iForm").hidden=true;iCur=null;$("iq").value="";$("isug").replaceChildren();
+    showDone("issue",x.rec,false);load();
+  }catch(err){$("fErr").textContent=errMsg(err);$("fOk").disabled=false;note("저장하지 못했어요.")}
+  finally{pending--}
+};
+
+/* ---------- 📊 현황 ---------- */
+const els=new Map();
+function write(id,patch){
+  const r=S.rows.get(id);if(r)Object.assign(r,patch);pending++;note("저장하는 중…");
+  const p=adm({action:"update",id,patch}).then(x=>{if(!x.ok)throw x;return x});
+  p.then(()=>{note("모두 저장됐어요.")},e=>note(errMsg(e))).finally(()=>{pending--});
+  paint(id);renderStats();applyFilter();renderCal();return p;
+}
+async function showRecords(kind,rids,title){
+  note("확인증을 불러오는 중…");
+  try{const x=await adm({action:"records",kind,rids,log:true});if(!x.ok)throw x;
+    const pages=x.recs.map(r=>certPage(kind,r));note("확인증을 불러왔어요.");
+    openPreview({pages,orient:"portrait",title,file:`${kind==="issue"?"지급":"반납"}확인증_${today()}.pdf`})}
+  catch(e){note(errMsg(e))}
+}
+function build(r){
+  const li=mk("li","t"),top=mk("div","top"),dot=mk("span","dot");dot.setAttribute("aria-hidden","true");
+  const who=mk("div","who"),nm=mk("span","nm"),dp=mk("span","dp");who.append(nm,dp);
+  const stt=mk("span","stt"),go=mk("button","go","반납하기");go.type="button";go.onclick=()=>openReturn(S.rows.get(r.id));
+  const nb=mk("button","nb small","비고");nb.type="button";nb.setAttribute("aria-expanded","false");
+  top.append(dot,who,stt,go,nb);
+  const more=mk("div","more");more.hidden=true;
+  const info=mk("dl","info"),hist=mk("div","hist");
+  const ed=mk("div","ed"),date=mk("input");date.type="date";date.setAttribute("aria-label","반납일");date.onchange=()=>write(r.id,{date:date.value});
+  const memo=mk("input");memo.type="text";memo.placeholder="메모 (예: 마우스 미반납)";memo.setAttribute("aria-label","메모");
+  let t;const saveMemo=()=>{clearTimeout(t);if(memo.value!==(S.rows.get(r.id)?.memo||""))write(r.id,{memo:memo.value})};
+  memo.oninput=()=>{clearTimeout(t);t=setTimeout(saveMemo,900)};memo.onchange=saveMemo;ed.append(date,memo);
+  const wrow=mk("div","wrow"),wl=mk("label",null,"반납 희망일"),wish=mk("input");wish.type="date";wish.id="w_"+r.id;wl.htmlFor=wish.id;
+  const wday=mk("span","hint"),wclr=mk("button","small","지우기");wclr.type="button";
+  wish.onchange=()=>{const v=wish.value;if(v&&!wishOk(v)){wday.textContent="기간 안에서 골라 주세요.";wish.value=S.rows.get(r.id)?.wish||"";return}write(r.id,{wish:v})};
+  wclr.onclick=()=>write(r.id,{wish:""});wrow.append(wl,wish,wday,wclr);
+  const ctl=mk("div","ed"),skip=mk("button","small");skip.type="button";
+  skip.onclick=()=>{const c=S.rows.get(r.id);if(c)write(r.id,{status:c.status==="skip"?"out":"skip"})};
+  const undo=mk("button","small danger","반납 취소");undo.type="button";
+  const del=mk("button","small danger","명단에서 삭제");del.type="button";
+  const cf=mk("span","confirm"),cfT=mk("span"),yes=mk("button","danger"),no=mk("button",null,"그대로 두기");cf.hidden=true;cf.append(cfT,yes,no);let mode="";
+  undo.onclick=()=>{mode="undo";cfT.textContent="반납 상태를 미반납으로 되돌릴까요? (반납 이력과 서명은 그대로 남아요)";yes.textContent="반납 취소";cf.hidden=false;no.focus()};
+  del.onclick=()=>{mode="del";cfT.textContent="이 선생님을 명단에서 지울까요? (지급·반납 이력은 남아요)";yes.textContent="삭제";cf.hidden=false;no.focus()};
+  no.onclick=()=>{cf.hidden=true};
+  yes.onclick=()=>{cf.hidden=true;if(mode==="undo")write(r.id,{status:"out",date:"",time:"",verify:null}).then(load,()=>{});
+    else adm({action:"delete",id:r.id}).then(x=>{if(!x.ok)throw x;S.rows.delete(r.id);relist()}).catch(()=>note("지우지 못했어요."))};
+  ctl.append(skip,undo,del,cf);
+  more.append(info,hist,wrow,ed,ctl);
+  nb.onclick=()=>{const o=more.hidden;more.hidden=!o;nb.setAttribute("aria-expanded",String(o));o?S.open.add(r.id):S.open.delete(r.id)};
+  li.append(top,more);
+  const o={li,nm,dp,stt,go,nb,more,info,hist,date,memo,wish,wday,wclr,wrow,skip,undo};els.set(r.id,o);return o;
+}
+function infoRows(dl,pairs){dl.replaceChildren();for(const [k,v] of pairs){if(!v)continue;dl.append(mk("dt",null,k),mk("dd",null,v))}}
+function paintHist(o,r){
+  const h=o.hist;h.replaceChildren();
+  const evs=[...issuesOf(r.id).map(x=>({k:"issue",d:x.issue_date,x})),...returnsOf(r.id).map(x=>({k:"return",d:x.return_date,x}))].sort((a,b)=>String(a.d).localeCompare(String(b.d)));
+  if(!evs.length){h.append(mk("div","hint","지급·반납 기록이 아직 없어요."));}
+  for(const e of evs){
+    const row=mk("div","hrow"),x=e.x;
+    row.append(mk("b",null,e.k==="issue"?"지급":"반납"),mk("span",null,`${e.d||"-"} · ${x.cert}`),
+      mk("span","hint",e.k==="issue"?`${(x.items||[]).join(", ")} · ${x.state}`:`${(x.returned_items||[]).join(", ")}${(x.missing||[]).length?" · 누락 "+x.missing.join(", "):""}${x.damage&&x.damage.condition==="issue"?" · 파손/고장":""} · ${x.after_status||""}`));
+    const b=mk("button","small","확인증 보기");b.type="button";b.onclick=()=>showRecords(e.k,[x.rid],(e.k==="issue"?"지급":"반납")+" 확인증");row.append(b);
+    h.append(row);
+  }
+  const lastKey=(activeIssue(r.id)||returnsOf(r.id).slice(-1)[0]||{}).key||(ledgerOf(r.id)||{}).key;
+  const led=S.ledger.find(x=>x.key===lastKey);
+  if(led){
+    const row=mk("div","hrow"),lab=mk("label",null,"노트북 상태 "),sel=mk("select");
+    for(const s of AFTER)sel.add(new Option(s,s));sel.value=led.status||"";sel.setAttribute("aria-label","노트북 상태");
+    sel.onchange=()=>{const v=sel.value;pending++;adm({action:"ledger",key:led.key,status:v}).then(x=>{if(!x.ok)throw x;led.status=v;note("노트북 상태를 바꿨어요: "+v)}).catch(e=>note(errMsg(e))).finally(()=>pending--)};
+    lab.append(sel);row.append(lab,mk("span","hint",[led.model,led.asset_no&&"관리번호 "+led.asset_no,led.ip&&"IP "+led.ip].filter(Boolean).join(" · ")));h.append(row);
+  }
+}
+function paint(id){
+  const r=S.rows.get(id),o=els.get(id);if(!r||!o)return;const s=r.status||"out";
+  o.li.className="t "+s;o.nm.textContent=r.name||"(이름 없음)";o.dp.textContent=r.dept||"";
+  const a=activeIssue(r.id);
+  o.stt.textContent=s==="in"?("반납 "+(r.date?r.date.slice(5).replace("-","/"):"")):s==="skip"?"제외":(r.wish?"희망 "+fmtDay(r.wish):(a?"지급 중":""));
+  o.stt.className="stt"+(s==="out"?" wish":"");o.go.hidden=s!=="out";
+  const v=r.verify&&typeof r.verify==="object"?r.verify:null;
+  infoRows(o.info,[["노트북",devOf(r)||"기록 없음"],["추가 기기",r.extra],["대장 메모",r.ledger],["구분",r.role==="교사 외"?"교사 외":""],
+    ["반납 확인",v?`이름 입력·서명 · ${r.date||""} ${r.time||""}${v.receiver?" · 인수 "+v.receiver:""}`:(s==="in"?"서명 없이 반납 처리됨":"")]]);
+  if(!o.more.hidden||S.open.has(id))paintHist(o,r);
+  if(document.activeElement!==o.date)o.date.value=r.date||"";if(document.activeElement!==o.memo)o.memo.value=r.memo||"";
+  o.wish.min=S.cfg.from;o.wish.max=S.cfg.to;if(document.activeElement!==o.wish)o.wish.value=r.wish||"";
+  o.wday.textContent=r.wish?fmtDay(r.wish)+(wishOk(r.wish)?"":" (기간 밖)"):"아직 안 정함";o.wrow.hidden=s!=="out";o.wclr.hidden=!r.wish;
+  o.skip.textContent=s==="skip"?"반납 대상으로 되돌리기":"반납 대상에서 제외";o.skip.hidden=s==="in";o.undo.hidden=s!=="in";
+  o.more.hidden=!S.open.has(id);o.nb.setAttribute("aria-expanded",String(S.open.has(id)));
+}
+$("list").addEventListener("click",e=>{const b=e.target.closest(".nb");if(!b)return;const li=b.closest("li");for(const [id,o] of els)if(o.li===li&&!o.more.hidden)paintHist(o,S.rows.get(id))});
+function relist(){
+  const ul=$("list");
+  sorted().forEach((r,i)=>{const o=els.get(r.id)||build(r);paint(r.id);if(ul.children[i]!==o.li)ul.insertBefore(o.li,ul.children[i]||null)});
+  for(const [id,o] of els)if(!S.rows.has(id)){o.li.remove();els.delete(id)}
+  depts();applyFilter();
+}
+function depts(){
+  const ds=[...new Set([...S.rows.values()].map(r=>r.dept).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ko"));
+  for(const sel of [$("dept"),$("prDept")]){
+    const keep=sel.value;
+    if([...sel.options].slice(1).map(o=>o.value).join("|")!==ds.join("|")){sel.length=1;for(const d of ds)sel.add(new Option(d,d))}
+    sel.value=ds.includes(keep)?keep:"";
+  }
+}
+function match(r){
+  if(S.f!=="all"&&(r.status||"out")!==S.f)return false;
+  if(S.dept&&r.dept!==S.dept)return false;
+  if(S.sq){const h=[r.name,r.dept,r.role,devOf(r),r.extra,r.ledger,r.memo].join(" ").toLowerCase(),hc=chos(h);
+    if(!S.sq.toLowerCase().split(/\s+/).every(w=>h.includes(w)||hc.includes(w)))return false}
+  return true;
+}
+function applyFilter(){let n=0;for(const [id,o] of els){const v=match(S.rows.get(id));o.li.hidden=!v;if(v)n++}$("count").textContent=S.rows.size?`${n}명`:"";$("empty").hidden=!(S.loaded&&S.rows.size===0)}
+function renderStats(){
+  let i=0,o=0,k=0;for(const r of S.rows.values()){const s=r.status||"out";s==="in"?i++:s==="skip"?k++:o++}
+  const tot=i+o,L=S.loaded;
+  $("fig").firstChild.textContent=L?String(i):"–";$("fig").lastChild.textContent=L?` / ${tot}명 반납`:" / – 반납";
+  $("fig2").textContent=L?`지급 중 ${S.issues.filter(x=>x.state==="지급 중").length}건 · 지급 기록 ${S.issues.length}건 · 반납 기록 ${S.returns.length}건`:"";
+  $("cOut").textContent=L?o:"–";$("cIn").textContent=L?i:"–";$("cSkip").textContent=L?k:"–";$("cAll").textContent=L?S.rows.size:"–";
+  $("barI").style.width=tot?(i/tot*100)+"%":"0";
+}
+for(const c of document.querySelectorAll(".tab"))c.onclick=()=>{S.f=c.dataset.f;for(const x of document.querySelectorAll(".tab"))x.setAttribute("aria-pressed",String(x===c));applyFilter()};
+$("sq").oninput=e=>{S.sq=e.target.value.trim();applyFilter()};
+$("dept").onchange=e=>{S.dept=e.target.value;applyFilter()};
+$("bReload").onclick=()=>{note("불러오는 중…");load()};
+
+/* 미반납 안내 문구 */
+const TPL_DEFAULT="[교육정보부] 교원용 노트북 반납 안내\n\n교원용 노트북 반납을 받고 있습니다.\n- 반납처: 교육정보부\n- 기한: ○월 ○일(○)까지\n- 반납 전: 개인 자료 옮기고 지우기, 계정 로그아웃, 충전기·부속품 챙기기\n- 반납할 때 이름 입력과 서명을 받습니다.\n\n아직 반납하지 않은 선생님 ({인원}명)\n{명단}\n\n감사합니다.";
+function outLines(){const out=sorted().filter(r=>(r.status||"out")==="out");const by=new Map();for(const r of out){const d=r.dept||"부서 미기재";if(!by.has(d))by.set(d,[]);by.get(d).push(r.name)}
+  return {n:out.length,lines:[...by].sort((a,b)=>a[0].localeCompare(b[0],"ko")).map(([d,ns])=>`${d}: ${ns.join(", ")}`)}}
+const outText=()=>{const o=outLines();return [`노트북 미반납 ${o.n}명 (${today()} 기준)`,...o.lines].join("\n")};
+const noticeText=()=>{const o=outLines();return $("tTpl").value.split("{명단}").join(o.lines.join("\n")).split("{인원}").join(String(o.n))};
+function refreshNotice(){if(!$("pList").hidden)$("tList").value=noticeText()}
+async function copy(text,ta,noteEl){try{await navigator.clipboard.writeText(text);noteEl.textContent="복사했어요."}catch{ta.hidden=false;ta.value=text;ta.focus();ta.select();noteEl.textContent="선택된 글을 Ctrl+C로 복사해 주세요."}}
+$("bList").onclick=()=>{$("tTpl").value=ls.get("laptopNoticeTpl")||TPL_DEFAULT;$("copyNote").textContent="";$("pList").hidden=false;refreshNotice()};
+$("tTpl").oninput=()=>{ls.set("laptopNoticeTpl",$("tTpl").value);refreshNotice()};
+$("bCopyList").onclick=()=>copy(noticeText(),$("tList"),$("copyNote"));
+$("bCopyNames").onclick=()=>copy(outText(),$("tList"),$("copyNote"));
+$("bTplReset").onclick=()=>{$("tTpl").value=TPL_DEFAULT;try{localStorage.removeItem("laptopNoticeTpl")}catch{}refreshNotice()};
+$("bCloseList").onclick=()=>{$("pList").hidden=true};
+
+/* 반납 희망일 */
+function wishGroups(){const by=new Map(),none=[];for(const r of sorted()){if((r.status||"out")!=="out")continue;if(r.wish){if(!by.has(r.wish))by.set(r.wish,[]);by.get(r.wish).push(r)}else none.push(r)}return {days:[...by].sort((a,b)=>a[0].localeCompare(b[0])),none}}
+function renderWish(){const {days,none}=wishGroups(),box=$("wList");box.replaceChildren();
+  for(const [d,rs] of days){const row=mk("div","wday"),h=mk("div");h.append(mk("b",null,fmtDay(d)),mk("span","wn",rs.length+"명"+(wishOk(d)?"":" · 기간 밖")));row.append(h,mk("div",null,rs.map(r=>r.name).join(", ")));box.append(row)}
+  const row=mk("div","wday"),h=mk("div");h.append(mk("b",null,"아직 안 정함"),mk("span","wn",none.length+"명"));row.append(h,mk("div",null,none.map(r=>r.name).join(", ")||"없음"));box.append(row)}
+const wishText=()=>{const {days,none}=wishGroups();return [`노트북 반납 희망일 (${today()} 기준)`,...days.map(([d,rs])=>`${fmtDay(d)} ${rs.length}명: ${rs.map(r=>r.name).join(", ")}`),`아직 안 정함 ${none.length}명: ${none.map(r=>r.name).join(", ")}`].join("\n")};
+function fillRange(){$("wFrom").value=S.cfg.from;$("wTo").value=S.cfg.to;$("wWeekend").checked=!!S.cfg.weekend}
+$("bWish").onclick=()=>{$("pWish").hidden=false;$("wNote").textContent="";fillRange();renderWish()};
+$("wClose").onclick=()=>{$("pWish").hidden=true};
+$("wCopy").onclick=()=>copy(wishText(),$("wText"),$("wCopyNote"));
+$("wSave").onclick=()=>{const f=$("wFrom").value,t=$("wTo").value;if(!f||!t||f>t){$("wNote").textContent="시작일이 끝나는 날보다 앞서야 해요.";return}
+  const cfg={from:f,to:t,weekend:$("wWeekend").checked};
+  adm({action:"settings",...cfg}).then(x=>{if(!x.ok)throw x;S.cfg=cfg;for(const id of els.keys())paint(id);renderWish();renderCal();$("wNote").textContent="기간을 저장했어요."}).catch(()=>{$("wNote").textContent="기간을 저장하지 못했어요."})};
+
+/* 달력 */
+const ymd=d=>d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());
+function calDefault(){if(!S.calMonth){const t=today();S.calMonth=(t>=S.cfg.from.slice(0,7)+"-01"&&t<=S.cfg.to)?t.slice(0,7):S.cfg.from.slice(0,7)}
+  if(!S.calDay)S.calDay=today().slice(0,7)===S.calMonth?today():S.calMonth+"-"+(S.cfg.from.slice(0,7)===S.calMonth?S.cfg.from.slice(8):"01")}
+function dayData(){const wish=new Map(),ret=new Map();
+  for(const r of S.rows.values()){if((r.status||"out")==="skip")continue;if(r.wish){if(!wish.has(r.wish))wish.set(r.wish,[]);wish.get(r.wish).push(r)}if(r.status==="in"&&r.date){if(!ret.has(r.date))ret.set(r.date,[]);ret.get(r.date).push(r)}}
+  return {wish,ret}}
+function renderCal(){
+  calDefault();$("calBody").hidden=S.calFold;$("calFold").textContent=S.calFold?"펼치기":"접기";$("calFold").setAttribute("aria-expanded",String(!S.calFold));
+  const [y,m]=S.calMonth.split("-").map(Number);$("calMo").textContent=`${y}년 ${m}월`;if(S.calFold)return;
+  const {wish,ret}=dayData(),g=$("calGrid");g.replaceChildren();
+  "일월화수목금토".split("").forEach((w,i)=>g.append(mk("div","dow"+(i===0?" sun":""),w)));
+  const first=new Date(y,m-1,1),days=new Date(y,m,0).getDate(),t=today();
+  for(let i=0;i<first.getDay();i++)g.append(mk("div","day out"));
+  for(let d=1;d<=days;d++){const dt=new Date(y,m-1,d),key=ymd(dt),w=wish.get(key)||[],rt=ret.get(key)||[];
+    const b=mk("button","day"+(dt.getDay()===0?" sun":"")+(wishOk(key)?" range":"")+(key===t?" today":""));b.type="button";
+    b.setAttribute("aria-pressed",String(key===S.calDay));b.setAttribute("aria-label",`${m}월 ${d}일, 희망 ${w.length}명, 반납 ${rt.length}명`);
+    b.append(mk("span","dn",String(d)));if(w.length)b.append(mk("span","pill pw","희망 "+w.length));if(rt.length)b.append(mk("span","pill pr","반납 "+rt.length));
+    b.onclick=()=>{S.calDay=key;renderCal()};g.append(b)}
+  renderDay(wish,ret);
+}
+function nameChip(r){const done=r.status==="in";const b=mk("button","chipN"+(done?" done":""),r.name+(done?" ✓":""));b.type="button";
+  b.onclick=()=>{if(done){const x=returnsOf(r.id).slice(-1)[0];if(x)showRecords("return",[x.rid],"반납 확인증")}else openReturn(r)};return b}
+function renderDay(wish,ret){const box=$("dayInfo");box.replaceChildren();const key=S.calDay,d=pd(key);if(!d)return;const w=wish.get(key)||[],rt=ret.get(key)||[];
+  box.append(mk("h3",null,`${d.getMonth()+1}월 ${d.getDate()}일(${WD[d.getDay()]})`+(wishOk(key)?"":" · 희망일 기간 밖")));
+  const cols=mk("div","dcol"),c1=mk("div"),c2=mk("div");
+  c1.append(mk("h4",null,`반납 희망 ${w.length}명`));const ch1=mk("div","chips");w.forEach(r=>ch1.append(nameChip(r)));if(!w.length)ch1.append(mk("span","hint","없어요."));c1.append(ch1);
+  c2.append(mk("h4",null,`이날 반납 ${rt.length}명`));const ch2=mk("div","chips");rt.forEach(r=>ch2.append(nameChip(r)));if(!rt.length)ch2.append(mk("span","hint","없어요."));c2.append(ch2);
+  cols.append(c1,c2);box.append(cols)}
+function shiftMonth(n){const [y,m]=S.calMonth.split("-").map(Number);const d=new Date(y,m-1+n,1);S.calMonth=d.getFullYear()+"-"+pad2(d.getMonth()+1);S.calDay=S.calMonth+"-01";renderCal()}
+$("calPrev").onclick=()=>shiftMonth(-1);$("calNext").onclick=()=>shiftMonth(1);
+$("calToday").onclick=()=>{S.calMonth=today().slice(0,7);S.calDay=today();renderCal()};
+$("calFold").onclick=()=>{S.calFold=!S.calFold;renderCal()};
+
+/* CSV */
+function csv(){
+  const q=v=>{v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const head=["번호","이름","구분","부서","노트북","추가 기기","대장 메모","상태","반납 희망일","반납일","반납 시각","최근 지급일","지급 발급번호","반납 발급번호","누락 부속품","파손·고장","인수 담당자","메모"];
+  const rows=sorted().map((r,i)=>{const is=issuesOf(r.id).slice(-1)[0],rt=returnsOf(r.id).slice(-1)[0];
+    return [i+1,r.name,r.role,r.dept,devOf(r),r.extra,r.ledger,ST[r.status||"out"],r.wish||"",r.date,r.time,is?.issue_date||"",is?.cert||"",rt?.cert||"",(rt?.missing||[]).join(" "),rt?.damage?.condition==="issue"?(rt.damage.issue||"있음"):"",rt?.receiver||"",r.memo]});
+  return [head,...rows].map(a=>a.map(q).join(",")).join("\r\n");
+}
+$("bCsv").onclick=()=>{const text=csv(),name=`노트북지급반납현황_${today()}.csv`;
+  try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+text],{type:"text/csv;charset=utf-8"}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);note("CSV 파일을 저장했어요.")}
+  catch{$("tCsv").value=text;$("pCsv").hidden=false}};
+$("bCopyCsv").onclick=()=>copy($("tCsv").value,$("tCsv"),$("csvNote"));
+$("bCloseCsv").onclick=()=>{$("pCsv").hidden=true};
+
+/* 명단 추가 */
+$("bAdd").onclick=()=>{$("pAdd").hidden=false;$("addNote").textContent="";$("tAdd").focus()};
+$("bCloseAdd").onclick=()=>{$("pAdd").hidden=true};
+$("bDoAdd").onclick=async()=>{
+  const rows=$("tAdd").value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>(l.includes("\t")?l.split("\t"):l.split(",")).map(x=>x.trim()))
+    .filter(c=>c[0]&&c[0]!=="이름").map(c=>({name:c[0],dept:c[1]||"",device:c[2]||"",memo:c[3]||""}));
+  if(!rows.length)return;$("addNote").textContent="추가하는 중…";
+  try{const x=await adm({action:"add",rows});if(!x.ok)throw x;$("addNote").textContent=`${x.added}명 추가${x.skipped?`, 이미 있는 ${x.skipped}명은 건너뜀`:""}.`;if(x.added)$("tAdd").value="";load()}
+  catch{$("addNote").textContent="추가하지 못했어요."}
+};
+
+/* ---------- 접수 화면 (관리자) ---------- */
+function renderKiosk(){
+  if(!S.kiosk)return;const rows=sorted().filter(r=>(r.status||"out")!=="skip");
+  $("kCount").textContent=`반납 ${rows.filter(r=>r.status==="in").length} / ${rows.length}명`;
+  const keys=[...new Set(rows.map(r=>initial(r.name)))].sort((a,b)=>a.localeCompare(b,"ko"));if(S.cho&&!keys.includes(S.cho))S.cho="";
+  const cho=$("kCho");cho.replaceChildren();
+  for(const k of ["",...keys]){const b=mk("button",null,k||"전체");b.type="button";b.setAttribute("aria-pressed",String(S.cho===k));b.onclick=()=>{S.cho=k;renderKiosk()};cho.append(b)}
+  const grid=$("kGrid");grid.replaceChildren();
+  for(const r of rows){if(S.cho&&initial(r.name)!==S.cho)continue;const done=r.status==="in";
+    const b=mk("button","kCard"+(done?" done":""));b.type="button";b.append(mk("span","kn",r.name),mk("span","kd",r.dept||""));if(done)b.append(mk("span","kok","반납 완료 · 확인증 보기"));
+    b.onclick=()=>{if(done){const x=returnsOf(r.id).slice(-1)[0];if(x)showRecords("return",[x.rid],"반납 확인증")}else openReturn(r)};grid.append(b)}
+}
+function setKiosk(on){S.kiosk=on;$("kiosk").hidden=!on;document.body.style.overflow=on?"hidden":"";if(on){renderKiosk();$("kClose").focus()}}
+$("bKiosk").onclick=()=>setKiosk(true);$("kClose").onclick=()=>setKiosk(false);
+
+/* ---------- 🖨️ 출력 ---------- */
+const DOCS=[
+  ["issueLedger","전체 노트북 지급대장","A4 가로"],["returnLedger","전체 노트북 반납대장","A4 가로"],
+  ["notIssued","미지급 교원 명단","A4 가로"],["notReturned","미반납 교원 명단","A4 가로"],
+  ["damage","파손 및 고장 기자재 현황","A4 가로"],["history","교원별 지급·반납 이력","A4 가로"],
+  ["certIssue","선택한 교원의 지급 확인증","A4 세로 · 한 명당 한 장"],["certReturn","선택한 교원의 반납 확인증","A4 세로 · 한 명당 한 장"]];
+$("docTypes").append(...DOCS.map(([k,t,s],i)=>{const l=mk("label");const r=mk("input");r.type="radio";r.name="doc";r.value=k;r.checked=i===0;const sp=mk("span",null,t);sp.append(mk("small",null,s));l.append(r,sp);return l}));
+function years(){const ys=new Set([schoolYear(today())]);for(const x of [...S.issues,...S.returns])if(x.year)ys.add(String(x.year));return [...ys].sort().reverse()}
+function renderWho(){
+  if(!S.admin||!S.loaded)return;
+  const ysel=$("prYear"),keep=ysel.value||schoolYear(today()),ys=years();
+  ysel.replaceChildren(new Option("전체 학년도",""),...ys.map(y=>new Option(y+"학년도",y)));ysel.value=ys.includes(keep)||keep===""?keep:ys[0];
+  const dept=$("prDept").value,box=$("prWho");box.replaceChildren();
+  for(const r of sorted()){if(dept&&r.dept!==dept)continue;const l=mk("label"),c=mk("input");c.type="checkbox";c.checked=S.sel.has(r.id);
+    c.onchange=()=>{c.checked?S.sel.add(r.id):S.sel.delete(r.id);prCount()};l.append(c,mk("span",null,r.name),mk("span","wd",r.dept||""));box.append(l)}
+  prCount();
+}
+function prCount(){$("prCount").textContent=`${S.sel.size}명 선택됨`}
+$("prDept").onchange=renderWho;$("prYear").onchange=renderWho;
+$("prAll").onclick=()=>{const d=$("prDept").value;for(const r of S.rows.values())if(!d||r.dept===d)S.sel.add(r.id);renderWho()};
+$("prNone").onclick=()=>{const d=$("prDept").value;for(const r of S.rows.values())if(!d||r.dept===d)S.sel.delete(r.id);renderWho()};
+$("prDeptSel").onclick=()=>{const d=$("prDept").value;S.sel=new Set([...S.rows.values()].filter(r=>!d||r.dept===d).map(r=>r.id));renderWho()};
+const e2=v=>esc(v==null?"":v);
+function itemsTxt(a,etc){return (a||[]).map(x=>x==="기타"&&etc?`기타(${etc})`:x).join(", ")}
+$("prGo").onclick=async()=>{
+  const kind=document.querySelector('input[name=doc]:checked').value,Y=$("prYear").value,yl=Y?Y+"학년도":"전체 학년도";
+  const sel=S.sel,now=nowStamp(),okY=x=>!Y||String(x.year)===Y;
+  const dsel=$("prDept").value,sub=`${yl}${dsel?" · "+dsel:""} · ${sel.size}명 선택`;
+  const R=id=>S.rows.get(id)||{};
+  let doc=null;
+  if(kind==="issueLedger"){
+    const recs=S.issues.filter(x=>okY(x)&&sel.has(x.tid));
+    doc={title:"교원용 노트북 지급대장",cols:[{h:"연번",w:10,c:1},{h:"발급번호",w:28,c:1},{h:"학년도",w:14,c:1},{h:"부서",w:26},{h:"성명",w:18,c:1},{h:"제조사·모델",w:36},{h:"물품관리번호",w:28},{h:"IP",w:12,c:1},{h:"지급일",w:22,c:1},{h:"지급 물품",w:33},{h:"기기 상태",w:18,c:1},{h:"담당자",w:16,c:1},{h:"상태",w:14,c:1}],
+      rows:recs.map((x,i)=>[i+1,e2(x.cert),e2(x.year),e2(x.dept),e2(x.name),e2(x.model),e2(x.asset_no),e2(x.ip),e2(x.issue_date),e2(itemsTxt(x.items,x.items_etc)),e2(x.condition),e2(x.issuer),e2(x.state)])};
+  }else if(kind==="returnLedger"){
+    const recs=S.returns.filter(x=>okY(x)&&sel.has(x.tid));
+    doc={title:"교원용 노트북 반납대장",cols:[{h:"연번",w:10,c:1},{h:"발급번호",w:28,c:1},{h:"부서",w:26},{h:"성명",w:18,c:1},{h:"기기(모델·관리번호·IP)",w:44},{h:"지급일",w:20,c:1},{h:"반납일",w:24,c:1},{h:"반납 물품",w:30},{h:"누락",w:18,c:1},{h:"파손·고장",w:27},{h:"인수 담당자",w:16,c:1},{h:"반납 후 상태",w:14,c:1}],
+      rows:recs.map((x,i)=>[i+1,e2(x.cert),e2(x.dept),e2(x.name),e2([x.model,x.asset_no,x.ip&&"IP "+x.ip].filter(Boolean).join(" · ")),e2(x.issue_date||"기록 없음"),e2(`${x.return_date} ${x.return_time||""}`),e2((x.returned_items||[]).join(", ")),e2((x.missing||[]).join(", ")||"없음"),e2(x.damage&&x.damage.condition==="issue"?(x.damage.issue||"있음"):"없음"),e2(x.receiver),e2(x.after_status)])};
+  }else if(kind==="notIssued"){
+    const rs=sorted().filter(r=>sel.has(r.id)&&r.status!=="skip"&&(Y?!S.issues.some(x=>x.tid===r.id&&String(x.year)===Y):!activeIssue(r.id)));
+    doc={title:"미지급 교원 명단",cols:[{h:"연번",w:12,c:1},{h:"부서",w:40},{h:"성명",w:30,c:1},{h:"구분",w:20,c:1},{h:"현재 기기(관리대장)",w:90},{h:"비고",w:83}],
+      rows:rs.map((r,i)=>{const l=ledgerOf(r.id);return [i+1,e2(r.dept),e2(r.name),e2(r.role),e2(l?[l.model,l.asset_no,l.ip&&"IP "+l.ip,l.status].filter(Boolean).join(" · "):(r.device||"-")),e2(r.memo||"")]})};
+  }else if(kind==="notReturned"){
+    const rs=sorted().filter(r=>sel.has(r.id)&&(r.status||"out")==="out");
+    doc={title:"미반납 교원 명단",cols:[{h:"연번",w:12,c:1},{h:"부서",w:40},{h:"성명",w:30,c:1},{h:"기기",w:75},{h:"반납 희망일",w:30,c:1},{h:"메모",w:88}],
+      rows:rs.map((r,i)=>[i+1,e2(r.dept),e2(r.name),e2(devOf(r)),e2(r.wish?fmtDay(r.wish):""),e2(r.memo||"")])};
+  }else if(kind==="damage"){
+    const a=S.returns.filter(x=>okY(x)&&sel.has(x.tid)&&((x.damage&&x.damage.condition==="issue")||(x.missing||[]).length))
+      .map(x=>["반납 점검",[x.model,x.asset_no,x.ip&&"IP "+x.ip].filter(Boolean).join(" · "),x.name,x.return_date,[x.damage&&x.damage.condition==="issue"?"파손·고장: "+(x.damage.issue||"있음"):"",(x.missing||[]).length?"누락: "+x.missing.join(", "):""].filter(Boolean).join(" / "),x.after_status]);
+    const b=S.ledger.filter(l=>["수리 필요","불용 예정"].includes(l.status)&&(!l.holder_id||sel.has(l.holder_id)))
+      .map(l=>["관리대장",[l.model,l.asset_no,l.ip&&"IP "+l.ip].filter(Boolean).join(" · "),l.holder||"(보관)",String(l.updated||"").slice(0,10),l.note||"",l.status]);
+    doc={title:"파손 및 고장 기자재 현황",cols:[{h:"연번",w:12,c:1},{h:"구분",w:24,c:1},{h:"기기",w:70},{h:"사용자",w:35,c:1},{h:"일자",w:24,c:1},{h:"내용",w:80},{h:"현재 상태",w:30,c:1}],
+      rows:[...a,...b].map((r,i)=>[i+1,...r.map(e2)])};
+  }else if(kind==="history"){
+    const rows=[];
+    for(const r of sorted()){if(!sel.has(r.id))continue;
+      const evs=[...issuesOf(r.id).filter(okY).map(x=>({k:"지급",d:x.issue_date,x})),...returnsOf(r.id).filter(okY).map(x=>({k:"반납",d:x.return_date,x}))].sort((a,b)=>String(a.d).localeCompare(String(b.d)));
+      if(!evs.length)rows.push([e2(r.name),e2(r.dept),"-","-","-",e2(devOf(r)),"-","기록 없음"]);
+      for(const ev of evs){const x=ev.x;rows.push([e2(r.name),e2(r.dept),ev.k,e2(ev.d),e2(x.cert),e2([x.model,x.asset_no,x.ip&&"IP "+x.ip].filter(Boolean).join(" · ")),
+        e2(ev.k==="지급"?itemsTxt(x.items,x.items_etc):(x.returned_items||[]).join(", ")),e2(ev.k==="지급"?x.state:[x.after_status,(x.missing||[]).length?"누락 "+x.missing.join(","):"",x.damage&&x.damage.condition==="issue"?"파손·고장":""].filter(Boolean).join(" · "))])}}
+    doc={title:"교원별 지급·반납 이력",cols:[{h:"성명",w:24,c:1},{h:"부서",w:30},{h:"구분",w:16,c:1},{h:"일자",w:26,c:1},{h:"발급번호",w:30,c:1},{h:"기기",w:60},{h:"물품",w:45},{h:"상태·비고",w:44}],rows};
+  }else{
+    const isI=kind==="certIssue",src=isI?S.issues:S.returns;
+    const recs=src.filter(x=>okY(x)&&sel.has(x.tid));
+    if(!recs.length){$("prNote").textContent="고른 조건에 맞는 확인증이 없어요.";return}
+    $("prNote").textContent=`확인증 ${recs.length}장을 불러오는 중…`;
+    try{const x=await adm({action:"records",kind:isI?"issue":"return",rids:recs.map(r=>r.rid),log:true});if(!x.ok)throw x;
+      const order=new Map(recs.map((r,i)=>[r.rid,i]));x.recs.sort((a,b)=>order.get(a.rid)-order.get(b.rid));
+      $("prNote").textContent="";
+      openPreview({pages:x.recs.map(r=>isI?D.certIssue(r,now):D.certReturn(r,now)),orient:"portrait",title:isI?"지급 확인증":"반납 확인증",file:`${isI?"지급":"반납"}확인증_${Y||"전체"}_${today()}.pdf`})}
+    catch(e){$("prNote").textContent=errMsg(e)}
+    return;
+  }
+  $("prNote").textContent="";
+  openPreview({pages:D.ledger({...doc,sub,now}),orient:"landscape",title:doc.title,file:`${doc.title.replace(/\s/g,"")}_${Y||"전체"}_${today()}.pdf`});
+};
+
+/* ---------- 미리보기 · 인쇄 · PDF ---------- */
+const pvDlg=$("pvDlg");
+function openPreview(doc){
+  S.pv=doc;$("pvTitle").textContent=doc.title+" 미리보기";$("pvInfo").textContent=`A4 ${doc.orient==="landscape"?"가로":"세로"} · ${doc.pages.length}쪽`;
+  const body=$("pvBody");body.innerHTML=doc.pages.join("");
+  if(!pvDlg.open)pvDlg.showModal();fitPreview();$("pvPrint").focus();
+}
+function fitPreview(){const body=$("pvBody");const w=body.clientWidth-32;for(const s of body.querySelectorAll(".sheet")){s.style.zoom="";const sw=s.offsetWidth;s.style.zoom=sw>w?String(w/sw):""}}
+addEventListener("resize",()=>{if(pvDlg.open)fitPreview()});
+$("pvClose").onclick=()=>pvDlg.close();
+$("pvPrint").onclick=()=>S.pv&&doPrint(S.pv);
+$("pvPdf").onclick=()=>S.pv&&doPdf(S.pv,$("pvInfo"));
+async function settle(root){try{await document.fonts.ready}catch{}await Promise.all([...root.querySelectorAll("img")].map(i=>i.decode?i.decode().catch(()=>{}):null))}
+async function doPrint(doc){
+  const root=$("printRoot");root.innerHTML=doc.pages.join("");
+  $("pageStyle").textContent=`@page{size:A4 ${doc.orient};margin:0}`;
+  document.body.classList.add("printing");await settle(root);
+  window.print();
+}
+addEventListener("afterprint",()=>{document.body.classList.remove("printing");$("printRoot").innerHTML=""});
+function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)})}
+const LIB_H2C="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",LIB_PDF="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+async function doPdf(doc,noteEl){
+  const say=t=>{if(noteEl)noteEl.textContent=t};
+  say("PDF를 만드는 중… (처음에는 몇 초 걸려요)");
+  try{await loadScript(LIB_H2C);await loadScript(LIB_PDF)}catch{say("PDF 도구를 불러오지 못했어요. [인쇄]에서 ‘PDF로 저장’을 골라 주세요.");return}
+  const land=doc.orient==="landscape",W=land?297:210,H=land?210:297;
+  const host=document.createElement("div");host.style.cssText="position:fixed;left:-12000px;top:0;background:#fff";host.innerHTML=doc.pages.join("");document.body.append(host);
+  try{
+    await settle(host);
+    const pdf=new window.jspdf.jsPDF({orientation:land?"landscape":"portrait",unit:"mm",format:"a4",compress:true});
+    const sheets=[...host.querySelectorAll(".sheet")];
+    for(let i=0;i<sheets.length;i++){
+      say(`PDF를 만드는 중… ${i+1} / ${sheets.length}쪽`);
+      const c=await window.html2canvas(sheets[i],{scale:2,backgroundColor:"#ffffff",logging:false});
+      if(i)pdf.addPage("a4",land?"landscape":"portrait");
+      pdf.addImage(c.toDataURL("image/jpeg",0.92),"JPEG",0,0,W,H);
+    }
+    pdf.save(doc.file||"확인증.pdf");say("PDF 파일을 저장했어요.");
+  }catch(e){say("PDF를 만들지 못했어요. [인쇄]에서 ‘PDF로 저장’을 골라 주세요.")}
+  finally{host.remove()}
+}
+
+/* ---------- 시작 ---------- */
+(async()=>{
+  route();
+  try{const x=await api({action:"ping"});S.v=x&&x.v||1}catch{S.v=-1}
+  if(S.v<2){$("banner").hidden=false;$("banner").textContent=S.v<0?"구글 시트에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.":"관리자 안내: 구글 시트 연결 코드(Apps Script)를 2판으로 바꿔야 새 기능이 동작해요."}
+  let pw="";try{pw=sessionStorage.getItem("laptopPw")||""}catch{}
+  if(pw&&S.v>=2){try{const x=await api({action:"login",pw});if(x.ok){setAdmin(true,pw);return}}catch{}}
+  if(S.v>=2)note("이름을 검색해서 반납해 주세요.");
+  try{if(S.v>=2){const x=await api({action:"cfg"});if(x.ok)S.cfg=x.cfg}}catch{}
+})();
+}

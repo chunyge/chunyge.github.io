@@ -3,312 +3,324 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>교사 노트북 반납 확인</title>
-<meta name="claude:search" content="학교 교육정보부가 학년도 말에 교사용 노트북 반납을 받는 명단 페이지입니다. 선생님 이름 옆의 반납하기를 누르면 본인이 이름을 직접 입력하고, 개인 자료 삭제·로그아웃·기기 상태 점검표를 체크한 뒤 손가락이나 마우스로 서명해 반납을 확인하고 반납 확인증이 뜨며, 반납일과 받은 사람이 함께 저장됩니다. 기기 정보와 메모는 비고를 눌러야 펼쳐지고, 위쪽 초록 띠에 반납 인원과 진행 막대가 보이며 선생님마다 반납 희망일을 골라 두고, 화면의 반납 달력에서 날짜를 누르면 그날의 반납 희망자와 실제 반납한 선생님 명단을 볼 수 있으며, 태블릿용 큰 접수 화면에서 성의 첫 글자로 이름을 찾을 수 있고, 미반납 안내 문구 복사와 CSV 저장을 할 수 있습니다. 검색 칸에 이름이나 초성을 치면 바로 아래에 이름 버튼이 떠서 반납 창을 열 수 있습니다. 관리자 비밀번호를 넣으면 반납 현황과 비고가 보이고, 일반 화면에는 이름과 반납하기 버튼만 보입니다. 서명을 받는 반납 확인부, 체크리스트형 관리 도구입니다.">
+<title>교원용 노트북 지급·반납 관리</title>
+<meta name="description" content="평택마이스터고등학교 교육정보부의 교원용 노트북 지급·반납 관리 페이지. 지급과 반납을 전자서명으로 확인하고, 확인증과 관리대장을 A4로 인쇄하거나 PDF로 저장합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e8f3ec);--mute:light-dark(#5a6168,#9fb4a8);
---line:light-dark(#e2e6e3,#1d3327);--mist:light-dark(#eafaf2,#0e2419);--green:#00a862;--band:light-dark(#00a862,#00804b);
---warn:light-dark(#b4231a,#ff8a80);--amber:light-dark(#8a4b00,#ffc46b);--amberbg:light-dark(#ffe9c7,#3a2a10);--skip:light-dark(#6b7280,#9aa3ad);--paper:light-dark(#ffffff,#0b1a12)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:1000px;margin:0 auto;padding:0 18px}
-header{background:var(--band);color:#fff;padding:24px 0 26px}
-header h1{font:700 clamp(26px,5vw,40px)/1.1 "Noto Sans KR",sans-serif;margin:0 0 4px}
-header p{margin:0;opacity:.92;font-size:15px}
-.big{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 28px;margin-top:18px}
-.fig{font:700 clamp(48px,10vw,80px)/1 "Space Grotesk",sans-serif}
-.fig small{font-size:.36em;font-weight:500;opacity:.9}
-.bar{height:12px;background:rgba(255,255,255,.3);border-radius:6px;margin-top:14px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:#fff;border-radius:6px;transition:width .4s}
-.save{font-size:13px;margin-top:8px;opacity:.92;min-height:1.2em}
-.tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
-.row1{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-input,select,textarea,button{font:inherit;color:inherit}
-input[type=search],select,input[type=date],input[type=text],textarea{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px}
-input[type=search]{flex:1 1 200px}
-button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:8px 14px}
-button:disabled{opacity:.45;cursor:not-allowed}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--green);outline-offset:2px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap}
-.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.tab b{font-family:"Space Grotesk",sans-serif;margin-left:4px}
-.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.small{font-size:14px;min-height:40px;padding:6px 12px}
-.primary{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
-.panel{background:var(--mist);border-radius:14px;padding:16px;margin:14px 0}
-.panel h2{font-size:18px;margin:0 0 8px}
-.panel textarea{width:100%;min-height:130px}
-.hint{font-size:13px;color:var(--mute)}
-main{padding:6px 0 40px}
-.count{font-size:14px;color:var(--mute);margin:10px 0 2px}
-ul.list{list-style:none;margin:0;padding:0}
-li.t{border-bottom:1px solid var(--line)}
-.top{display:flex;align-items:center;gap:10px;padding:12px 2px;flex-wrap:wrap}
-.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--warn);flex:none}
-li.in .dot{background:var(--green);border-color:var(--green)}
-li.skip .dot{background:var(--skip);border-color:var(--skip)}
-.who{flex:1 1 140px}
-.nm{font-weight:700;font-size:19px}
-.dp{font-size:14px;color:var(--mute);margin-left:6px}
-.stt{font-size:14px;font-weight:700}
-.stt.wish{color:var(--mute);font-weight:500}
-li.in .stt{color:var(--green)}li.skip .stt{color:var(--skip)}
-.go{background:var(--green);border-color:var(--green);color:#fff;font-weight:700;min-width:104px}
-.nb[aria-expanded=true]{background:var(--mist)}
-.more{background:var(--mist);border-radius:12px;margin:0 0 12px;padding:12px 14px;display:grid;gap:10px}
-.info{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:4px 10px;font-size:14px}
-.info dt{color:var(--mute)}.info dd{margin:0}
-.sig{background:#fff;border:1px solid var(--line);border-radius:8px;max-width:260px;height:auto;display:block}
-.ed{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.ed input[type=text]{flex:1 1 200px}
-.ed input[type=date]{width:165px}
-.confirm{font-size:14px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.confirm button{min-height:38px;padding:4px 10px}
-.danger{color:var(--warn)}
-.empty{padding:28px 0;color:var(--mute)}
-dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);background:var(--paper);color:var(--ink)}
-dialog::backdrop{background:rgba(0,0,0,.45)}
-.dl{padding:20px}
-.dl h2{margin:0 0 2px;font-size:22px}
-.step{margin-top:16px}
-.step label{display:block;font-weight:700;margin-bottom:6px}
-.step input[type=text]{width:100%}
-.ok{color:var(--green);font-size:14px;font-weight:700}.no{color:var(--warn);font-size:14px}
-#pad{display:block;width:100%;height:170px;background:#fff;border:2px dashed var(--line);border-radius:12px;touch-action:none;cursor:crosshair}
-.padrow{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
-.chk{display:flex;gap:8px;align-items:center;min-height:44px}
-.chk input{width:22px;height:22px}
-.dfoot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
-.checks{display:grid;gap:2px}
-.radios{display:flex;gap:16px;flex-wrap:wrap}
-.radios label{display:flex;gap:6px;align-items:center;min-height:44px;font-weight:400}
-.radios input{width:20px;height:20px}
-.rc{text-align:center}
-.rc .mark{width:72px;height:72px;border-radius:50%;background:var(--green);color:#fff;font:700 44px/72px "Space Grotesk",sans-serif;margin:4px auto 10px}
-.rc h2{font-size:clamp(32px,7vw,44px);margin:0;color:var(--green)}
-.rc .rcName{font-size:20px;font-weight:700;margin-top:6px}
-.rc .rcSub{color:var(--mute);margin:2px 0 14px}
-.sms{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:12px 0;text-align:left}
-.sms .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.sms input{flex:1 1 10em;min-width:0}
-a.btnLink{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--green);color:#fff;font-weight:700;text-decoration:none}
-.rc dl{text-align:left;margin:0 auto;max-width:420px}
-.rc img{margin:12px auto 0}
-#kiosk{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto}
-.kTop{background:var(--band);color:#fff;padding:16px 0}
-.kTop .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
-.kTop h2{margin:0;font-size:clamp(22px,4vw,32px)}
-.kTop .kc{font:700 20px "Space Grotesk","Noto Sans KR",sans-serif}
-.kTop button{background:#fff;color:#0b0b10;border-color:#fff;font-weight:700}
-.kHint{font-size:18px;margin:16px 0 8px}
-.cho{display:flex;flex-wrap:wrap;gap:8px}
-.cho button{font-size:22px;font-weight:700;min-width:58px;min-height:58px}
-.cho button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.kGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:16px 0 40px}
-.kCard{min-height:96px;border-radius:14px;border:2px solid var(--green);background:var(--bg);text-align:left;padding:12px 14px;display:flex;flex-direction:column;justify-content:center}
-.kCard .kn{font-size:26px;font-weight:700}
-.kCard .kd{font-size:14px;color:var(--mute)}
-.kCard.done{border-color:var(--line);background:var(--mist)}
-.kCard.done .kn{color:var(--mute)}
-.kCard .kok{font-size:14px;color:var(--green);font-weight:700}
-.tplRow{display:grid;gap:8px}
-.cal{border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0}
-.calHead{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.calHead h2{font-size:18px;margin:0 auto 0 0}
-.calHead .mo{font:700 20px "Space Grotesk","Noto Sans KR",sans-serif;min-width:7.5em;text-align:center}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:8px 0}
-.pill{display:inline-block;border-radius:999px;padding:0 7px;font-size:12px;font-weight:700;line-height:1.6}
-.pw{background:var(--amberbg);color:var(--amber)}
-.pr{background:var(--green);color:#fff}
-.grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.dow{font-size:12px;color:var(--mute);text-align:center;padding:2px 0}
-.dow.sun,.day.sun .dn{color:var(--warn)}
-.day{min-height:64px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:4px 5px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
-.day .dn{font:700 14px "Space Grotesk",sans-serif}
-.day.out{visibility:hidden}
-.day.range{background:var(--mist)}
-.day.today .dn{text-decoration:underline;text-decoration-thickness:2px}
-.day[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-1px}
-.dayInfo{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
-.dayInfo h3{margin:0 0 8px;font-size:17px}
-.dcol{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
-.dcol h4{margin:0 0 6px;font-size:15px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chipN{min-height:40px;font-size:15px;padding:4px 12px}
-.chipN.done{border-color:var(--green);color:var(--green)}
-@media(max-width:520px){.day{min-height:56px;padding:3px}.pill{padding:0 4px;font-size:11px}}
-.wday{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:4px 12px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
-.wday b{font-family:"Space Grotesk","Noto Sans KR",sans-serif}
-.wday .wn{color:var(--mute);font-size:13px;margin-left:4px}
-.wish{font-size:13px;color:var(--mute);margin-left:6px;white-space:nowrap}
-.wrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.wrow input[type=date]{width:170px}
-footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:13px;color:var(--mute)}
-[hidden]{display:none!important}
-body:not(.adm) .admOnly,body.adm .pubOnly{display:none!important}
-.step input[type=password]{width:100%;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px}
-.admBtn{margin-left:auto}
-.sug{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.sug button{font-size:18px;font-weight:700;min-height:50px;border:2px solid var(--green)}
-.sug .sd{font-weight:400;font-size:13px;color:var(--mute);margin-left:6px}
-@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
-</style>
+<link rel="stylesheet" href="style.css">
+<style id="pageStyle">@page{size:A4 portrait;margin:0}</style>
 </head>
 <body>
+<div id="app">
 <header>
  <div class="wrap">
-  <h1>교사 노트북 반납 확인</h1>
-  <p>2026학년도 근무 선생님 · 반납처 교육정보부 · 2027년 2월</p>
-  <div class="big admOnly"><div class="fig" id="fig">–<small> / – 반납</small></div></div>
+  <p class="org">평택마이스터고등학교 교육정보부</p>
+  <h1>교원용 노트북 지급·반납 관리</h1>
+  <div class="big admOnly"><div class="fig" id="fig">–<small> / – 반납</small></div><div class="fig2" id="fig2"></div></div>
   <div class="bar admOnly"><i id="barI"></i></div>
-  <p class="pubOnly" style="margin-top:14px;font-size:17px">본인 이름 옆의 ‘반납하기’를 눌러 이름 입력과 서명을 해 주세요.</p>
-  <div class="save" id="save">명단을 불러오는 중이에요.</div>
+  <div class="save" id="save" role="status">연결하는 중이에요.</div>
+  <div class="banner" id="banner" hidden></div>
  </div>
 </header>
 
-<div class="tools">
- <div class="wrap">
-  <div class="row1">
-   <input type="search" id="q" placeholder="이름이나 부서로 찾기 (초성도 돼요: ㅎㄱㄷ)" aria-label="검색" autocomplete="off">
-   <select id="dept" aria-label="부서"><option value="">모든 부서</option></select>
-  </div>
-  <div class="sug" id="sug" hidden aria-live="polite"></div>
-  <div class="act admOnly">
-   <div class="tabs" role="group" aria-label="상태">
-    <button class="tab small" data-f="out" aria-pressed="false">미반납<b id="cOut">–</b></button>
-    <button class="tab small" data-f="in" aria-pressed="false">반납<b id="cIn">–</b></button>
-    <button class="tab small" data-f="all" aria-pressed="true">전체<b id="cAll">–</b></button>
-    <button class="tab small" data-f="skip" aria-pressed="false">제외<b id="cSkip">–</b></button>
-   </div>
-  </div>
+<nav class="menu" aria-label="메뉴">
+ <div class="wrap menuRow">
+  <a href="#return" data-v="return">📥 노트북 반납</a>
+  <a href="#issue" data-v="issue">📤 노트북 지급</a>
+  <a href="#status" data-v="status">📊 지급·반납 현황</a>
+  <a href="#print" data-v="print">🖨️ 확인증 및 관리대장 출력</a>
+  <a href="#admin" data-v="admin" id="mAdmin">⚙️ 관리자 모드</a>
+ </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 📥 반납 -->
+<section class="view" id="v-return" aria-labelledby="h-return">
+ <h2 id="h-return">노트북 반납</h2>
+ <p class="lead">본인 이름을 검색해서 고르고 <b>반납하기</b>를 눌러 주세요. 지급받은 물품을 확인하고 이름 입력과 서명을 하면 반납 확인증이 나와요.</p>
+ <div class="row1">
+  <input type="search" id="q" placeholder="이름을 두 글자 이상 입력 (초성도 돼요: ㅎㄱㄷ)" aria-label="이름 검색" autocomplete="off">
+  <button class="small primary admOnly" id="bKiosk" type="button">접수 화면 열기</button>
+ </div>
+ <div class="sug" id="sug" aria-live="polite"></div>
+ <div class="pick" id="pick" hidden>
+  <div class="pickTop"><div><span class="nm" id="pName"></span><span class="dp" id="pDept"></span></div><span class="stt" id="pState"></span></div>
   <div class="act">
-   <button class="small primary" id="bKiosk">접수 화면 열기</button>
-   <button class="small admOnly" id="bList">미반납 안내 문구</button>
-   <button class="small admOnly" id="bWish">반납 희망일</button>
-   <button class="small admOnly" id="bCsv">CSV 저장</button>
-   <button class="small admOnly" id="bAdd">명단 추가</button>
-   <button class="small admBtn" id="bAdmin">관리자 모드</button>
+   <button class="go" id="pReturn" type="button">반납하기</button>
+   <button class="small" id="pCert" type="button">내 확인증 다시 보기</button>
+  </div>
+  <div class="wrow" id="pWishRow">
+   <label for="pWish">반납 희망일</label>
+   <input type="date" id="pWish">
+   <button class="small" id="pWishClr" type="button">지우기</button>
+   <span class="hint" id="pWishNote"></span>
   </div>
  </div>
-</div>
+</section>
 
-<div class="wrap">
- <section class="panel" id="pList" hidden>
-  <h2>미반납 안내 문구</h2>
-  <div class="tplRow">
-   <label for="tTpl" class="hint">문구를 고쳐 쓸 수 있어요. <b>{명단}</b> 자리에 아직 반납하지 않은 선생님이 부서별로, <b>{인원}</b> 자리에 인원수가 들어가요. 고친 문구는 이 기기에 기억돼요.</label>
+<!-- 📤 지급 -->
+<section class="view" id="v-issue" aria-labelledby="h-issue" hidden>
+ <h2 id="h-issue">노트북 지급</h2>
+ <div class="pubOnly lockBox"><p>노트북 지급은 교육정보부 자리에서 진행해요. 담당 선생님이 <a href="#admin">⚙️ 관리자 모드</a>로 들어오면 지급 화면이 열려요.</p></div>
+ <div class="admOnly">
+  <p class="lead">교원을 고르면 명단과 노트북 관리대장의 정보가 자동으로 채워져요. 교육정보부가 지급 정보를 확인한 뒤, <b>받는 선생님이 직접</b> 확인 사항 체크, 이름 입력, 서명을 하면 지급이 확정돼요.</p>
+  <div class="row1">
+   <input type="search" id="iq" placeholder="지급할 교원 이름 검색" aria-label="지급 교원 검색" autocomplete="off">
+  </div>
+  <div class="sug" id="isug"></div>
+  <form class="card" id="iForm" hidden autocomplete="off">
+   <h3>① 지급 정보 <span class="hint">교육정보부가 확인</span></h3>
+   <div class="grid2">
+    <label>학년도<input type="text" id="fYear" inputmode="numeric" maxlength="4"></label>
+    <label>교원 성명<input type="text" id="fName" readonly></label>
+    <label>소속 부서<input type="text" id="fDept"></label>
+    <label>제조사 및 모델명<input type="text" id="fModel" placeholder="예: 삼성 갤럭시북3 NT750"></label>
+    <label>물품관리번호<input type="text" id="fAsset" placeholder="예: 2024-정보-015"></label>
+    <label>기기번호 및 IP<input type="text" id="fIp" placeholder="IP 끝자리, 예: 154"></label>
+    <label>지급일<input type="date" id="fDate"></label>
+    <label>지급 담당자<input type="text" id="fIssuer" placeholder="예: 이영춘"></label>
+   </div>
+   <div class="dupe" id="fDupe" role="alert" hidden></div>
+   <fieldset><legend>지급 물품</legend>
+    <div class="checks inline" id="fItems"></div>
+    <input type="text" id="fEtc" placeholder="기타 물품 (예: USB 허브)" aria-label="기타 물품">
+   </fieldset>
+   <div class="grid2">
+    <label>기기 상태<select id="fCond"><option>양호</option><option>사용감 있음</option><option>일부 이상 있음</option></select></label>
+    <label>특이사항<input type="text" id="fNote" placeholder="예: 키보드 커버 포함"></label>
+   </div>
+   <h3>② 지급 전 확인 사항 <span class="hint">받는 선생님이 체크</span></h3>
+   <div class="checks" id="fChecks"></div>
+   <h3>③ 받는 선생님 본인 확인</h3>
+   <label class="step1" for="fSignName">본인 이름을 직접 입력해 주세요</label>
+   <input type="text" id="fSignName" placeholder="이름">
+   <div class="hint" id="fSignMsg">명단의 이름과 같아야 해요.</div>
+   <div class="padBox">
+    <canvas class="pad" id="fPad" aria-label="수령자 서명 칸"></canvas>
+    <div class="padrow"><span class="hint" id="fPadMsg">손가락이나 마우스로 서명해 주세요.</span><button type="button" class="small" id="fPadClr">다시 쓰기</button></div>
+   </div>
+   <div class="hint" id="fNeed"></div>
+   <div class="dfoot"><button type="button" id="fCancel">취소</button><button type="submit" class="primary" id="fOk" disabled>지급 확정</button></div>
+   <div class="err" id="fErr" role="alert"></div>
+  </form>
+ </div>
+</section>
+
+<!-- 📊 현황 -->
+<section class="view" id="v-status" aria-labelledby="h-status" hidden>
+ <h2 id="h-status">지급·반납 현황</h2>
+ <div class="pubOnly lockBox"><p>전체 현황에는 선생님들의 개인 정보가 들어 있어서 <a href="#admin">⚙️ 관리자 모드</a>에서만 보여요.</p></div>
+ <div class="admOnly">
+  <div class="tools">
+   <div class="row1">
+    <input type="search" id="sq" placeholder="이름, 부서, 기기, 메모로 찾기" aria-label="현황 검색">
+    <select id="dept" aria-label="부서"><option value="">모든 부서</option></select>
+   </div>
+   <div class="act">
+    <div class="tabs" role="group" aria-label="상태">
+     <button class="tab small" data-f="out" aria-pressed="false" type="button">미반납<b id="cOut">–</b></button>
+     <button class="tab small" data-f="in" aria-pressed="false" type="button">반납<b id="cIn">–</b></button>
+     <button class="tab small" data-f="all" aria-pressed="true" type="button">전체<b id="cAll">–</b></button>
+     <button class="tab small" data-f="skip" aria-pressed="false" type="button">제외<b id="cSkip">–</b></button>
+    </div>
+   </div>
+   <div class="act">
+    <button class="small" id="bList" type="button">미반납 안내 문구</button>
+    <button class="small" id="bWish" type="button">반납 희망일</button>
+    <button class="small" id="bCsv" type="button">CSV 저장</button>
+    <button class="small" id="bAdd" type="button">명단 추가</button>
+    <button class="small" id="bReload" type="button">새로 불러오기</button>
+   </div>
+  </div>
+
+  <section class="panel" id="pList" hidden>
+   <h3>미반납 안내 문구</h3>
+   <label for="tTpl" class="hint"><b>{명단}</b> 자리에 아직 반납하지 않은 선생님이 부서별로, <b>{인원}</b> 자리에 인원수가 들어가요. 고친 문구는 이 기기에 기억돼요.</label>
    <textarea id="tTpl" aria-label="안내 문구 틀"></textarea>
    <div class="hint">보낼 문구 미리 보기</div>
    <textarea id="tList" readonly aria-label="보낼 문구"></textarea>
-  </div>
-  <div class="act"><button class="primary small" id="bCopyList">안내 문구 복사</button><button class="small" id="bCopyNames">명단만 복사</button><button class="small" id="bTplReset">기본 문구로</button><button class="small" id="bCloseList">닫기</button><span class="hint" id="copyNote" role="status"></span></div>
-  <p class="hint">메신저로 보내는 건 선생님이 직접 해 주세요.</p>
- </section>
- <section class="panel" id="pWish" hidden>
-  <h2>반납 희망일</h2>
-  <p class="hint">선생님마다 <b>비고</b>를 펼쳐 반납 희망일을 고를 수 있어요. 아래는 날짜별로 모은 현황이에요(반납이 끝난 분은 빼고 셈).</p>
-  <div class="ed" id="wRangeRow">
-   <span>고를 수 있는 기간</span>
-   <input type="date" id="wFrom" aria-label="희망일 시작">
-   <span>~</span>
-   <input type="date" id="wTo" aria-label="희망일 끝">
-   <label class="chk" style="min-height:40px"><input type="checkbox" id="wWeekend"> 주말도 받기</label>
-   <button class="small primary" id="wSave">기간 저장</button>
-  </div>
-  <div class="hint" id="wNote" role="status"></div>
-  <div id="wList" style="margin-top:10px"></div>
-  <div class="act"><button class="small" id="wCopy">날짜별 명단 복사</button><button class="small" id="wClose">닫기</button><span class="hint" id="wCopyNote" role="status"></span></div>
-  <textarea id="wText" readonly aria-label="날짜별 명단" hidden></textarea>
- </section>
- <section class="panel" id="pCsv" hidden>
-  <h2>CSV</h2>
-  <p class="hint">저장 창이 뜨지 않으면 아래 내용을 복사해 메모장에 붙여 넣고 .csv로 저장하세요.</p>
-  <textarea id="tCsv" readonly aria-label="CSV 내용"></textarea>
-  <div class="act"><button class="primary small" id="bCopyCsv">복사</button><button class="small" id="bCloseCsv">닫기</button><span class="hint" id="csvNote"></span></div>
- </section>
- <section class="panel" id="pAdd" hidden>
-  <h2>명단 추가</h2>
-  <p class="hint">엑셀에서 열을 복사해 붙이거나, 한 줄에 한 명씩 <b>이름, 부서, 기기 정보, 메모</b> 순서로 적어 주세요. 이름만 적어도 돼요. 이미 있는 이름은 건너뛰어요.</p>
-  <textarea id="tAdd" aria-label="추가할 명단" placeholder="홍길동, 교육정보부, 24년식 노트북&#10;김선생, 교무기획부"></textarea>
-  <div class="act"><button class="primary small" id="bDoAdd">추가하기</button><button class="small" id="bCloseAdd">닫기</button><span class="hint" id="addNote"></span></div>
- </section>
+   <div class="act"><button class="primary small" id="bCopyList" type="button">안내 문구 복사</button><button class="small" id="bCopyNames" type="button">명단만 복사</button><button class="small" id="bTplReset" type="button">기본 문구로</button><button class="small" id="bCloseList" type="button">닫기</button><span class="hint" id="copyNote" role="status"></span></div>
+  </section>
+  <section class="panel" id="pWish" hidden>
+   <h3>반납 희망일</h3>
+   <div class="ed">
+    <span>고를 수 있는 기간</span>
+    <input type="date" id="wFrom" aria-label="희망일 시작"><span>~</span><input type="date" id="wTo" aria-label="희망일 끝">
+    <label class="chk"><input type="checkbox" id="wWeekend"> 주말도 받기</label>
+    <button class="small primary" id="wSave" type="button">기간 저장</button>
+   </div>
+   <div class="hint" id="wNote" role="status"></div>
+   <div id="wList"></div>
+   <div class="act"><button class="small" id="wCopy" type="button">날짜별 명단 복사</button><button class="small" id="wClose" type="button">닫기</button><span class="hint" id="wCopyNote" role="status"></span></div>
+   <textarea id="wText" readonly aria-label="날짜별 명단" hidden></textarea>
+  </section>
+  <section class="panel" id="pCsv" hidden>
+   <h3>CSV</h3>
+   <p class="hint">파일이 내려받아지지 않으면 아래 내용을 복사해 메모장에 붙여 넣고 .csv로 저장하세요.</p>
+   <textarea id="tCsv" readonly aria-label="CSV 내용"></textarea>
+   <div class="act"><button class="primary small" id="bCopyCsv" type="button">복사</button><button class="small" id="bCloseCsv" type="button">닫기</button><span class="hint" id="csvNote"></span></div>
+  </section>
+  <section class="panel" id="pAdd" hidden>
+   <h3>명단 추가</h3>
+   <p class="hint">한 줄에 한 명씩 <b>이름, 부서, 기기 정보, 메모</b> 순서로 적어 주세요. 이미 있는 이름은 건너뛰어요.</p>
+   <textarea id="tAdd" aria-label="추가할 명단" placeholder="홍길동, 교육정보부, 24년식 노트북"></textarea>
+   <div class="act"><button class="primary small" id="bDoAdd" type="button">추가하기</button><button class="small" id="bCloseAdd" type="button">닫기</button><span class="hint" id="addNote"></span></div>
+  </section>
 
- <section class="cal" id="cal" aria-label="반납 달력">
-  <div class="calHead">
-   <h2>반납 달력</h2>
-   <button class="small" id="calPrev" aria-label="이전 달">◀</button>
-   <span class="mo" id="calMo"></span>
-   <button class="small" id="calNext" aria-label="다음 달">▶</button>
-   <button class="small" id="calToday">오늘</button>
-   <button class="small" id="calFold" aria-expanded="true">접기</button>
-  </div>
-  <div id="calBody">
-   <div class="legend"><span><span class="pill pw">희망 3</span> 반납 희망 인원</span><span class="admOnly"><span class="pill pr">반납 2</span> 그날 반납한 인원</span><span>옅은 칸: 희망일로 고를 수 있는 날</span></div>
-   <div class="grid7" id="calGrid"></div>
-   <div class="dayInfo" id="dayInfo" aria-live="polite"></div>
-  </div>
- </section>
+  <section class="cal" id="cal" aria-label="반납 달력">
+   <div class="calHead">
+    <h3>반납 달력</h3>
+    <button class="small" id="calPrev" aria-label="이전 달" type="button">◀</button>
+    <span class="mo" id="calMo"></span>
+    <button class="small" id="calNext" aria-label="다음 달" type="button">▶</button>
+    <button class="small" id="calToday" type="button">오늘</button>
+    <button class="small" id="calFold" aria-expanded="true" type="button">접기</button>
+   </div>
+   <div id="calBody">
+    <div class="legend"><span><span class="pill pw">희망 3</span> 반납 희망 인원</span><span><span class="pill pr">반납 2</span> 그날 반납한 인원</span><span>옅은 칸: 희망일로 고를 수 있는 날</span></div>
+    <div class="grid7" id="calGrid"></div>
+    <div class="dayInfo" id="dayInfo" aria-live="polite"></div>
+   </div>
+  </section>
 
- <main>
   <div class="count" id="count"></div>
   <ul class="list" id="list"></ul>
-  <div class="empty" id="empty" hidden>명단이 비어 있어요. 위의 ‘명단 추가’로 선생님 명단을 붙여 넣어 주세요.</div>
- </main>
+  <div class="empty" id="empty" hidden>명단이 비어 있어요.</div>
+ </div>
+</section>
+
+<!-- 🖨️ 출력 -->
+<section class="view" id="v-print" aria-labelledby="h-print" hidden>
+ <h2 id="h-print">확인증 및 관리대장 출력</h2>
+ <div class="pubOnly lockBox">
+  <p>본인 확인증은 <a href="#return">📥 노트북 반납</a>에서 이름을 찾은 뒤 <b>내 확인증 다시 보기</b>로 열 수 있어요. 관리대장 일괄 출력은 <a href="#admin">⚙️ 관리자 모드</a>에서만 할 수 있어요.</p>
+ </div>
+ <div class="admOnly">
+  <div class="card">
+   <h3>① 무엇을 출력할까요?</h3>
+   <div class="docs" id="docTypes" role="radiogroup" aria-label="출력할 자료"></div>
+   <h3>② 대상 고르기</h3>
+   <div class="ed">
+    <label>학년도 <select id="prYear"></select></label>
+    <label>부서 <select id="prDept"><option value="">모든 부서</option></select></label>
+    <button class="small" id="prAll" type="button">전체 선택</button>
+    <button class="small" id="prNone" type="button">선택 해제</button>
+    <button class="small" id="prDeptSel" type="button">이 부서만 선택</button>
+    <span class="hint" id="prCount"></span>
+   </div>
+   <div class="whoGrid" id="prWho"></div>
+   <div class="dfoot"><span class="hint" id="prNote" role="status"></span><button class="primary" id="prGo" type="button">미리보기</button></div>
+  </div>
+ </div>
+</section>
+
+<!-- ⚙️ 관리자 -->
+<section class="view" id="v-admin" aria-labelledby="h-admin" hidden>
+ <h2 id="h-admin">관리자 모드</h2>
+ <form class="card pubOnly" id="aForm" autocomplete="off">
+  <p class="hint">관리자 모드에서는 지급, 전체 현황, 관리대장 일괄 출력을 할 수 있어요. 비밀번호는 구글 시트 쪽에서 확인해요.</p>
+  <label for="aPw">관리자 비밀번호</label>
+  <div class="row1"><input type="password" id="aPw" inputmode="numeric" autocomplete="off"><button type="submit" class="primary">들어가기</button></div>
+  <div class="err" id="aMsg" role="alert"></div>
+ </form>
+ <div class="card admOnly">
+  <p><b>관리자 모드가 켜져 있어요.</b> 이 브라우저 탭을 닫으면 자동으로 꺼져요.</p>
+  <ul class="plain" id="admInfo"></ul>
+  <div class="act"><button type="button" class="primary" id="aOff">관리자 모드 끄기</button></div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="wrap">
+  평택마이스터고등학교 교육정보부 · 기록은 교육정보부 구글 시트에 쌓이고, 지급·반납 이력은 덮어쓰지 않아요.
+  전체 명단, 서명, 관리대장은 관리자 비밀번호를 넣어야 보여요.
+ </div>
+</footer>
 </div>
 
+<!-- 반납 창 -->
 <dialog id="dlg" aria-labelledby="dTitle">
- <form class="dl" id="dForm" method="dialog">
+ <form class="dl" id="dForm" method="dialog" autocomplete="off">
   <h2 id="dTitle">노트북 반납</h2>
-  <div class="hint" id="dDev"></div>
   <div class="step">
    <label for="dName">① 본인 이름을 직접 입력해 주세요</label>
-   <input type="text" id="dName" autocomplete="off" placeholder="이름">
-   <div id="dNameMsg" class="hint">명단의 이름과 같아야 다음으로 넘어가요.</div>
+   <input type="text" id="dName" placeholder="이름">
+   <div id="dNameMsg" class="hint">명단의 이름과 같으면 지급 기록을 불러와요.</div>
   </div>
   <div class="step" id="dDone" hidden><p id="dDoneMsg" class="ok"></p><button type="button" class="small primary" id="dDoneRc">확인증 보기</button></div>
-  <div id="dSteps">
-  <div class="step">
-   <label>② 반납 전 점검</label>
-   <div class="checks">
-    <label class="chk"><input type="checkbox" id="cWipe"> 개인 자료를 옮기고 노트북에서 지웠어요</label>
-    <label class="chk"><input type="checkbox" id="cLogout"> 웹 브라우저와 메신저 등 계정에서 로그아웃했어요</label>
-    <label class="chk"><input type="checkbox" id="dCharger" checked> 충전기도 함께 반납해요</label>
+  <div id="dSteps" hidden>
+   <div class="step">
+    <label>② 지급 내역과 반납 물품 비교</label>
+    <div class="hint" id="dIssueInfo"></div>
+    <table class="cmp"><thead><tr><th>물품</th><th>지급</th><th>반납</th></tr></thead><tbody id="dItems"></tbody></table>
+    <div class="miss" id="dMiss" hidden></div>
    </div>
-   <div class="hint" style="margin-top:6px">노트북 상태</div>
-   <div class="radios" role="radiogroup" aria-label="노트북 상태">
-    <label><input type="radio" name="cond" value="ok"> 이상 없음</label>
-    <label><input type="radio" name="cond" value="issue"> 파손이나 고장 있음</label>
+   <div class="step">
+    <label>③ 반납 전 점검</label>
+    <div class="checks">
+     <label class="chk"><input type="checkbox" id="cWipe"> 개인 자료를 옮기고 노트북에서 지웠어요</label>
+     <label class="chk"><input type="checkbox" id="cLogout"> 웹 브라우저와 메신저 등 계정에서 로그아웃했어요</label>
+    </div>
+    <div class="hint">파손 및 고장 여부</div>
+    <div class="radios" role="radiogroup" aria-label="노트북 상태">
+     <label><input type="radio" name="cond" value="ok"> 이상 없음</label>
+     <label><input type="radio" name="cond" value="issue"> 파손이나 고장 있음</label>
+    </div>
+    <input type="text" id="dIssue" placeholder="어떤 문제인지 적어 주세요 (예: 키보드 일부 안 눌림)" aria-label="이상 내용" hidden>
+    <input type="text" id="dNote" placeholder="특이사항 (없으면 비워 두세요)" aria-label="특이사항">
    </div>
-   <input type="text" id="dIssue" placeholder="어떤 문제인지 적어 주세요 (예: 키보드 일부 안 눌림)" aria-label="이상 내용" hidden>
-  </div>
-  <div class="step">
-   <label>③ 아래 칸에 서명해 주세요</label>
-   <canvas id="pad" aria-label="서명 칸"></canvas>
-   <div class="padrow"><span class="hint" id="padMsg">손가락이나 마우스로 써 주세요.</span><button type="button" class="small" id="padClear">다시 쓰기</button></div>
-  </div>
-  <div class="step">
-   <label for="dRecv">받은 사람 (교육정보부)</label>
-   <input type="text" id="dRecv" autocomplete="off" placeholder="예: 이영춘">
-  </div>
+   <div class="step">
+    <label>④ 아래 칸에 서명해 주세요</label>
+    <canvas class="pad" id="pad" aria-label="서명 칸"></canvas>
+    <div class="padrow"><span class="hint" id="padMsg">손가락이나 마우스로 써 주세요.</span><button type="button" class="small" id="padClear">다시 쓰기</button></div>
+   </div>
+   <div class="step">
+    <label for="dRecv">인수 담당자 (교육정보부)</label>
+    <input type="text" id="dRecv" placeholder="예: 이영춘">
+    <label for="dAfter" style="margin-top:8px">반납 후 노트북 상태</label>
+    <select id="dAfter"><option>보관 중</option><option>재지급 가능</option><option>수리 필요</option></select>
+   </div>
   </div>
   <div class="hint" id="dNeed" style="margin-top:14px"></div>
   <div class="dfoot">
    <button type="button" id="dCancel">취소</button>
-   <button type="submit" class="primary" id="dOk" disabled>반납 확인</button>
+   <button type="submit" class="primary" id="dOk" disabled hidden>반납 확인</button>
   </div>
-  <div class="hint" id="dErr" role="alert"></div>
+  <div class="err" id="dErr" role="alert"></div>
  </form>
- <div class="dl rc" id="dRcpt" hidden>
+</dialog>
+
+<!-- 확인증 다시 보기 (본인 확인) -->
+<dialog id="cDlg" aria-labelledby="cTitle">
+ <form class="dl" id="cForm" method="dialog" autocomplete="off">
+  <h2 id="cTitle">내 확인증 다시 보기</h2>
+  <p class="hint" id="cWho"></p>
+  <label for="cName">본인 이름</label>
+  <input type="text" id="cName" placeholder="이름">
+  <div class="radios" role="radiogroup" aria-label="확인증 종류">
+   <label><input type="radio" name="ckind" value="return" checked> 반납 확인증</label>
+   <label><input type="radio" name="ckind" value="issue"> 지급 확인증</label>
+  </div>
+  <div class="err" id="cErr" role="alert"></div>
+  <div class="dfoot"><button type="button" id="cCancel">닫기</button><button type="submit" class="primary">확인증 열기</button></div>
+ </form>
+</dialog>
+
+<!-- 완료 창 -->
+<dialog id="okDlg" aria-labelledby="okTitle">
+ <div class="dl rc">
   <div class="mark" aria-hidden="true">✓</div>
-  <h2 id="rTitle" aria-live="polite">반납되었습니다.</h2>
-  <div class="rcName" id="rName"></div>
-  <div class="rcSub" id="rSub"></div>
-  <dl class="info" id="rInfo"></dl>
-  <img class="sig" id="rSig" alt="반납 서명" hidden>
+  <h2 id="okTitle" aria-live="polite">반납되었습니다.</h2>
+  <div class="rcName" id="okName"></div>
+  <div class="rcSub" id="okSub"></div>
+  <div class="act center">
+   <button type="button" class="primary" id="okPrev">확인증 미리보기</button>
+   <button type="button" id="okPrint">확인증 인쇄</button>
+   <button type="button" id="okPdf">PDF 저장</button>
+   <button type="button" id="okClose">닫기</button>
+  </div>
   <div class="sms" id="smsBox">
    <div class="row" id="smsGo">
     <a class="btnLink" id="smsLink" href="#" target="_blank" rel="noopener">문자 보내기</a>
@@ -316,28 +328,26 @@ body:not(.adm) .admOnly,body.adm .pubOnly{display:none!important}
     <button type="button" class="small" id="smsEdit">받는 번호 바꾸기</button>
    </div>
    <div id="smsSet" hidden>
-    <label for="smsTo" style="font-weight:700">반납 문자를 받을 번호</label>
-    <div class="row" style="margin-top:6px">
-     <input type="tel" id="smsTo" inputmode="numeric" autocomplete="off" placeholder="숫자만 입력">
-     <button type="button" class="small primary" id="smsSave">이 기기에 저장</button>
-    </div>
-    <p class="hint">처음에는 교육정보부 번호가 들어 있어요. 바꾼 번호는 이 기기의 브라우저에만 기억돼요.</p>
+    <label for="smsTo">완료 문자를 받을 번호</label>
+    <div class="row"><input type="tel" id="smsTo" inputmode="numeric" placeholder="숫자만 입력"><button type="button" class="small primary" id="smsSave">이 기기에 저장</button></div>
    </div>
    <p class="hint" id="smsNote" aria-live="polite">휴대폰에서 누르면 문구가 채워진 문자 앱이 열려요. 보내기는 직접 눌러 주세요.</p>
   </div>
-  <p class="hint">이 화면을 사진으로 남겨 두셔도 돼요.</p>
-  <div class="dfoot" style="justify-content:center"><button type="button" class="primary" id="rClose">닫기</button></div>
+  <div class="hint" id="okNote" role="status"></div>
  </div>
 </dialog>
 
-<dialog id="admDlg" aria-labelledby="aTitle">
- <form class="dl" id="aForm" method="dialog">
-  <h2 id="aTitle">관리자 모드</h2>
-  <p class="hint">관리자 모드에서는 반납한 사람, 반납 현황, 반납일, 비고를 볼 수 있어요.</p>
-  <div class="step"><label for="aPw">관리자 비밀번호</label><input type="password" id="aPw" inputmode="numeric" autocomplete="off"></div>
-  <div class="hint" id="aMsg" role="alert"></div>
-  <div class="dfoot"><button type="button" id="aCancel">취소</button><button type="submit" class="primary">들어가기</button></div>
- </form>
+<!-- 미리보기 -->
+<dialog id="pvDlg" class="pv" aria-labelledby="pvTitle">
+ <div class="pvBar">
+  <h2 id="pvTitle">미리보기</h2>
+  <span class="hint" id="pvInfo"></span>
+  <button type="button" class="primary" id="pvPrint">인쇄</button>
+  <button type="button" id="pvPdf">PDF 저장</button>
+  <button type="button" id="pvClose">닫기</button>
+ </div>
+ <p class="hint pvTip" id="pvTip">인쇄 창에서 대상(프린터)을 <b>PDF로 저장</b>으로 바꿔도 PDF가 만들어져요. 휴대폰은 <b>PDF 저장</b> 단추를 누르면 바로 파일이 생겨요.</p>
+ <div class="pvBody" id="pvBody"></div>
 </dialog>
 
 <div id="kiosk" hidden role="region" aria-label="반납 접수 화면">
@@ -353,578 +363,9 @@ body:not(.adm) .admOnly,body.adm .pubOnly{display:none!important}
  </div>
 </div>
 
-<footer>
- <div class="wrap">
-  명단은 2026 교직원 명단과 ‘2026 교사용 노트북 관리 대장’(2026년 10월 수정본)에서 옮겼어요. 기기의 IP는 대장의 끝자리 번호예요.
-  반납할 때 선생님이 직접 이름을 입력하고 점검표를 체크한 뒤 서명하면, 서명과 점검 결과, 시각, 받은 사람이 함께 저장돼요. 기록은 교육정보부 구글 시트에 저장되고, 반납 현황과 비고는 관리자 비밀번호를 넣어야 보여요. 로그인 없이 누구나 반납할 수 있어요.
- </div>
-</footer>
+<div id="printRoot" aria-hidden="true"></div>
 
-<script>
-{
-const $=id=>document.getElementById(id);
-const S={admin:false,calMonth:"",calDay:"",calFold:false,cfg:{from:"2027-02-01",to:"2027-02-26",weekend:false},rows:new Map(),f:"all",q:"",dept:"",db:null,canWrite:true,loaded:false,open:new Set(),kiosk:false,cho:""};
-const hot=window.claude?.hot;
-if(hot?.data){S.f=hot.data.f||"all";S.q=hot.data.q||"";S.dept=hot.data.dept||"";S.kiosk=!!hot.data.kiosk;S.cho=hot.data.cho||"";S.calMonth=hot.data.calMonth||"";S.calDay=hot.data.calDay||"";S.calFold=!!hot.data.calFold;}
-hot?.snapshot?.(()=>({f:S.f,q:S.q,dept:S.dept,kiosk:S.kiosk,cho:S.cho,calMonth:S.calMonth,calDay:S.calDay,calFold:S.calFold}));
-const els=new Map(),queues=new Map();
-const pad2=n=>String(n).padStart(2,"0");
-const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())};
-const nowHM=()=>{const d=new Date();return pad2(d.getHours())+":"+pad2(d.getMinutes())};
-const ST={out:"미반납",in:"반납",skip:"제외"};
-const norm=s=>String(s||"").replace(/\s+/g,"");
-let pending=0;
-function note(t){$("save").textContent=t}
-const WD="일월화수목금토";
-function pd(v){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||"");return m?new Date(+m[1],+m[2]-1,+m[3]):null}
-function fmtDay(v,short){const d=pd(v);if(!d)return "";return (short?"":"")+(d.getMonth()+1)+"/"+d.getDate()+"("+WD[d.getDay()]+")"}
-function wishOk(v){const d=pd(v);if(!d)return false;if(v<S.cfg.from||v>S.cfg.to)return false;return S.cfg.weekend||(d.getDay()%6!==0)}
-function mk(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
-
-const API="https://script.google.com/macros/s/AKfycbyuZe-POfh3jxaOx4UhwDtleHX5FKKivoHuvNdzPiH0d5H8ROeMVrXLoLlgEmNc0UB_/exec";
-function api(body){return fetch(API,{method:"POST",body:JSON.stringify(body)}).then(r=>r.json())}
-function write(id,patch){
-  if(!S.db||!S.canWrite)return Promise.reject({code:"not_granted"});
-  const body=S.admin?{action:"update",pw:S.pw,id,patch}:("wish" in patch&&Object.keys(patch).length===1)?{action:"wish",id,wish:patch.wish}:null;
-  if(!body)return Promise.reject({code:"not_granted"});
-  const r=S.rows.get(id);if(r)Object.assign(r,patch);
-  pending++;note("저장하는 중…");
-  const prev=queues.get(id)||Promise.resolve();
-  const p=prev.catch(()=>{}).then(()=>api(body)).then(x=>{if(!x||!x.ok)throw x||{};return x});
-  queues.set(id,p);
-  p.then(()=>{pending--;if(!pending)note("모두 저장됐어요.")},e=>{
-    pending--;
-    if(e?.code==="invalid_argument"){S.canWrite=false;lock();note("이 화면에서는 바꿀 수 없어요. 보기만 할 수 있어요.")}
-    else note("저장하지 못했어요. 잠시 뒤 다시 해 주세요.");
-  });
-  paint(id);renderStats();applyFilter();renderCal();
-  return p;
-}
-
-function build(r){
-  const li=mk("li","t");
-  const top=mk("div","top");
-  const dot=mk("span","dot");dot.setAttribute("aria-hidden","true");
-  const who=mk("div","who");const nm=mk("span","nm");const dp=mk("span","dp");who.append(nm,dp);
-  const stt=mk("span","stt");
-  const go=mk("button","go","반납하기");go.type="button";go.onclick=()=>openDlg(r.id);
-  const nb=mk("button","nb small","비고");nb.type="button";nb.setAttribute("aria-expanded","false");
-  top.append(dot,who,stt,go,nb);
-  const more=mk("div","more");more.hidden=true;
-  const info=mk("dl","info");
-  const sigWrap=mk("div");sigWrap.hidden=true;
-  const sigCap=mk("div","hint");const sig=mk("img","sig");sig.alt="반납 서명";sigWrap.append(sigCap,sig);
-  const ed=mk("div","ed");
-  const date=mk("input");date.type="date";date.setAttribute("aria-label","반납일");
-  date.onchange=()=>write(r.id,{date:date.value});
-  const memo=mk("input");memo.type="text";memo.placeholder="메모 (예: 마우스 미반납)";memo.setAttribute("aria-label","메모");
-  let t;const saveMemo=()=>{clearTimeout(t);if(memo.value!==(S.rows.get(r.id)?.memo||""))write(r.id,{memo:memo.value})};
-  memo.oninput=()=>{clearTimeout(t);t=setTimeout(saveMemo,900)};memo.onchange=saveMemo;
-  ed.append(date,memo);
-  const wrow=mk("div","wrow");const wl=mk("label",null,"반납 희망일");
-  const wish=mk("input");wish.type="date";wish.id="w_"+r.id;wl.htmlFor=wish.id;
-  const wday=mk("span","hint");const wclr=mk("button","small","지우기");wclr.type="button";
-  wish.onchange=()=>{const v=wish.value;
-    if(v&&!wishOk(v)){wday.textContent=`${fmtDay(S.cfg.from)} ~ ${fmtDay(S.cfg.to)}${S.cfg.weekend?"":" 평일"} 안에서 골라 주세요.`;wish.value=S.rows.get(r.id)?.wish||"";return}
-    write(r.id,{wish:v})};
-  wclr.onclick=()=>write(r.id,{wish:""});
-  wrow.append(wl,wish,wday,wclr);
-  const ctl=mk("div","ed");
-  const skip=mk("button","small");skip.type="button";
-  skip.onclick=()=>{const c=S.rows.get(r.id);if(!c)return;write(r.id,{status:(c.status==="skip")?"out":"skip"})};
-  const rcb=mk("button","small","확인증 보기");rcb.type="button";rcb.onclick=()=>openReceipt(r.id);
-  const undo=mk("button","small danger","반납 취소");undo.type="button";
-  const del=mk("button","small danger","명단에서 삭제");del.type="button";
-  const cf=mk("span","confirm");cf.hidden=true;const cfT=mk("span");const yes=mk("button","danger");const no=mk("button",null,"그대로 두기");
-  cf.append(cfT,yes,no);let mode="";
-  undo.onclick=()=>{mode="undo";cfT.textContent="반납 기록과 서명을 지울까요?";yes.textContent="반납 취소";cf.hidden=false;no.focus()};
-  del.onclick=()=>{mode="del";cfT.textContent="이 선생님을 명단에서 지울까요?";yes.textContent="삭제";cf.hidden=false;no.focus()};
-  no.onclick=()=>{cf.hidden=true};
-  yes.onclick=()=>{cf.hidden=true;
-    if(mode==="undo")write(r.id,{status:"out",date:"",time:"",verify:null});
-    else api({action:"delete",pw:S.pw,id:r.id}).then(x=>{if(!x.ok)throw 0;S.rows.delete(r.id);relist()}).catch(()=>note("지우지 못했어요."))};
-  ctl.append(rcb,skip,undo,del,cf);
-  more.append(info,sigWrap,wrow,ed,ctl);
-  nb.onclick=()=>{const o=more.hidden;more.hidden=!o;nb.setAttribute("aria-expanded",String(o));o?S.open.add(r.id):S.open.delete(r.id)};
-  li.append(top,more);
-  const o={li,dot,nm,dp,stt,go,nb,more,info,sigWrap,sigCap,sig,date,memo,skip,undo,del,rcb,wish,wday,wclr,wrow,ed,ctl};
-  els.set(r.id,o);return o;
-}
-
-function infoRows(dl,pairs){
-  dl.replaceChildren();
-  for(const [k,v] of pairs){if(!v)continue;dl.append(mk("dt",null,k),mk("dd",null,v))}
-}
-function checkRows(v){
-  if(!v)return [];
-  const c=v.checks&&typeof v.checks==="object"?v.checks:null;
-  const rows=[["충전기",v.charger?"함께 반납":"반납 안 함"]];
-  if(c){rows.push(["자료 정리",c.wiped?"지움":"확인 안 됨"],["로그아웃",c.logout?"함":"확인 안 됨"],
-    ["기기 상태",c.condition==="issue"?("이상 있음"+(c.issue?": "+c.issue:"")):"이상 없음"])}
-  return rows;
-}
-function paint(id){
-  const r=S.rows.get(id),o=els.get(id);if(!r||!o)return;
-  const s=r.status||"out";
-  const A=S.admin;
-  o.li.className="t "+(A?s:"");
-  o.dot.hidden=!A;
-  o.nm.textContent=r.name||"(이름 없음)";
-  o.dp.textContent=r.dept||"";
-  o.stt.textContent=A?(s==="in"?("반납 "+(r.date?r.date.slice(5).replace("-","/"):"")):s==="skip"?"제외":(r.wish?"희망 "+fmtDay(r.wish,true):"")):(r.wish?"희망 "+fmtDay(r.wish,true):"");
-  o.stt.className="stt"+((!A||s==="out")&&r.wish?" wish":"");
-  o.go.hidden=(A?s!=="out":s==="skip")||!S.canWrite||!S.db;
-  const v=r.verify&&typeof r.verify==="object"?r.verify:null;
-  infoRows(o.info,!A?[]:[
-    ["노트북",r.device||"대장에 노트북 기록 없음"],["추가 기기",r.extra],["대장 메모",r.ledger],
-    ["구분",r.role==="교사 외"?"교사 외":""],
-    ["본인 확인",v?`이름 입력 일치 · 서명 · ${r.date||""} ${r.time||""}`.trim():(s==="in"?"서명 없이 반납 처리됨":"")],
-    ...checkRows(v),["받은 사람",v?.receiver]
-  ]);
-  const src=A&&typeof v?.sig==="string"&&v.sig.startsWith("data:image/png;base64,")?v.sig:"";
-  o.sigWrap.hidden=!src;if(src&&o.sig.src!==src)o.sig.src=src;o.sigCap.textContent=src?"반납 서명":"";
-  if(document.activeElement!==o.date)o.date.value=A?(r.date||""):"";
-  if(document.activeElement!==o.memo)o.memo.value=A?(r.memo||""):"";
-  o.wish.min=S.cfg.from;o.wish.max=S.cfg.to;
-  if(document.activeElement!==o.wish)o.wish.value=r.wish||"";
-  o.wday.textContent=r.wish?fmtDay(r.wish)+(wishOk(r.wish)?"":" (기간 밖)"):"아직 안 정함";
-  o.wrow.hidden=A?s!=="out":s==="skip";o.wclr.hidden=!r.wish;
-  o.skip.textContent=s==="skip"?"반납 대상으로 되돌리기":"반납 대상에서 제외";
-  o.skip.hidden=s==="in";o.undo.hidden=s!=="in";o.rcb.hidden=s!=="in";
-  const off=!S.db||!S.canWrite;
-  o.wish.disabled=off;o.wclr.disabled=off;
-  o.date.disabled=off;o.memo.disabled=off;o.skip.disabled=off;o.undo.disabled=off;o.del.hidden=off;
-  o.more.hidden=!S.open.has(id);o.nb.setAttribute("aria-expanded",String(S.open.has(id)));
-  o.nb.textContent=A?"비고":"반납 희망일";o.nb.hidden=!A&&s==="skip";o.info.hidden=!A;o.ed.hidden=!A;o.ctl.hidden=!A;
-}
-
-function sorted(){return [...S.rows.values()].sort((a,b)=>(a.no||9999)-(b.no||9999)||String(a.name).localeCompare(String(b.name),"ko"))}
-function relist(){
-  const ul=$("list");
-  sorted().forEach((r,i)=>{const o=els.get(r.id)||build(r);paint(r.id);if(ul.children[i]!==o.li)ul.insertBefore(o.li,ul.children[i]||null)});
-  for(const [id,o] of els)if(!S.rows.has(id)){o.li.remove();els.delete(id)}
-  depts();applyFilter();renderStats();lock();renderKiosk();refreshNotice();renderWish();renderCal();
-}
-function depts(){
-  const sel=$("dept");
-  const ds=[...new Set([...S.rows.values()].map(r=>r.dept).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ko"));
-  if([...sel.options].slice(1).map(o=>o.value).join("|")!==ds.join("|")){sel.length=1;for(const d of ds)sel.add(new Option(d,d))}
-  sel.value=ds.includes(S.dept)?S.dept:"";
-}
-function match(r){
-  if(S.admin&&S.f!=="all"&&(r.status||"out")!==S.f)return false;
-  if(S.dept&&r.dept!==S.dept)return false;
-  if(S.q){const h=(S.admin?[r.name,r.dept,r.role,r.device,r.extra,r.ledger,r.memo]:[r.name,r.dept]).join(" ").toLowerCase();
-    const hc=chos(h);if(!S.q.toLowerCase().split(/\s+/).every(w=>h.includes(w)||hc.includes(w)))return false}
-  return true;
-}
-function applyFilter(){
-  let n=0;for(const [id,o] of els){const v=match(S.rows.get(id));o.li.hidden=!v;if(v)n++}
-  $("count").textContent=S.rows.size?`${n}명`:"";
-  $("empty").hidden=!(S.loaded&&S.rows.size===0);
-  renderSug();
-}
-function chos(s){return [...String(s||"")].map(ch=>{const c=ch.charCodeAt(0);return c>=0xAC00&&c<=0xD7A3?"ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"[Math.floor((c-0xAC00)/588)]:ch}).join("")}
-function renderSug(){
-  const box=$("sug");box.replaceChildren();const q=norm(S.q).toLowerCase();
-  $("cal").hidden=!!q;
-  if(!q){box.hidden=true;return}
-  const rs=sorted().filter(r=>(r.status||"out")!=="skip"&&(!S.dept||r.dept===S.dept)&&(norm(r.name).includes(q)||chos(norm(r.name)).includes(q)||norm(r.dept).toLowerCase().includes(q))).slice(0,12);
-  box.hidden=false;
-  if(!rs.length){box.append(mk("span","hint",S.loaded?"찾는 이름이 없어요. 철자를 확인해 주세요.":"명단을 불러오는 중이에요."));return}
-  const off=!S.db||!S.canWrite;
-  for(const r of rs){
-    const b=mk("button");b.type="button";b.append(mk("span",null,r.name),mk("span","sd",r.dept||""));
-    b.setAttribute("aria-label",`${r.name} ${r.dept||""} 반납하기`);
-    if(S.admin&&r.status==="in")b.onclick=()=>openReceipt(r.id);
-    else if(off)b.disabled=true;
-    else b.onclick=()=>openDlg(r.id);
-    box.append(b);
-  }
-}
-function renderStats(){
-  let i=0,o=0,k=0;for(const r of S.rows.values()){const s=r.status||"out";s==="in"?i++:s==="skip"?k++:o++}
-  const tot=i+o,L=S.loaded;
-  $("fig").firstChild.textContent=L?String(i):"–";
-  $("fig").lastChild.textContent=L?` / ${tot}명 반납`:" / – 반납";
-  $("cOut").textContent=L?o:"–";$("cIn").textContent=L?i:"–";$("cSkip").textContent=L?k:"–";$("cAll").textContent=L?S.rows.size:"–";
-  $("barI").style.width=tot?(i/tot*100)+"%":"0";
-}
-function lock(){
-  const off=!S.db||!S.canWrite;
-  for(const id of els.keys())paint(id);
-  $("bAdd").hidden=off;
-  renderKiosk();
-}
-
-// tabs, search
-for(const c of document.querySelectorAll(".tab")){
-  c.setAttribute("aria-pressed",String(c.dataset.f===S.f));
-  c.onclick=()=>{S.f=c.dataset.f;for(const x of document.querySelectorAll(".tab"))x.setAttribute("aria-pressed",String(x===c));applyFilter()}}
-$("q").value=S.q;$("q").oninput=e=>{S.q=e.target.value.trim();applyFilter()};
-$("q").onkeydown=e=>{if(e.key!=="Enter")return;const bs=$("sug").querySelectorAll("button");if(bs.length===1&&!bs[0].disabled){e.preventDefault();bs[0].click()}};
-$("dept").onchange=e=>{S.dept=e.target.value;applyFilter()};
-
-// return dialog
-const dlg=$("dlg"),pad=$("pad");let cur=null,inked=false,drawing=false,ctx=null,last=null;
-function sizePad(){const r=pad.getBoundingClientRect(),dpr=window.devicePixelRatio||1;pad.width=Math.round(r.width*dpr);pad.height=Math.round(r.height*dpr);ctx=pad.getContext("2d");ctx.scale(dpr,dpr);ctx.lineWidth=2.6;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#111";inked=false;check()}
-function pt(e){const r=pad.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
-pad.addEventListener("pointerdown",e=>{if(!ctx)return;drawing=true;pad.setPointerCapture(e.pointerId);last=pt(e);ctx.beginPath();ctx.arc(last[0],last[1],1.2,0,6.3);ctx.fillStyle="#111";ctx.fill()});
-pad.addEventListener("pointermove",e=>{if(!drawing)return;const p=pt(e);ctx.beginPath();ctx.moveTo(last[0],last[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();last=p;if(!inked){inked=true;check()}});
-const end=()=>{drawing=false};pad.addEventListener("pointerup",end);pad.addEventListener("pointercancel",end);
-$("padClear").onclick=()=>sizePad();
-function nameOk(){return cur&&norm($("dName").value)===norm(cur.name)}
-function cond(){const r=document.querySelector('input[name=cond]:checked');return r?r.value:""}
-function check(){
-  const v=$("dName").value.trim();
-  $("dNameMsg").className=v?(nameOk()?"ok":"no"):"hint";
-  $("dNameMsg").textContent=v?(nameOk()?"이름이 확인됐어요.":"명단의 이름과 달라요. 다시 확인해 주세요."):"명단의 이름과 같아야 다음으로 넘어가요.";
-  if(cur&&!S.admin&&nameOk()&&cur.status!=="in"){const nv=norm($("dName").value);if(cur._chk!==nv){cur._chk=nv;const c0=cur;
-    api({action:"status",id:c0.id,name:$("dName").value.trim()}).then(x=>{if(x&&x.ok&&x.already){Object.assign(c0,x.row);if(cur===c0)check()}}).catch(()=>{})}}
-  const already=!!cur&&cur.status==="in";
-  $("dSteps").hidden=already;$("dOk").hidden=already;
-  if(already){const ok=nameOk();$("dDone").hidden=!ok;$("dDoneMsg").textContent=ok?`이미 반납이 끝났어요. (${cur.date||""} ${cur.time||""})`:"";$("dNeed").textContent=ok?"":"남은 단계: 이름 입력";$("dNeed").className="hint";$("dOk").disabled=true;return}
-  $("dDone").hidden=true;
-  $("padMsg").textContent=inked?"서명했어요.":"손가락이나 마우스로 써 주세요.";
-  $("dIssue").hidden=cond()!=="issue";
-  const need=[];
-  if(!nameOk())need.push("이름 입력");
-  if(!$("cWipe").checked||!$("cLogout").checked)need.push("점검 항목 체크");
-  if(!cond())need.push("노트북 상태 선택");
-  else if(cond()==="issue"&&!$("dIssue").value.trim())need.push("이상 내용 적기");
-  if(!inked)need.push("서명");
-  $("dNeed").textContent=need.length?"남은 단계: "+need.join(", "):"모두 됐어요. ‘반납 확인’을 눌러 주세요.";
-  $("dNeed").className=need.length?"hint":"ok";
-  $("dOk").disabled=need.length>0;
-}
-for(const id of ["dName","dIssue"])$(id).oninput=check;
-for(const el of document.querySelectorAll('#cWipe,#cLogout,input[name=cond]'))el.onchange=check;
-function openDlg(id){
-  cur=S.rows.get(id);if(!cur)return;
-  $("dForm").hidden=false;$("dRcpt").hidden=true;
-  $("dTitle").textContent=`${cur.name} 선생님 노트북 반납`;
-  $("dDev").textContent=[cur.dept,cur.device,cur.extra?"추가: "+cur.extra:""].filter(Boolean).join(" · ");
-  $("dName").value="";$("dErr").textContent="";$("dCharger").checked=true;
-  $("cWipe").checked=false;$("cLogout").checked=false;$("dIssue").value="";
-  for(const r of document.querySelectorAll('input[name=cond]'))r.checked=false;
-  try{$("dRecv").value=localStorage.getItem("laptopReceiver")||""}catch{}
-  $("dSteps").hidden=cur.status==="in";$("dDone").hidden=true;
-  if(!dlg.open)dlg.showModal();sizePad();check();$("dName").focus();
-}
-function sigData(){
-  const w=360,h=Math.round(360*pad.height/pad.width)||120,c=document.createElement("canvas");c.width=w;c.height=h;
-  const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(pad,0,0,w,h);return c.toDataURL("image/png");
-}
-$("dCancel").onclick=()=>dlg.close();
-$("dDoneRc").onclick=()=>{if(cur)openReceipt(cur.id)};
-$("dForm").onsubmit=e=>{
-  e.preventDefault();check();if(!cur||$("dOk").disabled)return;
-  const recv=$("dRecv").value.trim();try{localStorage.setItem("laptopReceiver",recv)}catch{}
-  const id=cur.id,c=cond();
-  const patch={status:"in",date:today(),time:nowHM(),verify:{name:$("dName").value.trim(),sig:sigData(),receiver:recv,charger:$("dCharger").checked,at:new Date().toISOString(),
-    checks:{wiped:$("cWipe").checked,logout:$("cLogout").checked,condition:c,issue:c==="issue"?$("dIssue").value.trim():""}}};
-  $("dOk").disabled=true;
-  note("저장하는 중…");
-  api({action:"return",id,name:patch.verify.name,verify:patch.verify}).then(x=>{
-    if(!x||!x.ok)throw x||{};
-    const r=S.rows.get(id);if(r)Object.assign(r,x.row);
-    if(x.already)note("이미 반납이 끝난 기록이 있어요.");else note(`${r?.name||""} 선생님 노트북이 반납되었습니다.`);
-    paint(id);renderStats();applyFilter();renderCal();renderKiosk();openReceipt(id);
-  }).catch(e=>{$("dErr").textContent=e?.error==="name_mismatch"?"이름이 명단과 달라요.":"저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.";$("dOk").disabled=false;note("저장하지 못했어요.")});
-};
-function openReceipt(id){
-  const r=S.rows.get(id);if(!r)return;
-  const v=r.verify&&typeof r.verify==="object"?r.verify:null;
-  $("rTitle").textContent="반납되었습니다.";
-  $("rName").textContent=`${r.name} 선생님`;
-  $("rSub").textContent=`${r.date||""} ${r.time||""} · 교육정보부`.trim();
-  infoRows($("rInfo"),[["부서",r.dept],["노트북",r.device||"대장에 노트북 기록 없음"],["추가 기기",r.extra],...checkRows(v),["받은 사람",v?.receiver],["본인 확인",v?"이름 입력 일치 · 서명":"서명 없이 반납 처리됨"]]);
-  const src=typeof v?.sig==="string"&&v.sig.startsWith("data:image/png;base64,")?v.sig:"";
-  $("rSig").hidden=!src;if(src)$("rSig").src=src;
-  S.rcptId=id;setupSms(r,v);
-  $("dForm").hidden=true;$("dRcpt").hidden=false;
-  if(!dlg.open)dlg.showModal();$("rClose").focus();
-}
-// sms (number kept only in this browser)
-const SMS_KEY="laptopSmsTo";
-const SMS_DEFAULT="01051771435";
-function smsTo(){let v="";try{v=(localStorage.getItem(SMS_KEY)||"").replace(/\D/g,"")}catch{}return v||SMS_DEFAULT}
-function smsBody(r,v){
-  const parts=[`[교육정보부] ${r.name} 선생님 노트북 반납 완료`,`${r.date||""} ${r.time||""}`.trim()];
-  if(r.device)parts.push("기기: "+r.device);
-  if(v?.receiver)parts.push("받은 사람: "+v.receiver);
-  return parts.join("\n");
-}
-function setupSms(r,v){
-  const to=smsTo();
-  $("smsGo").hidden=!to;$("smsSet").hidden=!!to;
-  $("smsTo").value=to;
-  $("smsNote").textContent=to?"휴대폰에서 누르면 문구가 채워진 문자 앱이 열려요. 보내기는 직접 눌러 주세요.":"받을 번호를 한 번 저장하면 다음부터 '문자 보내기' 버튼이 나와요.";
-  if(to)$("smsLink").href=`sms:${to}?&body=${encodeURIComponent(smsBody(r,v))}`;
-}
-function curRcpt(){const r=S.rows.get(S.rcptId);return r?[r,r.verify&&typeof r.verify==="object"?r.verify:null]:null}
-$("smsSave").onclick=()=>{
-  const n=$("smsTo").value.replace(/\D/g,"");
-  if(n.length<9||n.length>12){$("smsNote").textContent="번호를 다시 확인해 주세요. 숫자 9~12자리여야 해요.";return}
-  try{localStorage.setItem(SMS_KEY,n)}catch{$("smsNote").textContent="이 브라우저에는 번호를 저장할 수 없어요.";return}
-  const c=curRcpt();if(c)setupSms(...c);$("smsNote").textContent="번호를 이 기기에 저장했어요.";
-};
-$("smsEdit").onclick=()=>{$("smsGo").hidden=true;$("smsSet").hidden=false;$("smsTo").focus()};
-$("smsCopy").onclick=async()=>{
-  const c=curRcpt();if(!c)return;
-  try{await navigator.clipboard.writeText(smsBody(...c));$("smsNote").textContent="문구를 복사했어요. 문자 앱에 붙여 넣어 보내 주세요."}
-  catch{$("smsNote").textContent="복사하지 못했어요. 화면의 내용을 보고 보내 주세요."}
-};
-$("rClose").onclick=()=>dlg.close();
-dlg.addEventListener("close",()=>{$("dForm").hidden=false;$("dRcpt").hidden=true});
-
-// kiosk
-const CHO="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ",DBL={"ㄲ":"ㄱ","ㄸ":"ㄷ","ㅃ":"ㅂ","ㅆ":"ㅅ","ㅉ":"ㅈ"};
-function initial(n){const c=String(n||"").trim().charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3){const k=CHO[Math.floor((c-0xAC00)/588)];return DBL[k]||k}return "기타"}
-function kioskRows(){return sorted().filter(r=>(r.status||"out")!=="skip")}
-function renderKiosk(){
-  if(!S.kiosk)return;
-  const rows=kioskRows();
-  const inN=rows.filter(r=>r.status==="in").length;
-  $("kCount").textContent=S.loaded&&S.admin?`반납 ${inN} / ${rows.length}명`:"";
-  const keys=[...new Set(rows.map(r=>initial(r.name)))].sort((a,b)=>a.localeCompare(b,"ko"));
-  if(S.cho&&!keys.includes(S.cho))S.cho="";
-  const cho=$("kCho");cho.replaceChildren();
-  for(const k of ["",...keys]){const b=mk("button",null,k||"전체");b.type="button";b.setAttribute("aria-pressed",String(S.cho===k));
-    b.onclick=()=>{S.cho=k;renderKiosk()};cho.append(b)}
-  const grid=$("kGrid");grid.replaceChildren();
-  const off=!S.db||!S.canWrite;
-  for(const r of rows){
-    if(S.cho&&initial(r.name)!==S.cho)continue;
-    const done=S.admin&&r.status==="in";
-    const b=mk("button","kCard"+(done?" done":""));b.type="button";
-    b.append(mk("span","kn",r.name),mk("span","kd",r.dept||""));
-    if(done)b.append(mk("span","kok","반납 완료 · 확인증 보기"));
-    b.setAttribute("aria-label",`${r.name} ${r.dept||""} ${done?"반납 완료, 확인증 보기":"반납하기"}`);
-    if(done)b.onclick=()=>openReceipt(r.id);
-    else if(off)b.disabled=true;
-    else b.onclick=()=>openDlg(r.id);
-    grid.append(b);
-  }
-}
-function setKiosk(on){S.kiosk=on;$("kiosk").hidden=!on;document.body.style.overflow=on?"hidden":"";if(on){renderKiosk();$("kClose").focus()}else $("bKiosk").focus()}
-$("bKiosk").onclick=()=>setKiosk(true);
-$("kClose").onclick=()=>setKiosk(false);
-
-// unreturned notice
-const TPL_DEFAULT="[교육정보부] 교사용 노트북 반납 안내\n\n2026학년도 교사용 노트북 반납을 받고 있습니다.\n- 반납처: 교육정보부\n- 기한: 2027년 2월 ○일(○)까지\n- 반납 전: 개인 자료 옮기고 지우기, 계정 로그아웃, 충전기 챙기기\n- 반납할 때 이름 입력과 서명을 받습니다.\n\n아직 반납하지 않은 선생님 ({인원}명)\n{명단}\n\n감사합니다.";
-function getTpl(){try{return localStorage.getItem("laptopNoticeTpl")||TPL_DEFAULT}catch{return TPL_DEFAULT}}
-function outLines(){
-  const out=sorted().filter(r=>(r.status||"out")==="out");
-  const by=new Map();for(const r of out){const d=r.dept||"부서 미기재";if(!by.has(d))by.set(d,[]);by.get(d).push(r.name)}
-  return {n:out.length,lines:[...by].sort((a,b)=>a[0].localeCompare(b[0],"ko")).map(([d,ns])=>`${d}: ${ns.join(", ")}`)};
-}
-function outText(){const o=outLines();return [`노트북 미반납 ${o.n}명 (${today()} 기준)`,...o.lines].join("\n")}
-function noticeText(){const o=outLines();return $("tTpl").value.split("{명단}").join(o.lines.join("\n")).split("{인원}").join(String(o.n))}
-function refreshNotice(){if(!$("pList").hidden)$("tList").value=noticeText()}
-async function copy(text,ta,noteEl){
-  try{await navigator.clipboard.writeText(text);noteEl.textContent="복사했어요."}
-  catch{ta.value=text;ta.focus();ta.select();noteEl.textContent="복사 권한이 없어요. 선택된 글을 Ctrl+C로 복사해 주세요."}
-}
-$("bList").onclick=()=>{$("tTpl").value=getTpl();$("copyNote").textContent="";$("pList").hidden=false;refreshNotice();$("pList").scrollIntoView({block:"nearest"})};
-$("tTpl").oninput=()=>{try{localStorage.setItem("laptopNoticeTpl",$("tTpl").value)}catch{}refreshNotice()};
-$("bCopyList").onclick=()=>copy(noticeText(),$("tList"),$("copyNote"));
-$("bCopyNames").onclick=()=>copy(outText(),$("tList"),$("copyNote"));
-$("bTplReset").onclick=()=>{$("tTpl").value=TPL_DEFAULT;try{localStorage.removeItem("laptopNoticeTpl")}catch{}refreshNotice();$("copyNote").textContent="기본 문구로 되돌렸어요."};
-$("bCloseList").onclick=()=>{$("pList").hidden=true};
-
-// wish dates
-function wishGroups(){
-  const by=new Map(),none=[];
-  for(const r of sorted()){if((r.status||"out")!=="out")continue;
-    if(r.wish){if(!by.has(r.wish))by.set(r.wish,[]);by.get(r.wish).push(r)}else none.push(r)}
-  return {days:[...by].sort((a,b)=>a[0].localeCompare(b[0])),none};
-}
-function renderWish(){
-  if($("pWish").hidden)return;
-  const {days,none}=wishGroups(),box=$("wList");box.replaceChildren();
-  for(const [d,rs] of days){const row=mk("div","wday");const h=mk("div");h.append(mk("b",null,fmtDay(d)),mk("span","wn",rs.length+"명"+(wishOk(d)?"":" · 기간 밖")));
-    row.append(h,mk("div",null,rs.map(r=>r.name).join(", ")));box.append(row)}
-  const row=mk("div","wday");const h=mk("div");h.append(mk("b",null,"아직 안 정함"),mk("span","wn",none.length+"명"));
-  row.append(h,mk("div",null,none.map(r=>r.name).join(", ")||"없음"));box.append(row);
-}
-function wishText(){const {days,none}=wishGroups();
-  return [`노트북 반납 희망일 (${today()} 기준)`,...days.map(([d,rs])=>`${fmtDay(d)} ${rs.length}명: ${rs.map(r=>r.name).join(", ")}`),`아직 안 정함 ${none.length}명: ${none.map(r=>r.name).join(", ")}`].join("\n")}
-function fillRange(){$("wFrom").value=S.cfg.from;$("wTo").value=S.cfg.to;$("wWeekend").checked=!!S.cfg.weekend;
-  const off=!S.db||!S.canWrite;for(const id of ["wFrom","wTo","wWeekend","wSave"])$(id).disabled=off}
-$("bWish").onclick=()=>{$("pWish").hidden=false;$("wNote").textContent="";$("wCopyNote").textContent="";fillRange();renderWish();$("pWish").scrollIntoView({block:"nearest"})};
-$("wClose").onclick=()=>{$("pWish").hidden=true};
-$("wCopy").onclick=()=>{const t=wishText();$("wText").hidden=false;copy(t,$("wText"),$("wCopyNote")).then(()=>{if($("wCopyNote").textContent==="복사했어요.")$("wText").hidden=true})};
-$("wSave").onclick=()=>{
-  const f=$("wFrom").value,t=$("wTo").value;
-  if(!f||!t||f>t){$("wNote").textContent="시작일이 끝나는 날보다 앞서야 해요.";return}
-  if(!S.db||!S.canWrite)return;
-  const cfg={from:f,to:t,weekend:$("wWeekend").checked};
-  api({action:"settings",pw:S.pw,...cfg}).then(x=>{if(!x.ok)throw 0;S.cfg=cfg;for(const id of els.keys())paint(id);renderWish();renderCal();$("wNote").textContent="기간을 저장했어요. 이미 고른 날짜는 그대로 두고, 기간 밖이면 표시만 해요."}).catch(()=>{$("wNote").textContent="기간을 저장하지 못했어요."});
-};
-
-// calendar
-const ymd=d=>d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());
-function calDefault(){
-  if(!S.calMonth){const t=today();S.calMonth=(t>=S.cfg.from.slice(0,7)+"-01"&&t<=S.cfg.to)?t.slice(0,7):S.cfg.from.slice(0,7)}
-  if(!S.calDay)S.calDay=today().slice(0,7)===S.calMonth?today():S.calMonth+"-"+((S.cfg.from.slice(0,7)===S.calMonth)?S.cfg.from.slice(8):"01");
-}
-function dayData(){
-  const wish=new Map(),ret=new Map();
-  for(const r of S.rows.values()){
-    if((r.status||"out")==="skip")continue;
-    if(r.wish){if(!wish.has(r.wish))wish.set(r.wish,[]);wish.get(r.wish).push(r)}
-    if(r.status==="in"&&r.date){if(!ret.has(r.date))ret.set(r.date,[]);ret.get(r.date).push(r)}
-  }
-  const byName=(a,b)=>String(a.name).localeCompare(String(b.name),"ko");
-  for(const m of [wish,ret])for(const v of m.values())v.sort(byName);
-  return {wish,ret};
-}
-function renderCal(){
-  calDefault();
-  $("calBody").hidden=S.calFold;$("calFold").textContent=S.calFold?"펼치기":"접기";$("calFold").setAttribute("aria-expanded",String(!S.calFold));
-  const [y,m]=S.calMonth.split("-").map(Number);
-  $("calMo").textContent=`${y}년 ${m}월`;
-  if(S.calFold)return;
-  const dd=dayData(),wish=dd.wish,ret=S.admin?dd.ret:new Map();
-  const g=$("calGrid");g.replaceChildren();
-  "일월화수목금토".split("").forEach((w,i)=>g.append(mk("div","dow"+(i===0?" sun":""),w)));
-  const first=new Date(y,m-1,1),days=new Date(y,m,0).getDate(),t=today();
-  for(let i=0;i<first.getDay();i++)g.append(mk("div","day out"));
-  for(let d=1;d<=days;d++){
-    const dt=new Date(y,m-1,d),key=ymd(dt),w=wish.get(key)||[],rt=ret.get(key)||[];
-    const b=mk("button","day"+(dt.getDay()===0?" sun":"")+(wishOk(key)?" range":"")+(key===t?" today":""));b.type="button";
-    b.setAttribute("aria-pressed",String(key===S.calDay));
-    b.setAttribute("aria-label",`${m}월 ${d}일 ${WD[dt.getDay()]}요일, 희망 ${w.length}명${S.admin?`, 반납 ${rt.length}명`:""}`);
-    b.append(mk("span","dn",String(d)));
-    if(w.length)b.append(mk("span","pill pw","희망 "+w.length));
-    if(rt.length)b.append(mk("span","pill pr","반납 "+rt.length));
-    b.onclick=()=>{S.calDay=key;renderCal()};
-    g.append(b);
-  }
-  renderDay(wish,ret);
-}
-function nameChip(r){
-  const done=S.admin&&r.status==="in";
-  const b=mk("button","chipN"+(done?" done":""),r.name+(done?" ✓":""));b.type="button";
-  b.title=done?"확인증 보기":"반납하기";
-  b.setAttribute("aria-label",`${r.name} ${r.dept||""} ${done?"반납 완료, 확인증 보기":"미반납, 반납하기"}`);
-  if(done)b.onclick=()=>openReceipt(r.id);
-  else if(!S.db||!S.canWrite)b.disabled=true;
-  else b.onclick=()=>openDlg(r.id);
-  return b;
-}
-function renderDay(wish,ret){
-  const box=$("dayInfo");box.replaceChildren();
-  const key=S.calDay,d=pd(key);if(!d)return;
-  const w=wish.get(key)||[],rt=ret.get(key)||[];
-  const wOut=w.filter(r=>r.status!=="in").length;
-  box.append(mk("h3",null,`${d.getMonth()+1}월 ${d.getDate()}일(${WD[d.getDay()]})`+(wishOk(key)?"":" · 희망일 기간 밖")));
-  const cols=mk("div","dcol");
-  const c1=mk("div");c1.append(mk("h4",null,`반납 희망 ${w.length}명`+(w.length&&S.admin?` (아직 안 냄 ${wOut}명)`:"")));
-  const ch1=mk("div","chips");w.forEach(r=>ch1.append(nameChip(r)));if(!w.length)ch1.append(mk("span","hint","이날을 고른 선생님이 없어요."));c1.append(ch1);
-  const c2=mk("div");c2.append(mk("h4",null,`이날 반납 ${rt.length}명`));
-  const ch2=mk("div","chips");rt.forEach(r=>ch2.append(nameChip(r)));if(!rt.length)ch2.append(mk("span","hint","이날 반납한 선생님이 없어요."));c2.append(ch2);
-  cols.append(c1);if(S.admin)cols.append(c2);box.append(cols);
-  box.append(mk("p","hint",S.admin?"이름을 누르면 미반납은 반납 창이, 반납한 분(✓)은 확인증이 열려요.":"이름을 누르면 반납 창이 열려요."));
-}
-function shiftMonth(n){const [y,m]=S.calMonth.split("-").map(Number);const d=new Date(y,m-1+n,1);S.calMonth=d.getFullYear()+"-"+pad2(d.getMonth()+1);S.calDay=S.calMonth+"-01";renderCal()}
-$("calPrev").onclick=()=>shiftMonth(-1);
-$("calNext").onclick=()=>shiftMonth(1);
-$("calToday").onclick=()=>{S.calMonth=today().slice(0,7);S.calDay=today();renderCal()};
-$("calFold").onclick=()=>{S.calFold=!S.calFold;renderCal()};
-
-// CSV
-function csv(){
-  const q=v=>{v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  const head=["번호","이름","구분","부서","노트북","추가 기기","대장 메모","상태","반납 희망일","반납일","반납 시각","본인 서명","충전기","자료 정리","로그아웃","기기 상태","이상 내용","받은 사람","메모"];
-  const rows=sorted().map((r,i)=>{const v=r.verify&&typeof r.verify==="object"?r.verify:null;const c=v&&v.checks&&typeof v.checks==="object"?v.checks:null;
-    return [i+1,r.name,r.role,r.dept,r.device,r.extra,r.ledger,ST[r.status||"out"],r.wish||"",r.date,r.time,v?"있음":"",v?(v.charger?"반납":"미반납"):"",c?(c.wiped?"함":"안 함"):"",c?(c.logout?"함":"안 함"):"",c?(c.condition==="issue"?"이상 있음":"이상 없음"):"",c?.issue||"",v?.receiver,r.memo]});
-  return [head,...rows].map(a=>a.map(q).join(",")).join("\r\n");
-}
-$("bCsv").onclick=()=>{
-  const text=csv();const name=`노트북반납현황_${today()}.csv`;
-  try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+text],{type:"text/csv;charset=utf-8"}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);note("CSV 파일을 저장했어요.")}
-  catch{showCsv(text)}
-};
-function showCsv(text){$("tCsv").value=text;$("csvNote").textContent="";$("pCsv").hidden=false;$("pCsv").scrollIntoView({block:"nearest"})}
-$("bCopyCsv").onclick=()=>copy($("tCsv").value,$("tCsv"),$("csvNote"));
-$("bCloseCsv").onclick=()=>{$("pCsv").hidden=true};
-
-// add
-$("bAdd").onclick=()=>{$("pAdd").hidden=false;$("addNote").textContent="";$("tAdd").focus()};
-$("bCloseAdd").onclick=()=>{$("pAdd").hidden=true};
-$("bDoAdd").onclick=async()=>{
-  if(!S.db||!S.canWrite)return;
-  const rows=$("tAdd").value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>(l.includes("\t")?l.split("\t"):l.split(",")).map(x=>x.trim()))
-    .filter(c=>c[0]&&c[0]!=="이름").map(c=>({name:c[0],dept:c[1]||"",device:c[2]||"",memo:c[3]||""}));
-  if(!rows.length)return;
-  $("addNote").textContent="추가하는 중…";
-  let added=0,skipped=0;
-  try{const x=await api({action:"add",pw:S.pw,rows});if(!x.ok)throw 0;added=x.added;skipped=x.skipped;await load()}
-  catch{$("addNote").textContent="추가하지 못했어요.";return}
-  if(added||skipped){$("addNote").textContent=`${added}명 추가${skipped?`, 이미 있는 ${skipped}명은 건너뜀`:""}.`;if(added)$("tAdd").value=""}
-};
-
-addEventListener("claude:export",e=>e.detail.setRows("#list",sorted().map(r=>{if(!S.admin)return {이름:r.name,부서:r.dept||""};const v=r.verify&&typeof r.verify==="object"?r.verify:null;
-  return {이름:r.name,부서:r.dept,노트북:r.device||"","추가 기기":r.extra||"",상태:ST[r.status||"out"],"반납 희망일":r.wish||"",반납일:r.date||"","본인 서명":v?"있음":"","받은 사람":v?.receiver||"",메모:r.memo||""}})));
-
-// data (구글 시트)
-const timer=setTimeout(()=>{if(!S.loaded)note(S.rows.size?"최신 내용인지 확인하지 못했어요. 잠시 뒤 다시 열어 주세요.":"명단에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.")},15000);
-let loadSeq=0;
-async function fetchList(){
-  if(S.admin&&S.pw){
-    const x=await api({action:"list",pw:S.pw});
-    if(x&&x.error==="unknown_action")return (await fetch(API+"?pw="+encodeURIComponent(S.pw))).json();
-    return x;
-  }
-  return (await fetch(API)).json();
-}
-async function load(){
-  const my=++loadSeq;
-  try{
-    const x=await fetchList();
-    if(my!==loadSeq||!x||!x.ok)return;
-    if(S.admin&&!x.admin){setAdmin(false);note("관리자 비밀번호가 바뀌었어요. 다시 들어와 주세요.");return}
-    S.cfg=x.cfg||S.cfg;
-    const seen=new Set();
-    for(const d of x.rows||[]){if(!d.id)continue;seen.add(d.id);const old=S.rows.get(d.id);
-      const keep=!S.admin&&old&&old.status==="in"?{status:old.status,date:old.date,time:old.time,verify:old.verify}:{};
-      S.rows.set(d.id,{...d,...keep,id:d.id})}
-    for(const id of [...S.rows.keys()])if(!seen.has(id))S.rows.delete(id);
-    S.db=S.db||{};
-    if(!S.loaded){S.loaded=true;clearTimeout(timer)}
-    if(!pending)note(S.rows.size?"‘반납하기’를 누르면 본인 이름 입력과 서명을 받아요.":"명단이 비어 있어요.");
-    relist();if(!$("pWish").hidden){fillRange();renderWish()}
-  }catch(e){if(!S.loaded){clearTimeout(timer);note("명단을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.")}}
-}
-setInterval(()=>{if(!document.hidden&&!$("dlg").open&&!$("admDlg").open&&!pending)load()},30000);
-// admin mode — 비밀번호는 구글 시트 쪽에서 확인해요. 페이지에는 비밀번호가 없어요.
-function setAdmin(on,pw){
-  S.admin=on;S.pw=on?(pw||S.pw||""):"";try{on?sessionStorage.setItem("laptopPw",S.pw):sessionStorage.removeItem("laptopPw")}catch{}
-  document.body.classList.toggle("adm",on);
-  $("bAdmin").textContent=on?"관리자 모드 끄기":"관리자 모드";
-  if(!on){S.f="all";for(const x of document.querySelectorAll(".tab"))x.setAttribute("aria-pressed",String(x.dataset.f==="all"));for(const p of ["pList","pWish","pCsv","pAdd"])$(p).hidden=true;S.open.clear()}
-  if(!on){for(const r of S.rows.values()){if(r.status!=="skip"){r.status="";r.date="";r.time="";r.verify=null}r.memo=""}}
-  relist();load();
-}
-$("bAdmin").onclick=()=>{
-  if(S.admin){setAdmin(false);note("관리자 모드를 껐어요.");return}
-  $("aPw").value="";$("aMsg").textContent="";$("admDlg").showModal();$("aPw").focus();
-};
-$("aCancel").onclick=()=>$("admDlg").close();
-$("aForm").onsubmit=async e=>{
-  e.preventDefault();const pw=$("aPw").value.trim();$("aMsg").textContent="확인하는 중…";
-  let ok=false;try{ok=!!(await api({action:"login",pw})).ok}catch{$("aMsg").textContent="연결하지 못했어요. 다시 해 주세요.";return}
-  if(ok){$("admDlg").close();$("aPw").value="";setAdmin(true,pw);note("관리자 모드예요. 반납 현황과 비고를 볼 수 있어요.")}
-  else{$("aMsg").textContent="비밀번호가 맞지 않아요.";$("aPw").select()}
-};
-let pw0="";try{pw0=sessionStorage.getItem("laptopPw")||""}catch{}
-setAdmin(!!pw0,pw0);
-lock();
-renderCal();
-if(S.kiosk)setKiosk(true);
-}
-</script>
+<script src="docs.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
