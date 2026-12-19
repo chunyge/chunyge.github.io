@@ -313,3 +313,4 @@ body.v2 .menu a[data-v=home],body.v2 .menu a[data-v=receive],body.v2 .menu a[dat
 .chk.big{font-size:18px;font-weight:700}
 .okCard{border-color:var(--green)}
 .btnLink{display:inline-flex;align-items:center;min-height:44px;padding:0 14px}
+.warnBox{background:var(--amberbg);color:var(--amber);border-radius:12px;padding:12px 14px;margin:8px 0;font-weight:700}

@@ -7,7 +7,7 @@
 <meta name="description" content="노트북 ON — 평택마이스터고등학교 교육정보부의 교원용 노트북 지급·반납 관리 페이지. 반납, 점검, 배정, 수령 서명, 최종 승인을 기기별로 잇고, 지급과 반납을 전자서명으로 확인하고, 확인증과 관리대장을 A4로 인쇄하거나 PDF로 저장합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=6b">
 <style id="pageStyle">@page{size:A4 portrait;margin:0}</style>
 </head>
 <body>
@@ -28,7 +28,6 @@
   <a href="#home" data-v="home">🏠 노트북 ON</a>
   <a href="#return" data-v="return">📥 반납</a>
   <a href="#receive" data-v="receive">🎁 노트북 받기</a>
-  <a href="#new" data-v="new">🙋 새로 왔어요</a>
   <a href="#flow" data-v="flow" class="admOnly">🔄 기기 흐름</a>
   <a href="#issue" data-v="issue" class="admOnly">📤 바로 지급</a>
   <a href="#status" data-v="status">📊 현황</a>
@@ -44,8 +43,7 @@
  <h2 id="h-home" class="sr">노트북 ON</h2>
  <div class="homeGo">
   <a class="hBtn" href="#return"><span class="hi">📥</span><b>노트북 반납</b><small>쓰던 노트북을 돌려줄 때</small></a>
-  <a class="hBtn" href="#receive"><span class="hi">🎁</span><b>노트북 받기</b><small>배정된 노트북을 받고 서명할 때</small></a>
-  <a class="hBtn" href="#new"><span class="hi">🙋</span><b>새로 왔어요</b><small>새로 오신 선생님이 노트북을 받았을 때</small></a>
+  <a class="hBtn" href="#receive"><span class="hi">🎁</span><b>노트북 받기</b><small>이름·부서를 적고 수령을 체크할 때</small></a>
   <a class="hBtn" href="#return" id="hCert"><span class="hi">📄</span><b>내 확인증</b><small>지급·반납 확인증 다시 보기</small></a>
  </div>
  <section class="flowSum" aria-labelledby="h-sum">
@@ -59,7 +57,7 @@
    <li><a href="#return"><b>반납</b></a> 이름 입력과 서명으로 반납하면 그 노트북은 <b>점검 대기</b>가 돼요.</li>
    <li><a href="#flow" data-st="점검 대기"><b>점검</b></a> 교육정보부가 초기화·전원·외관·부속품을 확인하면 <b>지급 가능</b>이 돼요.</li>
    <li><a href="#flow" data-st="배정 완료"><b>배정</b></a> 지급 가능한 노트북을 선생님에게 배정해요.</li>
-   <li><a href="#receive"><b>수령 서명</b></a> 선생님이 🎁 노트북 받기에서 <b>본인 이름을 입력</b>하고 서명해요.</li>
+   <li><a href="#receive"><b>수령</b></a> 🎁 노트북 받기에서 <b>이름·부서를 적고 수령을 체크</b>해요. 배정된 노트북이 있으면 서명 창이 열려요.</li>
    <li><a href="#flow" data-st="승인 대기"><b>최종 승인</b></a> 교육정보부가 승인하면 <b>지급 완료</b>, 지급 확인증이 나와요.</li>
   </ol>
  </div>
@@ -68,17 +66,8 @@
 <!-- 🎁 노트북 받기 -->
 <section class="view" id="v-receive" aria-labelledby="h-receive" hidden>
  <h2 id="h-receive">노트북 받기</h2>
- <p class="lead">교육정보부에서 노트북을 배정받은 선생님이 직접 확인하고 서명하는 곳이에요. 이름을 찾고, <b>본인 이름을 입력</b>한 뒤 확인 사항 체크와 서명을 하면 돼요. 교육정보부가 최종 승인하면 지급이 확정돼요.</p>
- <div class="row1">
-  <input type="search" id="rq" placeholder="이름을 두 글자 이상 입력 (초성도 돼요)" aria-label="이름 검색" autocomplete="off">
- </div>
- <div class="sug" id="rsug" aria-live="polite"></div>
-</section>
-
-<!-- 🙋 새로 오신 선생님 -->
-<section class="view" id="v-new" aria-labelledby="h-new" hidden>
- <h2 id="h-new">새로 오신 선생님</h2>
- <p class="lead">새로 오셔서 노트북을 받으셨나요? <b>이름과 부서</b>를 적고 <b>노트북 받았어요</b>를 체크해 주세요. 어떤 노트북을 받으셨는지는 교육정보부가 확인해서 기록해요.</p>
+ <p class="lead">노트북을 받으셨나요? <b>이름과 부서</b>를 적고 <b>노트북 받았어요</b>를 체크해 주세요. 어떤 노트북이 원래 누구 것이었는지는 교육정보부가 확인해서 기록해요.</p>
+ <div class="warnBox" id="nwWarn" hidden></div>
  <form class="card" id="nwForm" autocomplete="off">
   <label for="nwName">이름</label>
   <input type="text" id="nwName" maxlength="40" placeholder="예: 홍길동">
@@ -89,6 +78,7 @@
   <label class="chk big" style="margin-top:12px"><input type="checkbox" id="nwGot"> 노트북 받았어요</label>
   <div class="err" id="nwErr" role="alert"></div>
   <div class="act"><button type="submit" class="primary" id="nwOk">등록하기</button></div>
+  <p class="hint">교육정보부가 미리 배정해 둔 노트북이 있으면, 등록하기를 눌렀을 때 서명 창이 열려요.</p>
  </form>
  <div class="card okCard" id="nwDone" hidden>
   <p class="big"><b id="nwDoneName"></b> 선생님, 등록했어요.</p>
@@ -605,7 +595,7 @@
 
 <div id="printRoot" aria-hidden="true"></div>
 
-<script src="docs.js"></script>
-<script src="app.js"></script>
+<script src="docs.js?v=6b"></script>
+<script src="app.js?v=6b"></script>
 </body>
 </html>

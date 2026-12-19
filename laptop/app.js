@@ -45,8 +45,9 @@ function splitDevice(device){const s=String(device||"");const m=/IP\s*(\d+)/.exe
 function wishOk(v){const d=pd(v);if(!d)return false;if(v<S.cfg.from||v>S.cfg.to)return false;return S.cfg.weekend||(d.getDay()%6!==0)}
 
 /* ---------- 화면 이동 ---------- */
-const VIEWS=["home","return","receive","new","flow","issue","status","print","admin"];
+const VIEWS=["home","return","receive","flow","issue","status","print","admin"];
 function route(){
+  if(location.hash==="#new"){location.replace("#receive");return}
   const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"home";
   S.view=v;
   for(const x of VIEWS)$("v-"+x).hidden=x!==v;
@@ -81,7 +82,7 @@ function setAdmin(on,pw){
   if(!on){S.rows.clear();S.ledger=[];S.issues=[];S.returns=[];S.flow=[];S.codes=[];S.sessions=[];S.newcomers=[];S.logs.clear();S.loaded=false;S.open.clear();S.sel.clear();S.selInit=false;
     for(const p of ["pList","pWish","pCsv","pAdd"])$(p).hidden=true;if(S.kiosk)setKiosk(false);relist();$("iForm").hidden=true;}
   else load();
-  renderPick();renderSum();
+  renderPick();renderSum();nwWarn();
 }
 $("aForm").onsubmit=async e=>{
   e.preventDefault();const pw=$("aPw").value.trim();if(!pw)return;$("aMsg").textContent="확인하는 중…";
@@ -710,14 +711,24 @@ function renderSum(){
   $("sumAt").textContent=`기기 ${m.devices}대 · ${String(m.at||"").slice(5,16).replace("-","/")} 기준`;
 }
 /* 🙋 새로 오신 선생님: 이름 등록 + 수령 체크 */
+const V6MSG=()=>S.admin?"관리자 안내: 구글 시트 연결 코드가 아직 "+S.v+"판이에요. Code_6판.gs를 배포해야 등록이 저장돼요.":"지금은 등록을 저장할 수 없어요. 교육정보부가 시스템을 고치는 중이에요(연결 코드 "+S.v+"판). 교육정보부에 말씀해 주세요.";
+function nwWarn(){const w=$("nwWarn");if(!w)return;const show=S.v>0&&S.v<6;w.hidden=!show;if(show)w.textContent=V6MSG()}
 $("nwForm").onsubmit=async e=>{e.preventDefault();const name=$("nwName").value.trim(),dept=$("nwDept").value.trim();$("nwErr").textContent="";
   if(norm(name).length<2){$("nwErr").textContent=ERR.bad_name;$("nwName").focus();return}
   if(!$("nwGot").checked){$("nwErr").textContent=ERR.not_received;return}
-  if(S.v>0&&S.v<6){$("nwErr").textContent=ERR.unknown_action;return}
   $("nwOk").disabled=true;
-  try{const x=await api({action:"newcomer",name,dept,memo:$("nwMemo").value.trim(),received:true});if(!x.ok)throw x;
+  try{
+    // 1) 명단에 같은 이름이 있고 교육정보부가 배정해 둔 노트북이 있으면 → 기존 수령 서명 창
+    let hit=null,m=null;
+    try{const fx=await api({action:"find",q:name});const hs=fx.ok?(fx.rows||[]).filter(r=>norm(r.name)===norm(name)):[];
+      if(hs.length===1){hit=hs[0];m=await api({action:"my_assign",id:hit.id,name})}}catch{m=null}
+    if(m&&m.ok&&m.assign){if(m.pending){$("nwErr").textContent=ERR.already_signed;return}
+      openReceive(hit);$("rName").value=name;await rVerify();$("rNameMsg").textContent="교육정보부가 배정해 둔 노트북이 있어요. 확인하고 서명해 주세요.";return}
+    // 2) 아니면 신규 등록 (6판 서버)
+    if(S.v>0&&S.v<6){$("nwErr").textContent=V6MSG();return}
+    const x=await api({action:"newcomer",name,dept,memo:$("nwMemo").value.trim(),received:true});if(!x.ok)throw x;
     $("nwDoneName").textContent=name;$("nwForm").hidden=true;$("nwDone").hidden=false;sumT=0;if(S.admin)load()}
-  catch(e){$("nwErr").textContent=e&&e.error?(ERR[e.error]||errMsg(e)):"연결하지 못했어요. 다시 해 주세요."}finally{$("nwOk").disabled=false}};
+  catch(e){$("nwErr").textContent=e&&e.error==="unknown_action"||e&&e.error==="not_admin"?V6MSG():e&&e.error?(ERR[e.error]||errMsg(e)):"연결하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요."}finally{$("nwOk").disabled=false}};
 $("nwAgain").onclick=()=>{for(const id of ["nwName","nwDept","nwMemo"])$(id).value="";$("nwGot").checked=false;$("nwDone").hidden=true;$("nwForm").hidden=false;$("nwName").focus()};
 function renderNew(){
   const box=$("nwBox");if(!box)return;const wait=S.newcomers.filter(n=>n.state==="대기"),done=S.newcomers.filter(n=>n.state==="완료");
@@ -758,7 +769,7 @@ $("nlForm").onsubmit=async e=>{e.preventDefault();if(!nlCur)return;const by=$("n
 /* 흐름 숫자를 누르면 그 화면으로: 관리자는 기기 흐름(그 단계만), 일반 화면은 반납·받기 */
 function sumTarget(k){const st={"점검 대기":"점검 대기","지급 가능":"지급 가능","배정 완료":"배정 완료","승인 대기":"승인 대기","지급 완료":"지급 완료","사용 중":"사용 중","수리·불용":"수리 필요"}[k]||"";
   if(k==="반납 완료")return [S.admin?"#status":"#return",""];
-  if(k==="신규 등록")return [S.admin?"#flow":"#new",""];
+  if(k==="신규 등록")return [S.admin?"#flow":"#receive",""];
   if(!S.admin&&(k==="배정 완료"||k==="승인 대기"))return ["#receive",""];
   return ["#flow",st]}
 $("hCert").onclick=()=>{S.homeCert=true};
@@ -774,7 +785,7 @@ async function findFor(q,box,onPick,big){
   box.replaceChildren();if(!rows.length){box.append(mk("span","hint","찾는 이름이 없어요."));return}
   for(const r of rows){const b=mk("button",big?"kCard":null);b.type="button";b.append(mk("span",big?"kn":null,r.name),mk("span",big?"kd":"sd",r.dept||""));b.onclick=()=>onPick(r);box.append(b)}
 }
-$("rq").oninput=()=>{clearTimeout(rT);rT=setTimeout(()=>findFor($("rq").value,$("rsug"),r=>openReceive(r)),300)};
+
 
 /* 수령 서명 창 */
 const rDlg=$("rDlg"),rPadS=makePad($("rPad"),()=>rCheck());let rCur=null,rChecked="";
@@ -980,6 +991,7 @@ $("okClose").addEventListener("click",()=>{if(!$("kiosk2").hidden)setTimeout(res
   try{const x=await api({action:"ping"});S.v=x&&x.v||1}catch{S.v=-1}
   if(S.v<3){$("banner").hidden=false;$("banner").textContent=S.v<0?"구글 시트에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.":"관리자 안내: 구글 시트 연결 코드(Apps Script)를 3판으로 바꿔야 노트북 받기·기기 흐름이 동작해요.";
     if(S.v>0){$("banner").classList.add("admOnly");document.body.classList.add("v2");if(["","#","#home","#receive","#flow"].includes(location.hash))location.replace("#return")}}
+  nwWarn();
   if(S.v>=3)loadSum();
   if(kioskTok()){try{const x=await api({action:"session_check",token:kioskTok()});if(x.live){openK2();return}}catch{}try{sessionStorage.removeItem("laptopKiosk")}catch{}}
   let pw="";try{pw=sessionStorage.getItem("laptopPw")||""}catch{}
