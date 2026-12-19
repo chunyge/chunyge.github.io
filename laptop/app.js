@@ -113,7 +113,7 @@ function renderAll(){renderNew();renderFlow();renderSum();relist();renderStats()
 setInterval(()=>{if(S.admin&&!document.hidden&&!document.querySelector("dialog[open]")&&!pending&&S.view!=="issue")load();else if(!S.admin&&S.view==="home"&&!document.hidden)loadSum()},45000);
 function renderAdmInfo(){
   const ul=$("admInfo");ul.replaceChildren();
-  for(const t of [`연결된 구글 시트 코드: ${S.v}판`,`명단 ${S.rows.size}명, 노트북 관리대장 ${S.ledger.length}대, 지급 기록 ${S.issues.length}건, 반납 기록 ${S.returns.length}건`,
+  for(const t of [S.v>=6?"구글 시트 서버 코드: 최신(6판)":"구글 시트 서버 코드: 6판 배포 전 (노트북 받기 등록을 쓰려면 Code_6판.gs 배포)",`명단 ${S.rows.size}명, 노트북 관리대장 ${S.ledger.length}대, 지급 기록 ${S.issues.length}건, 반납 기록 ${S.returns.length}건`,
     "구글 시트의 ‘노트북대장’ 탭에 물품관리번호와 모델명을 채워 두면 지급 화면에 자동으로 들어가요.","고친 내용은 ‘수정이력’ 탭에 이전 값과 함께 남아요."])ul.append(mk("li",null,t));
 }
 
@@ -711,8 +711,8 @@ function renderSum(){
   $("sumAt").textContent=`기기 ${m.devices}대 · ${String(m.at||"").slice(5,16).replace("-","/")} 기준`;
 }
 /* 🙋 새로 오신 선생님: 이름 등록 + 수령 체크 */
-const V6MSG=()=>S.admin?"관리자 안내: 구글 시트 연결 코드가 아직 "+S.v+"판이에요. Code_6판.gs를 배포해야 등록이 저장돼요.":"지금은 등록을 저장할 수 없어요. 교육정보부가 시스템을 고치는 중이에요(연결 코드 "+S.v+"판). 교육정보부에 말씀해 주세요.";
-function nwWarn(){const w=$("nwWarn");if(!w)return;const show=S.v>0&&S.v<6;w.hidden=!show;if(show)w.textContent=V6MSG()}
+const V6MSG=()=>S.admin?"관리자 안내: 구글 시트 서버에 새 코드(Code_6판.gs)를 배포해야 노트북 받기 등록이 저장돼요. 배포하면 이 안내는 사라져요.":"지금은 등록을 저장할 수 없어요. 교육정보부에 말씀해 주시면 바로 기록해 드려요.";
+function nwWarn(){const w=$("nwWarn");if(!w)return;const show=S.admin&&S.v>0&&S.v<6;w.hidden=!show;if(show)w.textContent=V6MSG()}
 $("nwForm").onsubmit=async e=>{e.preventDefault();const name=$("nwName").value.trim(),dept=$("nwDept").value.trim();$("nwErr").textContent="";
   if(norm(name).length<2){$("nwErr").textContent=ERR.bad_name;$("nwName").focus();return}
   if(!$("nwGot").checked){$("nwErr").textContent=ERR.not_received;return}
