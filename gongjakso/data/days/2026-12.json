@@ -1,5 +1,149 @@
 [
  {
+  "date": "2026-12-21",
+  "theme": {
+   "title": "빈칸을 채우는 수수께끼",
+   "line": "113년 전 오늘(1913년 12월 21일) 미국 신문에 첫 십자말풀이가 실렸어요. 답을 바로 몰라도 묻고 궁리하는 즐거움을 누려 보는 월요일"
+  },
+  "painting": {
+   "title": "체스 게임",
+   "orig": "Partita a scacchi",
+   "artist": "소포니스바 앙귀솔라",
+   "year": "1555",
+   "museum": "포즈난 국립박물관 (폴란드)",
+   "img": "https://commons.wikimedia.org/wiki/Special:FilePath/The_Chess_Game_-_Sofonisba_Anguissola.jpg?width=1400",
+   "link": "https://commons.wikimedia.org/wiki/File:The_Chess_Game_-_Sofonisba_Anguissola.jpg",
+   "story": [
+    "체스판을 사이에 두고 화가의 세 자매가 모였어요. 언니 루치아가 동생 미네르바의 말을 하나 잡아내는 순간이에요. 다음 수를 궁리하는 눈빛이 판 위에 오가요.",
+    "막내 에우로파는 언니들의 승부가 재미있다는 듯 환하게 웃고, 뒤에서는 나이 든 하녀가 조용히 지켜봐요. 체스판 가장자리에는 그린 해인 1555년이 적혀 있어요."
+   ],
+   "look": "말을 쥔 루치아의 손에서 미네르바의 얼굴, 웃는 에우로파 순서로 눈을 옮겨 보세요. 한 수가 세 사람의 표정으로 이어져요.",
+   "episode": {
+    "title": "화가 이야기 · 미켈란젤로가 낸 숙제",
+    "paras": [
+     "소포니스바는 1532년 무렵 이탈리아 크레모나에서 태어났어요. 화가가 아니던 아버지 아밀카레는 딸들에게도 높은 교육을 시켰고, 그녀는 열네 살 무렵 화가 베르나르디노 캄피에게 그림을 배웠어요. 스물세 살에 그린 이 그림의 모델은 바로 자기 자매들이에요.",
+     "스물두 살 무렵 미켈란젤로를 만났을 때, 웃는 소녀 그림을 본 그는 ‘우는 아이를 그리는 게 더 어렵다’고 했어요. 그녀는 남동생을 그린 「가재에 물린 아이」로 답했고, 미켈란젤로를 감탄시켰다고 전해요.",
+     "이 그림은 아버지의 집에 걸려 있었고, 미술사가 바사리는 ‘말만 하지 않을 뿐 살아 있는 듯하다’고 칭찬했어요. 이후 로마의 수집가와 파르네세 가문, 뤼시앵 보나파르트 등을 거쳐 지금은 폴란드 포즈난에 있어요."
+    ],
+    "sources": [
+     [
+      "The Game of Chess (Sofonisba Anguissola): Wikipedia",
+      "https://en.wikipedia.org/wiki/The_Game_of_Chess_(Sofonisba_Anguissola)"
+     ],
+     [
+      "The first female superstar of the Renaissance: National Geographic",
+      "https://www.nationalgeographic.com/history/history-magazine/article/this-italian-artist-became-the-first-female-renaissance-superstar"
+     ]
+    ]
+   }
+  },
+  "quote": {
+   "text": "내가 어떤 낱말을 쓰면, 그 낱말은 딱 내가 고른 뜻이 돼. 더도 말고 덜도 말고.",
+   "orig": "When I use a word, it means just what I choose it to mean — neither more nor less.",
+   "who": "루이스 캐럴 (험프티 덤프티의 말)",
+   "src": "『거울 나라의 앨리스(Through the Looking-Glass)』 6장 (1871)",
+   "why": "십자말풀이는 낱말과 뜻이 꼭 맞아떨어져야 풀리는 놀이예요. 앨리스가 ‘말이 그렇게 여러 뜻을 가질 수 있느냐’고 되묻듯, 오늘은 내가 쓰는 말의 뜻을 한 번 더 따져 봐요."
+  },
+  "word": {
+   "word": "수수께끼",
+   "hanja": "미(謎) · ‘빗댄 말 겨루기’에서 온 말",
+   "meaning": "어떤 사물을 빗대어 말하고 그 뜻을 알아맞히는 놀이. 또는 알 수 없는 복잡하고 이상한 일",
+   "story": [
+    "국어학자 조항범은 18세기 문헌의 ‘슈지겻기’를 초기 형태로 봐요. ‘슈지’는 빗대어 묻는 말(미어·謎語), ‘겻기’는 ‘겨루다’에서 온 ‘겨루기’예요. 19세기 말 ‘슈슈겻기’를 거쳐 지금의 ‘수수께끼’가 되었어요.",
+    "‘슈지’는 못 쓰는 종이 ‘휴지(休紙)’가 ‘쓸데없는 말’로 뜻이 넓어진 것일 가능성이 높다고 해요. 한자 ‘誰知(누가 알랴)’에서 왔다는 이야기는 근거가 약한 속설이에요. 1925년에는 888가지 수수께끼를 모은 책도 나왔어요."
+   ],
+   "src": "조항범 「어원 탐구」, 『새국어생활』 16-1(국립국어원, 2006) · 한국민족문화대백과사전 ‘수수께끼’"
+  },
+  "challenge": {
+   "title": "나만의 5×5 십자말풀이",
+   "time": "20분",
+   "steps": [
+    "이번 주에 자주 쓴 낱말 다섯 개를 골라요.",
+    "5×5 모눈에 가로세로로 겹치게 배치해요.",
+    "열쇠(힌트)를 한 줄씩 써서 가족이나 동료에게 풀어 보게 해요."
+   ],
+   "tip": "힌트는 정답에서 딱 한 걸음만 돌아가게!"
+  },
+  "music": {
+   "title": "수수께끼 변주곡 작품 36 중 9변주 「님로드」",
+   "artist": "에드워드 엘가",
+   "performer": "사이먼 래틀 지휘 · 베를린 필하모닉 (전곡 영상)",
+   "story": "1898년 10월 21일 저녁, 엘가가 피아노로 흥얼거린 선율에 아내가 귀 기울인 데서 시작된 곡이에요. 변주마다 친구 한 사람씩을 그려 넣었고, 9변주 「님로드」는 ‘사냥꾼’이란 이름을 가진 벗 예거를 위한 느리고 깊은 노래예요. 엘가는 연주되지 않는 ‘더 큰 주제’가 곡 전체를 지나간다고만 말하고 그 답을 끝내 밝히지 않았어요.",
+   "youtube": "aQWAO9d43LY",
+   "links": [
+    {
+     "label": "유튜브에서 듣기",
+     "url": "https://www.youtube.com/watch?v=aQWAO9d43LY"
+    }
+   ]
+  },
+  "pop": {
+   "title": "긴 소원 (Birthday Wish)",
+   "artist": "엔믹스(NMIXX)",
+   "performer": "2026년 10월 19일 · 미니 6집 『Strange Muse』",
+   "story": "발매 다음 날 멜론 TOP100 5위까지 올라 그룹 최고 기록을 세웠고, 12월 써클 소셜 차트에서도 가장 크게 오른 아티스트로 꼽혔어요. 뭄바톤·아프로·퓨처하우스가 섞인 경쾌한 소리가 피아노와 목소리만 남는 구간으로 넘어가며, 마주한 누군가를 위해 마음 다해 소원을 비는 노래예요. ‘낯선 뮤즈’라는 수수께끼 같은 앨범 이름도 오늘과 어울려요.",
+   "youtube": "roHWN9fL2SM",
+   "links": [
+    {
+     "label": "유튜브에서 보기",
+     "url": "https://www.youtube.com/watch?v=roHWN9fL2SM"
+    }
+   ]
+  },
+  "poem": {
+   "title": "누가 바람을 보았나요 (Who Has Seen the Wind?)",
+   "poet": "크리스티나 로세티(Christina Rossetti)",
+   "year": "1872",
+   "stanzas": [
+    [
+     "누가 바람을 보았나요?",
+     "나도 너도 못 보았지요.",
+     "하지만 나뭇잎들이 떨며 매달려 있을 때",
+     "바람이 그 사이를 지나가는 중이에요."
+    ],
+    [
+     "누가 바람을 보았나요?",
+     "너도 나도 못 보았지요.",
+     "하지만 나무들이 고개를 숙일 때",
+     "바람이 곁을 지나가는 중이에요."
+    ]
+   ],
+   "story": [
+    "로세티가 어린이를 위해 엮은 동시집 『싱송』에 실린 시예요. 묻고 답하는 짧은 두 연이 수수께끼처럼 되풀이되는데, 답은 ‘아무도 못 보았다’예요.",
+    "그런데도 우리는 떨리는 잎과 고개 숙인 나무로 바람을 알아봐요. 보이지 않는 답을 흔적으로 짐작해 가는 마음, 십자말풀이의 빈칸을 채우는 마음과 닮았어요. 우리말 옮김: 공작소"
+   ],
+   "read": "첫 행은 묻듯이 끝을 올리고, 셋째·넷째 행은 바람 소리처럼 낮고 길게 읽어 보세요.",
+   "src": "『싱송: 동요집(Sing-Song: A Nursery Rhyme Book)』(1872) 수록 · 저작권 보호 기간이 끝난 작품",
+   "link": "https://digital.library.upenn.edu/women/rossetti/singsong/singsong.html"
+  },
+  "sources": [
+   [
+    "What's a 9-Letter Word for a 100-Year-Old Puzzle?: Smithsonian",
+    "https://www.smithsonianmag.com/history/whats-a-9-letter-word-for-a-100-year-old-puzzle-180948613/"
+   ],
+   [
+    "Humpty Dumpty 장(6장) 원문: The Victorian Web",
+    "https://victorianweb.org/authors/carroll/zrd/6.htm"
+   ],
+   [
+    "수수께끼의 어원: 국립국어원 새국어생활(2006)",
+    "https://korean.go.kr/nkview/nklife/2006_1/2006_0108.pdf"
+   ],
+   [
+    "Enigma Variations: Wikipedia",
+    "https://en.wikipedia.org/wiki/Enigma_Variations"
+   ],
+   [
+    "Sing-Song 원문: A Celebration of Women Writers",
+    "https://digital.library.upenn.edu/women/rossetti/singsong/singsong.html"
+   ],
+   [
+    "50주차 써클차트: 뉴스컬처",
+    "https://www.nc.press/news/articleView.html?idxno=633501"
+   ]
+  ]
+ },
+ {
   "date": "2026-12-20",
   "theme": {
    "title": "가장 긴 밤의 등불",
