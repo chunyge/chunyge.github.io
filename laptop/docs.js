@@ -39,7 +39,7 @@ function certReturn(r,now){
   const list=[...new Set([...issued,...got])];
   const itemRows=(list.length?list:["노트북"]).map(x=>`<tr><td>${esc(x)}</td><td style="text-align:center">${issued.includes(x)?"지급":"-"}</td><td style="text-align:center">${got.includes(x)?"반납":"<b>누락</b>"}</td></tr>`).join("");
   return `<div class="sheet portrait">${head()}
-<div class="dTitle">교원용 노트북 반납 확인증</div>
+<div class="dTitle">교원용 노트북 반납 확인증</div>${r.state==="승인 대기"?'<div class="dNo" style="font-weight:700">※ 반납 승인 대기 — 교육정보부 관리자 승인 후 반납 완료</div>':r.state==="반려"?'<div class="dNo" style="font-weight:700">※ 반려된 반납 신청 — 효력 없음</div>':""}
 <div class="dNo">발급번호: ${esc(r.cert)}</div>
 <table class="dt"><colgroup><col style="width:32mm"><col></colgroup>
 <tr><th>학년도</th><td>${esc(r.year)}학년도</td></tr>

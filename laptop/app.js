@@ -10,7 +10,8 @@ const nowStamp=()=>{const d=new Date();return today()+" "+pad2(d.getHours())+":"
 const schoolYear=v=>{const m=/^(\d{4})-(\d{2})/.exec(v||"");if(!m)return "";return String(+m[2]<3?+m[1]-1:+m[1])};
 const norm=s=>String(s||"").replace(/\s+/g,"");
 const WD="일월화수목금토";
-const ST={out:"미반납",in:"반납",skip:"제외"};
+const ST={out:"미반납",in:"반납",skip:"제외",wait:"반납 승인 대기"};
+const V7=()=>S.v>=7;
 const AFTER=["지급 중","보관 중","재지급 가능","수리 필요","불용 예정"];
 function mk(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function pd(v){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||"");return m?new Date(+m[1],+m[2]-1,+m[3]):null}
@@ -26,7 +27,7 @@ const S={admin:false,pw:"",v:0,rows:new Map(),ledger:[],issues:[],returns:[],cfg
 
 async function api(body){const r=await fetch(API,{method:"POST",body:JSON.stringify(body)});if(!r.ok)throw new Error("http "+r.status);return r.json()}
 const adm=b=>api({...b,pw:S.pw});
-const ERR={name_mismatch:"이름이 명단과 달라요. 다시 확인해 주세요.",not_found:"명단에서 찾지 못했어요.",no_sig:"서명을 해 주세요.",checks:"확인 사항을 모두 체크해 주세요.",
+const ERR={use_reject:"수령 서명이 승인 대기 중이에요. 기기 흐름에서 반려해 주세요.",use_approve:"반납 완료는 ‘반납 승인’ 버튼으로 해 주세요.",bad_time:"시각은 09:30처럼 적어 주세요.",bad_value:"고를 수 없는 값이에요.",bad_date:"날짜를 다시 확인해 주세요.",name_mismatch:"이름이 명단과 달라요. 다시 확인해 주세요.",not_found:"명단에서 찾지 못했어요.",no_sig:"서명을 해 주세요.",checks:"확인 사항을 모두 체크해 주세요.",
   skipped:"반납 대상에서 제외된 선생님이에요. 교육정보부에 문의해 주세요.",not_admin:"관리자 인증이 끝났어요. 다시 들어와 주세요.",teacher_has_active:"이미 지급 중인 기록이 있어요. 먼저 반납을 받아 주세요.",
   device_in_use:"이 노트북은 다른 선생님에게 지급 중이에요.",bad_code:"확인코드가 맞지 않아요. 숫자 6자리를 다시 확인해 주세요.",code_expired:"확인코드 시간(20분)이 지났어요. 교육정보부에서 새 코드를 받아 주세요.",
   code_locked:"확인코드를 여러 번 틀려서 10분 동안 잠겼어요. 교육정보부에 문의해 주세요.",no_assign:"아직 배정된 노트북이 없어요. 교육정보부에 문의해 주세요.",already_signed:"이미 수령 서명을 보냈어요. 교육정보부 최종 승인을 기다려 주세요.",
@@ -37,7 +38,8 @@ const errMsg=x=>(x&&ERR[x.error])||(x&&x.error==="device_in_use"&&x.detail?`이 
 /* ---------- 데이터 도우미 ---------- */
 const sorted=()=>[...S.rows.values()].sort((a,b)=>(a.no||9999)-(b.no||9999)||String(a.name).localeCompare(String(b.name),"ko"));
 const issuesOf=id=>S.issues.filter(x=>x.tid===id);
-const returnsOf=id=>S.returns.filter(x=>x.tid===id);
+const returnsOf=id=>S.returns.filter(x=>x.tid===id&&x.state!=="반려");
+const allReturnsOf=id=>S.returns.filter(x=>x.tid===id);
 const activeIssue=id=>{const a=S.issues.filter(x=>x.tid===id&&x.state==="지급 중");return a[a.length-1]||null};
 const ledgerOf=id=>S.ledger.find(x=>x.holder_id===id)||null;
 function devOf(r){const a=activeIssue(r.id);if(a)return [a.model,a.asset_no&&"관리번호 "+a.asset_no,a.ip&&"IP "+a.ip].filter(Boolean).join(" · ");return r.device||""}
@@ -113,7 +115,7 @@ function renderAll(){renderNew();renderFlow();renderSum();relist();renderStats()
 setInterval(()=>{if(S.admin&&!document.hidden&&!document.querySelector("dialog[open]")&&!pending&&S.view!=="issue")load();else if(!S.admin&&S.view==="home"&&!document.hidden)loadSum()},45000);
 function renderAdmInfo(){
   const ul=$("admInfo");ul.replaceChildren();
-  for(const t of [S.v>=6?"구글 시트 서버 코드: 최신(6판)":"구글 시트 서버 코드: 6판 배포 전 (노트북 받기 등록을 쓰려면 Code_6판.gs 배포)",`명단 ${S.rows.size}명, 노트북 관리대장 ${S.ledger.length}대, 지급 기록 ${S.issues.length}건, 반납 기록 ${S.returns.length}건`,
+  for(const t of [S.v>=7?"구글 시트 서버 코드: 최신(7판) — 반납 승인, 기록 수정·삭제를 쓸 수 있어요.":"구글 시트 서버 코드: 7판 배포 전 (반납 승인과 기록 수정·삭제를 쓰려면 Code_7판.gs 배포)",`명단 ${S.rows.size}명, 노트북 관리대장 ${S.ledger.length}대, 지급 기록 ${S.issues.length}건, 반납 기록 ${S.returns.length}건`,
     "구글 시트의 ‘노트북대장’ 탭에 물품관리번호와 모델명을 채워 두면 지급 화면에 자동으로 들어가요.","고친 내용은 ‘수정이력’ 탭에 이전 값과 함께 남아요."])ul.append(mk("li",null,t));
 }
 
@@ -138,7 +140,7 @@ function renderPick(){
   const p=S.pick,box=$("pick");box.hidden=!p;if(!p)return;
   const r=S.admin?S.rows.get(p.id):null;if(r)Object.assign(p,{name:r.name,dept:r.dept,wish:r.wish||""});
   $("pName").textContent=p.name;$("pDept").textContent=p.dept||"";
-  $("pState").textContent=r?(r.status==="in"?`반납 완료 ${fmtDay(r.date)}`:r.status==="skip"?"제외":"미반납"):"";
+  $("pState").textContent=r?(r.status==="in"?`반납 완료 ${fmtDay(r.date)}`:r.status==="wait"?`반납 승인 대기 ${fmtDay(r.date)}`:r.status==="skip"?"제외":"미반납"):"";
   $("pReturn").hidden=!!(r&&r.status!=="out");
   const w=$("pWish");w.min=S.cfg.from;w.max=S.cfg.to;if(document.activeElement!==w)w.value=p.wish||"";
   $("pWishNote").textContent=p.wish?fmtDay(p.wish)+(wishOk(p.wish)?"":" (기간 밖)"):`${fmtDay(S.cfg.from)} ~ ${fmtDay(S.cfg.to)}${S.cfg.weekend?"":" 평일"} 중에서 골라 주세요.`;
@@ -177,6 +179,8 @@ async function verifyName(){
   if(!x.ok){checkedName="";$("dNameMsg").className="no";$("dNameMsg").textContent=errMsg(x);return}
   $("dNameMsg").className="ok";$("dNameMsg").textContent="이름이 확인됐어요.";
   if(x.skip){$("dDone").hidden=false;$("dDoneMsg").textContent=ERR.skipped;$("dDoneRc").hidden=true;return}
+  if(x.pending){cur.returned=true;cur.rec=x.lastReturn;$("dDone").hidden=false;$("dDoneRc").hidden=!x.lastReturn;
+    $("dDoneMsg").textContent=`반납 신청이 접수돼 교육정보부 관리자의 반납 승인을 기다리고 있어요.${x.lastReturn?` (${x.lastReturn.return_date} ${x.lastReturn.return_time})`:""}`;check();return}
   if(x.returned){cur.returned=true;cur.rec=x.lastReturn;$("dDone").hidden=false;$("dDoneRc").hidden=!x.lastReturn;
     $("dDoneMsg").textContent=`이미 반납이 끝났어요.${x.lastReturn?` (${x.lastReturn.return_date} ${x.lastReturn.return_time})`:""}`;check();return}
   cur.info=x.issue;
@@ -220,7 +224,7 @@ $("dForm").onsubmit=async e=>{
     damage:{condition:c,issue:c==="issue"?$("dIssue").value.trim():""},note:$("dNote").value.trim(),receiver:recv,after_status:$("dAfter").value};
   $("dOk").disabled=true;$("dErr").textContent="";pending++;note("저장하는 중…");
   try{const x=await api({action:"return",id:cur.id,name:$("dName").value.trim(),data});
-    if(!x.ok)throw x;dlg.close();note(`${cur.name} 선생님 노트북이 반납되었습니다.`);
+    if(!x.ok)throw x;dlg.close();note(x.pending?`${cur.name} 선생님 노트북 반납 신청을 받았어요. 관리자 반납 승인 뒤 완료돼요.`:`${cur.name} 선생님 노트북이 반납되었습니다.`);
     showDone("return",x.rec,!!x.already);if(S.admin)load();if(S.pick&&S.pick.id===cur.id)renderPick();}
   catch(err){$("dErr").textContent=errMsg(err);$("dOk").disabled=false;note("저장하지 못했어요.")}
   finally{pending--}
@@ -245,10 +249,11 @@ function certPage(kind,rec){return kind==="issue"?D.certIssue(rec,nowStamp()):D.
 function doneDoc(){return {pages:[certPage(done.kind,done.rec)],orient:"portrait",title:done.kind==="issue"?"지급 확인증":"반납 확인증",file:`${done.kind==="issue"?"지급":"반납"}확인증_${done.rec.name}_${done.rec.cert}.pdf`}}
 function showDone(kind,rec,already,signed){
   if(!rec)return;done={kind,rec};
-  $("okTitle").textContent=already?"이미 반납된 기록이에요.":signed?"수령 서명을 보냈어요.":kind==="issue"?"지급되었습니다.":"반납되었습니다.";
+  const rw=kind==="return"&&rec.state==="승인 대기";
+  $("okTitle").textContent=rw?(already?"이미 반납 신청을 보냈어요.":"반납 신청을 받았어요."):already?"이미 반납된 기록이에요.":signed?"수령 서명을 보냈어요.":kind==="issue"?"지급되었습니다.":"반납되었습니다.";
   $("okName").textContent=`${rec.name} 선생님`;
   $("okSub").textContent=`발급번호 ${rec.cert} · ${kind==="issue"?rec.issue_date:(rec.return_date+" "+(rec.return_time||""))}`;
-  $("okNote").textContent=signed?"교육정보부가 최종 승인하면 지급이 확정돼요. 지금 확인증에는 ‘승인 대기’로 표시돼요.":"";setupSms();if(!okDlg.open)okDlg.showModal();$("okPrev").focus();
+  $("okNote").textContent=signed?"교육정보부가 최종 승인하면 지급이 확정돼요. 지금 확인증에는 ‘승인 대기’로 표시돼요.":rw?"교육정보부 관리자가 노트북을 확인하고 ‘반납 승인’을 누르면 반납이 완료돼요. 지금 확인증에는 ‘승인 대기’로 표시돼요.":"";setupSms();if(!okDlg.open)okDlg.showModal();$("okPrev").focus();
 }
 $("okPrev").onclick=()=>{if(done)openPreview(doneDoc())};
 $("okPrint").onclick=()=>{if(done)doPrint(doneDoc())};
@@ -256,7 +261,7 @@ $("okPdf").onclick=()=>{if(done)doPdf(doneDoc(),$("okNote"))};
 $("okClose").onclick=()=>okDlg.close();
 const SMS_KEY="laptopSmsTo",SMS_DEFAULT="01051771435";
 const smsTo=()=>ls.get(SMS_KEY).replace(/\D/g,"")||SMS_DEFAULT;
-function smsBody(){const r=done.rec;return [`[교육정보부] ${r.name} 선생님 노트북 ${done.kind==="issue"?(r.state==="승인 대기"?"수령 서명(승인 대기)":"지급"):"반납"} 완료`,`발급번호 ${r.cert}`,done.kind==="issue"?r.issue_date:`${r.return_date} ${r.return_time||""}`,r.model?"기기: "+r.model:""].filter(Boolean).join("\n")}
+function smsBody(){const r=done.rec;return [`[교육정보부] ${r.name} 선생님 노트북 ${done.kind==="issue"?(r.state==="승인 대기"?"수령 서명(승인 대기) 완료":"지급 완료"):(r.state==="승인 대기"?"반납 신청 접수(관리자 승인 대기)":"반납 완료")}`,`발급번호 ${r.cert}`,done.kind==="issue"?r.issue_date:`${r.return_date} ${r.return_time||""}`,r.model?"기기: "+r.model:""].filter(Boolean).join("\n")}
 function setupSms(){const to=smsTo();$("smsGo").hidden=false;$("smsSet").hidden=true;$("smsTo").value=to;$("smsLink").href=`sms:${to}?&body=${encodeURIComponent(smsBody())}`;$("smsNote").textContent="휴대폰에서 누르면 문구가 채워진 문자 앱이 열려요. 보내기는 직접 눌러 주세요."}
 $("smsEdit").onclick=()=>{$("smsGo").hidden=true;$("smsSet").hidden=false;$("smsTo").focus()};
 $("smsSave").onclick=()=>{const n=$("smsTo").value.replace(/\D/g,"");if(n.length<9||n.length>12){$("smsNote").textContent="숫자 9~12자리로 적어 주세요.";return}ls.set(SMS_KEY,n);setupSms();$("smsNote").textContent="번호를 이 기기에 저장했어요."};
@@ -356,8 +361,10 @@ function build(r){
   const li=mk("li","t"),top=mk("div","top"),dot=mk("span","dot");dot.setAttribute("aria-hidden","true");
   const who=mk("div","who"),nm=mk("span","nm"),dp=mk("span","dp");who.append(nm,dp);
   const stt=mk("span","stt"),go=mk("button","go","반납하기");go.type="button";go.onclick=()=>openReturn(S.rows.get(r.id));
+  const apv=mk("button","go","반납 승인");apv.type="button";apv.onclick=()=>approveReturn(S.rows.get(r.id));
+  const rej=mk("button","small danger","반려");rej.type="button";rej.onclick=()=>rejectReturn(S.rows.get(r.id));
   const nb=mk("button","nb small","비고");nb.type="button";nb.setAttribute("aria-expanded","false");
-  top.append(dot,who,stt,go,nb);
+  top.append(dot,who,stt,go,apv,rej,nb);
   const more=mk("div","more");more.hidden=true;
   const info=mk("dl","info"),hist=mk("div","hist");
   const ed=mk("div","ed"),date=mk("input");date.type="date";date.setAttribute("aria-label","반납일");date.onchange=()=>write(r.id,{date:date.value});
@@ -378,22 +385,26 @@ function build(r){
   no.onclick=()=>{cf.hidden=true};
   yes.onclick=()=>{cf.hidden=true;if(mode==="undo")write(r.id,{status:"out",date:"",time:"",verify:null}).then(load,()=>{});
     else adm({action:"delete",id:r.id}).then(x=>{if(!x.ok)throw x;S.rows.delete(r.id);relist()}).catch(()=>note("지우지 못했어요."))};
-  ctl.append(skip,undo,del,cf);
+  const edit=mk("button","small","정보 수정");edit.type="button";edit.onclick=()=>editRoster(S.rows.get(r.id));
+  ctl.append(edit,skip,undo,del,cf);
   more.append(info,hist,wrow,ed,ctl);
   nb.onclick=()=>{const o=more.hidden;more.hidden=!o;nb.setAttribute("aria-expanded",String(o));o?S.open.add(r.id):S.open.delete(r.id)};
   li.append(top,more);
-  const o={li,nm,dp,stt,go,nb,more,info,hist,date,memo,wish,wday,wclr,wrow,skip,undo};els.set(r.id,o);return o;
+  const o={li,nm,dp,stt,go,apv,rej,edit,nb,more,info,hist,date,memo,wish,wday,wclr,wrow,skip,undo};els.set(r.id,o);return o;
 }
 function infoRows(dl,pairs){dl.replaceChildren();for(const [k,v] of pairs){if(!v)continue;dl.append(mk("dt",null,k),mk("dd",null,v))}}
 function paintHist(o,r){
   const h=o.hist;h.replaceChildren();
-  const evs=[...issuesOf(r.id).map(x=>({k:"issue",d:x.issue_date,x})),...returnsOf(r.id).map(x=>({k:"return",d:x.return_date,x}))].sort((a,b)=>String(a.d).localeCompare(String(b.d)));
+  const evs=[...issuesOf(r.id).map(x=>({k:"issue",d:x.issue_date,x})),...allReturnsOf(r.id).map(x=>({k:"return",d:x.return_date,x}))].sort((a,b)=>String(a.d).localeCompare(String(b.d)));
   if(!evs.length){h.append(mk("div","hint","지급·반납 기록이 아직 없어요."));}
   for(const e of evs){
     const row=mk("div","hrow"),x=e.x;
-    row.append(mk("b",null,e.k==="issue"?"지급":"반납"),mk("span",null,`${e.d||"-"} · ${x.cert}`),
+    const rs=e.k==="return"&&(x.state==="승인 대기"||x.state==="반려")?x.state:"";
+    row.append(mk("b",null,e.k==="issue"?"지급":"반납"),mk("span",null,`${e.d||"-"} · ${x.cert}${rs?" · "+rs:""}`),
       mk("span","hint",e.k==="issue"?`${(x.items||[]).join(", ")} · ${x.state}`:`${(x.returned_items||[]).join(", ")}${(x.missing||[]).length?" · 누락 "+x.missing.join(", "):""}${x.damage&&x.damage.condition==="issue"?" · 파손/고장":""} · ${x.after_status||""}`));
     const b=mk("button","small","확인증 보기");b.type="button";b.onclick=()=>showRecords(e.k,[x.rid],(e.k==="issue"?"지급":"반납")+" 확인증");row.append(b);
+    if(V7()){const be=mk("button","small","수정");be.type="button";be.onclick=()=>editRec(e.k,x);
+      const bd=mk("button","small danger","삭제");bd.type="button";bd.onclick=()=>deleteRec(e.k,x);row.append(be,bd)}
     h.append(row);
   }
   const lastKey=(activeIssue(r.id)||returnsOf(r.id).slice(-1)[0]||{}).key||(ledgerOf(r.id)||{}).key;
@@ -402,23 +413,25 @@ function paintHist(o,r){
     const row=mk("div","hrow"),lab=mk("label",null,"노트북 상태 "),sel=mk("select");
     for(const s of AFTER)sel.add(new Option(s,s));sel.value=led.status||"";sel.setAttribute("aria-label","노트북 상태");
     sel.onchange=()=>{const v=sel.value;pending++;adm({action:"ledger",key:led.key,status:v}).then(x=>{if(!x.ok)throw x;led.status=v;note("노트북 상태를 바꿨어요: "+v)}).catch(e=>note(errMsg(e))).finally(()=>pending--)};
-    lab.append(sel);row.append(lab,mk("span","hint",[led.model,led.asset_no&&"관리번호 "+led.asset_no,led.ip&&"IP "+led.ip].filter(Boolean).join(" · ")));h.append(row);
+    lab.append(sel);row.append(lab,mk("span","hint",[led.model,led.asset_no&&"관리번호 "+led.asset_no,led.ip&&"IP "+led.ip].filter(Boolean).join(" · ")));
+    if(V7()){const be=mk("button","small","노트북 정보 수정");be.type="button";be.onclick=()=>editLedger(led);row.append(be)}
+    h.append(row);
   }
 }
 function paint(id){
   const r=S.rows.get(id),o=els.get(id);if(!r||!o)return;const s=r.status||"out";
   o.li.className="t "+s;o.nm.textContent=r.name||"(이름 없음)";o.dp.textContent=r.dept||"";
   const a=activeIssue(r.id);
-  o.stt.textContent=s==="in"?("반납 "+(r.date?r.date.slice(5).replace("-","/"):"")):s==="skip"?"제외":(r.wish?"희망 "+fmtDay(r.wish):(a?"지급 중":""));
-  o.stt.className="stt"+(s==="out"?" wish":"");o.go.hidden=s!=="out";
+  o.stt.textContent=s==="in"?("반납 "+(r.date?r.date.slice(5).replace("-","/"):"")):s==="wait"?("승인 대기 "+(r.date?r.date.slice(5).replace("-","/"):"")):s==="skip"?"제외":(r.wish?"희망 "+fmtDay(r.wish):(a?"지급 중":""));
+  o.stt.className="stt"+(s==="out"?" wish":"");o.go.hidden=s!=="out";o.apv.hidden=o.rej.hidden=s!=="wait"||!V7();o.edit.hidden=!V7();
   const v=r.verify&&typeof r.verify==="object"?r.verify:null;
   infoRows(o.info,[["노트북",devOf(r)||"기록 없음"],["추가 기기",r.extra],["대장 메모",r.ledger],["구분",r.role==="교사 외"?"교사 외":""],
-    ["반납 확인",v?`이름 입력·서명 · ${r.date||""} ${r.time||""}${v.receiver?" · 인수 "+v.receiver:""}`:(s==="in"?"서명 없이 반납 처리됨":"")]]);
+    ["반납 확인",v?`이름 입력·서명 · ${r.date||""} ${r.time||""}${v.receiver?" · 인수 "+v.receiver:""}${s==="wait"?" · 관리자 승인 대기":v.approver?" · 승인 "+v.approver:""}`:(s==="in"?"서명 없이 반납 처리됨":"")]]);
   if(!o.more.hidden||S.open.has(id))paintHist(o,r);
   if(document.activeElement!==o.date)o.date.value=r.date||"";if(document.activeElement!==o.memo)o.memo.value=r.memo||"";
   o.wish.min=S.cfg.from;o.wish.max=S.cfg.to;if(document.activeElement!==o.wish)o.wish.value=r.wish||"";
   o.wday.textContent=r.wish?fmtDay(r.wish)+(wishOk(r.wish)?"":" (기간 밖)"):"아직 안 정함";o.wrow.hidden=s!=="out";o.wclr.hidden=!r.wish;
-  o.skip.textContent=s==="skip"?"반납 대상으로 되돌리기":"반납 대상에서 제외";o.skip.hidden=s==="in";o.undo.hidden=s!=="in";
+  o.skip.textContent=s==="skip"?"반납 대상으로 되돌리기":"반납 대상에서 제외";o.skip.hidden=s==="in"||s==="wait";o.undo.hidden=s!=="in";
   o.more.hidden=!S.open.has(id);o.nb.setAttribute("aria-expanded",String(S.open.has(id)));
 }
 $("list").addEventListener("click",e=>{const b=e.target.closest(".nb");if(!b)return;const li=b.closest("li");for(const [id,o] of els)if(o.li===li&&!o.more.hidden)paintHist(o,S.rows.get(id))});
@@ -445,17 +458,96 @@ function match(r){
 }
 function applyFilter(){let n=0;for(const [id,o] of els){const v=match(S.rows.get(id));o.li.hidden=!v;if(v)n++}$("count").textContent=S.rows.size?`${n}명`:"";$("empty").hidden=!(S.loaded&&S.rows.size===0)}
 function renderStats(){
-  let i=0,o=0,k=0;for(const r of S.rows.values()){const s=r.status||"out";s==="in"?i++:s==="skip"?k++:o++}
-  const tot=i+o,L=S.loaded;
+  let i=0,o=0,k=0,w=0;for(const r of S.rows.values()){const s=r.status||"out";s==="in"?i++:s==="skip"?k++:s==="wait"?w++:o++}
+  const tot=i+o+w,L=S.loaded;
   $("fig").firstChild.textContent=L?String(i):"–";$("fig").lastChild.textContent=L?` / ${tot}명 반납`:" / – 반납";
   $("fig2").textContent=L?`지급 중 ${S.issues.filter(x=>x.state==="지급 중").length}건 · 지급 기록 ${S.issues.length}건 · 반납 기록 ${S.returns.length}건`:"";
-  $("cOut").textContent=L?o:"–";$("cIn").textContent=L?i:"–";$("cSkip").textContent=L?k:"–";$("cAll").textContent=L?S.rows.size:"–";
+  $("cOut").textContent=L?o:"–";$("cWait").textContent=L?w:"–";$("tWait").hidden=!w&&S.f!=="wait";renderApvBox(w);$("cIn").textContent=L?i:"–";$("cSkip").textContent=L?k:"–";$("cAll").textContent=L?S.rows.size:"–";
   $("barI").style.width=tot?(i/tot*100)+"%":"0";
 }
-for(const c of document.querySelectorAll(".tab"))c.onclick=()=>{S.f=c.dataset.f;for(const x of document.querySelectorAll(".tab"))x.setAttribute("aria-pressed",String(x===c));applyFilter()};
+function setF(f){S.f=f;for(const x of document.querySelectorAll(".tab"))x.setAttribute("aria-pressed",String(x.dataset.f===f));applyFilter();renderStats()}
+for(const c of document.querySelectorAll(".tab"))c.onclick=()=>setF(c.dataset.f);
 $("sq").oninput=e=>{S.sq=e.target.value.trim();applyFilter()};
 $("dept").onchange=e=>{S.dept=e.target.value;applyFilter()};
 $("bReload").onclick=()=>{note("불러오는 중…");load()};
+
+/* ---------- 7판: 반납 승인 · 관리자 수정·삭제 ---------- */
+const byName=()=>ls.get("laptopIssuer")||"관리자";
+const pendRet=id=>S.returns.filter(x=>x.tid===id&&x.state==="승인 대기").slice(-1)[0]||null;
+function retBrief(x){if(!x)return "";return [`${x.return_date} ${x.return_time||""}`,(x.returned_items||[]).join(", ")||"반납 물품 없음",(x.missing||[]).length?"누락 "+x.missing.join(", "):"",x.damage&&x.damage.condition==="issue"?"파손·고장: "+(x.damage.issue||"있음"):""].filter(Boolean).join(" · ")}
+async function admDo(body,okMsg){pending++;note("저장하는 중…");
+  try{const x=await adm(body);if(!x.ok)throw x;note(okMsg);return x}catch(e){note(errMsg(e));alert(errMsg(e));return null}finally{pending--;load()}}
+async function approveReturn(r){if(!r)return;const x=pendRet(r.id);
+  if(!confirm(`${r.name} 선생님 노트북 반납을 승인할까요?\n${retBrief(x)}\n\n노트북과 부속품을 받은 것을 확인했으면 승인해 주세요. 승인하면 반납 완료가 되고 노트북은 점검 대기로 넘어가요.`))return;
+  await admDo({action:"return_approve",id:r.id,approver:byName()},`${r.name} 선생님 반납을 승인했어요.`)}
+async function rejectReturn(r){if(!r)return;
+  const why=prompt(`${r.name} 선생님 반납 신청을 반려할까요?\n반려하면 미반납으로 돌아가고 선생님이 다시 반납해야 해요. 반려 사유를 적어 주세요.`,"");if(why===null)return;
+  await admDo({action:"return_reject",id:r.id,reason:why,by:byName()},`${r.name} 선생님 반납 신청을 반려했어요.`)}
+function renderApvBox(w){const box=$("apvBox");if(!box)return;box.hidden=!w||!V7()||!S.admin;if(box.hidden)return;
+  const ws=sorted().filter(r=>r.status==="wait");
+  $("apvTxt").textContent=`반납 승인을 기다리는 선생님 ${ws.length}명: ${ws.slice(0,8).map(r=>r.name).join(", ")}${ws.length>8?" 외":""}`}
+$("apvShow").onclick=()=>setF("wait");
+$("apvAll").onclick=async()=>{const ws=sorted().filter(r=>r.status==="wait");if(!ws.length)return;
+  if(!confirm(`승인 대기 ${ws.length}명의 반납을 한꺼번에 승인할까요?\n${ws.map(r=>r.name).join(", ")}\n\n노트북을 모두 받은 것을 확인했을 때만 눌러 주세요.`))return;
+  const x=await admDo({action:"return_approve",ids:ws.map(r=>r.id),approver:byName()},"반납을 승인했어요.");
+  if(x)note(`반납 승인 ${x.done}명${x.errors&&x.errors.length?` · 승인하지 못함 ${x.errors.length}명(새로 불러와 확인해 주세요)`:""}`)};
+
+/* 수정·삭제 창 (한 창을 여러 곳에서 써요) */
+const eDlg=$("eDlg");let eCur=null;
+function eField(f){
+  const w=mk("div","eRow"),id="e_"+f.k;
+  if(f.type==="items"){const l=mk("div","hint",f.label);w.append(l);const box=mk("div","checks inline");
+    for(const it of f.options){const lb=mk("label","chk"),c=mk("input");c.type="checkbox";c.value=it;c.checked=(f.val||[]).includes(it);lb.append(c," "+it);box.append(lb)}
+    w.append(box);w.get=()=>[...box.querySelectorAll("input")].filter(c=>c.checked).map(c=>c.value);return w}
+  if(f.type==="damage"){const v=f.val||{},lb=mk("label",null,f.label),sel=mk("select");sel.id=id;
+    sel.add(new Option("이상 없음","ok"));sel.add(new Option("파손·고장 있음","issue"));sel.value=v.condition==="issue"?"issue":"ok";
+    const t=mk("input");t.type="text";t.placeholder="이상 내용";t.value=v.issue||"";t.hidden=sel.value!=="issue";sel.onchange=()=>{t.hidden=sel.value!=="issue"};
+    lb.htmlFor=id;w.append(lb,sel,t);w.get=()=>({condition:sel.value,issue:sel.value==="issue"?t.value.trim():""});return w}
+  const lb=mk("label",null,f.label);lb.htmlFor=id;let el;
+  if(f.type==="select"){el=mk("select");for(const o of f.options)el.add(new Option(o,o));if(f.val&&!f.options.includes(f.val))el.add(new Option(f.val,f.val));el.value=f.val||f.options[0]}
+  else{el=mk("input");el.type=f.type||"text";el.value=f.val||"";if(f.ph)el.placeholder=f.ph}
+  el.id=id;w.append(lb,el);w.get=()=>el.type==="text"?el.value.trim():el.value;return w}
+function openEdit(o){eCur=o;$("eTitle").textContent=o.title;$("eSub").textContent=o.sub||"";$("eWarn").textContent=o.warn||"";$("eWarn").hidden=!o.warn;$("eErr").textContent="";
+  const box=$("eFields");box.replaceChildren();o.rows=(o.fields||[]).map(f=>{const w=eField(f);w.f=f;box.append(w);return w});
+  $("eOk").textContent=o.ok||"저장";$("eOk").className=o.danger?"danger":"primary";$("eOk").disabled=false;eDlg.showModal()}
+$("eCancel").onclick=()=>eDlg.close();
+$("eForm").onsubmit=async e=>{e.preventDefault();if(!eCur)return;
+  const vals={},changed={};for(const w of eCur.rows){const v=w.get();vals[w.f.k]=v;if(JSON.stringify(v)!==JSON.stringify(w.f.val??(w.f.type==="items"?[]:"")))changed[w.f.k]=v}
+  if(!eCur.danger&&!Object.keys(changed).length){eDlg.close();note("바뀐 내용이 없어요.");return}
+  $("eOk").disabled=true;$("eErr").textContent="저장하는 중…";pending++;
+  try{const x=await adm(eCur.body(changed,vals));if(!x.ok)throw x;eDlg.close();note(eCur.done)}
+  catch(err){$("eErr").textContent=errMsg(err);$("eOk").disabled=false}
+  finally{pending--;load()}};
+const CONDS=["양호","사용감 있음","일부 이상 있음"],RET_AFTER=["보관 중","재지급 가능","수리 필요","불용 예정"];
+const devFields=x=>[{k:"model",label:"제조사·모델",val:x.model||""},{k:"asset_no",label:"물품관리번호",val:x.asset_no||""},{k:"ip",label:"IP",val:x.ip||""}];
+function editRec(kind,x){
+  const isI=kind==="issue";
+  const fields=isI?[{k:"issue_date",label:"지급일",type:"date",val:x.issue_date||""},{k:"items",label:"지급 물품",type:"items",options:ITEMS,val:x.items||[]},{k:"items_etc",label:"기타 물품",val:x.items_etc||""},
+      {k:"condition",label:"기기 상태",type:"select",options:CONDS,val:x.condition||"양호"},...devFields(x),{k:"issuer",label:"지급 담당자",val:x.issuer||""},{k:"note",label:"특이사항",val:x.note||""}]
+    :[{k:"return_date",label:"반납일",type:"date",val:x.return_date||""},{k:"return_time",label:"반납 시각",type:"time",val:x.return_time||""},
+      {k:"returned_items",label:"반납 물품 (빠진 것은 누락으로 다시 계산돼요)",type:"items",options:[...new Set([...(x.issued_items||[]),...(x.returned_items||[]),"노트북","충전기"])],val:x.returned_items||[]},
+      {k:"damage",label:"파손·고장",type:"damage",val:x.damage||{condition:"ok",issue:""}},{k:"after_status",label:"반납 후 상태",type:"select",options:RET_AFTER,val:x.after_status||"보관 중"},
+      ...devFields(x),{k:"receiver",label:"인수 담당자",val:x.receiver||""},{k:"note",label:"메모",val:x.note||""}];
+  openEdit({title:`${isI?"지급":"반납"} 기록 수정`,sub:`${x.name} 선생님 · 발급번호 ${x.cert}`,fields,
+    warn:"고친 내용은 구글 시트 ‘수정이력’ 탭에 이전 값과 함께 남아요. 서명은 바꿀 수 없어요.",
+    body:ch=>({action:"rec_edit",kind,rid:x.rid,patch:ch,by:byName()}),done:`${x.name} 선생님 ${isI?"지급":"반납"} 기록(${x.cert})을 고쳤어요.`})}
+function deleteRec(kind,x){
+  const isI=kind==="issue",r=S.rows.get(x.tid);
+  let warn=`이 ${isI?"지급":"반납"} 기록을 지우면 목록·확인증·관리대장에서 빠져요. 지운 기록은 구글 시트 ‘삭제기록’ 탭으로 옮겨 두니 필요하면 되살릴 수 있어요.`;
+  if(isI&&x.state==="지급 중")warn+=" 노트북대장과 기기 흐름은 그대로예요. 필요하면 따로 고쳐 주세요.";
+  if(!isI&&x.state==="승인 대기")warn+=" 승인 대기 중인 반납이라, 지우면 이 선생님은 미반납으로 돌아가요.";
+  else if(!isI&&r&&r.status==="in")warn+=" 명단의 반납 상태는 그대로예요. 미반납으로 돌리려면 ‘반납 취소’를 눌러 주세요.";
+  openEdit({title:`${isI?"지급":"반납"} 기록을 지울까요?`,sub:`${x.name} 선생님 · 발급번호 ${x.cert} · ${isI?x.issue_date:x.return_date}`,warn,danger:true,ok:"삭제",
+    fields:[{k:"reason",label:"지우는 까닭 (선택)",ph:"예: 잘못 입력해서 두 번 들어감",val:""}],
+    body:(ch,v)=>({action:"rec_delete",kind,rid:x.rid,reason:v.reason,by:byName()}),done:`${x.name} 선생님 ${isI?"지급":"반납"} 기록(${x.cert})을 지웠어요.`})}
+function editRoster(r){if(!r)return;
+  openEdit({title:"명단 정보 수정",sub:`${r.name} 선생님`,warn:"이미 남은 지급·반납 기록과 확인증의 이름·부서는 바뀌지 않아요. 고친 내용은 ‘수정이력’ 탭에 남아요.",
+    fields:[{k:"name",label:"이름",val:r.name||""},{k:"dept",label:"부서",val:r.dept||""},{k:"device",label:"노트북(명단 기록)",val:r.device||""},{k:"extra",label:"추가 기기",val:r.extra||""}],
+    body:ch=>({action:"update",id:r.id,patch:ch}),done:`${r.name} 선생님 명단 정보를 고쳤어요.`})}
+function editLedger(led){
+  openEdit({title:"노트북 정보 수정",sub:led.holder?`지금 사용: ${led.holder} 선생님`:"보관 중인 노트북",warn:"노트북대장과 기기 흐름이 함께 바뀌어요. 이미 남은 지급·반납 기록은 그대로예요.",
+    fields:[...devFields(led),{k:"note",label:"대장 메모",val:led.note||""}],
+    body:ch=>({action:"ledger",key:led.key,...ch}),done:"노트북 정보를 고쳤어요."})}
 
 /* 미반납 안내 문구 */
 const TPL_DEFAULT="[교육정보부] 교원용 노트북 반납 안내\n\n교원용 노트북 반납을 받고 있습니다.\n- 반납처: 교육정보부\n- 기한: ○월 ○일(○)까지\n- 반납 전: 개인 자료 옮기고 지우기, 계정 로그아웃, 충전기·부속품 챙기기\n- 반납할 때 이름 입력과 서명을 받습니다.\n\n아직 반납하지 않은 선생님 ({인원}명)\n{명단}\n\n감사합니다.";
@@ -553,8 +645,8 @@ function renderKiosk(){
   const cho=$("kCho");cho.replaceChildren();
   for(const k of ["",...keys]){const b=mk("button",null,k||"전체");b.type="button";b.setAttribute("aria-pressed",String(S.cho===k));b.onclick=()=>{S.cho=k;renderKiosk()};cho.append(b)}
   const grid=$("kGrid");grid.replaceChildren();
-  for(const r of rows){if(S.cho&&initial(r.name)!==S.cho)continue;const done=r.status==="in";
-    const b=mk("button","kCard"+(done?" done":""));b.type="button";b.append(mk("span","kn",r.name),mk("span","kd",r.dept||""));if(done)b.append(mk("span","kok","반납 완료 · 확인증 보기"));
+  for(const r of rows){if(S.cho&&initial(r.name)!==S.cho)continue;const done=r.status==="in"||r.status==="wait";
+    const b=mk("button","kCard"+(done?" done":""));b.type="button";b.append(mk("span","kn",r.name),mk("span","kd",r.dept||""));if(done)b.append(mk("span","kok",r.status==="wait"?"반납 신청 · 승인 대기":"반납 완료 · 확인증 보기"));
     b.onclick=()=>{if(done){const x=returnsOf(r.id).slice(-1)[0];if(x)showRecords("return",[x.rid],"반납 확인증")}else openReturn(r)};grid.append(b)}
 }
 function setKiosk(on){S.kiosk=on;$("kiosk").hidden=!on;document.body.style.overflow=on?"hidden":"";if(on){renderKiosk();$("kClose").focus()}}
@@ -596,9 +688,9 @@ $("prGo").onclick=async()=>{
     doc={title:"교원용 노트북 지급대장",cols:[{h:"연번",w:10,c:1},{h:"발급번호",w:28,c:1},{h:"학년도",w:14,c:1},{h:"부서",w:26},{h:"성명",w:18,c:1},{h:"제조사·모델",w:36},{h:"물품관리번호",w:28},{h:"IP",w:12,c:1},{h:"지급일",w:22,c:1},{h:"지급 물품",w:33},{h:"기기 상태",w:18,c:1},{h:"담당자",w:16,c:1},{h:"상태",w:14,c:1}],
       rows:recs.map((x,i)=>[i+1,e2(x.cert),e2(x.year),e2(x.dept),e2(x.name),e2(x.model),e2(x.asset_no),e2(x.ip),e2(x.issue_date),e2(itemsTxt(x.items,x.items_etc)),e2(x.condition),e2(x.issuer),e2(x.state)])};
   }else if(kind==="returnLedger"){
-    const recs=S.returns.filter(x=>okY(x)&&sel.has(x.tid));
+    const recs=S.returns.filter(x=>okY(x)&&sel.has(x.tid)&&x.state!=="반려");
     doc={title:"교원용 노트북 반납대장",cols:[{h:"연번",w:10,c:1},{h:"발급번호",w:28,c:1},{h:"부서",w:26},{h:"성명",w:18,c:1},{h:"기기(모델·관리번호·IP)",w:44},{h:"지급일",w:20,c:1},{h:"반납일",w:24,c:1},{h:"반납 물품",w:30},{h:"누락",w:18,c:1},{h:"파손·고장",w:27},{h:"인수 담당자",w:16,c:1},{h:"반납 후 상태",w:14,c:1}],
-      rows:recs.map((x,i)=>[i+1,e2(x.cert),e2(x.dept),e2(x.name),e2([x.model,x.asset_no,x.ip&&"IP "+x.ip].filter(Boolean).join(" · ")),e2(x.issue_date||"기록 없음"),e2(`${x.return_date} ${x.return_time||""}`),e2((x.returned_items||[]).join(", ")),e2((x.missing||[]).join(", ")||"없음"),e2(x.damage&&x.damage.condition==="issue"?(x.damage.issue||"있음"):"없음"),e2(x.receiver),e2(x.after_status)])};
+      rows:recs.map((x,i)=>[i+1,e2(x.cert),e2(x.dept),e2(x.name),e2([x.model,x.asset_no,x.ip&&"IP "+x.ip].filter(Boolean).join(" · ")),e2(x.issue_date||"기록 없음"),e2(`${x.return_date} ${x.return_time||""}`),e2((x.returned_items||[]).join(", ")),e2((x.missing||[]).join(", ")||"없음"),e2(x.damage&&x.damage.condition==="issue"?(x.damage.issue||"있음"):"없음"),e2(x.receiver),e2(x.state==="승인 대기"?"승인 대기":x.after_status)])};
   }else if(kind==="notIssued"){
     const rs=sorted().filter(r=>sel.has(r.id)&&r.status!=="skip"&&(Y?!S.issues.some(x=>x.tid===r.id&&String(x.year)===Y):!activeIssue(r.id)));
     doc={title:"미지급 교원 명단",cols:[{h:"연번",w:12,c:1},{h:"부서",w:40},{h:"성명",w:30,c:1},{h:"구분",w:20,c:1},{h:"현재 기기(관리대장)",w:90},{h:"비고",w:83}],
@@ -608,7 +700,7 @@ $("prGo").onclick=async()=>{
     doc={title:"미반납 교원 명단",cols:[{h:"연번",w:12,c:1},{h:"부서",w:40},{h:"성명",w:30,c:1},{h:"기기",w:75},{h:"반납 희망일",w:30,c:1},{h:"메모",w:88}],
       rows:rs.map((r,i)=>[i+1,e2(r.dept),e2(r.name),e2(devOf(r)),e2(r.wish?fmtDay(r.wish):""),e2(r.memo||"")])};
   }else if(kind==="damage"){
-    const a=S.returns.filter(x=>okY(x)&&sel.has(x.tid)&&((x.damage&&x.damage.condition==="issue")||(x.missing||[]).length))
+    const a=S.returns.filter(x=>okY(x)&&sel.has(x.tid)&&x.state!=="반려"&&((x.damage&&x.damage.condition==="issue")||(x.missing||[]).length))
       .map(x=>["반납 점검",[x.model,x.asset_no,x.ip&&"IP "+x.ip].filter(Boolean).join(" · "),x.name,x.return_date,[x.damage&&x.damage.condition==="issue"?"파손·고장: "+(x.damage.issue||"있음"):"",(x.missing||[]).length?"누락: "+x.missing.join(", "):""].filter(Boolean).join(" / "),x.after_status]);
     const b=S.ledger.filter(l=>["수리 필요","불용 예정"].includes(l.status)&&(!l.holder_id||sel.has(l.holder_id)))
       .map(l=>["관리대장",[l.model,l.asset_no,l.ip&&"IP "+l.ip].filter(Boolean).join(" · "),l.holder||"(보관)",String(l.updated||"").slice(0,10),l.note||"",l.status]);
@@ -705,9 +797,10 @@ function renderSum(){
   if(!m){box.append(mk("li",null,S.v>0&&S.v<3?"구글 시트 연결 코드를 3판으로 바꾸면 보여요.":"불러오는 중…"));$("sumAt").textContent="";return}
   const st=m.stages||{};
   const items=[["반납 완료",m.returned+"/"+m.staff,"go"],["점검 대기",st["점검 대기"],st["점검 대기"]?"hot":""],["지급 가능",st["지급 가능"],"go"],["배정 완료",st["배정 완료"]],["승인 대기",st["승인 대기"],st["승인 대기"]?"hot":""],["지급 완료",st["지급 완료"],"go"],["사용 중",st["사용 중"]],["수리·불용",(st["수리 필요"]||0)+(st["불용 예정"]||0)]];
+  if(m.waiting!==undefined)items.splice(1,0,["반납 승인 대기",m.waiting,m.waiting?"hot":""]);
   if(m.newcomers!==undefined)items.unshift(["신규 등록",m.newcomers,m.newcomers?"hot":""]);
   for(const [k,v,c] of items){const li=mk("li",c||""),a=mk("a","stepGo");const [href,stage]=sumTarget(k);a.href=href;a.title=S.admin?`${k} 기기 보기`:"눌러서 이동";
-    a.onclick=()=>{S.stage=stage;if(location.hash===href)route()};a.append(mk("span",null,k),mk("b",null,String(v??0)));li.append(a);box.append(li)}
+    a.onclick=()=>{S.stage=stage;if(S.admin&&k==="반납 승인 대기")setF("wait");if(location.hash===href)route()};a.append(mk("span",null,k),mk("b",null,String(v??0)));li.append(a);box.append(li)}
   $("sumAt").textContent=`기기 ${m.devices}대 · ${String(m.at||"").slice(5,16).replace("-","/")} 기준`;
 }
 /* 🙋 새로 오신 선생님: 이름 등록 + 수령 체크 */
@@ -768,7 +861,7 @@ $("nlForm").onsubmit=async e=>{e.preventDefault();if(!nlCur)return;const by=$("n
 
 /* 흐름 숫자를 누르면 그 화면으로: 관리자는 기기 흐름(그 단계만), 일반 화면은 반납·받기 */
 function sumTarget(k){const st={"점검 대기":"점검 대기","지급 가능":"지급 가능","배정 완료":"배정 완료","승인 대기":"승인 대기","지급 완료":"지급 완료","사용 중":"사용 중","수리·불용":"수리 필요"}[k]||"";
-  if(k==="반납 완료")return [S.admin?"#status":"#return",""];
+  if(k==="반납 완료"||k==="반납 승인 대기")return [S.admin?"#status":"#return",""];
   if(k==="신규 등록")return [S.admin?"#flow":"#receive",""];
   if(!S.admin&&(k==="배정 완료"||k==="승인 대기"))return ["#receive",""];
   return ["#flow",st]}

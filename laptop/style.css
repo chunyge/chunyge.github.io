@@ -46,7 +46,7 @@ li.skip .dot{background:var(--skip);border-color:var(--skip)}
 .dp{font-size:14px;color:var(--mute);margin-left:6px}
 .stt{font-size:14px;font-weight:700}
 .stt.wish{color:var(--mute);font-weight:500}
-li.in .stt{color:var(--green)}li.skip .stt{color:var(--skip)}
+li.in .stt{color:var(--green)}li.wait .stt{color:light-dark(#c2410c,#fb923c)}li.wait .dot{background:light-dark(#f59e0b,#fbbf24)}li.skip .stt{color:var(--skip)}
 .go{background:var(--green);border-color:var(--green);color:#fff;font-weight:700;min-width:104px}
 .nb[aria-expanded=true]{background:var(--mist)}
 .more{background:var(--mist);border-radius:12px;margin:0 0 12px;padding:12px 14px;display:grid;gap:10px}
@@ -314,3 +314,13 @@ body.v2 .menu a[data-v=home],body.v2 .menu a[data-v=receive],body.v2 .menu a[dat
 .okCard{border-color:var(--green)}
 .btnLink{display:inline-flex;align-items:center;min-height:44px;padding:0 14px}
 .warnBox{background:var(--amberbg);color:var(--amber);border-radius:12px;padding:12px 14px;margin:8px 0;font-weight:700}
+
+/* 7판: 반납 승인 · 관리자 수정·삭제 */
+.apvBox{background:light-dark(#fff4e5,#3a2a12);border:1px solid light-dark(#f5c98a,#8a5a1c);border-radius:14px;padding:12px 14px;margin:12px 0}
+.apvBox p{margin:4px 0}
+.eFields{display:grid;gap:10px;margin:10px 0}
+.eRow{display:grid;gap:4px}
+.eRow label{font-weight:500}
+.eRow input,.eRow select{width:100%}
+.eWarn{background:var(--mist);border-radius:10px;padding:10px 12px;font-size:14px;margin:8px 0}
+.hrow button.small{margin-left:4px}
