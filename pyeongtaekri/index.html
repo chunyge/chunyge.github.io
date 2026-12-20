@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>평택리지 메타버스관</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 친구들과 놀이공원 광장에 들어선 설렘 — 짧고 신나게
+   IDEA: 걸어 다니는 게임 광장 — 네 채의 게임관이 광장을 둘러싸고, 문 앞에 서면 들어간다
+   PICTURE: 위에서 내려다본 광장(분수·길·나무)과 지붕 있는 게임관 4채, 그 사이를 걷는 내 캐릭터
+   COLOUR: 잔디 #9fd47a, 광장 돌길 #f1dfb6, 게임관마다 고유색(빙고 초록·Super Road 파랑·대항전 주황·전쟁과 평화 빨강), 고동 #3d2614 글자
+   TYPE: Black Han Sans 간판 + Gowun Dodum 본문 / LAYOUT: 상단 바, 화면 가득 광장(카메라가 따라감), 아래 방향키·들어가기
+   GitHub 이전판: 원본의 그림 파일 일부(map.jpg, 게임관 사진, 캐릭터 그림)를 가져오지 못해
+   분수와 게임관 사진은 글자·색으로, 캐릭터는 같은 사이트의 타임머신·빛이 되다 그림으로 바꿨어요. */
+:root{color-scheme:light dark;--paper:light-dark(#fffaf0,#2e2318);--ink:light-dark(#3d2614,#f6e8cf);--soft:light-dark(#7a5a3a,#cdb08a);--line:light-dark(#3d2614,#e9cfa4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#9fd47a;color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"Black Han Sans","Gowun Dodum",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--paper);padding:8px 14px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #1f9ae0;outline-offset:2px}
+.btn-main{background:var(--line);color:var(--paper);font-family:"Black Han Sans";font-size:19px}
+input{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);padding:6px 10px}
+.hide{display:none!important}
+.note{font-size:14px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.topbar{display:flex;align-items:center;gap:8px;padding:8px max(2vw,10px);background:var(--paper);border-bottom:3px solid var(--line);z-index:5}
+.topbar h1{font-size:clamp(18px,4.8vw,28px);white-space:nowrap}
+.topbar .sp{flex:1}
+.topbar button{padding:6px 10px;font-size:15px;white-space:nowrap}
+.me{display:flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap;max-width:32vw;overflow:hidden}
+.me img{width:34px;height:34px;object-fit:contain}
+</style>
+<div class="app">
+<header class="topbar"><h1>평택리지 메타버스관</h1><span class="sp"></span><span class="me" id="meTag"></span><button id="btnMap">게임 목록</button></header>
+
+<style>
+.view{position:relative;overflow:hidden;touch-action:none;cursor:pointer}
+.world{position:absolute;left:0;top:0;width:1400px;height:1450px;transform-origin:0 0;background:#9fd47a radial-gradient(circle,#b4df92 0 6px,transparent 7px) 0 0/46px 46px}
+.path{position:absolute;background:#f1dfb6;border:4px solid #e2c98f}
+.plaza{position:absolute;left:520px;top:330px;width:360px;height:360px;border-radius:50%;background:#f1dfb6;border:6px solid #e2c98f}
+.fount{position:absolute;left:610px;top:420px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#bfe6fb,#5aa8e0 45%,#2f78bd 80%);border:8px solid #fff;box-shadow:0 0 0 6px #3d2614,0 10px 0 6px rgba(0,0,0,.15);display:grid;place-items:center;color:#fff;font:28px/1.1 "Black Han Sans";text-align:center;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.sign{position:absolute;left:560px;top:620px;width:280px;text-align:center;font:20px/1.2 "Black Han Sans";color:#3d2614;background:#fffaf0;border:3px solid #3d2614;border-radius:12px;padding:6px;box-shadow:0 4px 0 #3d2614}
+.tree{position:absolute;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8fd46a,#3f8f3a 70%);box-shadow:0 10px 0 -2px rgba(0,0,0,.15)}
+.tree::after{content:"";position:absolute;left:30px;bottom:-14px;width:10px;height:18px;background:#7a4b22;border-radius:3px;z-index:-1}
+.hall{position:absolute;width:300px;height:230px}
+.hall .roof{position:absolute;left:-14px;right:-14px;top:0;height:64px;border-radius:14px 14px 4px 4px;box-shadow:0 6px 0 rgba(0,0,0,.2);display:grid;place-items:center;color:#fff;font:24px/1 "Black Han Sans";text-shadow:0 2px 0 rgba(0,0,0,.3);padding:0 8px;text-align:center}
+.hall .wall{position:absolute;left:0;right:0;top:56px;bottom:0;background:#fffaf0;border:5px solid #3d2614;border-top:0;border-radius:0 0 10px 10px;overflow:hidden}
+.hall .pic{position:absolute;left:14px;right:14px;top:12px;height:96px;border-radius:8px;background:#ddd center/cover;border:3px solid #3d2614}
+.hall .pic.txt{display:grid;place-items:center;font:56px/1 "Black Han Sans";background:#fff3dc}
+.hall .door{position:absolute;left:50%;bottom:0;width:64px;height:52px;margin-left:-32px;border-radius:32px 32px 0 0;border:4px solid #3d2614;border-bottom:0}
+.hall.near .wall{box-shadow:0 0 0 8px #ffd84d}
+.mat{position:absolute;width:120px;height:26px;border-radius:13px;background:rgba(255,255,255,.55);border:3px dashed #fff}
+.npc{position:absolute;width:56px;height:56px;object-fit:contain;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35));animation:bob 1.4s infinite}
+.hero{position:absolute;width:84px;height:84px;margin:-78px 0 0 -42px;pointer-events:none;z-index:4}
+.hero img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 4px 3px rgba(0,0,0,.45))}
+.hero.walk img{animation:bob .35s infinite}
+.hero.flip img{transform:scaleX(-1)}
+.hero span{position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);background:#3d2614;color:#fff;border-radius:999px;padding:0 8px;font-size:13px;white-space:nowrap}
+@keyframes bob{50%{translate:0 -5px}}
+.npcw{position:absolute;width:64px;height:64px;margin:-60px 0 0 -32px;cursor:pointer}
+.npcw img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 3px 2px rgba(0,0,0,.35));pointer-events:none}
+.npcw.walk img{animation:bob .4s infinite}.npcw.flip img{transform:scaleX(-1)}
+.npcw .nm{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);background:rgba(255,250,240,.92);color:#3d2614;border:1.5px solid #3d2614;border-radius:999px;padding:0 6px;font-size:11px;white-space:nowrap;pointer-events:none}
+.npcw.guide{width:86px;height:86px;margin:-82px 0 0 -43px}
+.npcw.guide .nm{background:#3d2614;color:#ffd84d;font-size:12px}
+.npcw.guide::before{content:"가이드";white-space:nowrap;position:absolute;top:-6px;left:50%;transform:translateX(-50%);background:#ffd84d;color:#3d2614;border:2px solid #3d2614;border-radius:6px;font:11px/1.4 "Black Han Sans";padding:0 5px;z-index:1}
+.bub{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);background:#fff;color:#3d2614;border:2.5px solid #3d2614;border-radius:14px;padding:5px 10px;font-size:14px;line-height:1.3;width:max-content;max-width:210px;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s;z-index:9}
+.bub::after{content:"";position:absolute;top:100%;left:50%;margin-left:-7px;border:7px solid transparent;border-top-color:#3d2614}
+.bub.on{opacity:1}
+.gd{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:start}
+.gd img{width:96px;height:96px;object-fit:contain}
+.say{position:relative;background:#fff8e6;border:2.5px solid #3d2614;border-radius:16px;padding:10px 12px;color:#3d2614}
+.say::before{content:"";position:absolute;left:-12px;top:22px;border:6px solid transparent;border-right-color:#3d2614;border-width:7px 12px 7px 0}
+.say b.t{display:block;font:18px/1.2 "Black Han Sans";margin-bottom:4px}
+.say ul{margin:4px 0;padding-left:18px}.say li{margin:2px 0}
+.steps{display:flex;gap:5px;justify-content:center;margin:10px 0 0}.steps i{width:9px;height:9px;border-radius:50%;background:#d8c7a3}.steps i.on{background:#3d2614}
+.navrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tapmark{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:4px solid #fff;pointer-events:none;animation:ping .6s forwards}
+@keyframes ping{to{transform:scale(2);opacity:0}}
+.pad{position:absolute;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);gap:4px;z-index:6}
+.pad button{padding:0;font-size:22px;background:rgba(255,250,240,.92);touch-action:none}
+.enter{position:absolute;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;max-width:62vw;font-size:clamp(14px,4vw,18px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:12px 18px;animation:glow 1s infinite}
+@keyframes glow{50%{transform:scale(1.06)}}
+.hint{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(255,250,240,.94);border:2px solid #3d2614;border-radius:999px;padding:4px 14px;font-size:14px;z-index:6;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;color:#3d2614}
+</style>
+<main class="view" id="view">
+  <div class="world" id="world"></div>
+  <div class="hint" id="hint">땅을 누르거나 방향키로 걸어가요 · 가이드 친구를 누르면 안내해 줘요</div>
+  <div class="pad" aria-label="방향키"><span></span><button data-d="0,-1" aria-label="위">▲</button><span></span><button data-d="-1,0" aria-label="왼쪽">◀</button><span></span><button data-d="1,0" aria-label="오른쪽">▶</button><span></span><button data-d="0,1" aria-label="아래">▼</button><span></span></div>
+  <button class="btn-main enter hide" id="enter"></button>
+</main>
+</div>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(30,18,8,.6);display:grid;place-items:center;padding:12px;z-index:20}
+.sheet{background:var(--paper);color:var(--ink);border:3px solid var(--line);border-radius:22px;max-width:480px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 10px 0 var(--line);animation:pop .25s}
+@keyframes pop{from{transform:scale(.85) translateY(20px);opacity:0}}
+.hd{padding:12px 16px;color:#fff;border-radius:18px 18px 0 0;display:flex;justify-content:space-between;align-items:center;gap:8px;font:18px "Black Han Sans"}
+.bd{padding:14px 16px}
+.bd h3{font-size:26px;margin-bottom:6px}
+.ft{padding:0 16px 16px;display:grid;gap:8px}
+.ft a{text-decoration:none}.ft a button{width:100%}
+.cpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+.cpick button{min-height:0;padding:4px;display:grid;place-items:center;font-size:12px;line-height:1.15;text-align:center}
+.cpick img{width:60px;height:56px;object-fit:contain}
+.cpick button[aria-pressed=true]{background:#ffe9a8;border-width:3px;color:#3d2614}
+.glist{display:grid;gap:8px}
+.glist button{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;text-align:left}
+.glist .gi{width:64px;height:48px;border-radius:8px;background:#fff3dc center/cover;display:grid;place-items:center;font:26px "Black Han Sans";border:2px solid #3d2614}
+.play{position:fixed;inset:0;z-index:30;background:#fffaf0;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.play .pbar{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#3d2614;color:#fff}
+.play .pbar b{font:18px "Black Han Sans";flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.play .pbar button{background:#ffd84d;color:#3d2614;border-color:#ffd84d;font-family:"Black Han Sans"}
+.play iframe{width:100%;height:100%;border:0;background:#fff}
+</style>
+<div class="modal hide" id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<div class="play hide" id="play"><div class="pbar"><button id="exit">← 광장으로 나가기</button><b id="ptitle"></b></div><iframe id="frame" title="게임" allow="clipboard-write"></iframe></div>
+
+<script>
+{
+/* 그림 경로: 같은 사이트(chunyge.github.io)의 타임머신·빛이 되다 그림을 함께 써요 */
+const TM='../timemachine/img/',BIT='../bit/chars/';
+const PT={goindol:'pt_dolmen',nongseong:'pt_nongseong',simboksa:'pt_simboksa',mangisa:'pt_mangisa',hyanggyo:'pt_jinwi_hyanggyo',daedong:'pt_daedong',gaeksa:'pt_paengseong',anjaehong:'pt_ahnjaehong_house',nongak:'pt_nongak'};
+const ptImg=k=>TM+PT[k]+'.webp';
+const STK={
+ s1:['hyeonmu','hyeonmu_meister','jujak','jujak_laugh','baekho','baekho_engineer','cheongryong','cheongryong_q'].map(n=>TM+n+'.webp'),
+ s2:['baekho_envoy','jujak_king','hyeonmu_sejong','cheongryong_general','baekho_king','jujak_japan','hyeonmu_japan','cheongryong_japan','sashin_ride'].map(n=>TM+n+'.webp'),
+ s3:['anjunggeun','hongbeomdo','sinchaeho','anchangho','yugwansun','anjaehong','kimwonbong','yunbonggil','kimgu'].map(n=>BIT+n+'.png'),
+ s5:['baekje_hyangno','bipadonggeom','bitsalmunui','gaemamusa','goryeo_celadon','jumeokdokki','moon_jar','silla_crown','sungnyemun'].map(n=>TM+n+'.webp'),
+ s7:['ab_suwolgwaneum','ab_yulli_pagoda','ab_helmet','ab_jikji','ab_icheon_pagoda','ab_bihwa_crown','ab_ikseongwan','ab_baekja_bamboo','ab_celadon_bottle'].map(n=>TM+n+'.webp')};
+const stk=(g,i)=>STK[g][i];
+const GAMES=[
+ {id:'pt',t:'평택리지 빙고게임',col:'#5f9e45',ic:'빙',src:'bingo/',x:150,y:90,d:'평택의 곳곳을 돌아다니며 생태·사회·교류·역사 지식카드를 모아 평택리지 빙고를 완성해요. 모둠마다 각자 휴대폰(방 코드)이나 한 기기로 함께해요.'},
+ {id:'sr',t:'Super Road',col:'#3f7fd0',ic:'∞',url:'https://claude.ai/artifact/CvMyjGekhNDjMuWk5StRWB',x:950,y:90,d:'무한대(∞) 길을 따라 성장기·탐색기·확립기·유지기를 지나며 카드를 뽑아 이야기하고, 나만의 Super 포트폴리오 빙고를 채워요.'},
+ {id:'growth',t:'역사 발전 대항전',col:'#e0751c',ic:'♜',url:'https://chunyge.github.io/chunstory-quiz/growth/',x:150,y:640,d:'팀(말)을 추가해 보드게임처럼 겨루고 순위를 확인하는 역사 대항전이에요.'},
+ {id:'dok',t:'평택의 독립운동가, 빛이 되다',col:'#2b3170',pic:BIT+'yugwansun.png',src:'../bit/game/',x:250,y:1080,d:'평택에서 상하이까지 길을 돌며 독립운동 지식 카드를 맞히고, 무드등 빙고판을 밝히는 보드게임이에요.'},
+ {id:'kun',t:'K-유네스코 보드게임',col:'#0f6e8c',pic:ptImg('goindol'),src:'../heritage/game/',x:850,y:1080,d:'평택 문화유산 친구들과 함께 평택 국가유산과 우리나라 유네스코 유산 문제를 풀며 유산 도장판을 채우는 보드게임이에요.'},
+ {id:'land',t:'전쟁과 평화',col:'#c0392b',ic:'⚔',url:'https://chunyge.github.io/chunstory-quiz/land/',x:950,y:640,d:'학급(팀)을 골라 함께 겨루는 한국사 게임이에요. 전쟁과 평화의 역사 속으로 들어가 봐요!'}];
+GAMES.forEach(g=>{g.dx=g.x+150;g.dy=g.y+265});
+// 게임관 가이드: 캐릭터, 말풍선, 단계별 안내
+const GUIDE={
+ pt:{src:ptImg('nongak'),n:'평택농악',hi:['평택리지 빙고 하러 와요!','평택 곳곳의 카드를 모아 봐요!','빙고 2줄이면 승리!'],pages:[
+  ['어떤 게임이에요?','평택의 곳곳을 돌아다니며 <b>지식카드</b>를 모아 <b>평택리지 빙고판</b>을 완성하는 게임이에요.<ul><li>카드 4종류: <b>생태·사회·교류·역사</b></li><li>평택 지도 둘레 38칸을 따라 이동해요</li></ul>'],
+  ['이렇게 해요','<ul><li>주사위를 굴려 이동하고, <b>도착한 칸 색깔</b>의 카드를 뽑아 읽어요</li><li>카드의 <b>별 개수</b>에 맞춰 4×4 빙고판에 기록돼요</li><li>START를 지나면 원하는 카드 1장 보너스!</li><li><b>빙고 2줄</b>을 먼저 만들면 승리 (동시면 별이 많은 팀)</li></ul>'],
+  ['특수 칸과 꿀팁','<ul><li>X2: 카드 2장 · 무인도: 한 번 쉬기 · 비행기: 원하는 칸으로</li><li>교환 칸: 다른 모둠 카드와 바꾸기</li><li>주사위 칸: 정해진 숫자가 나와야 탈출!</li><li>모둠마다 각자 휴대폰(방 코드)으로도 할 수 있어요</li></ul>']]},
+ sr:{src:stk('s1',7),n:'청룡',hi:['Super Road로 진로 여행 떠나요!','카드를 뽑고 이야기해 봐요','나만의 포트폴리오를 채워요!'],pages:[
+  ['어떤 게임이에요?','무한대(∞) 길을 따라 <b>성장기 → 탐색기 → 확립기 → 유지기</b>를 지나며 나를 발견하는 진로 보드게임이에요.<ul><li>카드 5종류: <b>일상·멘토·독서·가치관·관심사</b></li></ul>'],
+  ['이렇게 해요','<ul><li>주사위만큼 이동해 <b>도착한 칸 색깔 카드</b>를 뽑아요</li><li>카드 속 <b>질문에 대답</b>하고 친구와 이야기해요</li><li>5×5 <b>Super 포트폴리오</b> 빙고판의 같은 색·같은 별 칸에 기록돼요</li><li>빙고 목표 줄을 먼저 채우면 완성!</li></ul>'],
+  ['특수 칸과 꿀팁','<ul><li>+2·-1: 앞뒤로 움직여 그 칸 카드도 뽑기</li><li>교환·선물·반납·주사위 칸이 있어요</li><li>복불복 카드: 변신, 2장 뽑기, 순서 반대, 반납, 쉬기</li><li>마지막엔 <b>가장 기억에 남는 카드</b>로 "그 카드로 알게 된 나"를 한 문장으로!</li></ul>']]},
+ growth:{src:stk('s2',1),n:'주작 사신',hi:['역사 발전 대항전, 한판 붙어요!','팀을 만들고 순위를 겨뤄요!'],pages:[
+  ['어떤 게임이에요?','<b>팀(말)</b>을 추가해 보드게임처럼 겨루는 <b>역사 대항전</b>이에요. 역사 발전의 흐름을 따라 팀끼리 경쟁해요.'],
+  ['이렇게 해요','<ul><li>먼저 <b>새 말(팀)</b>을 추가해요</li><li>보드게임 컨트롤러로 차례대로 진행해요</li><li><b>순위</b>판에서 우리 팀 순위를 확인해요</li><li>실수했다면 <b>되돌리기</b>, 새로 하려면 <b>처음부터</b></li></ul>'],
+  ['꿀팁','<ul><li><b>전체 화면</b>으로 교실 TV에 띄우면 더 신나요</li><li>게임은 새 창에서 열려요. 끝나면 이 창으로 돌아와요</li></ul>']]},
+ dok:{src:stk('s3',8),n:'김구',hi:['독립운동가의 길을 함께 밝혀요!','평택에서 상하이까지 떠나 볼까요?','무드등을 켜 봐요!'],pages:[
+  ['어떤 게임이에요?','평택역에서 출발해 <b>평택에서 상하이까지</b> 이어진 둘레 길을 돌며 독립운동 지식 카드를 맞히고, <b>무드등 빙고판</b>을 밝히는 보드게임이에요.<ul><li>카드 4색: <b>평택 사람·3·1운동·임시정부와 상하이·역사 흐름</b></li><li>안중근, 유관순, 안재홍, 김구 등 독립운동가 캐릭터가 말이 돼요</li><li>카드 20장 중 16장이 무작위로 빙고판에 들어가요</li></ul>'],
+  ['이렇게 해요','<ul><li>주사위를 굴려 평택역에서 <b>시계 방향</b>으로 움직여요</li><li>색 칸에 서면 그 색 카드를 뽑아 <b>문제</b>를 풀어요</li><li>맞히면 빙고판의 그 <b>무드등이 켜지고</b>, 틀리면 카드는 더미 맨 아래로</li><li>무드등 4개를 한 줄로 켜면 1빙고! 정한 빙고 수를 먼저 채우면 승리</li></ul>'],
+  ['특수 칸과 꿀팁','<ul><li><b>평택항</b>에서는 배를 타고 와이탄 부두로 건너가 원하는 색 카드를 뽑아요</li><li><b>등불 칸</b>에서도 색을 골라 뽑아요</li><li><b>밀정 칸</b>은 3칸 뒤로, <b>서대문형무소</b>는 한 번 쉬기</li><li>모둠마다 각자 휴대폰(방 코드)으로도 할 수 있어요</li></ul>']]},
+ kun:{src:ptImg('goindol'),n:'고인돌',hi:['평택의 가치, 세계로!','유산 도장판을 채워 봐요!','세계유산을 꿈꾸는 우리 친구들!'],pages:[
+  ['어떤 게임이에요?','<b>평택 문화유산 친구들</b>과 함께 평택 국가유산과 우리나라 <b>유네스코 유산</b>을 알아보는 보드게임이에요.<ul><li>카드 4색: <b>평택 국가유산·세계유산·인류무형유산·세계기록유산</b></li><li>평택 카드는 평택시사 문화재 자료와 평택리지 도감을 바탕으로 만들었어요</li></ul>'],
+  ['이렇게 해요','<ul><li>주사위를 굴려 평택역에서 <b>시계 방향</b>으로 움직여요</li><li>색 칸에 서면 그 색 카드를 뽑아 <b>문제</b>를 풀어요</li><li>맞히면 <b>유산 도장판</b>에 도장이 찍히고, 틀리면 카드는 더미 맨 아래로</li><li>도장 4개를 한 줄로 모으면 1빙고! 정한 빙고 수를 먼저 채우면 승리</li></ul>'],
+  ['특수 칸과 꿀팁','<ul><li><b>평택항</b>에서는 배를 타고 <b>유네스코 본부</b>로 건너가 원하는 색 카드를 뽑아요</li><li><b>국가유산청·환수의 날</b> 칸에서도 색을 골라 뽑아요</li><li><b>도굴꾼</b> 칸은 3칸 뒤로, <b>훼손 위기</b> 칸은 한 번 쉬기</li><li>도장판에는 평택 국가유산 7장과 유네스코 유산 9장이 무작위로 들어가요</li></ul>']]},
+ land:{src:stk('s2',3),n:'청룡 장군',hi:['전쟁과 평화의 역사 속으로!','우리 학급을 골라 출발!'],pages:[
+  ['어떤 게임이에요?','<b>전쟁과 평화</b>를 주제로 학급(팀)이 함께 겨루는 한국사 게임이에요. 전쟁의 아픔과 평화의 소중함을 역사 속에서 만나요.'],
+  ['이렇게 해요','<ul><li>처음 화면에서 <b>우리 학급</b>을 선택해요</li><li>학급 친구들과 힘을 모아 게임을 진행해요</li></ul>'],
+  ['꿀팁','<ul><li>게임은 새 창에서 열려요. 끝나면 이 창으로 돌아와요</li><li>같은 반 친구들과 같은 학급을 골라야 함께할 수 있어요</li></ul>']]}};
+const HOST={src:stk('s1',2),n:'주작'};
+const HN=[['goindol','고인돌'],['nongseong','농성'],['simboksa','심복사 불상'],['mangisa','만기사 철불'],['hyanggyo','진위향교'],['daedong','대동법비'],['gaeksa','팽성객사'],['anjaehong','안재홍 생가'],['nongak','평택농악']];
+const SN={s1:['사신도 수호신',['현무','현무(교복)','주작(교복)','주작','백호','백호(교복)','청룡','청룡(교복)']],s2:['평마고 사신',['백호 사신','주작 사신','현무 사신','청룡 장군','백호 사신','주작 사신','현무 사신','청룡 사신','사신 친구들']],s3:['독립운동가',['안중근','홍범도','신채호','안창호','유관순','안재홍','김원봉','윤봉길','김구']],s5:['K-문화유산 친구들',['백제 금동대향로','비파형 동검','빗살무늬 토기','개마무사','고려청자','주먹도끼','달항아리','신라 금관','숭례문']],s7:['해외 약탈 문화유산',['고려 수월관음도','평양 율리사지 석탑','조선 용봉문두정투구','직지심체요절','이천 오층석탑','비화가야 금관','익선관','조선 백자철화죽문병','청자주병']]};
+const AV=[...HN.map(([k,n])=>({k,src:ptImg(k),n,g:'평택 문화유산 친구들'})),...Object.entries(SN).flatMap(([k,[g,ns]])=>ns.map((n,i)=>({k:k+'_'+i,src:stk(k,i),n,g})))];
+const WW=1400,WH=1450;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const KEY='ptrj-plaza';
+let S={name:'',ch:-1,x:700,y:780};
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.ch>=0&&AV[v.ch])S=v}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// 막힌 곳(게임관 건물)
+const BLOCK=GAMES.map(g=>[g.x-14,g.y,g.x+314,g.y+228]).concat([[610,420,790,600]]);
+const blocked=(x,y)=>BLOCK.some(([a,b,c,d])=>x>a&&x<c&&y>b-10&&y<d+6);
+
+// ---------- world ----------
+function picStyle(g){return g.pic?`background-image:url(${g.pic});background-size:contain;background-repeat:no-repeat;background-position:center;background-color:${g.id==='kun'?'#fff8e6':'#10121c'}`:`color:${g.col}`}
+function build(){
+  const T=[[60,470],[420,40],[860,40],[1300,470],[480,930],[880,930],[40,40],[1320,40],[60,1200],[1300,1200],[700,40],[300,470],[1080,470],[40,960],[1320,960],[120,1370],[1240,1370]];
+  $('world').innerHTML=
+   `<div class="path" style="left:80px;top:430px;width:1240px;height:120px;border-radius:60px"></div>
+    <div class="path" style="left:640px;top:330px;width:120px;height:1060px;border-radius:60px"></div>
+    <div class="path" style="left:300px;top:1320px;width:800px;height:110px;border-radius:55px"></div>
+    <div class="path" style="left:240px;top:300px;width:120px;height:440px;border-radius:60px"></div>
+    <div class="path" style="left:1040px;top:300px;width:120px;height:440px;border-radius:60px"></div>
+    <div class="plaza"></div><div class="fount" aria-hidden="true">평택<br>리지</div><div class="sign">평택리지 메타버스관<br><span style="font-size:15px">게임관 6곳에 들어가 보세요!</span></div>`+
+   T.map(([x,y])=>`<div class="tree" style="left:${x}px;top:${y}px"></div>`).join('')+
+   GAMES.map(g=>`<div class="mat" style="left:${g.dx-60}px;top:${g.dy-10}px"></div><div class="hall" id="h_${g.id}" style="left:${g.x}px;top:${g.y}px"><div class="roof" style="background:${g.col}">${esc(g.t)}</div><div class="wall"><div class="pic ${g.pic?'':'txt'}" style="${picStyle(g)}">${g.pic?'':g.ic}</div><div class="door" style="background:${g.col}"></div></div></div>`).join('')+
+   `<div class="hero" id="hero"></div>`;
+  hero();spawnNPCs();
+}
+function hero(){const h=$('hero');if(S.ch<0)return;h.innerHTML=`<img src="${AV[S.ch].src}" alt=""><span>${esc(S.name)}</span>`;$('meTag').innerHTML=`<img src="${AV[S.ch].src}" alt="">${esc(S.name)}`;place()}
+let sc=1,cam=[0,0];
+function place(){const h=$('hero');h.style.left=S.x+'px';h.style.top=S.y+'px';h.style.zIndex=Math.round(S.y);camera()}
+function camera(){
+  const v=$('view');const vw=v.clientWidth,vh=v.clientHeight;
+  sc=Math.min(1,Math.max(.55,Math.min(vw/760,vh/620)));
+  let tx=vw/2-S.x*sc,ty=vh/2-S.y*sc;
+  tx=Math.min(0,Math.max(vw-WW*sc,tx));ty=Math.min(0,Math.max(vh-WH*sc,ty));
+  if(WW*sc<vw)tx=(vw-WW*sc)/2;if(WH*sc<vh)ty=(vh-WH*sc)/2;cam=[tx,ty];
+  $('world').style.transform=`translate(${tx}px,${ty}px) scale(${sc})`;
+}
+new ResizeObserver(()=>camera()).observe($('view'));
+
+// ---------- NPC ----------
+let NPC=[];
+const walkable=(x,y)=>x>40&&x<WW-40&&y>70&&y<WH-30&&!blocked(x,y);
+function rndSpot(){for(let k=0;k<50;k++){const x=60+Math.random()*(WW-120),y=100+Math.random()*(WH-160);if(walkable(x,y))return[x,y]}return[700,780]}
+const GUIDEK=new Set(['s1_2','s1_7','s2_1','s2_3','s3_8','nongak','goindol']);
+function spawnNPCs(){
+  document.querySelectorAll('.npcw').forEach(e=>e.remove());NPC=[];
+  const add=(o)=>{const el=document.createElement('div');el.className='npcw'+(o.guide?' guide':'');el.innerHTML=`<div class="bub"></div><img src="${o.src}" alt=""><span class="nm">${esc(o.n)}</span>`;$('world').appendChild(el);o.el=el;o.bub=el.querySelector('.bub');o.bt=0;
+    el.addEventListener('pointerdown',e=>{e.stopPropagation();talk(o)});NPC.push(o);pos(o)};
+  GAMES.forEach(g=>{const G=GUIDE[g.id];add({...G,guide:g.id,x:g.dx-115,y:g.dy+4,hx:g.dx-115,hy:g.dy+4,line:0})});
+  add({...HOST,host:true,guide:'host',x:760,y:820,hx:760,hy:820,line:0,hi:['평택리지 메타버스관에 온 걸 환영해요!','어디로 갈지 모르겠으면 나를 눌러요!','게임관 6곳을 안내해 줄게요']});
+  const used=new Set([S.ch]);const pool=AV.map((a,i)=>i).filter(i=>!used.has(i)&&!GUIDEK.has(AV[i].k));
+  for(let k=0;k<12&&pool.length;k++){const i=pool.splice(Math.random()*pool.length|0,1)[0];const[x,y]=rndSpot();add({src:AV[i].src,n:AV[i].n,x,y,sp:50+Math.random()*40,wait:Math.random()*2,
+    hi:['안녕! 같이 놀자!','게임관에 가 봤어?','나는 '+AV[i].n+'(이)야!','평택리지 빙고 해 봤어?','Super Road 재밌어!']})}
+}
+function pos(o){o.el.style.left=o.x+'px';o.el.style.top=o.y+'px';o.el.style.zIndex=Math.round(o.y)}
+function say(o,txt,ms=2600){o.bub.textContent=txt;o.bub.classList.add('on');clearTimeout(o.bto);o.bto=setTimeout(()=>o.bub.classList.remove('on'),ms)}
+function npcStep(dt){
+  const now=performance.now();
+  NPC.forEach(o=>{
+    const d=Math.hypot(o.x-S.x,o.y-S.y);
+    if(o.guide){ // 가이드: 제자리, 가까워지면 말 걸기
+      if(d<300&&now-o.bt>4200){o.bt=now;say(o,o.hi[o.line++%o.hi.length])}
+      o.el.classList.toggle('flip',S.x<o.x);return}
+    if(o.wait>0){o.wait-=dt;o.el.classList.remove('walk');return}
+    if(!o.t)o.t=rndSpot();
+    const dx=o.t[0]-o.x,dy=o.t[1]-o.y,dd=Math.hypot(dx,dy);
+    if(dd<5){o.t=null;o.wait=1+Math.random()*3;if(d<260&&Math.random()<.5)say(o,o.hi[Math.random()*o.hi.length|0]);return}
+    const nx=o.x+dx/dd*o.sp*dt,ny=o.y+dy/dd*o.sp*dt;
+    if(!walkable(nx,ny)){o.t=null;o.wait=.5;return}
+    o.x=nx;o.y=ny;o.el.classList.add('walk');o.el.classList.toggle('flip',dx<0);pos(o);
+  });
+}
+function talk(o){
+  if(S.ch<0)return;
+  if(o.guide==='host')return tour();
+  if(o.guide)return guideTalk(GAMES.find(g=>g.id===o.guide),0);
+  say(o,o.hi[Math.random()*o.hi.length|0]);
+}
+function tour(){
+  openModal(`<div class="hd" style="background:#3d2614"><span>광장 안내 가이드</span><span>${esc(HOST.n)}</span></div><div class="bd"><div class="gd"><img src="${HOST.src}" alt=""><div class="say"><b class="t">${esc(S.name)}, 반가워요!</b>여기는 <b>게임관 6곳</b>이 있는 평택리지 메타버스관이에요. 가고 싶은 곳을 누르면 데려다줄게요. 게임관 앞에는 각 게임을 소개하는 <b>가이드 친구</b>가 기다리고 있어요!</div></div>
+  <div class="glist" style="margin-top:12px">${GAMES.map((g,i)=>`<button data-i="${i}"><span class="gi" style="${picStyle(g)}">${g.pic?'':g.ic}</span><span><b style="font-family:'Black Han Sans';font-weight:400;font-size:17px;color:${g.col}">${esc(g.t)}</b><br><span class="note">가이드: ${esc(GUIDE[g.id].n)} · ${esc(g.d)}</span></span></button>`).join('')}</div></div><div class="ft"><button id="x">혼자 둘러볼게요</button></div>`,m=>{m.querySelector('#x').onclick=closeModal;
+  m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{closeModal();const g=GAMES[+b.dataset.i];wps=[];target=[g.dx,g.dy];target.auto=true;const h=NPC.find(o=>o.host);h&&say(h,g.t+'(으)로 가요!')})});
+}
+function guideTalk(g,pg){
+  dir=[0,0];held.clear();const G=GUIDE[g.id];const P=G.pages;const [tt,body]=P[pg];const lastP=pg===P.length-1;
+  const startBtn=g.src?`<button class="btn-main" id="go">게임 시작!</button>`:`<a href="${g.url}" target="_blank" rel="noopener"><button class="btn-main" tabindex="-1">게임 하러 가기 →</button></a>`;
+  openModal(`<div class="hd" style="background:${g.col}"><span>${esc(g.t)}</span><span>가이드 ${esc(G.n)}</span></div><div class="bd">${pg===0&&g.pic?`<img src="${g.pic}" alt="" style="width:100%;max-height:220px;object-fit:contain;border-radius:12px;border:3px solid #3d2614;margin-bottom:10px">`:''}<div class="gd"><img src="${G.src}" alt=""><div class="say"><b class="t">${esc(tt)}</b>${body}</div></div><div class="steps">${P.map((_,i)=>`<i class="${i===pg?'on':''}"></i>`).join('')}</div></div>
+  <div class="ft"><div class="navrow"><button id="pv" ${pg?'':'disabled'}>◀ 이전</button><button id="nx" ${lastP?'disabled':''}>다음 설명 ▶</button></div>${startBtn}${g.src?'<span class="note">메타버스관 안에서 열려요. 다 하면 \'광장으로 나가기\'를 눌러요.</span>':'<span class="note">새 창에서 열려요. 끝나면 이 창으로 돌아오면 광장이 그대로 있어요.</span>'}<button id="x">광장으로 돌아가기</button></div>`,m=>{
+    m.querySelector('#x').onclick=closeModal;m.querySelector('#pv').onclick=()=>guideTalk(g,pg-1);m.querySelector('#nx').onclick=()=>guideTalk(g,pg+1);
+    const go=m.querySelector('#go');go&&(go.onclick=()=>{closeModal();play(g)})});
+}
+
+// ---------- movement ----------
+let target=null,dir=[0,0],last=0,near=null,wps=[];
+const SPEED=280;
+function step(t){
+  const dt=Math.min(.05,(t-last)/1000||0);last=t;
+  let vx=dir[0],vy=dir[1];
+  if(!vx&&!vy&&target){const dx=target[0]-S.x,dy=target[1]-S.y,d=Math.hypot(dx,dy);if(d<6){target=wps.length?wps.shift():null;if(target&&wps.length)target.detour=true}else{vx=dx/d;vy=dy/d}}
+  const moving=!!(vx||vy);
+  if(moving){const n=Math.hypot(vx,vy);vx/=n;vy/=n;
+    const nx=Math.min(WW-30,Math.max(30,S.x+vx*SPEED*dt)),ny=Math.min(WH-20,Math.max(60,S.y+vy*SPEED*dt));
+    let moved=false;
+    const ox=S.x,oy=S.y;if(!blocked(nx,S.y))S.x=nx;if(!blocked(S.x,ny))S.y=ny;moved=Math.hypot(S.x-ox,S.y-oy)>SPEED*dt*.3;
+    if(!moved){
+      if(target&&!target.detour){ // 건물에 막히면 옆으로 돌아가기
+        const bx=nx,by=ny;const r=BLOCK.find(([a,b,c,d])=>bx>a-6&&bx<c+6&&by>b-16&&by<d+12);
+        if(r){const[a,b,c,d]=r;const side=Math.abs(S.x-a)<Math.abs(S.x-c)||target[0]<(a+c)/2?a-45:c+45;const fin=target;
+          const wp=[[side,S.y],[side,target[1]>d?d+40:b-40],fin];wps=wp.slice(1);target=wp[0];target.detour=true}else target=null}
+      else target=null}
+    $('hero').classList.toggle('flip',vx<-.2?true:vx>.2?false:$('hero').classList.contains('flip'));
+    place();
+  }
+  $('hero').classList.toggle('walk',moving);
+  // 문 앞 감지
+  const g=GAMES.find(g=>Math.hypot(g.dx-S.x,g.dy-S.y)<85)||null;
+  if(g!==near){near=g;GAMES.forEach(x=>$('h_'+x.id).classList.toggle('near',x===g));
+    $('enter').classList.toggle('hide',!g);if(g){$('enter').textContent=`${g.t} 들어가기`;const o=NPC.find(o=>o.guide===g.id);o&&say(o,'어서 와요! 저를 누르거나 들어가기를 눌러요')}
+    if(g&&target&&target.auto){target=null;openHall(g)}}
+  npcStep(dt);
+  if(moving&&Math.random()<.02)save();
+  requestAnimationFrame(step);
+}
+requestAnimationFrame(t=>{last=t;requestAnimationFrame(step)});
+$('view').addEventListener('pointerdown',e=>{
+  if(e.target.closest('.pad,.enter,.hint'))return;
+  if(S.ch<0||!$('modal').classList.contains('hide'))return;
+  const r=$('view').getBoundingClientRect();const x=(e.clientX-r.left-cam[0])/sc,y=(e.clientY-r.top-cam[1])/sc;
+  const hall=e.target.closest('.hall');
+  wps=[];if(hall){const g=GAMES.find(g=>'h_'+g.id===hall.id);target=[g.dx,g.dy];target.auto=true}else target=[x,y];
+  const m=document.createElement('div');m.className='tapmark';m.style.left=x+'px';m.style.top=y+'px';$('world').appendChild(m);setTimeout(()=>m.remove(),650);
+});
+document.querySelectorAll('.pad button').forEach(b=>{const d=b.dataset.d.split(',').map(Number);
+  const on=e=>{e.preventDefault();target=null;wps=[];dir=d};const off=()=>{dir=[0,0];save()};
+  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});
+const KM={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};const held=new Set();
+document.addEventListener('keydown',e=>{if(!$('modal').classList.contains('hide')||!$('play').classList.contains('hide')){if(e.key==='Escape')closeModal();return}
+  if(KM[e.key]){e.preventDefault();held.add(e.key);target=null;wps=[];upd()}if((e.key==='Enter'||e.key===' ')&&near){e.preventDefault();openHall(near)}});
+document.addEventListener('keyup',e=>{if(held.delete(e.key))upd()});
+function upd(){let x=0,y=0;held.forEach(k=>{x+=KM[k][0];y+=KM[k][1]});dir=[x,y];if(!x&&!y)save()}
+$('enter').onclick=()=>near&&openHall(near);
+
+// ---------- halls ----------
+function openModal(html,bind){$('sheet').innerHTML=html;$('modal').classList.remove('hide');bind&&bind($('sheet'));const f=$('sheet').querySelector('button');f&&f.focus()}
+function closeModal(){$('modal').classList.add('hide')}
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});
+function openHall(g){guideTalk(g,0)}
+function play(g){$('ptitle').textContent=g.t;if($('frame').dataset.id!==g.id){$('frame').src=g.src;$('frame').dataset.id=g.id}$('play').classList.remove('hide');$('exit').focus()}
+$('exit').onclick=()=>{$('play').classList.add('hide');S.x=near?near.dx:S.x;S.y=near?near.dy+40:S.y;place();save()};
+$('btnMap').onclick=()=>openModal(`<div class="hd" style="background:#3d2614"><span>게임 목록</span><span>누르면 그 게임관으로 걸어가요</span></div><div class="bd"><div class="glist">${GAMES.map((g,i)=>`<button data-i="${i}"><span class="gi" style="${picStyle(g)}">${g.pic?'':g.ic}</span><span><b style="font-family:'Black Han Sans';font-weight:400;font-size:18px;color:${g.col}">${esc(g.t)}</b><br><span class="note">${esc(g.d)}</span></span></button>`).join('')}</div></div><div class="ft"><button id="chg">캐릭터 바꾸기</button><button id="x">닫기</button></div>`,m=>{m.querySelector('#x').onclick=closeModal;m.querySelector('#chg').onclick=()=>setup(true);
+  m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{closeModal();const g=GAMES[+b.dataset.i];wps=[];target=[g.dx,g.dy];target.auto=true})});
+
+// ---------- 입장 ----------
+function setup(re){
+  let pick=S.ch>=0?S.ch:0;const groups=[...new Set(AV.map(a=>a.g))];
+  const draw=m=>m.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c===pick));
+  openModal(`<div class="hd" style="background:#3d2614"><span>평택리지 메타버스관</span><span>입장하기</span></div><div class="bd"><h3>나의 캐릭터를 골라요</h3><p class="note">고른 캐릭터로 게임 광장을 걸어 다녀요. 게임관 문 앞에 서면 들어갈 수 있어요.</p>
+  ${groups.map(g=>`<p style="margin:10px 0 4px;font-family:'Black Han Sans'">${esc(g)}</p><div class="cpick">${AV.map((a,i)=>a.g===g?`<button data-c="${i}"><img loading="lazy" src="${a.src}" alt=""><span>${esc(a.n)}</span></button>`:'').join('')}</div>`).join('')}
+  <label style="display:grid;gap:4px;margin-top:12px">이름<input id="nm" maxlength="12" value="${esc(S.name)}" placeholder="예) 3학년 2반 김평택"></label></div><div class="ft" style="position:sticky;bottom:0;background:var(--paper);padding-top:8px"><button class="btn-main" id="go">${re?'바꾸기':'입장!'}</button></div>`,m=>{draw(m);
+    m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{pick=+b.dataset.c;draw(m)});
+    m.querySelector('#go').onclick=()=>{S.ch=pick;S.name=m.querySelector('#nm').value.trim()||'탐험가';save();closeModal();hero();spawnNPCs();if(!re)setTimeout(tour,400)}});
+}
+build();camera();
+setup(false);
+}
+</script>
+<script id="mvg-door">(function(){if(document.getElementById('mvg-tab'))return;var M={"P": [["play", "놀이 광장", "🎲"], ["learn", "학생 배움터", "🎒"], ["teach", "교사 수업터", "🍎"]], "D": [["ptrj", "play", "평택리지 메타버스관", "🎲", "빙고·슈퍼로드·빛이 되다 등 보드게임 광장", "H49ZwNwkt1Mjqj6WBqEKGa", "#f4a261"], ["museum", "play", "한국사 보드게임 박물관", "🏛️", "여러 한국사 보드게임을 둘러보고 체험", "T6WwAywYa9jusMS5ZyU4ko", "#e76f51"], ["hng", "learn", "춘쌤의 한능검 1등급 아카이브", "📚", "한국사능력검정시험 공부방", "Mt7JUCTdy9Jp3TpsYEU4aX", "#2a9d8f"], ["vil", "teach", "춘쌤의 수업마을", "🏘️", "수업 디자인을 걷고 성찰하는 마을", "JJtemKxGpC2MYbJqX7Qn7N", "#8ab17d"], ["dure", "teach", "배움두레 아카이브", "🤝", "배움두레 교육자료전 자료관", "59Gefhiz4tiksunaULSg7q", "#6d9dc5"], ["cal", "teach", "2027 배움두레 달력 투어", "📅", "열두 달 배움두레 달력 여행", "VTADF1A5sSXwAufvJEWJq7", "#b388eb"], ["eval", "teach", "배움두레 평가 아카이브", "📝", "평가 문항과 출제 방향 모음", "F7M2o3w8WcY7P4n1nzpvE2", "#9c6644"]], "here": "ptrj"};
+var s=document.createElement('style');s.textContent="#mvg-tab{position:fixed;left:0;top:42%;z-index:2147483000;writing-mode:vertical-rl;background:linear-gradient(#7b4a2b,#5a3420);color:#fff6e0;border:2px solid #f2c14e;border-left:0;border-radius:0 14px 14px 0;padding:12px 7px;font:700 14px/1.1 system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:2px;cursor:pointer;box-shadow:2px 4px 14px rgba(0,0,0,.3)}\n#mvg-tab:hover{padding-left:11px}\n#mvg-ov{position:fixed;inset:0;z-index:2147483001;background:rgba(20,14,30,.72);display:none;align-items:center;justify-content:center;padding:14px;font-family:system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}\n#mvg-ov.on{display:flex}\n#mvg-box{background:#fff8ec;border-radius:22px;max-width:880px;width:100%;max-height:92vh;overflow:auto;padding:20px 18px 18px;box-shadow:0 20px 60px rgba(0,0,0,.45);color:#3b2a1a}\n#mvg-box h2{margin:0 0 4px;font-size:22px;text-align:center}\n#mvg-box .mvg-sub{text-align:center;font-size:13px;color:#7a6550;margin:0 0 12px}\n#mvg-box .mvg-w{margin:14px 0 6px;font-weight:800;font-size:15px}\n#mvg-box .mvg-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}\n.mvg-d{position:relative;display:flex;flex-direction:column;align-items:center;text-decoration:none;color:#3b2a1a;background:#fff;border:3px solid var(--c);border-radius:70px 70px 12px 12px;padding:16px 10px 12px;min-height:150px;text-align:center;transition:transform .15s}\n.mvg-d:hover{transform:translateY(-3px)}\n.mvg-d .mvg-e{font-size:34px;width:58px;height:58px;border-radius:50%;background:var(--c);display:flex;align-items:center;justify-content:center;margin-bottom:8px}\n.mvg-d b{font-size:14px;line-height:1.3}\n.mvg-d small{font-size:12px;color:#7a6550;margin-top:4px;line-height:1.35}\n.mvg-d .mvg-k{position:absolute;right:20px;bottom:16px;width:7px;height:7px;border-radius:50%;background:var(--c)}\n.mvg-d.here{background:#fff3c4;cursor:default}\n.mvg-d.here:after{content:'지금 여기';position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#3b2a1a;color:#fff;font-size:11px;padding:2px 9px;border-radius:10px}\n#mvg-x{display:block;margin:16px auto 0;min-height:44px;padding:0 22px;border:0;border-radius:22px;background:#3b2a1a;color:#fff;font-size:15px;font-weight:700;cursor:pointer}\n@media(max-width:520px){#mvg-box .mvg-g{grid-template-columns:1fr 1fr;gap:9px}.mvg-d{min-height:130px;padding:14px 6px 10px}.mvg-d small{display:none}#mvg-tab{font-size:13px;padding:10px 6px}}";document.head.appendChild(s);
+var t=document.createElement('button');t.id='mvg-tab';t.type='button';t.textContent='🚪 메타버스 문';t.title='다른 메타버스로 이동';
+var o=document.createElement('div');o.id='mvg-ov';var h='<div id="mvg-box" role="dialog" aria-label="메타버스 문"><h2>🚪 평택리지 세계, 메타버스 문</h2><p class="mvg-sub">문을 누르면 그 메타버스가 새 창으로 열려요. 지금 창은 그대로 남아요.</p>';
+M.P.forEach(function(p){h+='<div class="mvg-w">'+p[2]+' '+p[1]+'</div><div class="mvg-g">';M.D.forEach(function(d){if(d[1]!==p[0])return;var me=d[0]===M.here;
+h+=(me?'<div':'<a href="https://claude.ai/artifact/'+d[5]+'" target="_blank" rel="noopener"')+' class="mvg-d'+(me?' here':'')+'" style="--c:'+d[6]+'"><span class="mvg-e">'+d[3]+'</span><b>'+d[2]+'</b><small>'+d[4]+'</small><span class="mvg-k"></span>'+(me?'</div>':'</a>')});h+='</div>'});
+h+='<button id="mvg-x" type="button">닫기</button></div>';o.innerHTML=h;
+function cl(){o.classList.remove('on')}t.onclick=function(){o.classList.add('on')};o.addEventListener('click',function(e){if(e.target===o||e.target.id==='mvg-x')cl()});document.addEventListener('keydown',function(e){if(e.key==='Escape')cl()});
+document.body.appendChild(t);document.body.appendChild(o)})();</script>
+</body>
+</html>
