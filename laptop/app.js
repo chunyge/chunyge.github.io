@@ -22,7 +22,7 @@ const chos=s=>[...String(s||"")].map(ch=>{const c=ch.charCodeAt(0);return c>=0xA
 function initial(n){const c=String(n||"").trim().charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3){const k=CHO[Math.floor((c-0xAC00)/588)];return DBL[k]||k}return "기타"}
 const ls={get(k,d=""){try{return localStorage.getItem(k)??d}catch{return d}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 
-const S={admin:false,pw:"",v:0,rows:new Map(),ledger:[],issues:[],returns:[],cfg:{from:"2027-02-01",to:"2027-02-26",weekend:false},
+const S={admin:false,pw:"",v:0,rows:new Map(),ledger:[],issues:[],returns:[],cfg:{from:"2027-01-04",to:"2027-02-22",weekend:false},
   flow:[],codes:[],sessions:[],newcomers:[],sum:null,stage:"",fq:"",logs:new Map(),loaded:false,f:"all",sq:"",dept:"",open:new Set(),calMonth:"",calDay:"",calFold:false,kiosk:false,cho:"",pick:null,view:"return",sel:new Set(),selInit:false,pv:null};
 
 async function api(body){const r=await fetch(API,{method:"POST",body:JSON.stringify(body)});if(!r.ok)throw new Error("http "+r.status);return r.json()}
@@ -82,7 +82,7 @@ function setAdmin(on,pw){
   document.body.classList.toggle("adm",on);
   $("mAdmin").textContent=on?"⚙️ 관리자 모드 (켜짐)":"⚙️ 관리자 모드";
   if(!on){S.rows.clear();S.ledger=[];S.issues=[];S.returns=[];S.flow=[];S.codes=[];S.sessions=[];S.newcomers=[];S.logs.clear();S.loaded=false;S.open.clear();S.sel.clear();S.selInit=false;
-    for(const p of ["pList","pWish","pCsv","pAdd"])$(p).hidden=true;if(S.kiosk)setKiosk(false);relist();$("iForm").hidden=true;}
+    for(const p of ["pList","wPanel","pCsv","pAdd"])$(p).hidden=true;if(S.kiosk)setKiosk(false);relist();$("iForm").hidden=true;}
   else load();
   renderPick();renderSum();nwWarn();
 }
@@ -111,7 +111,7 @@ async function load(){
     renderAll();
   }catch{note("구글 시트에서 불러오지 못했어요. 잠시 뒤 [새로 불러오기]를 눌러 주세요.")}
 }
-function renderAll(){renderNew();renderFlow();renderSum();relist();renderStats();renderCal();renderKiosk();renderWho();renderAdmInfo();renderPick();if(!$("pWish").hidden){fillRange();renderWish()}refreshNotice()}
+function renderAll(){renderNew();renderFlow();renderSum();relist();renderStats();renderCal();renderKiosk();renderWho();renderAdmInfo();renderPick();if(!$("wPanel").hidden){fillRange();renderWish()}refreshNotice()}
 setInterval(()=>{if(S.admin&&!document.hidden&&!document.querySelector("dialog[open]")&&!pending&&S.view!=="issue")load();else if(!S.admin&&S.view==="home"&&!document.hidden)loadSum()},45000);
 function renderAdmInfo(){
   const ul=$("admInfo");ul.replaceChildren();
@@ -141,19 +141,36 @@ function renderPick(){
   const r=S.admin?S.rows.get(p.id):null;if(r)Object.assign(p,{name:r.name,dept:r.dept,wish:r.wish||""});
   $("pName").textContent=p.name;$("pDept").textContent=p.dept||"";
   $("pState").textContent=r?(r.status==="in"?`반납 완료 ${fmtDay(r.date)}`:r.status==="wait"?`반납 승인 대기 ${fmtDay(r.date)}`:r.status==="skip"?"제외":"미반납"):"";
-  $("pReturn").hidden=!!(r&&r.status!=="out");
-  const w=$("pWish");w.min=S.cfg.from;w.max=S.cfg.to;if(document.activeElement!==w)w.value=p.wish||"";
-  $("pWishNote").textContent=p.wish?fmtDay(p.wish)+(wishOk(p.wish)?"":" (기간 밖)"):`${fmtDay(S.cfg.from)} ~ ${fmtDay(S.cfg.to)}${S.cfg.weekend?"":" 평일"} 중에서 골라 주세요.`;
-  $("pWishRow").hidden=!!(r&&r.status!=="out");$("pWishClr").hidden=!p.wish;
+  const closed=!!(r&&r.status!=="out");$("chap1").hidden=$("chap2").hidden=closed;if(closed)return;
+  const rsv=!!(p.wish&&wishOk(p.wish)),range=`${fmtDay(S.cfg.from)} ~ ${fmtDay(S.cfg.to)}${S.cfg.weekend?"":" 평일"}`;
+  $("chap1").className="chap"+(rsv?" done":" now");$("chap2").className="chap"+(rsv||S.admin?" now":" lock");
+  $("rvState").textContent=rsv?`예약 ${fmtDay(p.wish)}`:"";
+  $("rvHelp").textContent=rsv?"다른 날로 바꾸려면 달력에서 다른 날을 누르세요.":p.wish?`예약한 ${fmtDay(p.wish)}은 지금 예약 기간 밖이에요. ${range} 중에서 다시 골라 주세요.`:`노트북을 가져올 날을 골라 주세요. ${range} 중에서 고를 수 있어요.`;
+  renderRvCal(p);$("pWishClr").hidden=!p.wish;
+  $("rtHelp").textContent=rsv?`예약한 날(${fmtDay(p.wish)})에 노트북과 충전기 등 받은 물품을 챙겨 교육정보부로 오세요. 그 자리에서 반납하기를 눌러 물품 확인·이름 입력·서명을 하면 돼요. 관리자가 확인하고 승인하면 반납이 끝나요.`
+    :S.admin?"관리자 모드라 예약 없이도 반납을 받을 수 있어요.":"먼저 ① 반납 예약에서 날짜를 골라 주세요. 예약하면 반납하기가 열려요.";
+  $("pReturn").disabled=!rsv&&!S.admin;
 }
+// 선생님용 예약 달력: 예약 기간이 걸친 달을 모두 보여 주고, 고를 수 있는 날만 눌러져요.
+function renderRvCal(p){const box=$("rvCal");box.replaceChildren();const f=pd(S.cfg.from),t=pd(S.cfg.to);if(!f||!t)return;
+  for(let m=new Date(f.getFullYear(),f.getMonth(),1);m<=t;m=new Date(m.getFullYear(),m.getMonth()+1,1)){
+    const sec=mk("div","rvMonth");sec.append(mk("div","rvMo",`${m.getFullYear()}년 ${m.getMonth()+1}월`));const g=mk("div","grid7 rvGrid");
+    "일월화수목금토".split("").forEach((w,i)=>g.append(mk("div","dow"+(i===0?" sun":""),w)));
+    for(let i=0;i<m.getDay();i++)g.append(mk("div","rvDay out"));
+    const days=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
+    for(let d=1;d<=days;d++){const dt=new Date(m.getFullYear(),m.getMonth(),d),key=ymd(dt),ok=wishOk(key),on=key===p.wish;
+      const b=mk("button","rvDay"+(ok?" ok":"")+(on?" on":"")+(dt.getDay()===0?" sun":""),String(d));b.type="button";b.disabled=!ok;
+      b.setAttribute("aria-pressed",String(on));b.setAttribute("aria-label",`${m.getMonth()+1}월 ${d}일(${WD[dt.getDay()]})${ok?"":", 예약 안 받는 날"}${on?", 예약한 날":""}`);
+      b.onclick=()=>{if(!on)saveWish(key)};g.append(b)}
+    sec.append(g);box.append(sec)}}
 async function saveWish(v){
   const p=S.pick;if(!p)return;
-  if(v&&!wishOk(v)){$("pWishNote").textContent=`${fmtDay(S.cfg.from)} ~ ${fmtDay(S.cfg.to)}${S.cfg.weekend?"":" 평일"} 안에서 골라 주세요.`;$("pWish").value=p.wish||"";return}
+  if(v&&!wishOk(v)){$("pWishNote").textContent=`${fmtDay(S.cfg.from)} ~ ${fmtDay(S.cfg.to)}${S.cfg.weekend?"":" 평일"} 안에서 골라 주세요.`;return}
+  if(!v&&!confirm("반납 예약을 취소할까요?"))return;
   $("pWishNote").textContent="저장하는 중…";
-  try{const x=await api({action:"wish",id:p.id,wish:v});if(!x.ok)throw x;p.wish=v;const r=S.rows.get(p.id);if(r)r.wish=v;renderPick();$("pWishNote").textContent=v?"희망일을 저장했어요: "+fmtDay(v):"희망일을 지웠어요.";if(S.admin){paint(p.id);renderCal()}}
+  try{const x=await api({action:"wish",id:p.id,wish:v});if(!x.ok)throw x;p.wish=v;const r=S.rows.get(p.id);if(r)r.wish=v;renderPick();$("pWishNote").textContent=v?"반납 예약을 저장했어요: "+fmtDay(v):"반납 예약을 취소했어요.";if(S.admin){paint(p.id);renderCal()}}
   catch(e){$("pWishNote").textContent=errMsg(e)}
 }
-$("pWish").onchange=e=>saveWish(e.target.value);
 $("pWishClr").onclick=()=>saveWish("");
 $("pReturn").onclick=()=>S.pick&&openReturn(S.pick);
 $("pCert").onclick=()=>S.pick&&openCertDlg(S.pick);
@@ -371,7 +388,7 @@ function build(r){
   const memo=mk("input");memo.type="text";memo.placeholder="메모 (예: 마우스 미반납)";memo.setAttribute("aria-label","메모");
   let t;const saveMemo=()=>{clearTimeout(t);if(memo.value!==(S.rows.get(r.id)?.memo||""))write(r.id,{memo:memo.value})};
   memo.oninput=()=>{clearTimeout(t);t=setTimeout(saveMemo,900)};memo.onchange=saveMemo;ed.append(date,memo);
-  const wrow=mk("div","wrow"),wl=mk("label",null,"반납 희망일"),wish=mk("input");wish.type="date";wish.id="w_"+r.id;wl.htmlFor=wish.id;
+  const wrow=mk("div","wrow"),wl=mk("label",null,"반납 예약일"),wish=mk("input");wish.type="date";wish.id="w_"+r.id;wl.htmlFor=wish.id;
   const wday=mk("span","hint"),wclr=mk("button","small","지우기");wclr.type="button";
   wish.onchange=()=>{const v=wish.value;if(v&&!wishOk(v)){wday.textContent="기간 안에서 골라 주세요.";wish.value=S.rows.get(r.id)?.wish||"";return}write(r.id,{wish:v})};
   wclr.onclick=()=>write(r.id,{wish:""});wrow.append(wl,wish,wday,wclr);
@@ -422,7 +439,7 @@ function paint(id){
   const r=S.rows.get(id),o=els.get(id);if(!r||!o)return;const s=r.status||"out";
   o.li.className="t "+s;o.nm.textContent=r.name||"(이름 없음)";o.dp.textContent=r.dept||"";
   const a=activeIssue(r.id);
-  o.stt.textContent=s==="in"?("반납 "+(r.date?r.date.slice(5).replace("-","/"):"")):s==="wait"?("승인 대기 "+(r.date?r.date.slice(5).replace("-","/"):"")):s==="skip"?"제외":(r.wish?"희망 "+fmtDay(r.wish):(a?"지급 중":""));
+  o.stt.textContent=s==="in"?("반납 "+(r.date?r.date.slice(5).replace("-","/"):"")):s==="wait"?("승인 대기 "+(r.date?r.date.slice(5).replace("-","/"):"")):s==="skip"?"제외":(r.wish?"예약 "+fmtDay(r.wish):(a?"지급 중":""));
   o.stt.className="stt"+(s==="out"?" wish":"");o.go.hidden=s!=="out";o.apv.hidden=o.rej.hidden=s!=="wait"||!V7();o.edit.hidden=!V7();
   const v=r.verify&&typeof r.verify==="object"?r.verify:null;
   infoRows(o.info,[["노트북",devOf(r)||"기록 없음"],["추가 기기",r.extra],["대장 메모",r.ledger],["구분",r.role==="교사 외"?"교사 외":""],
@@ -569,10 +586,10 @@ function wishGroups(){const by=new Map(),none=[];for(const r of sorted()){if((r.
 function renderWish(){const {days,none}=wishGroups(),box=$("wList");box.replaceChildren();
   for(const [d,rs] of days){const row=mk("div","wday"),h=mk("div");h.append(mk("b",null,fmtDay(d)),mk("span","wn",rs.length+"명"+(wishOk(d)?"":" · 기간 밖")));row.append(h,mk("div",null,rs.map(r=>r.name).join(", ")));box.append(row)}
   const row=mk("div","wday"),h=mk("div");h.append(mk("b",null,"아직 안 정함"),mk("span","wn",none.length+"명"));row.append(h,mk("div",null,none.map(r=>r.name).join(", ")||"없음"));box.append(row)}
-const wishText=()=>{const {days,none}=wishGroups();return [`노트북 반납 희망일 (${today()} 기준)`,...days.map(([d,rs])=>`${fmtDay(d)} ${rs.length}명: ${rs.map(r=>r.name).join(", ")}`),`아직 안 정함 ${none.length}명: ${none.map(r=>r.name).join(", ")}`].join("\n")};
+const wishText=()=>{const {days,none}=wishGroups();return [`노트북 반납 예약일 (${today()} 기준, 아직 반납 전인 선생님)`,...days.map(([d,rs])=>`${fmtDay(d)} ${rs.length}명: ${rs.map(r=>r.name).join(", ")}`),`아직 안 정함 ${none.length}명: ${none.map(r=>r.name).join(", ")}`].join("\n")};
 function fillRange(){$("wFrom").value=S.cfg.from;$("wTo").value=S.cfg.to;$("wWeekend").checked=!!S.cfg.weekend}
-$("bWish").onclick=()=>{$("pWish").hidden=false;$("wNote").textContent="";fillRange();renderWish()};
-$("wClose").onclick=()=>{$("pWish").hidden=true};
+$("bWish").onclick=()=>{$("wPanel").hidden=false;$("wNote").textContent="";fillRange();renderWish()};
+$("wClose").onclick=()=>{$("wPanel").hidden=true};
 $("wCopy").onclick=()=>copy(wishText(),$("wText"),$("wCopyNote"));
 $("wSave").onclick=()=>{const f=$("wFrom").value,t=$("wTo").value;if(!f||!t||f>t){$("wNote").textContent="시작일이 끝나는 날보다 앞서야 해요.";return}
   const cfg={from:f,to:t,weekend:$("wWeekend").checked};
@@ -583,7 +600,7 @@ const ymd=d=>d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());
 function calDefault(){if(!S.calMonth){const t=today();S.calMonth=(t>=S.cfg.from.slice(0,7)+"-01"&&t<=S.cfg.to)?t.slice(0,7):S.cfg.from.slice(0,7)}
   if(!S.calDay)S.calDay=today().slice(0,7)===S.calMonth?today():S.calMonth+"-"+(S.cfg.from.slice(0,7)===S.calMonth?S.cfg.from.slice(8):"01")}
 function dayData(){const wish=new Map(),ret=new Map();
-  for(const r of S.rows.values()){if((r.status||"out")==="skip")continue;if(r.wish){if(!wish.has(r.wish))wish.set(r.wish,[]);wish.get(r.wish).push(r)}if(r.status==="in"&&r.date){if(!ret.has(r.date))ret.set(r.date,[]);ret.get(r.date).push(r)}}
+  for(const r of S.rows.values()){if((r.status||"out")==="skip")continue;if(r.wish){if(!wish.has(r.wish))wish.set(r.wish,[]);wish.get(r.wish).push(r)}if((r.status==="in"||r.status==="wait")&&r.date){if(!ret.has(r.date))ret.set(r.date,[]);ret.get(r.date).push(r)}}
   return {wish,ret}}
 function renderCal(){
   calDefault();$("calBody").hidden=S.calFold;$("calFold").textContent=S.calFold?"펼치기":"접기";$("calFold").setAttribute("aria-expanded",String(!S.calFold));
@@ -594,17 +611,17 @@ function renderCal(){
   for(let i=0;i<first.getDay();i++)g.append(mk("div","day out"));
   for(let d=1;d<=days;d++){const dt=new Date(y,m-1,d),key=ymd(dt),w=wish.get(key)||[],rt=ret.get(key)||[];
     const b=mk("button","day"+(dt.getDay()===0?" sun":"")+(wishOk(key)?" range":"")+(key===t?" today":""));b.type="button";
-    b.setAttribute("aria-pressed",String(key===S.calDay));b.setAttribute("aria-label",`${m}월 ${d}일, 희망 ${w.length}명, 반납 ${rt.length}명`);
-    b.append(mk("span","dn",String(d)));if(w.length)b.append(mk("span","pill pw","희망 "+w.length));if(rt.length)b.append(mk("span","pill pr","반납 "+rt.length));
+    b.setAttribute("aria-pressed",String(key===S.calDay));b.setAttribute("aria-label",`${m}월 ${d}일, 반납 예약 ${w.length}명, 반납 ${rt.length}명`);
+    b.append(mk("span","dn",String(d)));if(w.length)b.append(mk("span","pill pw","예약 "+w.length));if(rt.length)b.append(mk("span","pill pr","반납 "+rt.length));
     b.onclick=()=>{S.calDay=key;renderCal()};g.append(b)}
   renderDay(wish,ret);
 }
-function nameChip(r){const done=r.status==="in";const b=mk("button","chipN"+(done?" done":""),r.name+(done?" ✓":""));b.type="button";
+function nameChip(r){const done=r.status==="in"||r.status==="wait";const b=mk("button","chipN"+(done?" done":""),r.name+(done?" ✓":""));b.type="button";
   b.onclick=()=>{if(done){const x=returnsOf(r.id).slice(-1)[0];if(x)showRecords("return",[x.rid],"반납 확인증")}else openReturn(r)};return b}
 function renderDay(wish,ret){const box=$("dayInfo");box.replaceChildren();const key=S.calDay,d=pd(key);if(!d)return;const w=wish.get(key)||[],rt=ret.get(key)||[];
-  box.append(mk("h3",null,`${d.getMonth()+1}월 ${d.getDate()}일(${WD[d.getDay()]})`+(wishOk(key)?"":" · 희망일 기간 밖")));
+  box.append(mk("h3",null,`${d.getMonth()+1}월 ${d.getDate()}일(${WD[d.getDay()]})`+(wishOk(key)?"":" · 예약 기간 밖")));
   const cols=mk("div","dcol"),c1=mk("div"),c2=mk("div");
-  c1.append(mk("h4",null,`반납 희망 ${w.length}명`));const ch1=mk("div","chips");w.forEach(r=>ch1.append(nameChip(r)));if(!w.length)ch1.append(mk("span","hint","없어요."));c1.append(ch1);
+  c1.append(mk("h4",null,`반납 예약 ${w.length}명 (✓ 반납 신청·완료)`));const ch1=mk("div","chips");w.forEach(r=>ch1.append(nameChip(r)));if(!w.length)ch1.append(mk("span","hint","없어요."));c1.append(ch1);
   c2.append(mk("h4",null,`이날 반납 ${rt.length}명`));const ch2=mk("div","chips");rt.forEach(r=>ch2.append(nameChip(r)));if(!rt.length)ch2.append(mk("span","hint","없어요."));c2.append(ch2);
   cols.append(c1,c2);box.append(cols)}
 function shiftMonth(n){const [y,m]=S.calMonth.split("-").map(Number);const d=new Date(y,m-1+n,1);S.calMonth=d.getFullYear()+"-"+pad2(d.getMonth()+1);S.calDay=S.calMonth+"-01";renderCal()}

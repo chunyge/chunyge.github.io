@@ -324,3 +324,20 @@ body.v2 .menu a[data-v=home],body.v2 .menu a[data-v=receive],body.v2 .menu a[dat
 .eRow input,.eRow select{width:100%}
 .eWarn{background:var(--mist);border-radius:10px;padding:10px 12px;font-size:14px;margin:8px 0}
 .hrow button.small{margin-left:4px}
+/* 7b: 반납 예약 → 반납 두 단계 */
+.chaps{list-style:none;padding:0;margin:12px 0;display:grid;gap:12px}
+.chap{border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.chap h3{margin:0 0 6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chap .cn{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--line);font:700 14px "Space Grotesk",sans-serif}
+.chap.now{border-color:var(--green)}.chap.now .cn,.chap.done .cn{background:var(--green);color:#fff}
+.chap.lock{opacity:.6}
+.chapSt{font-size:14px;font-weight:700;color:var(--green)}
+.rvCal{display:grid;gap:12px;margin:8px 0}
+.rvMo{font-weight:700;margin-bottom:4px}
+.rvDay{min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:600 15px "Space Grotesk",sans-serif;color:var(--mute)}
+.rvDay.out{visibility:hidden}
+.rvDay.ok{background:var(--mist);color:inherit;cursor:pointer}
+.rvDay.on{background:var(--green);border-color:var(--green);color:#fff}
+.rvDay:disabled{opacity:.45;cursor:default}
+.rvDay.sun{color:var(--warn)}.rvDay.on.sun{color:#fff}
+#pReturn:disabled{opacity:.5;cursor:not-allowed}

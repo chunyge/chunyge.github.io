@@ -7,7 +7,7 @@
 <meta name="description" content="노트북 ON — 평택마이스터고등학교 교육정보부의 교원용 노트북 지급·반납 관리 페이지. 반납, 점검, 배정, 수령 서명, 최종 승인을 기기별로 잇고, 지급과 반납을 전자서명으로 확인하고, 확인증과 관리대장을 A4로 인쇄하거나 PDF로 저장합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7a">
+<link rel="stylesheet" href="style.css?v=7b">
 <style id="pageStyle">@page{size:A4 portrait;margin:0}</style>
 </head>
 <body>
@@ -42,7 +42,7 @@
 <section class="view" id="v-home" aria-labelledby="h-home">
  <h2 id="h-home" class="sr">노트북 ON</h2>
  <div class="homeGo">
-  <a class="hBtn" href="#return"><span class="hi">📥</span><b>노트북 반납</b><small>쓰던 노트북을 돌려줄 때</small></a>
+  <a class="hBtn" href="#return"><span class="hi">📥</span><b>노트북 반납</b><small>반납 날을 예약하고 돌려줄 때</small></a>
   <a class="hBtn" href="#receive"><span class="hi">🎁</span><b>노트북 받기</b><small>이름·부서를 적고 수령을 체크할 때</small></a>
   <a class="hBtn" href="#return" id="hCert"><span class="hi">📄</span><b>내 확인증</b><small>지급·반납 확인증 다시 보기</small></a>
  </div>
@@ -54,7 +54,7 @@
  <div class="card hHow">
   <h3>이렇게 흘러가요</h3>
   <ol class="how">
-   <li><a href="#return"><b>반납</b></a> 이름 입력과 서명으로 반납을 신청하면, 교육정보부가 노트북을 받고 <b>반납 승인</b>을 눌러야 반납이 완료되고 그 노트북은 <b>점검 대기</b>가 돼요.</li>
+   <li><a href="#return"><b>반납</b></a> 먼저 반납할 날을 예약하고, 그날 이름 입력과 서명으로 반납을 신청하면, 교육정보부가 노트북을 받고 <b>반납 승인</b>을 눌러야 반납이 완료되고 그 노트북은 <b>점검 대기</b>가 돼요.</li>
    <li><a href="#flow" data-st="점검 대기"><b>점검</b></a> 교육정보부가 초기화·전원·외관·부속품을 확인하면 <b>지급 가능</b>이 돼요.</li>
    <li><a href="#flow" data-st="배정 완료"><b>배정</b></a> 지급 가능한 노트북을 선생님에게 배정해요.</li>
    <li><a href="#receive"><b>수령</b></a> 🎁 노트북 받기에서 <b>이름·부서를 적고 수령을 체크</b>해요. 배정된 노트북이 있으면 서명 창이 열려요.</li>
@@ -119,7 +119,7 @@
 <!-- 📥 반납 -->
 <section class="view" id="v-return" aria-labelledby="h-return" hidden>
  <h2 id="h-return">노트북 반납</h2>
- <p class="lead">본인 이름을 검색해서 고르고 <b>반납하기</b>를 눌러 주세요. 지급받은 물품을 확인하고 이름 입력과 서명을 하면 반납 확인증이 나와요.</p>
+ <p class="lead">반납은 두 단계예요. 이름을 찾아 고른 뒤 <b>① 반납 예약</b>에서 노트북을 가져올 날을 고르고, 그날 <b>② 반납하기</b>에서 물품 확인·이름 입력·서명을 하면 돼요. 교육정보부는 예약한 날짜를 보고 반납 날을 미리 준비해요.</p>
  <div class="row1">
   <input type="search" id="q" placeholder="이름을 두 글자 이상 입력 (초성도 돼요: ㅎㄱㄷ)" aria-label="이름 검색" autocomplete="off">
   <button class="small primary admOnly" id="bKiosk" type="button">접수 화면 열기</button>
@@ -127,16 +127,20 @@
  <div class="sug" id="sug" aria-live="polite"></div>
  <div class="pick" id="pick" hidden>
   <div class="pickTop"><div><span class="nm" id="pName"></span><span class="dp" id="pDept"></span></div><span class="stt" id="pState"></span></div>
-  <div class="act">
-   <button class="go" id="pReturn" type="button">반납하기</button>
-   <button class="small" id="pCert" type="button">내 확인증 다시 보기</button>
-  </div>
-  <div class="wrow" id="pWishRow">
-   <label for="pWish">반납 희망일</label>
-   <input type="date" id="pWish">
-   <button class="small" id="pWishClr" type="button">지우기</button>
-   <span class="hint" id="pWishNote"></span>
-  </div>
+  <ol class="chaps">
+   <li class="chap" id="chap1">
+    <h3><span class="cn">1</span>반납 예약 <span class="chapSt" id="rvState"></span></h3>
+    <p class="hint" id="rvHelp"></p>
+    <div class="rvCal" id="rvCal"></div>
+    <div class="act"><button class="small" id="pWishClr" type="button">예약 취소</button><span class="hint" id="pWishNote" role="status"></span></div>
+   </li>
+   <li class="chap" id="chap2">
+    <h3><span class="cn">2</span>반납하기</h3>
+    <p class="hint" id="rtHelp"></p>
+    <div class="act"><button class="go" id="pReturn" type="button">반납하기</button></div>
+   </li>
+  </ol>
+  <div class="act"><button class="small" id="pCert" type="button">내 확인증 다시 보기</button></div>
  </div>
 </section>
 
@@ -209,7 +213,7 @@
    </div>
    <div class="act">
     <button class="small" id="bList" type="button">미반납 안내 문구</button>
-    <button class="small" id="bWish" type="button">반납 희망일</button>
+    <button class="small" id="bWish" type="button">반납 예약일</button>
     <button class="small" id="bCsv" type="button">CSV 저장</button>
     <button class="small" id="bAdd" type="button">명단 추가</button>
     <button class="small" id="bReload" type="button">새로 불러오기</button>
@@ -224,11 +228,11 @@
    <textarea id="tList" readonly aria-label="보낼 문구"></textarea>
    <div class="act"><button class="primary small" id="bCopyList" type="button">안내 문구 복사</button><button class="small" id="bCopyNames" type="button">명단만 복사</button><button class="small" id="bTplReset" type="button">기본 문구로</button><button class="small" id="bCloseList" type="button">닫기</button><span class="hint" id="copyNote" role="status"></span></div>
   </section>
-  <section class="panel" id="pWish" hidden>
-   <h3>반납 희망일</h3>
+  <section class="panel" id="wPanel" hidden>
+   <h3>반납 예약일 <span class="hint">(아직 반납하지 않은 선생님)</span></h3>
    <div class="ed">
-    <span>고를 수 있는 기간</span>
-    <input type="date" id="wFrom" aria-label="희망일 시작"><span>~</span><input type="date" id="wTo" aria-label="희망일 끝">
+    <span>예약 받는 기간</span>
+    <input type="date" id="wFrom" aria-label="예약 기간 시작"><span>~</span><input type="date" id="wTo" aria-label="예약 기간 끝">
     <label class="chk"><input type="checkbox" id="wWeekend"> 주말도 받기</label>
     <button class="small primary" id="wSave" type="button">기간 저장</button>
    </div>
@@ -260,7 +264,7 @@
     <button class="small" id="calFold" aria-expanded="true" type="button">접기</button>
    </div>
    <div id="calBody">
-    <div class="legend"><span><span class="pill pw">희망 3</span> 반납 희망 인원</span><span><span class="pill pr">반납 2</span> 그날 반납한 인원</span><span>옅은 칸: 희망일로 고를 수 있는 날</span></div>
+    <div class="legend"><span><span class="pill pw">예약 3</span> 그날 반납 예약 인원</span><span><span class="pill pr">반납 2</span> 그날 반납한 인원</span><span>옅은 칸: 예약 받는 날</span></div>
     <div class="grid7" id="calGrid"></div>
     <div class="dayInfo" id="dayInfo" aria-live="polite"></div>
    </div>
@@ -613,7 +617,7 @@
 
 <div id="printRoot" aria-hidden="true"></div>
 
-<script src="docs.js?v=7a"></script>
-<script src="app.js?v=7a"></script>
+<script src="docs.js?v=7b"></script>
+<script src="app.js?v=7b"></script>
 </body>
 </html>
