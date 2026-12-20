@@ -7,7 +7,7 @@
 <meta name="description" content="노트북 ON — 평택마이스터고등학교 교육정보부의 교원용 노트북 지급·반납 관리 페이지. 반납, 점검, 배정, 수령 서명, 최종 승인을 기기별로 잇고, 지급과 반납을 전자서명으로 확인하고, 확인증과 관리대장을 A4로 인쇄하거나 PDF로 저장합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6c">
+<link rel="stylesheet" href="style.css?v=7a">
 <style id="pageStyle">@page{size:A4 portrait;margin:0}</style>
 </head>
 <body>
@@ -54,7 +54,7 @@
  <div class="card hHow">
   <h3>이렇게 흘러가요</h3>
   <ol class="how">
-   <li><a href="#return"><b>반납</b></a> 이름 입력과 서명으로 반납하면 그 노트북은 <b>점검 대기</b>가 돼요.</li>
+   <li><a href="#return"><b>반납</b></a> 이름 입력과 서명으로 반납을 신청하면, 교육정보부가 노트북을 받고 <b>반납 승인</b>을 눌러야 반납이 완료되고 그 노트북은 <b>점검 대기</b>가 돼요.</li>
    <li><a href="#flow" data-st="점검 대기"><b>점검</b></a> 교육정보부가 초기화·전원·외관·부속품을 확인하면 <b>지급 가능</b>이 돼요.</li>
    <li><a href="#flow" data-st="배정 완료"><b>배정</b></a> 지급 가능한 노트북을 선생님에게 배정해요.</li>
    <li><a href="#receive"><b>수령</b></a> 🎁 노트북 받기에서 <b>이름·부서를 적고 수령을 체크</b>해요. 배정된 노트북이 있으면 서명 창이 열려요.</li>
@@ -201,6 +201,7 @@
    <div class="act">
     <div class="tabs" role="group" aria-label="상태">
      <button class="tab small" data-f="out" aria-pressed="false" type="button">미반납<b id="cOut">–</b></button>
+     <button class="tab small" data-f="wait" aria-pressed="false" type="button" id="tWait" hidden>승인 대기<b id="cWait">–</b></button>
      <button class="tab small" data-f="in" aria-pressed="false" type="button">반납<b id="cIn">–</b></button>
      <button class="tab small" data-f="all" aria-pressed="true" type="button">전체<b id="cAll">–</b></button>
      <button class="tab small" data-f="skip" aria-pressed="false" type="button">제외<b id="cSkip">–</b></button>
@@ -265,6 +266,11 @@
    </div>
   </section>
 
+  <div class="apvBox" id="apvBox" role="status" hidden>
+   <p id="apvTxt"></p>
+   <div class="act"><button class="small" id="apvShow" type="button">승인 대기만 보기</button><button class="primary small" id="apvAll" type="button">모두 반납 승인</button></div>
+   <p class="hint">선생님이 반납을 신청하면 여기에 떠요. 노트북과 부속품을 받은 것을 확인한 뒤 각 줄의 <b>반납 승인</b>을 눌러 주세요. 맞지 않으면 <b>반려</b>하면 선생님이 다시 반납해요.</p>
+  </div>
   <div class="count" id="count"></div>
   <ul class="list" id="list"></ul>
   <div class="empty" id="empty" hidden>명단이 비어 있어요.</div>
@@ -381,6 +387,18 @@
 </dialog>
 
 <!-- 확인증 다시 보기 (본인 확인) -->
+<!-- 7판: 관리자 수정·삭제 -->
+<dialog id="eDlg" aria-labelledby="eTitle">
+ <form class="dl" id="eForm" method="dialog" autocomplete="off">
+  <h2 id="eTitle">수정</h2>
+  <p class="hint" id="eSub"></p>
+  <div class="eFields" id="eFields"></div>
+  <p class="eWarn" id="eWarn" hidden></p>
+  <div class="err" id="eErr" role="alert"></div>
+  <div class="dfoot"><button type="button" id="eCancel">취소</button><button type="submit" class="primary" id="eOk">저장</button></div>
+ </form>
+</dialog>
+
 <dialog id="cDlg" aria-labelledby="cTitle">
  <form class="dl" id="cForm" method="dialog" autocomplete="off">
   <h2 id="cTitle">내 확인증 다시 보기</h2>
@@ -595,7 +613,7 @@
 
 <div id="printRoot" aria-hidden="true"></div>
 
-<script src="docs.js?v=6c"></script>
-<script src="app.js?v=6c"></script>
+<script src="docs.js?v=7a"></script>
+<script src="app.js?v=7a"></script>
 </body>
 </html>
