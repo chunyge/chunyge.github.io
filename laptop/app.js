@@ -168,10 +168,14 @@ async function saveWish(v){
   if(v&&!wishOk(v)){$("pWishNote").textContent=`${fmtDay(S.cfg.from)} ~ ${fmtDay(S.cfg.to)}${S.cfg.weekend?"":" 평일"} 안에서 골라 주세요.`;return}
   if(!v&&!confirm("반납 예약을 취소할까요?"))return;
   $("pWishNote").textContent="저장하는 중…";
-  try{const x=await api({action:"wish",id:p.id,wish:v});if(!x.ok)throw x;p.wish=v;const r=S.rows.get(p.id);if(r)r.wish=v;renderPick();$("pWishNote").textContent=v?"반납 예약을 저장했어요: "+fmtDay(v):"반납 예약을 취소했어요.";if(S.admin){paint(p.id);renderCal()}}
+  try{const x=await api({action:"wish",id:p.id,wish:v});if(!x.ok)throw x;p.wish=v;const r=S.rows.get(p.id);if(r)r.wish=v;renderPick();$("pWishNote").textContent=v?"예약이 완료되었습니다: "+fmtDay(v):"반납 예약을 취소했어요.";if(S.admin){paint(p.id);renderCal()}if(v)showRv(p,v)}
   catch(e){$("pWishNote").textContent=errMsg(e)}
 }
 $("pWishClr").onclick=()=>saveWish("");
+function showRv(p,v){const d=pd(v);$("rvName").textContent=`${p.name} 선생님`;$("rvDay").textContent=d?`반납 예약일 ${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일(${WD[d.getDay()]})`:"";
+  $("rvMsg").textContent="예약한 날 노트북과 충전기 등 받은 물품을 챙겨 교육정보부로 와 주세요. 그 자리에서 ② 반납하기를 누르면 돼요. 날짜를 바꾸려면 달력에서 다른 날을 누르세요.";
+  const g=$("rvDlg");if(!g.open)g.showModal();$("rvClose").focus()}
+$("rvClose").onclick=()=>$("rvDlg").close();
 $("pReturn").onclick=()=>S.pick&&openReturn(S.pick);
 $("pCert").onclick=()=>S.pick&&openCertDlg(S.pick);
 
