@@ -496,22 +496,37 @@ $("bReload").onclick=()=>{note("불러오는 중…");load()};
 const byName=()=>ls.get("laptopIssuer")||"관리자";
 const pendRet=id=>S.returns.filter(x=>x.tid===id&&x.state==="승인 대기").slice(-1)[0]||null;
 function retBrief(x){if(!x)return "";return [`${x.return_date} ${x.return_time||""}`,(x.returned_items||[]).join(", ")||"반납 물품 없음",(x.missing||[]).length?"누락 "+x.missing.join(", "):"",x.damage&&x.damage.condition==="issue"?"파손·고장: "+(x.damage.issue||"있음"):""].filter(Boolean).join(" · ")}
-async function admDo(body,okMsg){pending++;note("저장하는 중…");
-  try{const x=await adm(body);if(!x.ok)throw x;note(okMsg);return x}catch(e){note(errMsg(e));alert(errMsg(e));return null}finally{pending--;load()}}
-async function approveReturn(r){if(!r)return;const x=pendRet(r.id);
+// 화면 아래에 잠깐 뜨는 알림 (휴대폰에서도 보이게)
+let toastT=0;function toast(msg,kind){const t=$("toast");if(!t)return;t.textContent=msg;t.className="toast"+(kind?" "+kind:"");t.hidden=false;clearTimeout(toastT);if(kind!=="busy")toastT=setTimeout(()=>{t.hidden=true},kind==="bad"?8000:4500)}
+async function admDo(body,okMsg,busyMsg){pending++;note("저장하는 중…");toast(busyMsg||"구글 시트에 저장하는 중이에요. 잠시만 기다려 주세요…","busy");
+  try{const x=await adm(body);if(!x.ok)throw x;note(okMsg);toast("✓ "+okMsg,"ok");return x}
+  catch(e){const m=e&&e.error?errMsg(e):"구글 시트에 연결하지 못했어요. 새로 불러온 뒤 결과를 확인해 주세요.";note(m);toast("처리하지 못했어요: "+m,"bad");return null}
+  finally{pending--;load()}}
+// 승인·반려 버튼: 누르는 동안 막고, 성공하면 그 줄을 바로 바꿔요(새로 불러오기 전에도 결과가 보이게).
+function rowBusy(r,on,label){const o=els.get(r.id);if(!o)return;for(const b of [o.apv,o.rej])b.disabled=on;if(on)o.stt.textContent=label;}
+function applyLocal(id,patch){const r=S.rows.get(id);if(!r)return;Object.assign(r,patch);paint(id);renderStats();applyFilter();renderCal()}
+async function approveReturn(r){if(!r)return;if(r.status!=="wait"){toast(`${r.name} 선생님은 이미 승인 대기가 아니에요. 새로 불러올게요.`,"bad");load();return}const x=pendRet(r.id);
   if(!confirm(`${r.name} 선생님 노트북 반납을 승인할까요?\n${retBrief(x)}\n\n노트북과 부속품을 받은 것을 확인했으면 승인해 주세요. 승인하면 반납 완료가 되고 노트북은 점검 대기로 넘어가요.`))return;
-  await admDo({action:"return_approve",id:r.id,approver:byName()},`${r.name} 선생님 반납을 승인했어요.`)}
-async function rejectReturn(r){if(!r)return;
+  rowBusy(r,true,"승인하는 중…");
+  const res=await admDo({action:"return_approve",id:r.id,approver:byName()},`${r.name} 선생님 반납을 승인했어요.`,`${r.name} 선생님 반납을 승인하는 중이에요…`);
+  if(res&&res.done!==0)applyLocal(r.id,{status:"in"});else rowBusy(r,false);
+  if(res&&res.errors&&res.errors.length)toast(`승인하지 못했어요: ${errMsg(res.errors[0])} 새로 불러와 확인해 주세요.`,"bad")}
+async function rejectReturn(r){if(!r)return;if(r.status!=="wait"){toast(`${r.name} 선생님은 이미 승인 대기가 아니에요. 새로 불러올게요.`,"bad");load();return}
   const why=prompt(`${r.name} 선생님 반납 신청을 반려할까요?\n반려하면 미반납으로 돌아가고 선생님이 다시 반납해야 해요. 반려 사유를 적어 주세요.`,"");if(why===null)return;
-  await admDo({action:"return_reject",id:r.id,reason:why,by:byName()},`${r.name} 선생님 반납 신청을 반려했어요.`)}
+  rowBusy(r,true,"반려하는 중…");
+  const res=await admDo({action:"return_reject",id:r.id,reason:why,by:byName()},`${r.name} 선생님 반납 신청을 반려했어요.`,`${r.name} 선생님 반납 신청을 반려하는 중이에요…`);
+  if(res)applyLocal(r.id,{status:"out",date:"",time:"",verify:null});else rowBusy(r,false)}
 function renderApvBox(w){const box=$("apvBox");if(!box)return;box.hidden=!w||!V7()||!S.admin;if(box.hidden)return;
   const ws=sorted().filter(r=>r.status==="wait");
   $("apvTxt").textContent=`반납 승인을 기다리는 선생님 ${ws.length}명: ${ws.slice(0,8).map(r=>r.name).join(", ")}${ws.length>8?" 외":""}`}
 $("apvShow").onclick=()=>setF("wait");
 $("apvAll").onclick=async()=>{const ws=sorted().filter(r=>r.status==="wait");if(!ws.length)return;
   if(!confirm(`승인 대기 ${ws.length}명의 반납을 한꺼번에 승인할까요?\n${ws.map(r=>r.name).join(", ")}\n\n노트북을 모두 받은 것을 확인했을 때만 눌러 주세요.`))return;
-  const x=await admDo({action:"return_approve",ids:ws.map(r=>r.id),approver:byName()},"반납을 승인했어요.");
-  if(x)note(`반납 승인 ${x.done}명${x.errors&&x.errors.length?` · 승인하지 못함 ${x.errors.length}명(새로 불러와 확인해 주세요)`:""}`)};
+  $("apvAll").disabled=true;
+  const x=await admDo({action:"return_approve",ids:ws.map(r=>r.id),approver:byName()},`${ws.length}명 반납을 승인했어요.`,`${ws.length}명 반납을 승인하는 중이에요…`);
+  $("apvAll").disabled=false;
+  if(x){const bad=new Set((x.errors||[]).map(e=>e.id));for(const r of ws)if(!bad.has(r.id))applyLocal(r.id,{status:"in"});
+    const msg=`반납 승인 ${x.done}명${bad.size?` · 승인하지 못함 ${bad.size}명(새로 불러와 확인해 주세요)`:""}`;note(msg);toast((bad.size?"":"✓ ")+msg,bad.size?"bad":"ok")}};
 
 /* 수정·삭제 창 (한 창을 여러 곳에서 써요) */
 const eDlg=$("eDlg");let eCur=null;

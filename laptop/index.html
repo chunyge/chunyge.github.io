@@ -7,7 +7,7 @@
 <meta name="description" content="노트북 ON — 평택마이스터고등학교 교육정보부의 교원용 노트북 지급·반납 관리 페이지. 반납, 점검, 배정, 수령 서명, 최종 승인을 기기별로 잇고, 지급과 반납을 전자서명으로 확인하고, 확인증과 관리대장을 A4로 인쇄하거나 PDF로 저장합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7c">
+<link rel="stylesheet" href="style.css?v=7d">
 <style id="pageStyle">@page{size:A4 portrait;margin:0}</style>
 </head>
 <body>
@@ -391,6 +391,8 @@
 </dialog>
 
 <!-- 확인증 다시 보기 (본인 확인) -->
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
 <!-- 7판: 관리자 수정·삭제 -->
 <dialog id="eDlg" aria-labelledby="eTitle">
  <form class="dl" id="eForm" method="dialog" autocomplete="off">
@@ -629,7 +631,7 @@
 
 <div id="printRoot" aria-hidden="true"></div>
 
-<script src="docs.js?v=7c"></script>
-<script src="app.js?v=7c"></script>
+<script src="docs.js?v=7d"></script>
+<script src="app.js?v=7d"></script>
 </body>
 </html>
