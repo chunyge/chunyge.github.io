@@ -1,5 +1,150 @@
 [
  {
+  "date": "2026-12-24",
+  "theme": {
+   "title": "총성이 멎은 고요한 밤",
+   "line": "208년 전 오늘(1818년 12월 24일) 오스트리아의 작은 마을에서 「고요한 밤」이 처음 불렸고, 112년 전 오늘 밤 전선의 병사들은 이 노래로 잠시 총을 내려놓았어요. 다툼을 쉬고 마음을 고요히 하는 성탄 전야"
+  },
+  "painting": {
+   "title": "거룩한 밤 (목자들의 경배)",
+   "orig": "La Notte",
+   "artist": "코레조",
+   "year": "1522~1530",
+   "museum": "드레스덴 고전 거장 미술관 (독일)",
+   "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Correggio_-_The_Holy_Night_-_Google_Art_Project.jpg?width=1400",
+   "link": "https://commons.wikimedia.org/wiki/File:Correggio_-_The_Holy_Night_-_Google_Art_Project.jpg",
+   "story": [
+    "캄캄한 마구간 한가운데, 갓 태어난 아기가 빛을 내고 있어요. 그림에 등불은 따로 없어요. 아기를 안은 마리아의 얼굴이 그 빛을 받아 환하게 웃고, 둘레의 사람들도 아기에게서 나온 빛으로 모습을 드러내요.",
+    "왼쪽에서는 목자들이 막 도착해 놀란 눈으로 다가오고, 한 여인은 너무 눈부셔 손으로 얼굴을 가려요. 위쪽에는 천사들이 구름처럼 엉켜 내려오고, 오른쪽 어둠 속에서는 요셉이 당나귀를 돌보며 이 밤을 지켜요."
+   ],
+   "look": "그림에서 가장 밝은 아기에서 출발해, 빛이 마리아 → 눈을 가린 여인 → 천사들 → 어둠 속 요셉 순서로 옅어지는 길을 따라가 보세요.",
+   "episode": {
+    "title": "화가 이야기 · 한 집안의 예배당에서 왕의 궁전으로",
+    "paras": [
+     "1522년 10월, 이탈리아 레조에밀리아의 알베르토 프라토네리가 산프로스페로 성당에 있는 자기 집안 예배당을 위해 코레조에게 이 그림을 주문했어요. 그림은 1520년대 끝 무렵에야 완성되어 1530년 예배당에 걸렸어요. 위쪽 천사들의 모습은 코레조가 같은 시기 그린 파르마 대성당 천장 그림 속 인물들과 닮았다는 평을 들어요.",
+     "그림은 금세 이름이 났어요. 루벤스와 벨라스케스가 이 그림을 보려고 레조에밀리아를 찾았다고 전해요. 1640년에는 모데나의 프란체스코 1세 데스테 공작이 이 그림을 성당에서 떼어 자기 갤러리로 가져갔고, 성당에는 지금도 옛 액자 안에 복제본이 남아 있어요.",
+     "1746년 작센의 아우구스트 3세가 에스테 가문 소장품 걸작 100여 점과 함께 사들이면서 그림은 드레스덴으로 갔어요. 그 뒤 수십 년 동안 드레스덴에서 가장 유명한 그림이었고, 1800년 무렵에야 라파엘로의 「시스티나 성모」에게 그 자리를 내주었대요."
+    ],
+    "sources": [
+     [
+      "Nativity (Correggio): Wikipedia",
+      "https://en.wikipedia.org/wiki/Nativity_(Correggio)"
+     ],
+     [
+      "The Holy Night: Google Arts & Culture (드레스덴 국립미술관)",
+      "https://artsandculture.google.com/asset/the-holy-night/7wGhio0LPVXb_g?avm=2&hl=en"
+     ]
+    ]
+   }
+  },
+  "quote": {
+   "text": "나는 마음속 깊이 크리스마스를 기리고, 일 년 내내 그 마음을 간직하도록 애쓰겠습니다.",
+   "orig": "I will honour Christmas in my heart, and try to keep it all the year.",
+   "who": "찰스 디킨스 (스크루지의 말)",
+   "src": "『크리스마스 캐럴(A Christmas Carol)』 제4절 (1843)",
+   "why": "구두쇠 스크루지가 크리스마스이브 밤에 세 유령을 만나고 나서 하는 다짐이에요. 하룻밤의 고요와 너그러움을 그날로 끝내지 말고 남은 날들로 이어 가자는 말이라, 휴전의 밤에 꼭 어울려요."
+  },
+  "word": {
+   "word": "크리스마스",
+   "hanja": "Christ + mass · ‘그리스도의 미사’",
+   "meaning": "예수의 탄생을 기념하는 날. 12월 25일이며, 우리말로는 성탄절(聖誕節)이라고도 해요",
+   "story": [
+    "영어 Christmas는 늦은 고대 영어 ‘Cristes mæsse’, 곧 ‘그리스도(Christ)의 미사(mass)’에서 왔어요. ‘미사’는 라틴어 missa에서 왔는데, 예배 끝에 사제가 말하는 ‘Ite, missa est(가십시오, 파견되었습니다)’에서 비롯했다는 설명이 있어요.",
+    "‘Xmas’의 X는 알파벳 엑스가 아니라 그리스어 ‘그리스도(Χριστός)’의 첫 글자 키(Χ)예요. 그래서 크리스마스를 줄여 쓴 말일 뿐 낮춰 부르는 말이 아니고, 읽을 때도 ‘크리스마스’라고 읽는 게 맞아요. 이렇게 줄여 쓴 기록은 12세기 무렵 『앵글로색슨 연대기』의 ‘Xres mæsse’까지 거슬러 올라가요."
+   ],
+   "src": "Online Etymology Dictionary ‘Christmas’·‘Xmas’ · 한국경제 생글생글(2020.12.18)"
+  },
+  "challenge": {
+   "title": "올해의 작은 휴전 편지",
+   "time": "15분",
+   "steps": [
+    "올해 서먹해졌거나 고마운 말을 미뤄 둔 사람 한 명을 떠올려요.",
+    "그 사람과 함께한 좋은 장면 하나와 내 마음을 세 문장으로 적어요.",
+    "카드나 메시지로 보내고, 답이 없어도 괜찮다고 마음먹어요."
+   ],
+   "tip": "사과든 고마움이든, 한 줄이면 충분해요!"
+  },
+  "music": {
+   "title": "고요한 밤, 거룩한 밤 (Stille Nacht, heilige Nacht)",
+   "artist": "프란츠 크사버 그루버 작곡 · 요제프 모어 작사",
+   "performer": "라몬 바르가스 · 루체르너 칸토라이 소년합창단 · 콘칠리움 무지쿰 빈 (1995년 루체른 실황)",
+   "story": "1816년 젊은 신부 요제프 모어가 쓴 노랫말을, 1818년 성탄 전야 오베른도르프 성 니콜라우스 성당의 오르간 연주자 그루버가 두 목소리와 기타를 위한 곡으로 붙여 그날 밤 처음 불렀어요. ‘오르간이 고장 나서 기타로 불렀다’는 이야기는 근거 없는 전설이래요. 화려한 악기 없이 기타 한 대로 시작된 노래가, 백 년 뒤 전쟁터에서 서로 다른 말을 쓰는 병사들을 잠시 한마음으로 묶었어요.",
+   "links": [
+    {
+     "label": "애플 뮤직에서 듣기",
+     "url": "https://music.apple.com/song/261687429"
+    },
+    {
+     "label": "유튜브에서 찾기",
+     "url": "https://www.youtube.com/results?search_query=Stille+Nacht+heilige+Nacht+Gruber"
+    }
+   ]
+  },
+  "pop": {
+   "title": "퇴사할게여 (Narr. 기안84)",
+   "artist": "소연(SOYEON)",
+   "performer": "2026년 9월 7일 · 정규 1집 『끝내주는 인생』",
+   "story": "발매 열흘 남짓 만에 멜론·지니·벅스·바이브 일간 차트 1위에 올랐고, 석 달이 지난 12월 둘째 주 써클 디지털 차트에서도 9위를 지키고 있어요. 소연이 아이돌 일을 계속할지 고민했던 마음을 담아 직접 노랫말을 쓴, 시원한 밴드 사운드의 ‘퇴사’ 노래예요. 한 해 내내 쥐고 있던 짐을 성탄 전야만큼은 내려놓고, 일과도 잠깐 휴전해 보라는 기분으로 골랐어요.",
+   "youtube": "7mDDM0eBWR0",
+   "links": [
+    {
+     "label": "유튜브에서 보기",
+     "url": "https://www.youtube.com/watch?v=7mDDM0eBWR0"
+    }
+   ]
+  },
+  "poem": {
+   "title": "나그네의 밤 노래 Ⅱ (Wandrers Nachtlied II)",
+   "poet": "요한 볼프강 폰 괴테(Johann Wolfgang von Goethe)",
+   "year": "1780",
+   "stanzas": [
+    [
+     "모든 산봉우리 위에",
+     "고요가 깃들고,",
+     "모든 우듬지에서",
+     "너는 느끼지 못하리",
+     "한 줄기 숨결조차.",
+     "작은 새들도 숲속에서 말이 없다.",
+     "기다려라, 머지않아",
+     "너도 쉬게 되리니."
+    ]
+   ],
+   "story": [
+    "서른한 살의 괴테가 1780년 9월 6일 저녁, 일메나우 근처 키켈한 산꼭대기 사냥막에서 하룻밤을 묵으며 나무 벽에 적은 여덟 줄이에요. 쉰 해가 지난 1831년 여름, 세상을 떠나기 반년 전에 그 오두막을 다시 찾은 괴테는 벽에 남은 자기 글씨를 알아보고 눈물을 흘렸다고 전해요.",
+    "산봉우리에서 나무 끝, 새들, 그리고 ‘너’에게로 고요가 차례로 내려앉아요. 총성이 멎은 성탄 전야처럼, 시끄러운 하루 끝에 찾아오는 쉼을 조용히 약속하는 시예요. 슈베르트가 곡을 붙인 가곡으로도 사랑받아요. 우리말 옮김: 공작소"
+   ],
+   "read": "한 줄 읽을 때마다 숨을 한 번 고르고, 마지막 두 줄은 아주 천천히 낮게 읽어 보세요.",
+   "src": "1780년 키켈한 산 사냥막 벽에 처음 적음 · 1815년 괴테 작품집 수록 · 저작권 보호 기간이 끝난 작품",
+   "link": "https://www.lieder.net/lieder/get_text.html?TextId=6568"
+  },
+  "sources": [
+   [
+    "The First Performance of ‘Silent Night’: History Today",
+    "https://www.historytoday.com/archive/months-past/first-performance-silent-night"
+   ],
+   [
+    "World War I’s Christmas Truce: History.com",
+    "https://www.history.com/articles/world-war-is-christmas-truce"
+   ],
+   [
+    "A Christmas Carol 원문: Project Gutenberg",
+    "https://gutenberg.org/files/46/46-h/46-h.htm"
+   ],
+   [
+    "Christmas·Xmas: Online Etymology Dictionary",
+    "https://www.etymonline.com/tw/word/Christmas"
+   ],
+   [
+    "Wanderer's Nightsong: Wikipedia",
+    "https://en.wikipedia.org/wiki/Wanderer%27s_Nightsong"
+   ],
+   [
+    "50주차 써클차트: 뉴스컬처",
+    "https://www.nc.press/news/articleView.html?idxno=633501"
+   ]
+  ]
+ },
+ {
   "date": "2026-12-21",
   "theme": {
    "title": "빈칸을 채우는 수수께끼",
