@@ -1,5 +1,151 @@
 [
  {
+  "date": "2026-12-25",
+  "theme": {
+   "title": "거인의 어깨에서 받은 선물",
+   "line": "384년 전 오늘(율리우스력 1642년 12월 25일) 뉴턴이 태어났고, 292년 전 오늘 바흐의 「크리스마스 오라토리오」 1부가 처음 울렸어요. 앞사람에게 받은 선물을 헤아리고, 다음 사람에게 건넬 선물을 떠올려 보는 성탄절"
+  },
+  "painting": {
+   "title": "동방박사의 경배",
+   "orig": "Adorazione dei Magi",
+   "artist": "젠틸레 다 파브리아노",
+   "year": "1423",
+   "museum": "우피치 미술관 (이탈리아 피렌체)",
+   "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Gentile_da_Fabriano_-_Adorazione_dei_Magi_-_Google_Art_Project.jpg?width=1400",
+   "link": "https://commons.wikimedia.org/wiki/File:Gentile_da_Fabriano_-_Adorazione_dei_Magi_-_Google_Art_Project.jpg",
+   "story": [
+    "그림 왼쪽 아래, 마구간 앞에 앉은 마리아가 아기를 안고 있어요. 가장 나이 든 왕은 왕관을 벗어 바닥에 내려놓고 엎드려 아기의 발에 입을 맞추고, 그 뒤로 둘째 왕이 무릎을 꿇고, 가장 젊은 왕은 금빛 선물을 든 채 서서 차례를 기다려요.",
+    "왕들 뒤로는 말과 개, 매, 표범까지 뒤섞인 화려한 행렬이 그림을 가득 채워요. 위쪽 세 개의 아치 안에는 박사들이 먼 길을 떠나 도시를 지나 이곳에 이르기까지의 여정이 이어 그려져 있어서, 그림 한 장에 긴 여행 이야기가 담겨 있어요."
+   ],
+   "look": "왼쪽 아래 아기에서 출발해 행렬을 거슬러 오른쪽 위 아치까지 올라가며, 선물 하나를 건네려고 걸어온 먼 길을 따라가 보세요.",
+   "episode": {
+    "title": "화가 이야기 · 피렌체 최고 부자의 300피오리노짜리 주문",
+    "paras": [
+     "1420년 피렌체에 온 젠틸레 다 파브리아노에게, 피렌체에서 손꼽히는 부자였던 은행가 팔라 스트로치가 이 제단화를 주문했어요. 산타 트리니타 성당 성구실에 새로 꾸민 집안 예배당에 걸 그림이었고, 값은 300피오리노로 숙련 기술자가 여섯 해 동안 버는 돈에 맞먹었다고 해요. 그림은 1423년 5월에 완성되었고, 화가는 라틴어로 이름과 날짜를 남겼어요.",
+     "젠틸레는 진짜 금박을 아낌없이 썼어요. 금박 위에 물감을 올려 빛 받는 곳이 은은하게 빛나게 했고, 장신구는 석고를 도톰하게 올린 뒤 금을 입혀 진짜 금붙이처럼 도드라지게 했어요. 촛불이 흔들리는 예배당에서는 더욱 반짝였을 거예요.",
+     "주문한 집안의 흔적도 숨어 있어요. 젊은 왕 뒤에서 매를 든 사람이 팔라 자신이라는 해석이 있는데, 토스카나 말로 '매 부리는 사람(strozzieri)'이 집안 이름과 닮았기 때문이래요. 매를 든 사람은 아버지 오노프리오이고 팔라는 앞쪽의 빨간 모자 쓴 남자라는 의견도 있어요."
+    ],
+    "sources": [
+     [
+      "Adoration of the Magi: 우피치 미술관",
+      "https://www.uffizi.it/en/artworks/adoration-of-the-magi"
+     ],
+     [
+      "Gentile da Fabriano, Adoration of the Magi: Smarthistory",
+      "https://smarthistory.org/?p=1530"
+     ]
+    ]
+   }
+  },
+  "quote": {
+   "text": "내가 더 멀리 보았다면, 그것은 거인들의 어깨 위에 서 있었기 때문입니다.",
+   "orig": "If I have seen further it is by standing on ye sholders of Giants.",
+   "who": "아이작 뉴턴",
+   "src": "로버트 훅에게 보낸 편지 (1675/76년 2월 5일, 율리우스력)",
+   "why": "크리스마스에 태어난 뉴턴이 동료 과학자 훅에게 쓴 편지 속 한 줄이에요. 이 비유마저 중세 샤르트르의 베르나르에게서 물려받은 말이라, 내가 가진 것 가운데 앞사람에게 받은 선물이 얼마나 많은지 헤아려 보게 해요."
+  },
+  "word": {
+   "word": "선물",
+   "hanja": "膳物 · 반찬 선 + 물건 물",
+   "meaning": "정을 담아 남에게 주는 물건. 또는 그런 물건을 주는 일",
+   "story": [
+    "‘선(膳)’은 고기 육(肉)에 소리를 나타내는 착할 선(善)을 더한 글자로, 본래 임금이나 귀한 이에게 올리는 잘 차린 음식, 반찬을 뜻했어요. 글자 그대로라면 선물은 ‘음식으로 된 물건’에 가깝고, ‘음식을 내려 준다’는 뜻이던 ‘선사(膳賜)’도 지금은 정성껏 물건을 건넨다는 말로 쓰여요.",
+    "그래서 선물의 본뜻을 ‘함께 나누어 먹으며 기쁨을 주는 것’으로 읽는 풀이도 있어요. 다만 이것은 확인된 어원이라기보다 해석에 가까워요. 한편 영어 present는 ‘앞에 내놓다’라는 뜻의 라틴어 praesentare에서 왔어요."
+   ],
+   "src": "나무위키 ‘膳’ · 전북도민일보 칼럼 「선물(膳物)」(2014) · 브런치 「‘선물(膳物)’의 의미」"
+  },
+  "challenge": {
+   "title": "나의 거인 세 사람",
+   "time": "15분",
+   "steps": [
+    "올해 나를 한 뼘 더 자라게 해 준 사람·책·경험 세 가지를 적어요.",
+    "각각에게서 받은 ‘선물’이 무엇이었는지 한 문장씩 써요.",
+    "그중 한 사람에게 고맙다는 메시지를 보내거나, 받은 것을 누군가에게 건넬 방법 하나를 정해요."
+   ],
+   "tip": "받은 걸 알아차리는 순간, 나도 누군가의 어깨가 돼요!"
+  },
+  "music": {
+   "title": "크리스마스 오라토리오 BWV 248 제1부 중 첫 합창 「환호하라, 기뻐하라(Jauchzet, frohlocket!)」",
+   "artist": "요한 제바스티안 바흐",
+   "performer": "네덜란드 바흐 협회 · 사토 슌스케 지휘 (2023년 녹화)",
+   "story": "292년 전 오늘, 1734년 크리스마스 아침 라이프치히 성 니콜라이 교회와 오후 성 토마스 교회에서 바흐가 토마스 합창단을 이끌고 처음 들려준 곡이에요. 팀파니가 혼자 둥둥 문을 열고, 트럼펫과 현악이 차례로 들어온 뒤에야 합창이 환하게 터져 나와요. 이 첫머리는 한 해 전 작센 왕비의 생일 축하곡을 고쳐 쓴 것이라, 축하의 선물이 다시 성탄의 선물로 건네진 셈이에요.",
+   "youtube": "PhhRDst_l10",
+   "links": [
+    {
+     "label": "유튜브에서 보기",
+     "url": "https://www.youtube.com/watch?v=PhhRDst_l10"
+    },
+    {
+     "label": "네덜란드 바흐 협회 작품 소개",
+     "url": "https://www.bachvereniging.nl/en/bwv/bwv-248-1"
+    }
+   ]
+  },
+  "pop": {
+   "title": "This is our Christmas",
+   "artist": "포레스텔라(Forestella)",
+   "performer": "2026년 12월 15일 · 윈터 시즌 싱글 「This is our Christmas」",
+   "story": "발매 당일 벅스 실시간 차트 1위에 올랐고, 51주차 써클차트에서는 다운로드 차트 1위를 차지했어요. 배두훈·강형호·조민규·고우림 네 사람의 포근한 화음으로 사랑하는 사람과 함께하는 겨울의 설렘을 그린 시즌송이에요. 네 목소리가 하나로 쌓이듯, 혼자보다 함께여서 더 따뜻한 성탄절에 어울려요.",
+   "youtube": "HrLGkzWcGfs",
+   "links": [
+    {
+     "label": "유튜브에서 보기",
+     "url": "https://www.youtube.com/watch?v=HrLGkzWcGfs"
+    }
+   ]
+  },
+  "poem": {
+   "title": "동방박사 (The Magi)",
+   "poet": "윌리엄 버틀러 예이츠(William Butler Yeats)",
+   "year": "1914",
+   "stanzas": [
+    [
+     "지금도 언제나처럼 마음의 눈으로 나는 본다,",
+     "뻣뻣하게 색칠된 옷을 입은, 창백하고 채워지지 않은 이들이",
+     "푸른 하늘 깊은 곳에 나타났다 사라지는 것을,",
+     "비에 닳은 돌 같은 오래된 얼굴들을 하고,",
+     "은빛 투구들을 나란히 띄운 채,",
+     "눈길은 여전히 한곳에 박혀, 다시 한번 찾기를 바라며,",
+     "골고다의 소란으로도 채워지지 않아서,",
+     "짐승들 깃든 바닥 위, 다스릴 수 없는 그 신비를."
+    ]
+   ],
+   "story": [
+    "아일랜드 시인 예이츠가 1914년 시집 『책임(Responsibilities)』에 실은 여덟 줄짜리 시예요. 시인의 마음의 눈에는 오래된 그림 속 동방박사들이 뻣뻣하게 색칠된 옷을 입은 채 하늘 깊은 곳에 나타났다 사라져요. 오늘의 명화 속 금빛으로 차려입은 왕들이 그대로 하늘로 걸어 나온 듯해요.",
+    "그런데 이 박사들은 선물을 한 번 바치고 끝나지 않아요. 아직도 채워지지 않은 눈으로 마구간에서 처음 본 신비를 다시 찾아 헤매요. 정말 귀한 것은 한 번 받고 끝나지 않고 평생 다시 찾아가게 만든다는 이야기로 읽어도 좋아요. 우리말 옮김: 공작소"
+   ],
+   "read": "한 문장으로 이어진 여덟 줄이니, 쉼표에서만 살짝 숨을 고르고 마지막 줄까지 한달음에 읽어 보세요.",
+   "src": "시집 『책임(Responsibilities)』(1914) 수록 · 저작권 보호 기간이 끝난 작품",
+   "link": "https://rpo.library.utoronto.ca/poems/magi"
+  },
+  "sources": [
+   [
+    "Newton's Life and Work at a Glance: The Newton Project",
+    "https://newtonproject.ox.ac.uk/his-life-and-work-at-a-glance"
+   ],
+   [
+    "Isaac Newton: Wikiquote",
+    "https://en.wikiquote.org/wiki/Isaac_Newton"
+   ],
+   [
+    "Jauchzet, frohlocket! BWV 248 I: Wikipedia",
+    "https://en.wikipedia.org/wiki/BWV_248_I"
+   ],
+   [
+    "Strozzi Altarpiece: Wikipedia",
+    "https://en.wikipedia.org/wiki/Strozzi_Altarpiece"
+   ],
+   [
+    "51주차 써클차트: 뉴스컬처",
+    "https://www.nc.press/news/articleView.html?idxno=633919"
+   ],
+   [
+    "포레스텔라 'This is our Christmas' 차트 1위: 스포츠경향",
+    "https://sports.khan.co.kr/article/202612220647003"
+   ]
+  ]
+ },
+ {
   "date": "2026-12-24",
   "theme": {
    "title": "총성이 멎은 고요한 밤",
