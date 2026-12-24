@@ -114,5 +114,12 @@
     "date": "2026-12-23",
     "url": "news/news-2026-12-23.html",
     "note": "정보부 뉴스 브런치"
+  },
+  {
+    "series": "daily",
+    "date": "2026-12-24",
+    "url": "https://drive.google.com/file/d/1Ri9uuCz58aoNeny6pv62RQhMw0FfdrYo/view",
+    "note": "통합판",
+    "pdf": "papers/daily-2026-12-24.pdf"
   }
 ]
