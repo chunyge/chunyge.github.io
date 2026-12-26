@@ -1,5 +1,156 @@
 [
  {
+  "date": "2026-12-27",
+  "theme": {
+   "title": "닻을 올리는 날",
+   "line": "195년 전 오늘(1831년 12월 27일) 스물두 살 찰스 다윈을 태운 비글호가 영국 플리머스를 떠났어요. 새해라는 바다로 닻을 올릴 채비를 해 보는 날"
+  },
+  "painting": {
+   "title": "아홉 번째 파도",
+   "orig": "The Ninth Wave (Девятый вал)",
+   "artist": "이반 아이바좁스키",
+   "year": "1850",
+   "museum": "러시아 국립 미술관 (상트페테르부르크)",
+   "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Hovhannes_Aivazovsky_-_The_Ninth_Wave_-_Google_Art_Project.jpg?width=1400",
+   "link": "https://commons.wikimedia.org/wiki/File:Hovhannes_Aivazovsky_-_The_Ninth_Wave_-_Google_Art_Project.jpg",
+   "story": [
+    "폭풍이 지난 새벽, 부서진 배의 돛대 하나에 몇 사람이 매달려 떠돌아요.",
+    "뒤로는 거대한 ‘아홉 번째 파도’가 솟지만, 구름을 뚫은 햇빛이 바다를 금빛으로 물들여요."
+   ],
+   "look": "솟은 파도에서 돛대의 사람들, 오른쪽 위 햇빛으로 눈을 옮겨 보세요.",
+   "episode": {
+    "title": "화가 이야기 · 바다를 기억으로 그린 사람",
+    "paras": [
+     "크림반도 항구 도시 페오도시야에서 태어나 러시아 해군의 화가로 평생 바다를 그렸어요. 바닷가가 아니라 화실에서 스케치와 기억으로 그렸다고 해요.",
+     "서른셋에 그린 이 그림은 황실 에르미타주를 거쳐 1897년 러시아 박물관의 첫 소장품 가운데 하나가 되었어요."
+    ],
+    "sources": [
+     [
+      "The Ninth Wave: State Russian Museum",
+      "https://rusmuseumvrm.ru/data/collections/painting/18_19/zh_2202/?lang=en"
+     ],
+     [
+      "Ivan Aivazovsky Life and Legacy: The Art Story",
+      "https://www.theartstory.org/artist/aivazovsky-ivan/life-and-legacy/"
+     ]
+    ]
+   }
+  },
+  "quote": {
+   "text": "비글호 항해는 내 삶에서 단연 가장 중요한 사건이었고, 내 진로 전체를 결정지었어요.",
+   "orig": "The voyage of the Beagle has been by far the most important event in my life, and has determined my whole career.",
+   "who": "찰스 다윈",
+   "src": "『자서전』 · 『찰스 다윈의 생애와 편지』(1887) 제1권에 실림",
+   "why": "갓 졸업한 청년이 오늘 오른 배가 평생의 길을 정했어요. 닻을 올리는 일의 무게를 떠올려 봐요."
+  },
+  "word": {
+   "word": "여행",
+   "hanja": "旅行 · 나그네 려(여) + 다닐 행",
+   "meaning": "볼일이 있거나 구경을 하려고 다른 고장이나 나라에 가는 일",
+   "story": [
+    "‘여(旅)’는 깃발(㫃) 아래 사람들(从)이 따르는 모습으로, 본래 깃발 아래 길을 떠나는 군대였어요. 군사 500명쯤의 부대를 뜻해 ‘여단(旅團)’에 그 뜻이 남았어요.",
+    "뜻이 넓어져 ‘나그네’가 되었고, 여객·여관·여정 같은 낱말이 생겼어요."
+   ],
+   "src": "위키낱말사전(Wiktionary) ‘旅’ · 한글한자(hangulhanja.com) ‘旅’ · Dong Chinese ‘旅’"
+  },
+  "challenge": {
+   "title": "새해 항해 일지 첫 장",
+   "time": "15분",
+   "steps": [
+    "올해 들렀던 ‘기항지’ 세 곳(기억에 남는 순간)을 적어요.",
+    "기항지마다 주워 온 ‘표본’(배운 것) 하나씩 써요.",
+    "새해 첫 달 항로 하나와 첫 행동을 날짜와 함께 적어요."
+   ],
+   "tip": "뱃멀미가 나도 괜찮아요, 배는 이미 떠났으니까요!"
+  },
+  "music": {
+   "title": "교향곡 9번 마단조 「신세계로부터」 작품 95 중 2악장 라르고",
+   "artist": "안토닌 드보르자크",
+   "performer": "",
+   "story": "뉴욕 국립음악원 교수로 바다를 건넌 드보르자크가 새 땅에서 쓴 교향곡으로, 1893년 12월 카네기 홀에서 초연되었어요. 느린 2악장 선율은 뒷날 제자가 노래 「고잉 홈(Goin' Home)」으로 만들었어요.",
+   "youtube": "IZkK5proWgc",
+   "links": [
+    {
+     "label": "유튜브에서 듣기",
+     "url": "https://www.youtube.com/watch?v=IZkK5proWgc"
+    },
+    {
+     "label": "애플 뮤직 클래시컬에서 보기",
+     "url": "https://classical.music.apple.com/my/work/antonin-dvorak-1841-pp24"
+    }
+   ]
+  },
+  "pop": {
+   "title": "Boogie Woogie",
+   "artist": "NCT DREAM",
+   "performer": "2026년 11월 9일 · 정규 6집 『DREAM AFTER DREAM』",
+   "story": "데뷔 10주년 정규 앨범의 타이틀곡으로, 1970년대 디스코 펑크에 신스를 얹은 노래예요. 함께 걸어온 시간과 동료를 노래했고, 11월 21일 「쇼! 음악중심」에서 세 번째 1위를 했어요.",
+   "youtube": "wG7pnZttup8",
+   "links": [
+    {
+     "label": "유튜브에서 보기",
+     "url": "https://www.youtube.com/watch?v=wG7pnZttup8"
+    }
+   ]
+  },
+  "poem": {
+   "title": "채프먼의 호메로스를 처음 읽고 (On First Looking into Chapman's Homer)",
+   "poet": "존 키츠(John Keats)",
+   "year": "1816",
+   "stanzas": [
+    [
+     "황금의 나라들을 나는 많이도 여행했고,",
+     "훌륭한 나라와 왕국도 숱하게 보았네.",
+     "시인들이 아폴론께 충성을 바치며 다스리는",
+     "서쪽의 많은 섬들도 두루 돌아보았네.",
+     "드넓은 땅 하나에 대해 나는 자주 들었네,",
+     "이마 깊은 호메로스가 제 영토로 다스린다는 곳.",
+     "그 맑고 고요한 하늘을 숨 쉬어 본 적은 없었네,",
+     "채프먼이 크고 당당하게 읽어 주기 전까지는.",
+     "그때 나는 느꼈네, 하늘을 지키던 어떤 이가",
+     "새 행성이 시야로 헤엄쳐 드는 것을 본 듯이,",
+     "또는 굳센 코르테스가 독수리 같은 눈으로",
+     "태평양을 바라보던 때처럼—그의 부하들은 모두",
+     "어지러운 짐작에 서로를 마주 보았네—",
+     "다리엔의 한 봉우리 위에서, 말없이."
+    ]
+   ],
+   "story": [
+    "스물한 살 키츠가 친구와 밤새 채프먼이 옮긴 호메로스를 읽고 그 새벽에 썼다고 전하는 소네트예요. 책 한 권이 열어 준 세계를 새 행성을 찾은 천문학자, 태평양을 처음 본 탐험가의 떨림에 견주었어요.",
+    "사실 태평양을 처음 본 유럽인은 발보아였지만, 봉우리 위 사람들의 침묵은 비글호 갑판의 젊은 다윈과도 닮았어요. 우리말 옮김: 공작소"
+   ],
+   "read": "끝의 ‘말없이’는 아주 낮게 읽어 보세요.",
+   "src": "런던 주간지 『이그재미너(The Examiner)』(1816년 12월 1일) 발표, 『시집(Poems)』(1817) 수록 · 저작권 보호 기간이 끝난 작품",
+   "link": "https://rpo.library.utoronto.ca/poems/first-looking-chapmans-homer"
+  },
+  "sources": [
+   [
+    "Darwin and the Voyage of the Beagle: Christ's College, Cambridge",
+    "https://www.christs.cam.ac.uk/darwin-and-voyage-beagle"
+   ],
+   [
+    "HMS Beagle departs England: HISTORY",
+    "https://www.history.com/this-day-in-history/december-27/hms-beagle-departs-england"
+   ],
+   [
+    "The Ninth Wave: Wikipedia",
+    "https://en.wikipedia.org/wiki/The_Ninth_Wave"
+   ],
+   [
+    "Carnegie Hall Premieres: Dvořák's New World Symphony",
+    "https://carnegiehall.org/Explore/Articles/2020/09/21/Carnegie-Hall-Premieres-Dvoraks-New-World-Symphony"
+   ],
+   [
+    "On First Looking into Chapman's Homer: Representative Poetry Online",
+    "https://rpo.library.utoronto.ca/poems/first-looking-chapmans-homer"
+   ],
+   [
+    "코르티스 2주 1위·베스티 5주 정상…51주차 써클차트: 뉴스컬처",
+    "https://www.nc.press/news/articleView.html?idxno=633919"
+   ]
+  ]
+ },
+ {
   "date": "2026-12-26",
   "theme": {
    "title": "어둠 속으로 던지는 실 한 가닥",
