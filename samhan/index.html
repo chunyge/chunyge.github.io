@@ -2135,7 +2135,7 @@ A.pz=k=>{if(!PZ)return;k=+k;const z=PZ;if(z.s<0)z.s=k;else if(z.s==k)z.s=-1;else
 /* 놀거리와 배움터: 첫 화면의 단추를 묶는다 */
 const tile2=(a,t,d)=>`<button data-a="${a}"><b>${t}</b><small>${d}</small></button>`;
 A.play=()=>modal(`<h2>놀거리</h2><div class="plays">${tile2('scenes','명장면 전투','살수부터 일리천까지 여덟 싸움')}${tile2('daily','오늘의 전장',`${dayT()} · 모두 같은 조건`)}${tile2('duo','둘이서 대결','한 기기로 두 모둠이 겨룬다')}${tile2('quiz10','역사 퀴즈','여덟 형태, 열 문제')}${tile2('museum:play','나의 박물관',`유물 ${musGet().d.length}/${Object.keys(AF).length}`)}${tile2('prac','전투 연습','조작을 익힌다')}</div>`,[['닫기']],{k:'silla'});
-A.learn=()=>modal(`<h2>배움터</h2><div class="plays">${tile2('allDex','역사 도감','유적과 유물')}${tile2('people','역사 인물','역사서 속 사람들')}${tile2('powers','세력 능력치','동아시아 여러 세력')}${tile2('about','고증과 각색','사실과 꾸밈의 구분')}</div>`,[['닫기']],{k:'baek'});
+A.learn=()=>modal(`<h2>배움터</h2><div class="plays">${tile2('films','명장면','움직이는 그림으로 보는 역사')}${tile2('allDex','역사 도감','유적과 유물')}${tile2('people','역사 인물','역사서 속 사람들')}${tile2('powers','세력 능력치','동아시아 여러 세력')}${tile2('about','고증과 각색','사실과 꾸밈의 구분')}</div>`,[['닫기']],{k:'baek'});
 /* 오늘의 전장: 날짜로 정해지는 전투. 같은 날에는 어느 기기에서나 같다 */
 const dayK=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()},dayT=(k=dayK())=>`${Math.floor(k/100)%100}월 ${k%100}일`,rngOf=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const seeded=(s,f)=>{const o=Math.random,r=rngOf(s);for(let i=0;i<5;i++)r();Math.random=r;try{return f()}finally{Math.random=o}};
