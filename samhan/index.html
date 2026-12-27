@@ -131,7 +131,7 @@ button.gold{background:#ffe28a;color:#3a2420;font-weight:700}
 #menu{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;padding-top:10px}#menu button{grid-column:span 2;padding:6px 4px}#menu .hot{grid-column:1/-1}#menu .hot+button:not(.dlc){grid-column:span 6}#menu .dlc{grid-column:span 3;font-size:15px;line-height:1.3}#menu .dlc small{font-size:13px}
 @media(orientation:landscape) and (max-height:499px){#title{display:none}#title.show{display:block}#logo{position:absolute;left:0;width:48%;padding-top:10px}#logo canvas{width:min(34vw,280px)}#menu{position:absolute;right:0;top:0;bottom:0;width:52%;max-width:none;align-content:center;overflow:auto;padding:8px 14px 8px 6px;gap:6px}#menu .hot{grid-column:1/-1}}
 
-.fsv{display:block;width:100%;height:auto}.fsx{display:block;width:84px;flex:none;border-radius:8px;overflow:hidden;border:2px solid #14302c;box-sizing:border-box}.vs .fsx{width:112px;margin:0 auto 6px}.pick.imp .fsx{width:min(92px,100%);margin:0 auto}.talk>.fsx{align-self:start}
+.fsv{display:block;width:100%;height:auto;image-rendering:pixelated}.fsx{display:block;width:84px;flex:none;border-radius:8px;overflow:hidden;border:2px solid #14302c;box-sizing:border-box}.vs .fsx{width:112px;margin:0 auto 6px}.pick.imp .fsx{width:min(92px,100%);margin:0 auto}.talk>.fsx{align-self:start}
 .flr{display:grid;grid-template-columns:84px 1fr auto;gap:8px;align-items:center;background:#14302c;border-radius:8px;padding:6px 8px}.shpc{width:84px;height:67px;image-rendering:pixelated;background:#337a98;border-radius:6px;flex:none}.fln{display:flex;gap:6px;align-items:center}.fln button{width:46px;padding:0;font-size:22px}
 .armb{display:flex;gap:10px;align-items:center;text-align:left;width:100%;padding:8px}.armb canvas.px{width:60px;height:60px;flex:none}.armb.on{outline:3px solid #ffe28a}.armb small{font-weight:400}
 @media(max-width:420px){.flr{grid-template-columns:60px 1fr auto}.flr .shpc{width:60px;height:48px}.armb .shpc{width:64px;height:51px}}
@@ -716,7 +716,7 @@ function sprite(t,k){const id=t+k;if(SPR[id])return SPR[id];const c=mk(36,36),g=
  const plates=(x,y,w,h,a,b)=>{R(x,y,w,h,a);for(let j=0;j<h;j+=2)for(let i=(j/2)%2;i<w;i+=2)R(x+i,y+j,1,1,b)};
  const face=(x,y)=>{R(x,y,9,7,skin);R(x,y+5,9,2,'#dba67c');R(x+4,y+2,1,2,dk);R(x+7,y+2,1,2,dk)};
  const helm=(x,y,pl)=>{R(x+1,y,7,2,ird);R(x,y+2,9,2,ir);R(x+1,y+1,1,2,ir);R(x+4,y,1,4,'#dfe6e6');R(x,y+4,2,4,ir);R(x-1,y+6,2,4,ird);if(pl){R(x+4,y-4,2,4,pl);R(x+2,y-4,2,2,pl)}};
- if(k=='hyi')yiSpr(R);else if(ARTY.includes(t))gunSpr(t,k,g,R,P);else if(t=='relic'){R(8,28,20,4,'#8b8f86');R(10,25,16,3,'#b9bdb1');[[9,20,18],[11,14,14],[13,8,10]].forEach(([x,y,w])=>{R(x+3,y+2,w-6,4,'#d8d6c4');R(x,y,w,2,'#5b6a66');R(x-1,y+1,1,1,'#5b6a66');R(x+w,y+1,1,1,'#5b6a66')});R(17,3,2,5,'#e2b033')}
+ if(k=='hyi')yiSpr(R,plates,face);else if(ARTY.includes(t))gunSpr(t,k,g,R,P);else if(t=='relic'){R(8,28,20,4,'#8b8f86');R(10,25,16,3,'#b9bdb1');[[9,20,18],[11,14,14],[13,8,10]].forEach(([x,y,w])=>{R(x+3,y+2,w-6,4,'#d8d6c4');R(x,y,w,2,'#5b6a66');R(x-1,y+1,1,1,'#5b6a66');R(x+w,y+1,1,1,'#5b6a66')});R(17,3,2,5,'#e2b033')}
  else if(t=='boar'||t=='tiger'){const a=t=='tiger'?'#e09a3c':'#6b4a38',b2=t=='tiger'?'#2b1a18':'#4a3126';R(6,16,20,11,a);R(22,12,10,10,a);R(23,9,3,3,a);R(29,9,3,3,a);R(29,15,2,2,'#1d1010');R(31,18,3,3,t=='tiger'?'#f6e3c0':'#c98f7a');[7,12,20,24].forEach(x=>R(x,26,3,7,b2));if(t=='tiger'){for(let i=0;i<5;i++)R(8+i*4,16,1,6,b2);R(2,10,2,8,a);R(4,16,3,2,a);R(29,20,4,2,'#fff')}else{R(8,14,14,3,b2);R(31,16,2,2,'#fff');R(4,17,2,5,b2)}}
  else if(HORSE.includes(t)){const ar=t=='gaema',h=ar?P.a:'#8a5a34',h2=ar?P.b:'#5f3b22';
   R(9,27,3,6,dk);R(14,28,3,5,'#4a2f20');R(21,28,3,5,'#4a2f20');R(25,27,3,6,dk);R(5,19,3,8,dk);
@@ -813,7 +813,7 @@ function drawShip(g,u,X,Y,T,now,bob){const m=u.flash&&now-u.flash<160?'w':u.done
 Object.assign(UT,{sj:['승자총통 부대',86,26,29,11,3,1,2,['volley']],jc:['조총 부대',80,26,30,9,3,1,3,['volley2']],hc:['화차',82,34,27,10,2,2,3,['hwacha']],wg:['완구',80,34,29,9,2,2,4,['jin']],br:['불랑기포',84,32,31,10,2,2,4,['bul']],cj:['천자총통',84,30,31,9,2,2,4,['chonl']],hj:['화전 부대',80,28,28,9,3,2,3,['hwajeon']],no:['쇠뇌 부대',80,26,30,9,3,2,4,['nosh']],gc:['검차',112,24,27,18,2,1,1,['gumcha']]});
 Object.assign(SK,{volley:['일제 사격',8,1,'atk',1,2,1.45,'승자총통을 한꺼번에 쏜다. 피해 1.45배','shot'],volley2:['돌아가며 쏘기',9,1,'atk',1,3,1.5,'줄을 바꾸며 이어서 쏜다. 피해 1.5배','shot'],hwacha:['화차 일제 발사',13,1,'blast',2,3,1.05,'수레에 실은 총통을 함께 쏜다. 이웃 칸의 적도 다친다','rocket'],jin:['비격진천뢰',14,1,'blast',2,4,1.2,'떨어진 뒤 터지는 쇠공. 이웃 칸의 적도 다친다','shell'],bul:['불랑기 이어 쏘기',10,1,'atk',2,4,1.55,'미리 재어 둔 자포를 갈아 끼우며 쏜다. 피해 1.55배','ball'],chonl:['천자총통',12,1,'atk',2,4,1.6,'대장군전을 쏘아 보낸다. 피해 1.6배','ball'],hwajeon:['불화살 쏘기',9,1,'blast',2,3,.95,'화약을 단 화살을 쏜다. 이웃 칸의 적도 다친다','rocket'],nosh:['쇠뇌 일제 사격',8,1,'atk',2,4,1.4,'멀리까지 나가는 쇠뇌를 함께 쏜다. 피해 1.4배'],gumcha:['칼날 수레 밀기',9,1,'push',1,1,1.35,'칼을 꽂은 수레로 적을 밀어낸다']});
 const ARTY=['sj','jc','hc','wg','br','cj','hj','no','gc'];
-function gunSpr(t,k,g,R,P){const skin='#f0c49b',dk='#2b1a18',wd='#8a5a34',ir='#8d979c',br='#b98a3c',man=(x,y,a)=>{R(x+2,y+17,3,6,P.b);R(x+7,y+17,3,6,P.b);R(x+1,y+8,10,10,a||P.a);R(x+5,y+8,2,9,P.c);R(x+2,y+1,8,7,skin);R(x+7,y+3,1,2,dk);R(x+1,y-1,10,3,dk);R(x+3,y-4,6,3,dk);R(x-1,y+3+6,2,6,P.b)};
+function gunSpr(t,k,g,R,P){const skin='#f0c49b',dk='#2b1a18',wd='#8a5a34',ir='#8d979c',br='#b98a3c',man=(x,y,a)=>{R(x+2,y+17,3,6,P.b);R(x+7,y+17,3,6,P.b);R(x+1,y+8,10,10,a||P.a);R(x+5,y+8,2,9,P.c);R(x+2,y+1,8,7,skin);R(x+2,y+6,8,2,'#dba67c');R(x+5,y+3,1,2,dk);R(x+8,y+3,1,2,dk);R(x+1,y-1,10,3,dk);R(x+3,y-4,6,3,dk);R(x-1,y+3+6,2,6,P.b)};
  if(t=='sj'||t=='jc'){man(9,9);R(17,20,15,2,t=='jc'?wd:br);if(t=='jc'){R(15,21,5,4,wd);R(22,19,10,1,ir)}else{[20,24,28].forEach(x=>R(x,19,1,4,'#8f651b'));R(12,21,6,2,wd)}R(32,18,2,2,'#ffcf5a');R(33,16,2,2,'#fff0b0')}
  else if(t=='no'){man(8,9);R(17,20,12,2,wd);g.strokeStyle='#6b3f22';g.lineWidth=2;g.beginPath();g.arc(23,21,9,-1.2,1.2);g.stroke();R(26,13,1,16,'#f2efe0');R(28,20,6,1,ir)}
  else if(t=='hj'){man(8,9);g.strokeStyle='#6b3f22';g.lineWidth=2;g.beginPath();g.arc(21,20,10,-1.2,1.2);g.stroke();R(25,11,1,19,'#f2efe0');R(16,20,14,1,wd);R(29,18,3,4,'#c8322b');R(32,17,3,3,'#ffcf5a')}
@@ -821,38 +821,37 @@ function gunSpr(t,k,g,R,P){const skin='#f0c49b',dk='#2b1a18',wd='#8a5a34',ir='#8
  else if(t=='gc'){man(1,9);R(12,14,16,10,P.a);R(12,14,16,2,P.c);R(17,17,6,4,P.b);for(let i=0;i<4;i++)R(28,13+i*3,7,1,'#e6edec');[15,25].forEach(x=>{g.fillStyle=dk;g.beginPath();g.arc(x,28,5,0,7);g.fill();g.fillStyle=wd;g.beginPath();g.arc(x,28,3,0,7);g.fill()})}
  else if(t=='wg'){man(1,9);R(13,24,18,5,wd);R(16,18,11,7,ir);R(14,13,15,6,'#6f7b82');R(13,12,17,2,ir);g.fillStyle='#241614';g.beginPath();g.arc(21.5,10,5,0,7);g.fill();R(20,3,2,3,'#ffcf5a');R(23,8,2,2,'#6f7b82');[15,28].forEach(x=>R(x,29,3,3,dk))}
  else{const c=t=='br'?br:'#6f7b82',c2=t=='br'?'#e2b75c':ir;man(1,9);R(12,18,20,5,c);R(12,18,20,1,c2);[15,20,25,30].forEach(x=>R(x,17,2,7,c2));if(t=='br')R(11,14,6,5,'#8f651b');R(32,19,2,3,'#241614');R(12,23,17,3,wd);[16,27].forEach(x=>{g.fillStyle=dk;g.beginPath();g.arc(x,28,4.5,0,7);g.fill();g.fillStyle=wd;g.beginPath();g.arc(x,28,2.5,0,7);g.fill()})}}
-/* 이순신의 전장 모습: 두정갑과 붉은 술 투구, 긴 칼, 망토 */
-function yiSpr(R){const n='#1d3a5c',n2='#142a44',go='#e2b75c',re='#b5302a',sk='#eec19a',dk='#1c1214',st='#c9d3d8';
- R(5,14,8,16,re);R(4,20,6,12,'#8f2420');R(12,29,4,5,dk);R(20,29,4,5,dk);R(10,16,16,14,n);R(10,22,16,2,n2);R(17,16,2,14,re);for(let y=0;y<4;y++)for(let x=0;x<6;x++)if(x!=2||1)R(11+x*2.6,17+y*3,1,1,go);R(8,15,5,6,go);R(23,15,5,6,go);R(9,16,3,4,n);R(24,16,3,4,n);R(10,24,16,2,'#7a5232');R(17,24,2,2,go);
- R(14,8,9,7,sk);R(18,10,1,2,dk);R(21,10,1,2,dk);R(17,9,3,1,dk);R(20,9,3,1,dk);R(17,13,6,1,dk);R(18,14,4,3,dk);R(12,6,12,3,n);R(12,8,12,1,go);R(14,3,8,3,n);R(17,3,2,3,go);R(17,-0,2,3,go);R(15,0,2,3,re);R(19,0,3,2,re);R(11,9,3,6,n);R(11,14,3,1,go);R(22,9,2,3,n);R(28,4,2,22,st);R(28,4,1,22,'#fff');R(26,25,6,2,go);R(28,27,2,5,dk);R(25,22,4,3,sk)}
-/* 인물 얼굴: 납작한 면과 그늘로 그린 초상. 실제 모습이 전하지 않는 인물이 많아 상상으로 그렸다
-   o: hat 투구 helm·관모 gwan·복두 bok·승려 monk·갓 gat, a 옷, b 그늘, c 장식, sk 살빛, hair, beard 0~3, age, bg [위, 아래], prop */
-function facesvg(o,n=''){const sk=o.sk||'#e9b98e',s2=o.s2||'#cf9468',h=o.hair||'#231815',{a,b,c}=o,p=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`,L=(d,s,w=2)=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,bg=o.bg||['#24556b','#143443'];
- let s=p('M0 0H120V140H0z',bg[1])+p('M0 0H120V78L0 104z',bg[0]);
- if(o.scene=='sea')s+=`<circle cx="96" cy="26" r="13" fill="#f3d9a0" opacity=".9"/>`+[88,98,108].map((y,i)=>p(`M0 ${y}q15 -6 30 0t30 0t30 0t30 0V140H0z`,['#1d5468','#174656','#103646'][i])).join('')+p('M4 80h22l-4 7h-14z','#0e2833')+p('M14 62v18h-2v-18zM15 63l10 5l-10 5z','#0e2833');
- else if(o.scene=='wall')s+=p('M0 92h14v-8h14v8h14v-8h12v56H0zM66 92v-8h12v8h14v-8h14v8h14v48H66z','#0d2d37');
- else if(o.scene=='mount')s+=p('M0 96L26 58L48 88L78 46L120 96V140H0z','#ffffff14')+p('M0 112L40 80L70 104L100 78L120 98V140H0z','#00000030');
- else if(o.scene=='snow')s+=p('M0 96L30 62L52 90L84 50L120 92V140H0z','#dfeaec40')+[[14,18],[34,40],[98,16],[106,52],[20,66],[88,34],[60,10]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8" fill="#fff" opacity=".8"/>`).join('');
- if(o.cape)s+=p('M22 140C20 112 30 100 44 96L76 96C92 100 102 112 100 140z',o.cape);
- /* 목과 어깨 */s+=p('M50 80h20v20H50z',s2)+p('M14 140C16 114 30 106 48 100L60 108L72 100C90 106 104 114 106 140z',a)+p('M60 108L72 100C90 106 104 114 106 140H74z',b);
- if(o.arm){/* 갑옷 */for(let y=0;y<4;y++)for(let x=0;x<9;x++){const X=24+x*9+(y%2)*4.5,Y=112+y*8;if(X>22&&X<98&&Y>106+Math.abs(X-60)*.22&&Math.abs(X-60)>7)s+=`<circle cx="${X}" cy="${Y}" r="1.5" fill="${c}"/>`}s+=p('M12 128C12 112 22 105 34 103L40 113C32 117 28 122 27 134z',c)+p('M108 128C108 112 98 105 86 103L80 113C88 117 92 122 93 134z',c)+p('M17 126C18 115 24 109 33 107L36 112C30 115 26 120 25 130z',b)+p('M103 126C102 115 96 109 87 107L84 112C90 115 94 120 95 130z',b)+p('M46 99L60 109L74 99L78 105L60 118L42 105z',o.scarf||'#b5302a')+p('M54 116h12l-2 24h-8z',o.scarf||'#b5302a')}
- else if(o.monk)s+=p('M46 100L84 140H66L40 106z','#8f3a2a')+p('M46 100L60 109L74 100L70 96L60 103L50 96z','#d9d2bd')+[0,1,2,3,4,5,6].map(i=>`<circle cx="${42+i*6}" cy="${122+Math.sin(i/6*3.14)*9}" r="3.2" fill="#5a3b26"/>`).join('');
- else s+=p('M46 100L60 109L74 100L78 104L60 120L42 104z','#efe8d6')+p('M58 118h4v22h-4z',c)+(o.belt?p('M22 130h76v6H22z',o.belt):'');
- /* 얼굴 */s+=p('M36 54q-6 -2 -5 7t8 10zM84 54q6 -2 5 7t-8 10z',s2)+p('M38 40C38 26 82 26 82 40L82 62C82 76 72 90 60 91C48 90 38 76 38 62z',sk)+p('M66 32C78 32 82 36 82 42V62C82 76 72 90 60 91C70 82 74 72 73 58z',s2,'opacity=".55"');
- /* 눈썹과 눈 */const br=o.old?'#8c847a':h;s+=p('M43 51q7 -5 13 -1l-.6 3q-6 -3 -12 0z',br)+p('M77 51q-7 -5 -13 -1l.6 3q6 -3 12 0z',br)+p('M45 58q5 -4 10 0q-5 3.4 -10 0z','#fbf4ea')+p('M75 58q-5 -4 -10 0q5 3.4 10 0z','#fbf4ea')+`<circle cx="50.4" cy="57.8" r="2.1" fill="#20130f"/><circle cx="69.6" cy="57.8" r="2.1" fill="#20130f"/><circle cx="51.1" cy="57" r=".7" fill="#fff"/><circle cx="70.3" cy="57" r=".7" fill="#fff"/>`+L('M44.5 57.2q5.5 -4.6 11 -.2','#2b1a15',1.6)+L('M75.5 57.2q-5.5 -4.6 -11 -.2','#2b1a15',1.6)+p('M60 55l4 12q-4 3 -8 1z',s2,'opacity=".8"')+L('M56 68q4 2.6 8 0','#a86a48',1.5)+L('M53.5 76.4q6.500 2.200 13 0','#8f4a3a',2);
- if(o.old)s+=L('M43 64q4 2 7 1',s2,1.2)+L('M77 64q-4 2 -7 1',s2,1.2)+L('M48 44h24',s2,1);
- const bd=o.old?'#d8d2c6':h;if(o.beard>0)s+=p('M60 71q-8 -1 -13 6q7 -1 13 -2.600q6 1.600 13 2.600q-5 -7 -13 -6z',bd);if(o.beard>1)s+=p('M54 81q6 3 12 0l-2 12q-4 5 -8 0z',bd);if(o.beard>2)s+=p('M39 62C40 78 48 88 54 92L60 108L66 92C72 88 80 78 81 62L78 72C74 82 68 84 66 81q-6 3 -12 0C52 84 46 82 42 72z',bd);
- /* 머리쓰개 */if(o.hat=='helm')s+=p('M34 47C34 20 48 14 60 13C72 14 86 20 86 47L82 43C74 38 46 38 38 43z',a)+p('M66 13.600C78 17 86 26 86 47L82 43C79 41 75 40 71 39.500C73 29 71 20 66 13.600z',b)+p('M33 45C44 35 76 35 87 45L85 50C76 42 44 42 35 50z',c)+p('M57 14h6l1.500 24h-9z',c)+`<circle cx="60" cy="31" r="3.600" fill="${o.scarf||'#b5302a'}"/>`+p('M57.500 14L60 1L62.500 14z',c)+p('M60 4C70 -1 78 4 82 13C74 10 68 12 62 11z',o.scarf||'#b5302a')+p('M34 48L31 74C32 82 37 86 41 87L40 50z',a)+p('M86 48L89 74C88 82 83 86 79 87L80 50z',b)+[56,64,72].map(y=>`<circle cx="36" cy="${y}" r="1.500" fill="${c}"/><circle cx="84" cy="${y}" r="1.500" fill="${c}"/>`).join('');
- else if(o.hat=='gwan')s+=p('M37 44C37 30 46 24 60 24C74 24 83 30 83 44C72 38 48 38 37 44z','#1b1413')+p('M43 30C44 16 52 10 60 10C68 10 76 16 77 30z','#2a2120')+p('M62 10C70 11 76 17 77 30H68z','#161010')+p('M36 34C22 30 14 34 10 40C20 44 30 42 38 40z','#1b1413')+p('M84 34C98 30 106 34 110 40C100 44 90 42 82 40z','#1b1413');
- else if(o.hat=='bok')s+=p('M37 45C36 32 44 27 60 27C76 27 84 32 83 45C72 39 48 39 37 45z','#1b1413')+p('M42 34V14H78V34C68 30 52 30 42 34z','#2a2120')+p('M66 14H78V34C74 32 70 31.500 66 31z','#161010')+p('M36 47L6 51V54.500L36 51zM84 47L114 51V54.500L84 51z','#1b1413');
- else if(o.hat=='monk')s+=p('M38 46C37 26 48 18 60 18C72 18 83 26 82 46C80 36 74 31 60 31C46 31 40 36 38 46z','#c9966c')+p('M44 26q16 -10 32 0q-16 -5 -32 0z','#ffffff30');
- else if(o.hat=='band')s+=p('M36 46C34 22 48 16 60 16C74 16 86 22 84 46C80 34 74 32 60 32C46 32 40 34 36 46z',h)+p('M35 38C46 31 74 31 85 38L84 45C74 38 46 38 36 45z',o.scarf||'#c8322b')+p('M56 18C54 8 66 8 64 18z',h)+p('M84 40L100 46L96 52L84 46z',o.scarf||'#c8322b');
- if(o.prop=='sword')s+=p('M97 40h4v70h-4z','#dfe6e8')+p('M99 40h2v70h-2z','#fff')+p('M97 40L101 34V40z','#dfe6e8')+p('M91 108h16v4H91z','#e2b75c')+p('M97 112h4v18h-4z','#3a2416');
- else if(o.prop=='bow')s+=L('M100 34Q118 84 96 134','#8a5a34',4)+L('M100 34L96 134','#efe8d6',1);
- else if(o.prop=='staff')s+=p('M18 30h3v110h-3z','#8a5a34')+`<circle cx="19.500" cy="24" r="8" fill="none" stroke="#e2b75c" stroke-width="3"/>`;
- else if(o.prop=='scroll')s+=p('M82 116h30v18H82z','#efe4c4')+p('M80 114h4v22h-4zM110 114h4v22h-4z','#8a5a34')+L('M88 121h18M88 126h18M88 131h12','#8c7a56',1.5);
- else if(o.prop=='gun')s+=p('M80 118l34 -14l3 7l-34 14z','#6f7b82')+p('M84 116l3 7M94 112l3 7M104 108l3 7','none','stroke="#aab4b8" stroke-width="3"')+`<circle cx="116" cy="106" r="5" fill="#ffcf5a"/>`;
- return `<svg class="fsv" viewBox="0 0 120 140" role="img" aria-label="${n} 상상 초상">${s}</svg>`}
+/* 이순신의 전장 모습: 본편 장수와 같은 몸과 얼굴에 붉은 망토, 남색 두정갑, 긴 칼 */
+function yiSpr(R,plates,face){const n='#2f6fa8',n2='#1d4468',go='#e8c14a',re='#b5442f',re2='#7c2a22',ir='#aab4b8',ird='#6f7b82',dk='#2b1a18';
+ R(6,16,6,14,re);R(5,20,3,11,re2);R(12,26,5,6,n2);R(19,26,5,6,n2);R(12,31,5,2,dk);R(19,31,5,2,dk);plates(11,16,14,12,n,go);R(17,16,2,12,re);R(11,22,14,2,n2);R(17,22,2,2,go);R(8,16,4,5,n2);R(24,16,4,5,n2);R(8,16,4,1,go);R(24,16,4,1,go);R(8,21,3,4,n2);R(25,21,3,3,n2);R(25,24,3,2,'#f0c49b');
+ face(14,8);R(17,13,6,1,dk);R(19,14,3,3,dk);
+ R(15,4,7,2,ird);R(14,6,9,3,ir);R(14,8,9,1,go);R(18,3,1,6,go);R(18,0,1,3,go);R(19,0,5,2,re);R(23,1,3,2,re);R(13,9,3,6,n2);R(13,14,3,1,go);
+ R(29,3,2,20,'#e6edec');R(27,23,6,1,go);R(29,24,2,4,dk)}
+/* 인물 얼굴: 본편 인물과 같은 도트 그림(36×42). 살빛, 눈, 투구와 미늘 갑옷의 빛깔을 본편 sprite에 맞춘다. 실제 모습이 전하지 않아 상상으로 그렸다
+   o: hat helm·gwan·bok·monk·band, arm 갑옷, monk 승복, a 옷, b 그늘, c 장식, scarf, beard 0~3, old, bg [위, 아래], prop */
+const FPX={};
+function facePix(o){const c=mk(36,42),g=c.getContext('2d'),R=(x,y,w,h,f)=>{g.fillStyle=f;g.fillRect(x,y,w,h)},sk='#f0c49b',s2='#dba67c',dk='#2b1a18',ir='#aab4b8',ird='#6f7b82',wd='#8a5a34',{a,b,c:cc}=o,sc=o.scarf||'#b5442f',plates=(x,y,w,h,A,B2)=>{R(x,y,w,h,A);for(let j=0;j<h;j+=2)for(let i=(j/2)%2;i<w;i+=2)R(x+i,y+j,1,1,B2)};
+ /* 몸 */
+ if(o.cape)R(2,30,32,12,o.cape);
+ if(o.prop=='sword'){R(31,8,2,25,'#e6edec');R(31,8,1,25,'#fff');R(29,33,6,1,cc);R(31,34,2,6,dk)}else if(o.prop=='staff'){R(3,6,2,36,wd);R(1,2,6,2,'#e2b033');R(1,6,6,2,'#e2b033');R(1,2,2,6,'#e2b033');R(5,2,2,6,'#e2b033')}
+ else if(o.prop=='bow'){[[30,8,2,3],[32,11,2,5],[33,16,2,12],[32,28,2,5],[30,33,2,3]].forEach(r=>R(...r,'#6b3f22'));R(30,11,1,22,'#f2efe0')}
+ if(o.arm){plates(7,31,22,11,ir,a);R(4,30,6,8,a);R(26,30,6,8,a);R(4,30,6,1,cc);R(26,30,6,1,cc);R(4,37,6,1,b);R(26,37,6,1,b);R(4,33,6,1,b);R(26,33,6,1,b);R(14,29,8,3,sc);R(16,32,4,10,sc);R(18,32,2,10,b)}
+ else{R(5,31,26,11,a);R(5,31,3,11,b);R(28,31,3,11,b);if(o.monk){R(13,29,10,2,'#d9d6cc');for(let i=0;i<11;i++)R(9+i*1.5,31+i,5,1,'#7c2a22');[10,13,16,19,22,25].forEach((x,i)=>R(x,[34,36,37,37,36,34][i],2,2,'#5a3b26'))}else{R(13,29,4,5,'#efe4c4');R(19,29,4,5,'#efe4c4');R(16,31,4,3,'#efe4c4');R(17,34,2,8,cc);if(o.belt)R(8,38,20,2,o.belt)}}
+ if(o.prop=='scroll'){R(23,34,11,6,'#efe4c4');R(22,33,2,8,wd);R(33,33,2,8,wd);R(26,36,5,1,'#8c7a56');R(26,38,4,1,'#8c7a56')}
+ if(o.prop=='gun'){R(23,34,11,3,ir);[25,28,31].forEach(x=>R(x,33,1,5,ird));R(34,32,2,4,'#ffcf5a')}
+ /* 얼굴: 본편 조언자처럼 앞을 본다 */
+ R(15,27,6,4,s2);R(10,13,16,15,sk);R(11,28,14,1,s2);R(10,25,16,3,s2);R(8,18,2,4,sk);R(26,18,2,4,s2);R(24,14,2,11,s2);
+ const br=o.old?'#c9c5ba':dk;R(12,17,5,1,br);R(20,17,5,1,br);R(13,19,3,2,dk);R(21,19,3,2,dk);R(13,19,1,1,'#fff');R(21,19,1,1,'#fff');R(17,20,2,4,'#cf9c74');R(16,26,4,1,'#a5603f');
+ const bd=o.old?'#d9d6cc':dk;if(o.beard>0){R(13,24,4,1,bd);R(19,24,4,1,bd);R(12,25,2,1,bd);R(22,25,2,1,bd)}if(o.beard>1){R(16,27,4,3,bd);R(17,30,2,2,bd)}if(o.beard>2){R(10,22,2,6,bd);R(24,22,2,6,bd);R(11,27,14,3,bd);R(13,30,10,2,bd);R(15,32,6,3,bd);R(16,26,4,1,'#a5603f')}
+ /* 머리쓰개 */
+ const h=o.hat;if(h=='helm'){R(11,5,14,3,ird);R(9,8,18,5,ir);R(10,7,2,3,ir);R(9,8,18,1,a);R(8,13,20,2,a);R(8,14,20,1,cc);R(17,4,2,11,cc);R(16,9,4,3,sc);R(17,1,2,4,cc);R(19,0,5,2,sc);R(23,1,3,2,sc);R(7,15,3,13,a);R(26,15,3,13,b);[17,20,23,26].forEach(y=>{R(8,y,1,1,cc);R(27,y,1,1,cc)});R(22,8,5,5,ird)}
+ else if(h=='gwan'){R(10,8,16,6,dk);R(11,7,14,1,'#3a2a26');R(13,2,10,6,'#3a2a26');R(14,1,8,1,'#3a2a26');R(19,2,4,6,dk);R(11,8,14,1,'#54403a');R(8,16,2,1,dk);R(26,16,2,1,dk);R(3,15,5,4,'#3a2a26');R(2,16,1,2,'#3a2a26');R(28,15,5,4,'#3a2a26');R(33,16,1,2,'#3a2a26')}
+ else if(h=='bok'){R(10,7,16,7,dk);R(12,1,12,7,'#3a2a26');R(19,1,5,7,dk);R(12,7,12,1,'#54403a');R(0,15,10,1,dk);R(26,15,10,1,dk);R(0,14,2,1,dk);R(34,14,2,1,dk)}
+ else if(h=='monk'){R(12,7,12,2,sk);R(10,9,16,5,sk);R(22,9,4,5,s2);R(13,8,5,1,'#fbe0c0');R(10,13,1,4,'#c9966c');R(25,13,1,4,'#b98058')}
+ else if(h=='band'){R(10,7,16,6,dk);R(9,10,2,8,dk);R(25,10,2,8,dk);R(15,2,6,5,dk);R(16,5,4,1,sc);R(9,11,18,3,sc);R(26,12,6,2,sc);R(29,14,4,2,sc)}
+ /* 본편처럼 어두운 테두리 */
+ const d=g.getImageData(0,0,36,42),s=new Uint8ClampedArray(d.data);for(let y=0;y<42;y++)for(let x=0;x<36;x++){const i=(y*36+x)*4;if(s[i+3]>90){d.data[i+3]=255;continue}let n=0;for(const[p,q]of[[1,0],[-1,0],[0,1],[0,-1]]){const u=x+p,v=y+q;if(u>=0&&v>=0&&u<36&&v<42&&s[(v*36+u)*4+3]>90)n=1}d.data[i]=30;d.data[i+1]=18;d.data[i+2]=20;d.data[i+3]=n?255:0}g.putImageData(d,0,0);
+ const z=mk(36,42),q=z.getContext('2d');q.fillStyle=o.bg[0];q.fillRect(0,0,36,42);q.fillStyle=o.bg[1];q.fillRect(0,28,36,14);for(let x=0;x<36;x+=2)q.fillRect(x,27,1,1);q.drawImage(c,0,0);return z.toDataURL()}
 /* 화포를 쏘는 모습: ball 포탄, shell 비격진천뢰, rocket 여러 화살, shot 총알 */
 async function hitGun(a,b,d,k){const b0=B,s=performance.now(),L={ball:420,shell:620,rocket:460,shot:260}[k]||420;a.lunge={x:(a.x-b.x)*.3,y:(a.y-b.y)*.3,s};sfx(k=='shot'?'shot':k=='rocket'?'fire':'boom');fx.push({gun:k,x:a.x,y:a.y,X:b.x,Y:b.y,s,L:L+520,fl:L,sea:!!B.nav});if(k!='shot')shake(160);await wait(L);if(B!=b0)return d;b.hp=Math.max(0,b.hp-d);b.flash=performance.now();sfx(k=='shot'?'clash':'block');B.ki=Math.min(100,(B.ki||0)+(a.side=='p'?9:6)+(b.hp<=0&&a.side=='p'?12:0));pop(b,'-'+d,'#fff');if(d>=b.mhp*.35||b.hp<=0)shake(260);if(b.hp<=0){sfx('down');b.fade=performance.now();if(a.side=='p')B.stat.ko++;say(b.shp?`${b.n}이(가) 부서졌다`:`${b.n}이(가) 물러났다`)}await wait(260);a.lunge=null;return d}
 function drawGun(g,f,T,now){const q=now-f.s,x0=f.x*T+T/2,y0=f.y*T+T*.5,x1=f.X*T+T/2,y1=f.Y*T+T*.5,l=Math.hypot(x1-x0,y1-y0)||1,ux=(x1-x0)/l,uy=(y1-y0)/l,puff=(x,y,r,a,c)=>{g.fillStyle=c+Math.max(0,Math.min(255,Math.round(a*255))).toString(16).padStart(2,'0');g.beginPath();g.arc(x,y,r,0,7);g.fill()};
@@ -874,7 +873,7 @@ bae:{hat:'band',a:'#3a3440',b:'#26222c',c:'#e2b75c',scarf:'#e2b75c',beard:1,scen
 choe:{hat:'helm',arm:1,a:'#7a7f86',b:'#555a62',c:'#dfe6e8',scarf:'#f2efe6',beard:3,old:1,scene:'mount',bg:['#8a6a5a','#4a342c'],prop:'sword'},
 mu:{hat:'gwan',a:'#35608a',b:'#234463',c:'#e2b75c',beard:2,belt:'#7a5232',scene:'sea',bg:['#5a7f8a','#254650'],prop:'gun'},
 seong:{hat:'helm',arm:1,a:'#b5302a',b:'#861f1b',c:'#e2b75c',scarf:'#1d3a5c',beard:1,scene:'mount',bg:['#8a7a6a','#46382e'],prop:'bow'}};
-const imFace=(h,n)=>FC[h]?facesvg(FC[h],n):'';
+const imFace=(h,n='')=>FC[h]?`<img class="fsv px" src="${FPX[h]||(FPX[h]=facePix(FC[h]))}" alt="${n} 상상 초상">`:'';
 
 /* ===== 3. 공통·상태·지도·경영·외교 ===== */
 const $=q=>document.querySelector(q),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),cl=v=>Math.max(0,Math.min(100,Math.round(v))),rnd=n=>Math.floor(Math.random()*n);
