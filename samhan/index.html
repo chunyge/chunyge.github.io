@@ -716,7 +716,7 @@ function sprite(t,k){const id=t+k;if(SPR[id])return SPR[id];const c=mk(36,36),g=
  const plates=(x,y,w,h,a,b)=>{R(x,y,w,h,a);for(let j=0;j<h;j+=2)for(let i=(j/2)%2;i<w;i+=2)R(x+i,y+j,1,1,b)};
  const face=(x,y)=>{R(x,y,9,7,skin);R(x,y+5,9,2,'#dba67c');R(x+4,y+2,1,2,dk);R(x+7,y+2,1,2,dk)};
  const helm=(x,y,pl)=>{R(x+1,y,7,2,ird);R(x,y+2,9,2,ir);R(x+1,y+1,1,2,ir);R(x+4,y,1,4,'#dfe6e6');R(x,y+4,2,4,ir);R(x-1,y+6,2,4,ird);if(pl){R(x+4,y-4,2,4,pl);R(x+2,y-4,2,2,pl)}};
- if(k=='hyi')yiSpr(R,plates,face);else if(ARTY.includes(t))gunSpr(t,k,g,R,P);else if(t=='relic'){R(8,28,20,4,'#8b8f86');R(10,25,16,3,'#b9bdb1');[[9,20,18],[11,14,14],[13,8,10]].forEach(([x,y,w])=>{R(x+3,y+2,w-6,4,'#d8d6c4');R(x,y,w,2,'#5b6a66');R(x-1,y+1,1,1,'#5b6a66');R(x+w,y+1,1,1,'#5b6a66')});R(17,3,2,5,'#e2b033')}
+ if(k[0]=='h'&&FC[k.slice(1)])heroSpr(FC[k.slice(1)],t,R,plates,face);else if(ARTY.includes(t))gunSpr(t,k,g,R,P);else if(t=='relic'){R(8,28,20,4,'#8b8f86');R(10,25,16,3,'#b9bdb1');[[9,20,18],[11,14,14],[13,8,10]].forEach(([x,y,w])=>{R(x+3,y+2,w-6,4,'#d8d6c4');R(x,y,w,2,'#5b6a66');R(x-1,y+1,1,1,'#5b6a66');R(x+w,y+1,1,1,'#5b6a66')});R(17,3,2,5,'#e2b033')}
  else if(t=='boar'||t=='tiger'){const a=t=='tiger'?'#e09a3c':'#6b4a38',b2=t=='tiger'?'#2b1a18':'#4a3126';R(6,16,20,11,a);R(22,12,10,10,a);R(23,9,3,3,a);R(29,9,3,3,a);R(29,15,2,2,'#1d1010');R(31,18,3,3,t=='tiger'?'#f6e3c0':'#c98f7a');[7,12,20,24].forEach(x=>R(x,26,3,7,b2));if(t=='tiger'){for(let i=0;i<5;i++)R(8+i*4,16,1,6,b2);R(2,10,2,8,a);R(4,16,3,2,a);R(29,20,4,2,'#fff')}else{R(8,14,14,3,b2);R(31,16,2,2,'#fff');R(4,17,2,5,b2)}}
  else if(HORSE.includes(t)){const ar=t=='gaema',h=ar?P.a:'#8a5a34',h2=ar?P.b:'#5f3b22';
   R(9,27,3,6,dk);R(14,28,3,5,'#4a2f20');R(21,28,3,5,'#4a2f20');R(25,27,3,6,dk);R(5,19,3,8,dk);
@@ -821,12 +821,29 @@ function gunSpr(t,k,g,R,P){const skin='#f0c49b',dk='#2b1a18',wd='#8a5a34',ir='#8
  else if(t=='gc'){man(1,9);R(12,14,16,10,P.a);R(12,14,16,2,P.c);R(17,17,6,4,P.b);for(let i=0;i<4;i++)R(28,13+i*3,7,1,'#e6edec');[15,25].forEach(x=>{g.fillStyle=dk;g.beginPath();g.arc(x,28,5,0,7);g.fill();g.fillStyle=wd;g.beginPath();g.arc(x,28,3,0,7);g.fill()})}
  else if(t=='wg'){man(1,9);R(13,24,18,5,wd);R(16,18,11,7,ir);R(14,13,15,6,'#6f7b82');R(13,12,17,2,ir);g.fillStyle='#241614';g.beginPath();g.arc(21.5,10,5,0,7);g.fill();R(20,3,2,3,'#ffcf5a');R(23,8,2,2,'#6f7b82');[15,28].forEach(x=>R(x,29,3,3,dk))}
  else{const c=t=='br'?br:'#6f7b82',c2=t=='br'?'#e2b75c':ir;man(1,9);R(12,18,20,5,c);R(12,18,20,1,c2);[15,20,25,30].forEach(x=>R(x,17,2,7,c2));if(t=='br')R(11,14,6,5,'#8f651b');R(32,19,2,3,'#241614');R(12,23,17,3,wd);[16,27].forEach(x=>{g.fillStyle=dk;g.beginPath();g.arc(x,28,4.5,0,7);g.fill();g.fillStyle=wd;g.beginPath();g.arc(x,28,2.5,0,7);g.fill()})}}
-/* 이순신의 전장 모습: 본편 장수와 같은 몸과 얼굴에 붉은 망토, 남색 두정갑, 긴 칼 */
-function yiSpr(R,plates,face){const n='#2f6fa8',n2='#1d4468',go='#e8c14a',re='#b5442f',re2='#7c2a22',ir='#aab4b8',ird='#6f7b82',dk='#2b1a18';
- R(6,16,6,14,re);R(5,20,3,11,re2);R(12,26,5,6,n2);R(19,26,5,6,n2);R(12,31,5,2,dk);R(19,31,5,2,dk);plates(11,16,14,12,n,go);R(17,16,2,12,re);R(11,22,14,2,n2);R(17,22,2,2,go);R(8,16,4,5,n2);R(24,16,4,5,n2);R(8,16,4,1,go);R(24,16,4,1,go);R(8,21,3,4,n2);R(25,21,3,3,n2);R(25,24,3,2,'#f0c49b');
- face(14,8);R(17,13,6,1,dk);R(19,14,3,3,dk);
- R(15,4,7,2,ird);R(14,6,9,3,ir);R(14,8,9,1,go);R(18,3,1,6,go);R(18,0,1,3,go);R(19,0,5,2,re);R(23,1,3,2,re);R(13,9,3,6,n2);R(13,14,3,1,go);
- R(29,3,2,20,'#e6edec');R(27,23,6,1,go);R(29,24,2,4,dk)}
+/* 인물의 전장 모습: 초상(FC)과 같은 머리쓰개, 옷, 수염, 무기. 말을 타는 병과면 본편의 말에 태운다 */
+function heroSpr(o,t,R,plates,face){const ho=HORSE.includes(t),dk='#2b1a18',ir='#aab4b8',ird='#6f7b82',wd='#8a5a34',sk='#f0c49b',{a,b,c}=o,sc=o.scarf||'#b5442f',X=ho?-3:0,Y=ho?-1:0,Q=(x,y,w,h,f)=>R(x+X,y+Y,w,h,f),bd=o.old?'#d9d6cc':dk;
+ if(ho){R(9,27,3,6,dk);R(14,28,3,5,'#4a2f20');R(21,28,3,5,'#4a2f20');R(25,27,3,6,dk);R(5,19,3,8,dk);R(8,19,20,8,'#8a5a34');R(8,25,20,2,'#5f3b22');R(25,12,5,9,'#8a5a34');R(27,10,7,5,'#8a5a34');R(25,9,2,8,dk);R(13,18,9,4,a);R(28,13,6,1,sc);R(32,11,1,1,dk)}
+ if(o.cape){Q(7,16,5,ho?9:14,o.cape);if(!ho)Q(6,20,2,11,o.cape)}
+ /* 등에 멘 화살통 */if(o.prop=='bow'){Q(8,13,3,8,'#6b3f22');Q(8,11,1,2,'#fff');Q(10,11,1,2,'#fff')}
+ /* 몸 */if(ho)R(12,20,4,7,b);else{R(12,27,5,5,o.arm?b:dk);R(19,27,5,5,o.arm?b:dk);R(12,31,5,2,dk);R(19,31,5,2,dk)}
+ const bh=ho?6:12;if(o.arm){plates(11+X,16+Y,14,bh,ir,a);Q(17,16,2,bh,sc);Q(8,16,4,ho?4:5,a);Q(24,16,ho?3:4,ho?4:5,a);Q(8,16,4,1,c);Q(24,16,4,1,c);Q(11,22,14,2,b);Q(17,22,2,2,c)}
+ else{Q(10,16,16,ho?6:13,a);Q(8,17,3,ho?5:6,b);Q(25,17,ho?2:3,ho?4:6,b);if(o.monk){for(let i=0;i<6;i++)Q(11+i*2,16+i*2,4,2,'#7c2a22');Q(15,15,7,1,'#d9d6cc');[12,15,18,21].forEach((x,i)=>Q(x,[21,23,23,21][i],2,1,'#5a3b26'));if(!ho)Q(10,28,16,1,b)}else{Q(16,16,2,ho?6:13,c);Q(14,15,3,3,'#efe4c4');Q(19,15,3,3,'#efe4c4');Q(10,22,16,2,o.belt||b);if(!ho)Q(10,27,16,2,b)}}
+ Q(8,22,3,2,sk);if(!ho)Q(25,22,3,3,sk);
+ /* 얼굴과 수염 */face(14+X,8+Y);if(o.beard){Q(17,13,6,1,bd);if(o.beard>1)Q(19,14,3,3,bd);if(o.beard>2){Q(14,12,2,4,bd);Q(16,14,7,4,bd);Q(18,18,4,2,bd)}}
+ /* 머리쓰개 */const h=o.hat;if(h=='helm'){Q(15,4,7,2,ird);Q(14,6,9,3,ir);Q(14,8,9,1,c);Q(14,7,9,1,a);Q(18,3,1,6,c);Q(18,1,1,2,c);Q(19,1,5,2,sc);Q(23,2,2,2,sc);Q(13,9,3,6,a);Q(13,14,3,1,c)}
+ else if(h=='gwan'){Q(14,6,9,3,dk);Q(15,2,6,4,'#3a2a26');Q(10,9,4,3,'#3a2a26');Q(14,6,9,1,'#54403a')}
+ else if(h=='bok'){Q(14,6,9,3,dk);Q(15,1,7,5,'#3a2a26');Q(15,5,7,1,'#54403a');Q(5,9,9,1,dk);Q(5,8,1,1,dk)}
+ else if(h=='monk'){Q(15,6,7,2,sk);Q(14,8,1,2,'#c9966c');Q(16,6,3,1,'#fbe0c0')}
+ else if(h=='band'){Q(14,5,9,4,dk);Q(16,2,4,3,dk);Q(13,7,2,6,dk);Q(14,7,9,2,sc);Q(10,8,4,1,sc);Q(9,9,2,2,sc)}
+ /* 손에 든 것 */const p=o.prop;if(p=='sword'&&ho){R(21,17,4,3,sk);R(25,15,1,6,c);R(26,17,9,2,'#e6edec');R(26,17,8,1,'#fff');R(35,17,1,1,'#e6edec')}
+ else if(p=='sword'){Q(29,4,2,19,'#e6edec');Q(27,23,6,1,c);Q(29,24,2,4,dk)}
+ else if(p=='staff'){Q(29,6,1,27,wd);Q(27,1,5,1,'#e2b033');Q(27,5,5,1,'#e2b033');Q(27,1,1,5,'#e2b033');Q(31,1,1,5,'#e2b033')}
+ else if(p=='bow'&&ho){[[24,3,2,2],[26,5,2,3],[27,8,2,6],[26,14,2,3],[24,17,2,2]].forEach(r=>R(...r,'#6b3f22'));R(24,5,1,12,'#f2efe0');R(21,11,10,1,wd);R(31,10,2,3,'#e6edec');R(21,12,3,4,b);R(22,10,3,3,sk)}
+ else if(p=='bow'){[[27,9,2,2],[29,11,2,4],[30,15,2,9],[29,24,2,4],[27,28,2,2]].forEach(r=>Q(r[0],r[1],r[2],r[3],'#6b3f22'));Q(27,11,1,17,'#f2efe0');Q(17,20,15,1,wd);Q(32,19,2,3,'#e6edec')}
+ else if(p=='gun'){Q(20,20,13,3,ir);[22,26,30].forEach(x=>Q(x,19,1,5,ird));Q(33,18,2,2,'#ffcf5a');Q(17,21,4,2,wd)}
+ else if(p=='scroll'){Q(24,19,9,6,'#efe4c4');Q(23,18,1,8,wd);Q(33,18,1,8,wd);Q(26,21,5,1,'#8c7a56');Q(26,23,4,1,'#8c7a56')}
+ else{/* 지휘 깃발 */Q(28,3,1,28,wd);Q(29,4,6,8,sc=='#b5442f'?a:sc);Q(29,4,6,1,c);Q(31,7,2,2,c)}}
 /* 인물 얼굴: 본편 인물과 같은 도트 그림(36×42). 살빛, 눈, 투구와 미늘 갑옷의 빛깔을 본편 sprite에 맞춘다. 실제 모습이 전하지 않아 상상으로 그렸다
    o: hat helm·gwan·bok·monk·band, arm 갑옷, monk 승복, a 옷, b 그늘, c 장식, scarf, beard 0~3, old, bg [위, 아래], prop */
 const FPX={};
@@ -873,6 +890,19 @@ bae:{hat:'band',a:'#3a3440',b:'#26222c',c:'#e2b75c',scarf:'#e2b75c',beard:1,scen
 choe:{hat:'helm',arm:1,a:'#7a7f86',b:'#555a62',c:'#dfe6e8',scarf:'#f2efe6',beard:3,old:1,scene:'mount',bg:['#8a6a5a','#4a342c'],prop:'sword'},
 mu:{hat:'gwan',a:'#35608a',b:'#234463',c:'#e2b75c',beard:2,belt:'#7a5232',scene:'sea',bg:['#5a7f8a','#254650'],prop:'gun'},
 seong:{hat:'helm',arm:1,a:'#b5302a',b:'#861f1b',c:'#e2b75c',scarf:'#1d3a5c',beard:1,scene:'mount',bg:['#8a7a6a','#46382e'],prop:'bow'}};
+/* 고려에서 함께 싸우는 인물과 담판 상대 */
+Object.assign(FC,{yangg:{hat:'helm',arm:1,a:'#8f5a20',b:'#5f3a10',c:'#e8c14a',scarf:'#b5442f',beard:2,bg:['#7a8f9a','#3a4f5c'],prop:'bow'},
+kang:{hat:'helm',arm:1,a:'#4f6f3a',b:'#324a22',c:'#e8c14a',scarf:'#e8c14a',beard:3,bg:['#6a8f8a','#2f4f4c'],prop:'sword'},
+ddsu:{hat:'helm',arm:1,a:'#5a6f8f',b:'#36465f',c:'#dfe6e6',scarf:'#8d6fa3',beard:1,bg:['#7a8f9a','#3a4f5c'],prop:'sword'},
+cheok:{hat:'band',arm:1,a:'#9a3a2a',b:'#5f2016',c:'#e8c14a',scarf:'#ffe3d0',beard:2,bg:['#8aa0a8','#45606c'],prop:'sword'},
+oyc:{hat:'bok',a:'#5f6f86',b:'#3c4860',c:'#e8c14a',beard:2,belt:'#2b1a18',bg:['#8aa0a8','#45606c']},
+pseo:{hat:'helm',arm:1,a:'#4a6a5a',b:'#2c443a',c:'#e8c14a',scarf:'#4f74b8',beard:2,bg:['#8a7a5a','#4a4030']},
+smju:{hat:'helm',arm:1,a:'#7a5a7f',b:'#4f3854',c:'#dfe6e6',scarf:'#e8c14a',beard:1,bg:['#8a7a5a','#4a4030'],prop:'bow'},
+ktj:{hat:'band',a:'#5a4a3a',b:'#382c20',c:'#e8c14a',scarf:'#b5442f',beard:2,bg:['#4a6f7a','#1f3c46'],prop:'sword'},
+yicb:{hat:'helm',arm:1,a:'#5f7a3a',b:'#3c5020',c:'#e8c14a',scarf:'#f2efe6',beard:1,bg:['#8a6a5a','#4a342c'],prop:'sword'},
+jji:{hat:'helm',arm:1,a:'#2f5f7a',b:'#1c3d50',c:'#e8c14a',scarf:'#279a8f',beard:1,bg:['#5a7f8a','#254650']},
+nase:{hat:'helm',arm:1,a:'#6a5a8a',b:'#443a5c',c:'#e8c14a',scarf:'#d9a42b',beard:3,old:1,bg:['#5a7f8a','#254650'],prop:'sword'},
+sson:{hat:'helm',arm:1,a:'#8f6f8a',b:'#56405a',c:'#ecdcec',scarf:'#2b1a18',cape:'#5a3b26',beard:3,bg:['#8f7a8a','#4a3a48'],prop:'sword'}});
 const imFace=(h,n='')=>FC[h]?`<img class="fsv px" src="${FPX[h]||(FPX[h]=facePix(FC[h]))}" alt="${n} 상상 초상">`:'';
 
 /* ===== 3. 공통·상태·지도·경영·외교 ===== */
@@ -2909,12 +2939,12 @@ XPS.go={k:'go',n:'고려: 북방의 방패',file:'고려_내_생각.txt',menu:'g
 /* ---- 첫 화면 ---- */
 A.goMenu=()=>{IM=null;IMC.h=GOH[IMC.h]&&!GOH[IMC.h].x?IMC.h:'seo';imUse('go',IMC.h);const c=imGet(),r=imRec(),n=Object.keys(r).length;modal(`<p><span class="tag gate">확장팩</span> <span class="tag real">993~1388년</span> <span class="tag game">2부는 가상 역사</span></p><h2>고려: 북방의 방패</h2>${crArt('amnok')}<p>후삼국을 하나로 모은 고려는 이 나라를 어떻게 지켰을까요? 여덟 인물 가운데 하나를 골라 그가 겪은 전쟁으로 들어갑니다.</p>${GSET.map(([t,s,l])=>`<div class="card"><h3>${t} <small class="s">${s}</small></h3><p style="margin:0">${l.map(k=>`<b>${GOH[k].n}</b> ${GOH[k].war[0]}`).join('<br>')}</p></div>`).join('')}${n?`<p class="s">함께해 본 인물: ${Object.entries(r).map(([h,e])=>`${GOH[h]?GOH[h].n:h} (결말 ${e.length})`).join(', ')}</p>`:''}`,[...(c?[[`이어서 하기<br><small>${GOH[c.h].n} · ${c.ph}부 ${c.t}턴</small>`,()=>{IM=c;imUse('go',c.h);imSel=null;imStage();closeM();imOpen()},'hot']]:[]),['새로 시작',imPick,c?'':'hot'],...(imHerG().length?[['유산 카드 보기',A.imher]]:[]),['닫기']],{k:'jos'})};
 /* ---- 서희의 담판 ----  마음(0~100)을 움직인다. 고른 말의 뜻은 기록에서 줄였고 g는 지어낸 것이다 */
-const TALK={seo:{n:'서희와 소손녕의 담판',you:'서희',foe:'소손녕',art:'talk',R:[
+const TALK={seo:{n:'서희와 소손녕의 담판',you:'서희',foe:'소손녕',fc:'sson',art:'talk',R:[
 ['소손녕이 큰 나라의 귀인이니 뜰 아래에서 절하라고 한다.',[['두 나라의 대신이 만나는 자리이니 그럴 수 없다며 숙소로 돌아가 눕는다','f',20,'소손녕이 사람을 거듭 보내더니 마침내 마루에서 마주 앉기로 했다.'],['뜰에서 절하고 이야기를 서두른다','g',-12,'소손녕의 목소리가 한층 높아졌다.'],['화를 내며 자리를 박차고 돌아간다','g',-4,'장막 안이 술렁였다. 다시 자리를 잡는 데 며칠이 걸렸다.']]],
 ['소손녕의 첫째 주장. 고려는 신라 땅에서 일어났고 고구려 땅은 거란의 것인데 고려가 조금씩 차지했다고 한다.',[['우리는 고구려를 이어 나라 이름을 고려라 하고 평양을 서경으로 삼았다. 땅의 경계로 말하면 거란의 동경도 우리 안에 있다','f',22,'소손녕이 지도를 한참 들여다보았다.'],['신라 땅에서 일어난 것은 맞지만 이제는 다르다','g',-8,'소손녕이 고개를 끄덕이며 땅을 내놓으라고 했다.'],['땅은 힘센 쪽의 것이라고 말한다','g',-10,'그렇다면 군대로 정하자는 말이 돌아왔다.']]],
 ['둘째 주장. 고려는 거란과 땅을 맞대고도 바다 건너 송나라만 섬긴다고 한다. 소손녕이 정말 바라는 것이 보이기 시작한다.',[['압록강 안팎을 여진이 차지해 길이 막혔다. 여진을 내쫓고 성을 쌓아 길이 통하면 어찌 사귀지 않겠는가','f',24,'소손녕의 얼굴이 처음으로 풀렸다. 거란이 두려워한 것은 송과 고려가 손잡는 일이었다.'],['송과는 문물 때문에 사귈 뿐이라고 둘러댄다','g',2,'그 말을 어떻게 믿느냐고 되물었다.'],['송과 손잡고 거란을 칠 수도 있다고 으른다','g',-14,'장막 밖의 말들이 울었다. 군사들이 움직이는 소리가 났다.']]],
 ['소손녕이 황제에게 물어보겠다고 한다. 군대를 물리는 대신 무엇을 약속할지 정해야 한다.',[['거란의 연호를 쓰고 사신을 보내되 강 동쪽 280리의 땅을 고려가 다스린다','f',20,'황제의 답이 왔다. 고려가 화친을 청했으니 군대를 물리라는 것이다.'],['아무것도 내주지 않고 물러가라고만 한다','g',-6,'소손녕이 빈손으로 돌아갈 수는 없다고 했다.'],['해마다 많은 재물을 보내겠다고 한다','g',4,'소손녕은 웃었지만 고려의 신하들은 얼굴을 찌푸렸다.']]]]}};
-function imTalk(d){const T=TALK[d.id];d.i=d.i||0;d.v=d.v??(30+Math.round((imV('wit')-60)/6)+imDf(8,0,-6));IM.ba=d;imSave();const bar=`<div class="vs"><div>${imPic(IM.h)}<b>${T.you}</b></div><div><canvas class="px flip" data-s="spear:${XW.fk}"></canvas><b>${T.foe}</b><br><span class="s">상상으로 그림</span></div></div><p style="margin:0">움직인 마음 <b>${d.v}</b> / 70</p><div class="bar tkb"><i style="width:${Math.min(100,d.v)}%"></i></div>`;
+function imTalk(d){const T=TALK[d.id];d.i=d.i||0;d.v=d.v??(30+Math.round((imV('wit')-60)/6)+imDf(8,0,-6));IM.ba=d;imSave();const bar=`<div class="vs"><div>${imPic(IM.h)}<b>${T.you}</b></div><div><span class="fsx flip">${imFace(T.fc,T.foe)}</span><b>${T.foe}</b><br><span class="s">상상으로 그림</span></div></div><p style="margin:0">움직인 마음 <b>${d.v}</b> / 70</p><div class="bar tkb"><i style="width:${Math.min(100,d.v)}%"></i></div>`;
  if(d.i>=T.R.length){const g=d.v>=70?2:d.v>=45?1:0,r=IM.R.bongs;IM.ba=null;if(g){r.o='jos';r.tr=g>1?200:140;r.md=65;IM.xp+=g+1;imEn().forEach(x=>x.tr=Math.max(80,Math.round(x.tr*(g>1?.62:.8))));if(g>1){imMine().forEach(x=>x.md=cl(x.md+6));IM.sea=cl(IM.sea+20)}IM.tk=g}else{r.tr+=90;imMine().forEach(x=>x.md=cl(x.md-4))}imLog(g?'담판으로 거란군을 물러나게 했다':'담판이 깨졌다');imSave();imDraw();sfx(g?'win':'lose');return modal(`<h2>${['담판이 깨졌습니다','거란군이 물러갑니다','거란군이 물러가고 길이 열렸습니다'][g]}</h2>${bar}<p>${['소손녕이 자리에서 일어났습니다. 이제 군대로 봉산군을 되찾아야 합니다.','소손녕이 군대를 돌렸습니다. 봉산군을 되찾았지만 강 동쪽의 땅은 흐릿하게 남았습니다. 여진의 군사가 조금 줄었습니다.','소손녕이 낙타와 말, 양, 비단을 선물로 보내고 군대를 돌렸습니다. 거란은 강 동쪽의 땅을 고려가 다스리는 데 동의했습니다. 여진은 거란의 도움을 바랄 수 없게 되어 크게 약해졌습니다.'][g]}</p><div class="card"><p style="margin:0">${crTag('f')} 서희는 거란이 정말 바라는 것이 송과 고려의 사이를 끊는 일임을 알아차렸다. 고려는 거란의 연호를 쓰기로 하고 압록강 동쪽 땅을 얻는 데 동의를 받았다.</p>${imSrc('k_seo','k_g6')}</div>`,[['계속',()=>{closeM();imMeDone(()=>imChk()||imStep())},'hot']],{k:'jos'})}
  const[q,o]=T.R[d.i];d.od=d.od||shf([0,1,2]);modal(`<p><span class="tag real">993년 윤10월</span> <span class="tag gate">담판 ${d.i+1}/${T.R.length}</span></p><h2>${T.n}</h2>${bar}<div class="card"><p style="margin:0">${q}</p></div><p class="s">상대가 바라는 것을 헤아려 고르세요. 싸움은 일어나지 않습니다.</p>`,d.od.map(i=>[o[i][0],()=>{const x=o[i],v=x[2]>0&&imF('talk')?x[2]+2:x[2];d.v=Math.max(0,Math.min(100,d.v+v));d.i++;d.od=null;IM.dec=[...(IM.dec||[])];(IM.tks=IM.tks||[]).push(x[0]);imSave();sfx(v>0?'heal':'block');modal(`<h2>${v>0?'마음이 움직였습니다':'말이 막혔습니다'} <span class="s">${pm(v)}</span></h2><p>${x[3]}</p><p>${crTag(x[1])} ${x[1]=='f'?'기록에 전하는 말의 뜻을 줄인 것입니다.':'지어낸 대답입니다.'}</p>`,[['계속',()=>imTalk(d),'hot']],{k:'jos'})}]),{k:'jos',col:1})}
 
