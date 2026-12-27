@@ -1,0 +1,26 @@
+{
+ "name": "삼한일통",
+ "short_name": "삼한일통",
+ "description": "삼국의 이야기를 따라가는 역사 전략 게임",
+ "lang": "ko",
+ "start_url": "./",
+ "scope": "./",
+ "id": "/samhan/",
+ "display": "standalone",
+ "background_color": "#14302c",
+ "theme_color": "#14302c",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>Empire</title><meta property="og:title" content="Empire"><meta property="og:description" content="이집트와 메소포타미아에서 로마, 삼국지, 십자군과 백년 전쟁, 대항해시대까지 따라가는 역사 전략 게임"><meta property="og:url" content="https://chunyge.github.io/rome/"><meta name="claude:search" content="고대 오리엔트(Orient), 로마의 흥망(Rome), 삼국지(Three Kingdoms), 십자군 전쟁에서 백년 전쟁까지(Medieval), 대항해시대(Age of Oceans)를 따라가는 턴제 역사 전략 RPG. 다섯 챕터 서른 장. 지도 경영, 외교와 혼인 동맹, 봉신의 서약, 격자 전투와 해전, 랜드마크, 역사 갈림길, 명장면, 역사 문제와 해석 카드, 비밀 임무가 있습니다."><meta name="description" content="고대 오리엔트(Orient), 로마의 흥망(Rome), 삼국지(Three Kingdoms), 십자군 전쟁에서 백년 전쟁까지(Medieval), 대항해시대(Age of Oceans)를 따라가는 턴제 역사 전략 RPG. 다섯 챕터 서른 장. 지도 경영, 외교와 혼인 동맹, 봉신의 서약, 격자 전투와 해전, 랜드마크, 역사 갈림길, 명장면, 역사 문제와 해석 카드, 비밀 임무가 있습니다."><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#241719"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Empire">
+<html lang="ko"><head><meta charset="utf-8"><title>Empire</title><meta property="og:title" content="Empire"><meta property="og:description" content="이집트와 메소포타미아에서 로마, 삼국지, 십자군과 백년 전쟁, 대항해시대까지 따라가는 역사 전략 게임"><meta property="og:url" content="https://chunyge.github.io/rome/"><meta name="claude:search" content="고대 오리엔트(Orient), 로마의 흥망(Rome), 삼국지(Three Kingdoms), 십자군 전쟁에서 백년 전쟁까지(Medieval), 대항해시대(Age of Oceans)를 따라가는 턴제 역사 전략 RPG. 다섯 챕터 서른 장. 지도 경영, 외교와 혼인 동맹, 봉신의 서약, 격자 전투와 해전, 랜드마크, 역사 갈림길, 명장면, 역사 문제와 해석 카드, 비밀 임무가 있습니다."><meta name="description" content="고대 오리엔트(Orient), 로마의 흥망(Rome), 삼국지(Three Kingdoms), 십자군 전쟁에서 백년 전쟁까지(Medieval), 대항해시대(Age of Oceans)를 따라가는 턴제 역사 전략 RPG. 다섯 챕터 서른 장. 지도 경영, 외교와 혼인 동맹, 봉신의 서약, 격자 전투와 해전, 랜드마크, 역사 갈림길, 명장면, 역사 문제와 해석 카드, 비밀 임무가 있습니다."><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#241719"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Empire"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{color-scheme:dark;--bg:#241719;--p:#3b2426;--p2:#61393a;--ink:#fbf3e4;--dim:#dcc8b4;--hot:#c8402f;--gogu:#c4513a;--baek:#2fa99d;--silla:#e2b033;--gaya:#a58bb5;--none:#8f968c;--line:#80564c}
 *{box-sizing:border-box;min-width:0}
@@ -999,6 +999,8 @@ function goalO(n){const c=S.ch;if(c>17)return goalX(n);if(c==6){const L=setO();r
  return{t:'기원전 281년까지 바빌론과 펠라 지키기',p:`${['babyl','pella'].filter(own).length}/2곳을 지키는 중`,k:null,hold:1}}
 const ITG=()=>Object.values(S.R).filter(r=>!['medio','genua','bono','panor','sard','alal','syra'].includes(r.id));
 /* 다음에 할 일 한 줄 */
+/* 목표 땅으로 이어지는 길에서 우리 다음 차례의 땅. 병력이 적고 싸울 수 있는 쪽을 고른다 */
+function wayTo(set){const T=set.filter(r=>r.o!='rome').map(r=>r.id),D={},P={},done=new Set();if(!T.length)return null;mine().forEach(r=>D[r.id]=0);for(;;){const i=Object.keys(D).filter(i=>!done.has(i)).sort((a,b)=>D[a]-D[b])[0];if(!i)return null;done.add(i);if(T.includes(i)){let x=i;while(P[x]&&S.R[P[x]].o!='rome')x=P[x];return S.R[x]}for(const n of near(i)){if(done.has(n.id))continue;const d=D[i]+(n.o=='rome'?0:1+n.tr/500+(peace(n.o)?ally(n.o)?6:2:0));if(D[n.id]===undefined||d<D[n.id]){D[n.id]=d;P[n.id]=i}}}}
 function goalNow(){const G=goalInfo(),L=(n,r,x={})=>({...G,n,r,...x}),cap=S.R[capR()],i=income();if(!cap)return L('남은 땅이 없습니다',null);if(S.cmd<1)return L('명령을 다 썼습니다. 턴 종료하기',null,{end:1});
  if(S.K.food+i.food<0){const r=mine().filter(r=>r.f.farm<3).sort((a,b)=>b.mood-a.mood)[0];return L(r?`식량이 모자랍니다. ${r.n}의 농지 넓히기`:'식량이 모자랍니다. 교역 맺기',r&&r.id,{warn:1})}
  const t=Object.keys(S.tg).find(i=>S.R[i].o=='rome'&&S.tg[i].f>effD(S.R[i])*.95);if(t)return L(`${S.R[t].n} 지키기. ${KN[S.tg[t].k]}이(가) 노리고 있습니다`,t,{warn:1});
@@ -1007,6 +1009,7 @@ function goalNow(){const G=goalInfo(),L=(n,r,x={})=>({...G,n,r,...x}),cap=S.R[ca
  if(G.her&&avm()<62&&can(circC()))return L(`수도에서 ${LB.circ}(으)로 민심 얻기`,capR());if(G.her&&avm()<62){const r=mine().slice().sort((a,b)=>a.mood-b.mood)[0];return L(`민심이 낮은 ${r.n} 구휼하기`,r.id)}
  if(G.hold){const r=mine().slice().filter(r=>near(r.id).some(n=>n.o!='rome'&&!peace(n.o))).sort((a,b)=>a.tr-b.tr)[0];if(r)return L(`국경 ${r.n} 튼튼히 하기 (병력 ${r.tr})`,r.id)}
  if(S.ch>17){const nx=nextX(G,L);if(nx)return nx}
+ if(S.ch>23&&G.set&&!G.set.some(canHit)){const r=wayTo(G.set);if(r){if(peace(r.o))return L(`${KN[r.o]}와(과)의 약속이 ${S.rel[r.o].n}턴 남음. 그동안 병력 모으기`,mine().slice().sort((a,b)=>near(b.id).includes(r)-near(a.id).includes(r)||b.tr-a.tr)[0].id);if(canHit(r)){const m=near(r.id).filter(x=>x.o=='rome').sort((a,b)=>b.tr-a.tr)[0];return m.tr<260||m.tr<r.tr*1.05?L(`${m.n}에서 징병하기 (우리 ${m.tr}, 가는 길의 ${r.n} ${r.tr})`,m.id):L(`${r.n} 공격하기. 목표로 가는 길 (우리 ${m.tr}, ${KN[r.o]} ${r.tr})`,r.id)}}}
  let H=Object.values(S.R).filter(canHit);if(G.set)H=H.filter(r=>G.set.includes(r)).concat(H).slice(0,Math.max(1,H.filter(r=>G.set.includes(r)).length));if(G.k){const h=H.filter(r=>r.o==G.k);if(h.length)H=h;else if(peace(G.k)&&alive(G.k))return L(`${KN[G.k]}와(과)의 약속이 ${S.rel[G.k].n}턴 남음. 외교 살피기`,null,{dip:G.k})}
  const sc=H.map(r=>{const s=near(r.id).filter(x=>x.o=='rome'&&x.nw!=S.turn).sort((a,b)=>b.tr-a.tr)[0];return{r,s,v:s.tr/(r.tr*(1+r.def*.1)+50)+(S.cap[r.o]==r.id?.12:0)}}).sort((a,b)=>b.v-a.v)[0];
  if(!sc){const sea=Object.values(S.R).find(r=>r.o!='rome'&&!peace(r.o)&&!capNeed(r)&&(!G.k||r.o==G.k)&&seaFrom(r).length);if(sea)return L(`${sea.n}(으)로 수군 원정 보내기`,sea.id);const w=NS().find(k=>peace(k));return L(w?'외교에서 이웃 나라 살피기':'도시를 발전시키기',null,{dip:w})}
@@ -2671,4 +2674,7 @@ function cityM(R,g,kd,l,P){const st='#cfc6b2',sd='#a39a86',sh='#e8e0cc';
 
 {const w=whoGet();PID=w.c}toTitle();
 }
+
+/* 홈 화면 앱: 인터넷이 없어도 열리게 한다 */
+if('serviceWorker' in navigator&&location.hostname=='chunyge.github.io')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>

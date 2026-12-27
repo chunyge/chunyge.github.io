@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>대륙의 바람 · 삼한일통 프리퀄</title><meta property="og:title" content="대륙의 바람 · 삼한일통 프리퀄"><meta property="og:description" content="고조선, 흉노, 중국. 삼국이 서기 전 세 바람이 처음 부딪힌 때를 세 막으로 따라가는 역사 전략 게임"><meta property="og:url" content="https://chunyge.github.io/samhan/wind/"><meta name="description" content="삼한일통 프리퀄. 고조선, 흉노, 중국의 자리에서 기원전 3~2세기를 세 막으로 겪는 역사 전략 게임. 신화, 기록, 추정, 가상을 꼬리표로 나누어 보여 줍니다."><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#241719"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="대륙의 바람">
+<html lang="ko"><head><meta charset="utf-8"><title>대륙의 바람 · 삼한일통 프리퀄</title><meta property="og:title" content="대륙의 바람 · 삼한일통 프리퀄"><meta property="og:description" content="고조선, 흉노, 중국. 삼국이 서기 전 세 바람이 처음 부딪힌 때를 세 막으로 따라가는 역사 전략 게임"><meta property="og:url" content="https://chunyge.github.io/samhan/wind/"><meta name="description" content="삼한일통 프리퀄. 고조선, 흉노, 중국의 자리에서 기원전 3~2세기를 세 막으로 겪는 역사 전략 게임. 신화, 기록, 추정, 가상을 꼬리표로 나누어 보여 줍니다."><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#241719"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="대륙의 바람"><link rel="apple-touch-icon" href="../icon-180.png"><link rel="icon" type="image/png" href="../icon-192.png"><link rel="manifest" href="../manifest.webmanifest">
 <style>
 :root{color-scheme:dark;--bg:#16221f;--p:#24352f;--p2:#3b564c;--ink:#fbf3e4;--dim:#dcc8b4;--hot:#c8402f;--gogu:#c4513a;--baek:#2fa99d;--silla:#e2b033;--gaya:#a58bb5;--none:#8f968c;--line:#80564c}
 *{box-sizing:border-box;min-width:0}
@@ -1933,4 +1933,7 @@ A.toSam=()=>{location.href='../'};
 
 {const w=whoGet();PID=w.c}toTitle();
 }
+
+/* 홈 화면 앱: 인터넷이 없어도 열리게 한다 */
+if('serviceWorker' in navigator&&location.hostname=='chunyge.github.io')navigator.serviceWorker.register('../sw.js').catch(()=>{});
 </script></body></html>
