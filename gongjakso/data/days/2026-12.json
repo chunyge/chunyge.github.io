@@ -1,5 +1,150 @@
 [
  {
+  "date": "2026-12-28",
+  "theme": {
+   "title": "어둠 속에 켜진 움직이는 빛",
+   "line": "131년 전 오늘(1895년 12월 28일) 뤼미에르 형제가 파리 그랑 카페 지하에서 처음으로 돈을 받고 영화를 보여 줬어요. 하루의 한 장면을 빛으로 붙잡아 보는 날"
+  },
+  "painting": {
+   "title": "생라자르역",
+   "orig": "La Gare Saint-Lazare",
+   "artist": "클로드 모네",
+   "year": "1877",
+   "museum": "오르세 미술관 (파리)",
+   "img": "https://commons.wikimedia.org/wiki/Special:FilePath/La_Gare_Saint-Lazare_-_Claude_Monet.jpg?width=1400",
+   "link": "https://commons.wikimedia.org/wiki/File:La_Gare_Saint-Lazare_-_Claude_Monet.jpg",
+   "story": [
+    "철과 유리로 지은 커다란 지붕 아래로 기관차가 들어오며 하얗고 푸른 증기를 뿜어 올려요.",
+    "증기는 유리 지붕까지 차올라 빛과 뒤섞이고, 지붕이 열린 저편에는 햇빛 받은 도시의 건물들이 아른거려요."
+   ],
+   "look": "기관차의 검은 몸체에서 피어오르는 증기를 따라 지붕 너머 밝은 건물까지 눈을 옮겨 보세요.",
+   "episode": {
+    "title": "화가 이야기 · 역을 화실로 삼은 석 달",
+    "paras": [
+     "모네는 1877년 1월 생라자르역과 그 주변을 그려도 좋다는 허가를 받고, 1월부터 3월 사이 이 역 풍경을 열두 점쯤 그렸어요. 노르망디로 가는 기차가 떠나는 역이라, 노르망디에서 자란 그에게는 어릴 때부터 익숙한 곳이었어요.",
+     "같은 동네의 '유럽 다리'를 그리던 친구 귀스타브 카유보트가 이 소재를 고르는 데 자극이 되었을 거라는 의견도 있어요. 그해 제3회 인상파 전시회 출품 목록에 이 연작 일곱 점이 올랐고, 이 그림은 카유보트의 소장품이 되었다가 1894년 그의 유증으로 나라에 들어와 지금은 오르세 미술관에 있어요."
+    ],
+    "sources": [
+     [
+      "La Gare Saint-Lazare: Musée d'Orsay",
+      "https://www.musee-orsay.fr/es/obras/la-gare-saint-lazare-10897"
+     ],
+     [
+      "The Gare St-Lazare: The National Gallery, London",
+      "https://nationalgallery.org.uk/paintings/NG6479"
+     ]
+    ]
+   }
+  },
+  "quote": {
+   "text": "영상의 흐름은 지성을 거치지 않고 곧바로 우리 감정에 와닿아요.",
+   "orig": "The sequence of images plays directly on our feelings without touching on the intellect.",
+   "who": "잉마르 베리만",
+   "src": "「나는 왜 영화를 만드는가(Why I Make Movies)」 · 『호라이즌(Horizon)』 1960년 9월호",
+   "why": "열 살에 덜걱거리는 영사기를 받고 '첫 마술 도구'라 불렀던 소년이 평생 붙든 믿음이에요. 131년 전 오늘 어둠 속 첫 관객들에게도 생각보다 떨림이 먼저 왔을 거예요."
+  },
+  "word": {
+   "word": "활동사진",
+   "hanja": "活動寫眞 · 살 활 + 움직일 동 + 베낄 사 + 참 진",
+   "meaning": "'영화'를 예전에 이르던 말. 움직이는 모습을 찍어 보여 주는 사진",
+   "story": [
+    "1896년 에디슨의 키네토스코프가 일본에 들어왔을 때 고베의 한 신문이 처음 쓴 말로, 곧 키네토스코프·시네마토그래프 같은 기계의 번역어로 자리 잡았어요. 우리나라에서는 1903년 6월 『황성신문』에 동대문 안 전기회사에서 활동사진을 매일 저녁 보여 준다는 광고가 실렸어요.",
+    "일본에서 1920년대에 '영화(映畫)'라는 말로 바뀌었고, 우리말에서도 1930년대까지 두 낱말이 함께 쓰이다가 '영화'가 자리를 잡았어요. '사진'도 '활동사진'도 '영화'도 모두 개화기에 차례로 들어온 새 한자어예요."
+   ],
+   "src": "국립국어원 『새국어생활』(2001) 낱말 유래 글 · 한국민족문화대백과사전 '영화'"
+  },
+  "challenge": {
+   "title": "뤼미에르처럼 50초 영화 찍기",
+   "time": "15분",
+   "steps": [
+    "오늘 하루에서 '움직이는 한 장면'(창밖의 길, 김 오르는 찻잔, 교실 문 앞 풍경)을 하나 골라요.",
+    "휴대폰을 한곳에 고정하고 확대나 움직임 없이 딱 50초만 찍어요.",
+    "다시 보면서 제목 하나와 '찍을 땐 못 봤던 것' 한 줄을 적어요."
+   ],
+   "tip": "카메라가 가만히 있으면, 세상이 대신 움직여 줘요!"
+  },
+  "music": {
+   "title": "「기즈 공작의 암살」 작품 128 (L'Assassinat du duc de Guise, Op. 128)",
+   "artist": "카미유 생상스",
+   "performer": "레 시에클 · 프랑수아그자비에 로트",
+   "story": "1908년 11월 17일 파리 살 샤라스에서 처음 상영된 무성영화를 위해 생상스가 새로 쓴 음악으로, 영화에 맞춰 작곡된 초기 음악 가운데 하나예요. 정작 작곡가는 상영 전에 파리를 떠나 지휘는 페르낭 르보른이 맡았어요. 뤼미에르의 빛이 13년 만에 오케스트라를 만난 순간을 들어 보세요.",
+   "youtube": "LXHBBOkgGwE",
+   "links": [
+    {
+     "label": "유튜브에서 듣기",
+     "url": "https://www.youtube.com/watch?v=LXHBBOkgGwE"
+    },
+    {
+     "label": "애플 뮤직에서 듣기",
+     "url": "https://music.apple.com/us/album/1707239213"
+    }
+   ]
+  },
+  "pop": {
+   "title": "미장센 (Mise en scène)",
+   "artist": "에픽하이 x 다비치",
+   "performer": "2026년 10월 13일 · 싱글 『미장센』",
+   "story": "두 팀이 처음 함께 낸 싱글로, 공개 직후 유튜브 뮤직비디오 1위에 올랐고 두 달이 지난 12월 넷째 주 숨피 K팝 차트에도 여전히 이름을 올렸어요. 이별을 받아들이는 순간을 영화 한 장면처럼 그린 노래로, 에픽하이의 랩과 다비치의 목소리가 번갈아 흘러요. 영화가 태어난 날에 어울리는 '장면'의 노래예요.",
+   "youtube": "pTziJ4RaYnk",
+   "links": [
+    {
+     "label": "유튜브에서 보기",
+     "url": "https://www.youtube.com/watch?v=pTziJ4RaYnk"
+    },
+    {
+     "label": "애플 뮤직에서 듣기",
+     "url": "https://music.apple.com/us/album/mise-en-sc%C3%A8ne-single/6819570311"
+    }
+   ]
+  },
+  "poem": {
+   "title": "고요한 밤의 생각 (靜夜思)",
+   "poet": "이백(李白)",
+   "year": "",
+   "stanzas": [
+    [
+     "침상 앞에 밝은 달빛,",
+     "땅 위에 내린 서리인가 했네.",
+     "고개 들어 밝은 달 바라보다",
+     "고개 숙여 고향을 생각하네."
+    ]
+   ],
+   "story": [
+    "시는 침상 앞에 비친 달빛을 땅에 내린 서리로 잘못 본 순간에서 시작해요. 빛이 만든 모습을 진짜로 믿는 눈, 흰 천 위의 빛을 거리와 사람으로 믿는 영화 관객의 눈과 닮았어요.",
+    "고개를 드는 동작과 숙이는 동작, 단 두 번 만에 장면이 달에서 고향으로 바뀌어요. 영화의 '컷' 같아요. 송나라 판본에는 '看月光', '山月'로 되어 있고, 우리가 아는 꼴은 명·청 시대 시선집을 거치며 굳었어요. 우리말 옮김: 공작소"
+   ],
+   "read": "'고개 들어', '고개 숙여'에서 실제로 고개를 움직이며 읽어 보세요.",
+   "src": "청나라 손수(孫洙)가 엮은 『당시삼백수(唐詩三百首)』 판본 · 저작권 보호 기간이 끝난 작품",
+   "link": "https://en.wikipedia.org/wiki/Quiet_Night_Thought"
+  },
+  "sources": [
+   [
+    "Salon Indien du Grand Café: Wikipedia",
+    "https://en.wikipedia.org/wiki/Salon_Indien_du_Grand_Caf%C3%A9"
+   ],
+   [
+    "First commercial movie screened: HISTORY",
+    "https://www.history.com/this-day-in-history/december-28/first-commercial-movie-screened"
+   ],
+   [
+    "Why I Make Movies, Ingmar Bergman: DGA Quarterly",
+    "https://www.dga.org/craft/dgaq/issues/1201-winter-2012/ingmar-bergman"
+   ],
+   [
+    "활동사진·영화 낱말 유래: 국립국어원 『새국어생활』",
+    "https://www.korean.go.kr/nkview/nklife/2001_2/2001_0207.pdf"
+   ],
+   [
+    "The Assassination of the Duke of Guise: Wikipedia",
+    "https://en.wikipedia.org/wiki/The_Assassination_of_the_Duke_of_Guise"
+   ],
+   [
+    "Soompi's K-Pop Music Chart 2026, December Week 4",
+    "https://www.soompi.com/article/1899040wpp/soompis-k-pop-music-chart-2026-december-week-4"
+   ]
+  ]
+ },
+ {
   "date": "2026-12-27",
   "theme": {
    "title": "닻을 올리는 날",
