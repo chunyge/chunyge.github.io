@@ -1,0 +1,26 @@
+{
+ "name": "조선의 왕",
+ "short_name": "조선의 왕",
+ "description": "왕이 되어 선택하고 실제 역사와 견주어 보는 한국사 게임",
+ "lang": "ko",
+ "start_url": "./",
+ "scope": "./",
+ "id": "/king/",
+ "display": "standalone",
+ "background_color": "#161d2e",
+ "theme_color": "#161d2e",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
