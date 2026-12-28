@@ -1,0 +1,26 @@
+{
+ "name": "독립운동가의 길",
+ "short_name": "독립운동가의 길",
+ "description": "갈림길마다 무엇을 지키고 잃을지 고르는 선택 게임",
+ "lang": "ko",
+ "start_url": "./",
+ "scope": "./",
+ "id": "/road/",
+ "display": "standalone",
+ "background_color": "#141a24",
+ "theme_color": "#141a24",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
