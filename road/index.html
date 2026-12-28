@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>독립운동가의 길</title>
-<meta name="description" content="김마리아, 안재홍, 이회영 가운데 한 사람이 되어 지도를 오가며 갈림길을 고르고 일경의 눈을 피하는 역사 전략 RPG">
+<meta name="description" content="임시정부, 의열단, 독립군, 광복군, 신간회, 학생 운동까지 열여섯 독립운동가의 길을 걷는 역사 전략 RPG. 밀정과 감옥을 견디고, 활약 소식과 국경을 넘은 벗에게서 힘을 얻는다">
 <meta name="theme-color" content="#161d2e"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="독립운동가의 길">
 <meta property="og:title" content="독립운동가의 길"><meta property="og:description" content="갈림길마다, 하나는 잃습니다."><meta property="og:image" content="https://chunyge.github.io/road/icon-512.png">
@@ -41,7 +41,7 @@ h1,h2,h3,p{margin:0}h2{font-size:22px;line-height:1.3}h3{font-size:18px;color:va
 .mxb{position:sticky;top:-16px;z-index:4;margin:-16px -16px 0;padding:8px 10px 8px 16px;background:var(--p);display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 3px 0 #0e132066}.mxb .x{flex:none}
 .card{background:var(--d);border-radius:8px;padding:12px}.gcard{border:2px solid var(--gold)}.ban{width:100%;border-radius:6px;height:auto}
 .pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pick button{display:grid;gap:4px;justify-items:center;padding:10px 6px}.pick canvas{width:min(108px,100%);height:auto;border-radius:6px}
-.hook{font-size:19px;color:#ffe3b0;line-height:1.45}.ims{display:grid;gap:6px;margin:10px 0}.ims>div{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:10px;font-size:15px}.ims b{float:right}
+.grp{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}.grp button{display:grid;grid-template-columns:76px 1fr;gap:12px;text-align:left;padding:8px;align-items:center}.grp canvas{width:76px;border-radius:6px}.grp b{display:block;font-size:17px;line-height:1.3}.grp em{font-style:normal;color:var(--gold)}.grp small{line-height:1.4}.big2{grid-template-columns:110px 1fr!important}.big2 canvas{width:110px!important}.slots{display:flex;flex-wrap:wrap;gap:8px}.slots b{background:var(--d);border:2px solid var(--gold);border-radius:8px;padding:8px 12px;min-width:52px;text-align:center;font-size:18px}.knock{display:grid;grid-template-columns:auto repeat(3,1fr);align-items:center}.hook{font-size:19px;color:#ffe3b0;line-height:1.45}.ims{display:grid;gap:6px;margin:10px 0}.ims>div{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:10px;font-size:15px}.ims b{float:right}
 .nat{display:grid;grid-template-columns:84px 1fr;gap:12px}.nat canvas{width:84px;border-radius:6px}.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}.duo>div{background:var(--d);border-radius:8px;padding:10px;display:grid;justify-items:center}.duo canvas{width:92px;border-radius:6px}
 .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.o{text-align:left}.o.on{outline:3px solid var(--gold)}.res{font-size:18px;line-height:1.75}.st p.echo{border-left:3px solid var(--k);padding-left:10px;color:#ffe3b0}
 .dl{display:flex;flex-wrap:wrap;gap:8px}.dl span{border-radius:4px;padding:2px 10px;background:var(--d);font-weight:700}.dl .p{color:#9fe0a8}.dl .m{color:#ff9a86}
@@ -63,10 +63,10 @@ input,textarea{font:inherit;width:100%;min-height:46px;padding:8px 12px;border-r
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{html,body{height:auto;overflow:visible;background:#fff;color:#000;font-size:11.5pt}.scr,#modal,#film,#toast{display:none!important}#print{display:block}#print h1{font-size:22pt}#print h2{font-size:14pt;margin:12pt 0 4pt}#print table{width:100%;border-collapse:collapse;font-size:10.5pt}#print td,#print th{border:1px solid #888;padding:5pt;text-align:left;vertical-align:top}#print .lt{border:1px solid #888;min-height:110pt;padding:8pt;white-space:pre-wrap}@page{margin:15mm}}
 </style></head><body>
-<section id="title" class="scr show"><canvas id="sky" class="px" role="img" aria-label="눈 내리는 밤, 갈라지는 길 앞에 등불을 들고 선 세 독립운동가"></canvas><div id="logo"><h1 style="line-height:0"><img src="logo.png" class="px" alt="독립운동가의 길"></h1><p>갈림길마다, 하나는 잃습니다</p></div><nav id="menu"></nav></section>
+<section id="title" class="scr show"><canvas id="sky" class="px" role="img" aria-label="눈 내리는 밤, 갈라지는 길 앞에 등불을 들고 선 독립운동가들"></canvas><div id="logo"><h1 style="line-height:0"><img src="logo.png" class="px" alt="독립운동가의 길"></h1><p>갈림길마다, 하나는 잃습니다</p></div><nav id="menu"></nav></section>
 <section id="map" class="scr"><header id="top"></header><button id="goal" hidden></button><div id="mapwrap"><div id="mapbox"></div><div id="zoom"><button id="zi" aria-label="지도 크게">+</button><button id="zo" aria-label="지도 작게">−</button></div><aside id="side"></aside></div><nav id="nav"><button data-t="me">인물</button><button data-t="log">기록</button><button data-t="help">도움말</button><button data-t="menu">메뉴</button><button class="hot" id="endbtn">턴 종료</button></nav></section>
 <section id="battle" class="scr"><header id="bhead"></header><div id="bmain"><div id="bcvbox"><canvas id="bcv" class="px" tabindex="0" aria-label="작전 지도. 화살표 키로 칸을 고르고 Enter로 움직입니다."></canvas></div><div id="bpanel"><div id="binfo"></div><div id="blog" aria-live="polite"></div><div id="bacts"></div></div></div></section>
 <section id="end" class="scr"></section><section id="print"></section>
 <div id="film" role="dialog" aria-label="명장면"></div><div id="modal" role="dialog" aria-modal="true"><div id="mbox"></div></div><div id="toast" role="status"></div>
-<script src="fx.js?v=3"></script><script src="geo.js?v=3"></script><script src="story.js?v=3"></script><script src="game.js?v=3"></script>
+<script src="fx.js?v=5"></script><script src="geo.js?v=5"></script><script src="story.js?v=5"></script><script src="story2.js?v=5"></script><script src="story3.js?v=5"></script><script src="story4.js?v=5"></script><script src="game.js?v=5"></script>
 </body></html>
