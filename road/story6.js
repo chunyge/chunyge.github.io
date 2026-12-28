@@ -102,6 +102,6 @@ for(const k in S)S[k].nodes.sort((a,b)=>S[k].flow.findIndex(f=>f[1]==a.id)-S[k].
 /* 회상: 앞에서 지나온 때보다 분명히 이른 단계 */
 const M={봄:[3,5],초:[1,3],여름:[6,8],가을:[9,11],늦가을:[11,11],겨울:[12,12],끝:[10,12],말:[11,12]};
 const rng=window.WHEN=d=>{const Y=[...String(d).matchAll(/(\d{4})(?:~(\d{4}))?년(대)?/g)];if(!Y.length)return null;const y=+Y[0][1],z=Y[0][2]?+Y[0][2]:Y[0][3]?y+9:y,m=/년\s*(\d+)월(?:\s*(\d+)일)?/.exec(d);if(m&&!Y[0][2])return[y*372+(m[1]-1)*31+(+m[2]||1),y*372+(m[1]-1)*31+(+m[2]||31)];for(const k of['늦가을','봄','여름','가을','겨울','끝','말','초'])if(new RegExp('년(대)?\\s*'+k).test(d)&&!Y[0][3]&&!Y[0][2])return[y*372+(M[k][0]-1)*31,y*372+M[k][1]*31];return[y*372,z*372+371+(/이후|무렵/.test(d)?3720:0)]};
-const at=window.STEPD=(k,f)=>f[0]=='film'?FILM[f[1]][1]:f[0]=='go'?f[1].d:f[0]=='t'?TILE[f[1]].d:S[k].nodes.find(n=>n.id==f[1]).d;
-for(const k in S){let mx=0;S[k].back=S[k].flow.map(f=>{const r=rng(at(k,f));if(!r)return 0;const b=r[1]<mx;mx=Math.max(mx,r[0]);return b?1:0})}
+const at=window.STEPD=(k,f)=>f[0]=='film'?FILM[f[1]][1]:f[0]=='go'?f[1].d:f[0]=='t'?TILE[f[1]].d:f[0]=='b'?WAR[f[1]].d:S[k].nodes.find(n=>n.id==f[1]).d;
+(window.BACK=()=>{for(const k in S){let mx=0;S[k].back=S[k].flow.map(f=>{const r=rng(at(k,f));if(!r)return 0;const b=r[1]<mx;mx=Math.max(mx,r[0]);return b?1:0})}})()
 })();
