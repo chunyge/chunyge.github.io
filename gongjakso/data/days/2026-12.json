@@ -1,5 +1,158 @@
 [
  {
+  "date": "2026-12-29",
+  "theme": {
+   "title": "날마다 조금씩 나아지는 연습",
+   "line": "150년 전 오늘(1876년 12월 29일) 첼리스트 파블로 카잘스가 태어났어요. 한 해 끝자락에서 '오늘도 조금 늘었다'고 말할 수 있는 나만의 연습을 돌아보는 날"
+  },
+  "painting": {
+   "title": "첼로 연주자",
+   "orig": "The Cello Player",
+   "artist": "토머스 에이킨스",
+   "year": "1896",
+   "museum": "개인 소장 (1897~2007년 펜실베이니아 미술 아카데미 소장)",
+   "img": "https://commons.wikimedia.org/wiki/Special:FilePath/The_Cello_Player_Thomas_Eakins_1896.jpeg?width=1400",
+   "link": "https://commons.wikimedia.org/wiki/File:The_Cello_Player_Thomas_Eakins_1896.jpeg",
+   "story": [
+    "어두운 방 안, 한 남자가 첼로를 품에 안고 앉아 있어요. 고개를 살짝 숙인 채 눈은 현 위로 내려가 있고, 활을 쥔 손은 막 한 음을 길게 끌어내는 중이에요.",
+    "배경은 거의 아무것도 없이 어둡게 비워 두었어요. 그래서 빛은 연주자의 이마와 손, 첼로의 몸통에만 머물고, 그림 앞에 선 사람도 숨을 죽이고 그 소리에 귀를 기울이게 돼요."
+   ],
+   "look": "환하게 빛나는 왼손 손가락에서 활을 쥔 오른손까지, 두 손 사이를 천천히 오가며 보세요.",
+   "episode": {
+    "title": "화가 이야기 · 500달러를 나눈 화가와 첼리스트",
+    "paras": [
+     "모델은 독일 라이프치히 음악원에서 공부한 뒤 필라델피아에 자리 잡은 첼리스트 루돌프 헤니히(1845~1904)예요. 에이킨스는 음악가, 과학자, 운동선수처럼 자기 일에 몰두한 사람을 즐겨 그렸고, 이 그림도 연주에 빠진 한순간을 큰 화폭(163×122cm)에 담았어요.",
+     "펜실베이니아 미술 아카데미가 완성 직후인 1897년에 이 그림을 500달러에 사들였고, 에이킨스는 그 돈을 모델 헤니히와 반씩 나눴다고 해요. 그림은 110년 동안 아카데미에 있다가 2007년, 에이킨스의 대표작 「그로스 클리닉」을 6,800만 달러에 사들여 필라델피아에 남기는 비용을 마련하려고 개인 수집가에게 팔렸어요."
+    ],
+    "sources": [
+     [
+      "Eakins' 'Cello Player' Sold To Buy 'The Gross Clinic': Antiques and The Arts Weekly",
+      "https://antiquesandthearts.com/eakins-cello-player-sold-to-buy-the-gross-clinic/"
+     ],
+     [
+      "Pennsylvania Academy Sells One Eakins to Get Another: History News Network",
+      "https://www.historynewsnetwork.org/article/34874"
+     ]
+    ]
+   }
+  },
+  "quote": {
+   "text": "나는 날마다 나아지고 있다고 느껴요.",
+   "orig": "I feel that I am making daily progress.",
+   "who": "파블로 카잘스",
+   "src": "모리스 아이젠버그가 소개한 카잘스의 편지 · 『뉴욕 타임스』 1946년 12월 29일 「일흔의 카잘스」",
+   "why": "꼭 80년 전 오늘, 일흔 번째 생일을 맞은 카잘스의 편지에 실린 말이에요. 남보다 앞서는 것이 아니라 어제의 나보다 조금 나아지는 것, 한 해를 돌아보기에 딱 좋은 잣대예요."
+  },
+  "word": {
+   "word": "연습",
+   "hanja": "練習 · 익힐 련 + 익힐 습",
+   "meaning": "학문이나 기예 따위를 익숙하도록 되풀이하여 익힘",
+   "story": [
+    "'련(練)'은 본디 비단을 다루는 글자예요. 중국 한나라의 자전 『설문해자』는 이 글자를 '비단을 물에 빨고 삶는 일(湅繒)'로 풀었어요. 뻣뻣한 생명주도 여러 번 빨고 삶아야 희고 부드러워지듯, 거듭 다듬어 손에 익게 한다는 뜻으로 넓어졌어요.",
+    "'습(習)'은 깃 우(羽)가 들어 있는 글자로, 『설문해자』는 '자주 나는 것(數飛)'이라 풀었어요. 주자는 『논어』 첫 구절 '배우고 때때로 익히면(學而時習之)'을 풀며 어린 새가 날기를 되풀이하는 모습으로 설명했어요. 연습이란 결국 천을 빨고 날개를 퍼덕이는 일을 질리도록 되풀이하는 일이에요."
+   ],
+   "src": "표준국어대사전 '연습' · 『설문해자』 糸부·習부(漢典 zdic.net) · 한국경제 생글생글 '習' 풀이"
+  },
+  "challenge": {
+   "title": "올해의 연습 일지 한 쪽",
+   "time": "15분",
+   "steps": [
+    "올해 꾸준히 되풀이한 일(수업 준비, 운동, 악기, 글쓰기 등) 하나를 골라 맨 위에 적어요.",
+    "1월의 나와 지금의 나를 비교해 '조금 나아진 점' 세 가지를 구체적으로 적어요.",
+    "내년에도 매일 할 수 있는 5분짜리 연습 하나를 정하고 달력 1월 1일 칸에 적어 둬요."
+   ],
+   "tip": "크게 늘지 않아도 괜찮아요, 어제보다 한 뼘이면 충분해요!"
+  },
+  "music": {
+   "title": "「새의 노래」 (El cant dels ocells)",
+   "artist": "카탈루냐 민요 · 파블로 카잘스 편곡",
+   "performer": "파블로 카잘스(첼로) · 백악관 연주 영상",
+   "story": "1939년 고향을 떠나 망명한 뒤 카잘스는 모든 연주회를 이 카탈루냐 민요로 열었어요. 1961년 11월, 여든다섯을 앞둔 나이에 백악관 무대에서도 이 곡으로 연주를 마치며 고향을 향한 그리움과 자유·평화의 바람을 담았다고 소개했어요. 수십 년을 되풀이해 켠 단순한 선율이 왜 매번 새로울 수 있는지 들어 보세요.",
+   "youtube": "lnpB0lFnbFY",
+   "links": [
+    {
+     "label": "유튜브에서 보기",
+     "url": "https://www.youtube.com/watch?v=lnpB0lFnbFY"
+    }
+   ]
+  },
+  "pop": {
+   "title": "I Want You",
+   "artist": "엔하이픈(ENHYPEN)",
+   "performer": "2026년 11월 20일 · 스핀오프 싱글 『THE SIN : PARALLEL WORLD』",
+   "story": "따뜻한 신시사이저 소리에 팝 R&B 선율을 얹은 곡으로, 발매 약 한 달 만인 12월 19일 자 빌보드 '핫 100'에 93위로 올랐어요. 평행 세계에서 처음 만난 두 사람이 서로를 단번에 알아보는 이야기를 담아, 어느 세계에서든 사랑의 본질은 변하지 않는다는 마음을 노래해요. 어떤 무대에서든 같은 선율 앞에 같은 마음으로 앉던 카잘스처럼, '변하지 않는 마음'을 오늘의 노래로 골랐어요.",
+   "youtube": "dE_Ro8Sac2M",
+   "links": [
+    {
+     "label": "유튜브에서 보기",
+     "url": "https://www.youtube.com/watch?v=dE_Ro8Sac2M"
+    }
+   ]
+  },
+  "poem": {
+   "title": "거북이 오래 산다 해도 (龜雖壽)",
+   "poet": "조조(曹操)",
+   "year": "",
+   "stanzas": [
+    [
+     "신령한 거북이 오래 산다 해도",
+     "끝나는 때가 있고,",
+     "안개를 타고 오르는 뱀도",
+     "마침내 흙과 재가 되네."
+    ],
+    [
+     "늙은 천리마 마구간에 엎드려도",
+     "뜻은 천 리 밖에 있고,",
+     "뜻 굳은 사람은 늘그막에도",
+     "씩씩한 마음 그치지 않네."
+    ],
+    [
+     "차고 이지러지는 목숨의 길이",
+     "하늘에만 달린 것 아니니,",
+     "마음을 즐겁게 기르는 복으로",
+     "오래도록 살 수 있으리."
+    ],
+    [
+     "참으로 기쁘구나,",
+     "노래로 내 뜻을 읊노라."
+    ]
+   ],
+   "story": [
+    "조조가 북쪽 원정을 마치고 돌아오던 건안 12년(207) 무렵, 쉰을 넘긴 나이에 지었다고 알려진 시예요. 아무리 오래 사는 거북도 끝이 있다는 담담한 인정으로 시작하지만, 곧바로 '늙은 천리마도 뜻은 천 리 밖에 있다'는 구절로 고개를 들어요. 여든을 넘겨서도 하루 대여섯 시간씩 연습한 카잘스의 마음과 꼭 닮았어요.",
+    "셋째 연에서 시인은 목숨의 길이가 하늘에만 달린 게 아니라 스스로 마음을 기르는 데에도 달려 있다고 말해요. 한 해를 마무리하며 '나이'보다 '뜻'을 세어 보게 하는 시예요. 원문은 「보출하문행(步出夏門行)」의 넷째 수예요. 우리말 옮김: 공작소"
+   ],
+   "read": "'뜻은 천 리 밖에 있고'를 읽을 때 창밖 먼 곳을 한번 바라보며 소리 내어 읽어 보세요.",
+   "src": "조조의 악부 「보출하문행(步出夏門行)」 넷째 수 · 저작권 보호 기간이 끝난 작품",
+   "link": "https://en.wikipedia.org/wiki/Poetry_of_Cao_Cao"
+  },
+  "sources": [
+   [
+    "Pablo Casals: Wikipedia",
+    "https://en.wikipedia.org/wiki/Pablo_Casals"
+   ],
+   [
+    "Quote Origin: I Feel that I Am Making Daily Progress: Quote Investigator",
+    "https://quoteinvestigator.com/2014/02/12/casals-progress/"
+   ],
+   [
+    "At Kennedy Center, An Arts Legacy Alive At 50: NPR",
+    "https://www.npr.org/2011/01/25/133178585/at-kennedy-center-an-arts-legacy-alive-at-50"
+   ],
+   [
+    "Remarks of Welcome at the White House Concert by Pablo Casals: The American Presidency Project",
+    "https://www.presidency.ucsb.edu/documents/remarks-welcome-the-white-house-concert-pablo-casals"
+   ],
+   [
+    "練: 漢典 zdic.net",
+    "https://www.zdic.net/hans/练"
+   ],
+   [
+    "With 'I Want You', ENHYPEN Enters Billboard 'Hot 100': Sports Kyunghyang",
+    "https://sports.khan.co.kr/en/article/202612160833027/"
+   ]
+  ]
+ },
+ {
   "date": "2026-12-28",
   "theme": {
    "title": "어둠 속에 켜진 움직이는 빛",
