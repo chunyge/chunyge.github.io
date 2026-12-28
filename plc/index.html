@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PLC 래더 실습실</title>
+<meta name="description" content="자동화설비기능사·반도체설비보전기능사 PLC 래더를 스스로 풀고 돌려 보는 자습 사이트">
+<meta property="og:title" content="PLC 래더 실습실">
+<meta property="og:description" content="래더 빈칸을 채우고 바로 채점한 뒤, 완성한 회로로 실린더를 움직여 보세요.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17181a);--ink:light-dark(#15161a,#f1f0ec);--dim:light-dark(#585b63,#aeb0b6);--line:light-dark(#d5d6da,#3a3c42);--soft:light-dark(#f3f3f1,#222428);--y:#ffd21a;--yb:light-dark(#fff3b8,#4a3e08);--blue:light-dark(#0050e0,#7fb0ff);--red:light-dark(#cf1b1b,#ff8078);--on:light-dark(#fff,#10131a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.w{max-width:1160px;margin:0 auto;padding-inline:max(16px,4vw)}
+h1,h2,h3{line-height:1.15;margin:0;text-wrap:balance}h1,h2{font-family:"Black Han Sans","IBM Plex Sans KR",sans-serif;font-weight:400}
+h1{font-size:clamp(34px,7vw,52px)}h2{font-size:27px}h3{font-size:17px}
+p{margin:8px 0}button,select{font:inherit;color:inherit;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:6px 14px;cursor:pointer}
+button:hover{border-color:var(--ink)}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button.p{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}button:disabled{opacity:.45;cursor:default}
+.scroll{overflow-x:auto}.dim{color:var(--dim)}[hidden]{display:none!important}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:var(--y);color:#15161a}.top .w{padding-block:26px 30px}.top p{max-width:42em}
+.demo{background:#fff;color:#15161a;border-radius:8px;padding:12px 14px 14px;margin-top:18px}.demo svg{display:block;width:100%;max-width:640px;height:auto;margin:auto}
+.demo button{background:#15161a;color:#fff;border-color:#15161a}.demo .stop{background:#cf1b1b;border-color:#cf1b1b}
+.qs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin:14px 0 40px}
+.qs a{display:grid;grid-template-columns:44px 1fr;gap:2px 10px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;color:inherit;text-decoration:none;background:var(--bg)}
+.qs a:hover{border-color:var(--ink)}.qs b{font:400 27px/1.1 "Black Han Sans",sans-serif;grid-row:span 2}.qs span{font-size:14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;align-self:center}.bar i{display:block;height:100%;background:var(--blue)}
+#study{padding-top:30px}.steps{padding-left:1.4em;max-width:44em}.steps li{padding:3px 0}.go{display:inline-flex;align-items:center;min-height:48px;padding:8px 18px;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:6px 32px}.cards>div{border-top:1px solid var(--line);padding:12px 0}.cards p{font-size:15px}
+.seth{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;padding-top:32px}
+</style>
+<main id="home">
+ <div class="top"><div class="w">
+  <h1>PLC 래더 실습실</h1>
+  <p>빈칸에 접점을 넣어 래더를 완성하고, 그 회로로 실린더를 직접 움직여 보세요. 자동화설비기능사 20문항과 반도체설비보전기능사 12문항이 있습니다.</p>
+  <div class="demo"><svg id="demo" viewBox="0 0 640 170" role="img" aria-label="자기유지 회로"></svg>
+   <div class="row" style="justify-content:center"><button id="dgo">X0 시작 누르기</button><button id="dstop" class="stop">X1 정지 누르기</button><span id="dmsg" style="font-size:15px">손을 떼도 켜져 있으면 자기유지입니다.</span></div></div>
+ </div></div>
+ <div class="w"><p id="load" class="dim" style="padding-top:24px">문제를 불러오는 중입니다.</p>
+  <section id="study" hidden>
+   <h2>혼자 공부하는 순서</h2>
+   <ol class="steps"><li><b>문제 조건</b>에서 실린더가 움직이는 순서를 읽습니다.</li><li><b>돌려 보기</b>에서 모범답안의 동작을 눈으로 확인합니다.</li><li><b>기초</b>에서 한 칸씩 채우고, 80% 넘게 맞히면 응용과 실전으로 올라갑니다.</li><li><b>돌려 보기</b>를 ‘내 답’으로 바꿔 돌립니다. 멈춘 단계의 회로가 고칠 곳입니다.</li><li><b>다시 볼 회로</b>만 모아 한 번 더 풉니다.</li></ol>
+   <div class="row"><a class="go" id="cont" href="#q-b1"></a></div>
+   <details id="basic"><summary>기초 개념 여섯 가지</summary><div class="cards" id="cards"></div></details>
+   <p class="dim" style="font-size:14px">로그인 없이 쓰며, 푼 기록은 이 기기의 브라우저에만 저장됩니다. 다른 기기나 비공개 창에서는 이어지지 않습니다.</p>
+  </section>
+  <section id="lists"></section></div>
+</main>
+<style>
+.bar1{background:var(--y);color:#15161a;position:sticky;top:0;z-index:5}.bar1 .w{display:flex;align-items:center;gap:8px;padding-block:7px}.bar1 button{background:transparent;border-color:#15161a55}
+.bar1 h2{font-size:21px;flex:1}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin-top:14px}.tabs button{border:0;border-bottom:4px solid transparent;border-radius:0;background:none;flex:1;padding:8px 4px;color:var(--dim)}.tabs [aria-selected=true]{border-color:var(--y);color:var(--ink);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:5px 4px;align-items:center;margin:6px 0 14px}.chips span{background:var(--soft);padding:3px 9px;border-radius:5px;font-size:15px}.chips i{font-style:normal;color:var(--dim)}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:4px 36px;padding-block:16px}.spec h3{margin-top:12px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:8px 0}dt{font-weight:700}dd{margin:0}
+.dia{width:100%;max-width:560px;height:auto;display:block}.dia text{font-size:13px;fill:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
+details{margin:10px 0}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}summary::before{content:"▸";margin-right:8px}[open]>summary::before{content:"▾"}
+</style>
+<main id="q" hidden>
+ <div class="bar1"><div class="w"><button id="back" aria-label="문제 목록으로">목록</button><h2 id="qt"></h2><button id="prev" aria-label="이전 문항">이전</button><button id="next" aria-label="다음 문항">다음</button></div></div>
+ <div class="w">
+  <div class="tabs" role="tablist"><button role="tab" id="t-spec" data-t="spec">문제 조건</button><button role="tab" id="t-solve" data-t="solve">래더 완성</button><button role="tab" id="t-sim" data-t="sim">돌려 보기</button></div>
+  <section id="spec"></section>
+<style>
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:16px 0 8px}.lv button{padding:6px;line-height:1.35}.lv small{display:block;font-size:13px;color:var(--dim)}.lv [aria-pressed=true]{background:var(--yb);border-color:var(--ink);font-weight:700}
+.secs{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px}.secs button{flex:none}.secs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.rg{scroll-margin-top:62px;border-top:1px solid var(--line);padding:14px 0 12px}.rg header{display:flex;gap:8px;align-items:baseline}.rg header b{flex:none;min-width:26px;color:var(--dim)}.rg header h3{flex:1;font-weight:500;line-height:1.4}
+.rg .ok{color:var(--blue);font-weight:700;flex:none}.rg .no{color:var(--red);font-weight:700;flex:none}
+.rg p{font-size:15px;margin:6px 0}
+.lad{display:block}.lad .wr{stroke:var(--ink);stroke-width:1.6;fill:none}.lad .rail{stroke:var(--ink);stroke-width:4}.lad .dv{font-weight:700;font-size:14px;fill:var(--ink);text-anchor:middle}.lad .lb{font-size:11.5px;fill:var(--dim);text-anchor:middle}
+.lad .bk{fill:var(--yb);stroke:var(--ink);stroke-dasharray:4 3}.lad [role=button]{cursor:pointer}.lad [role=button]:hover .bk{stroke-width:2.4}.lad .good .bk{stroke:var(--blue);stroke-dasharray:none;stroke-width:2.4}.lad .bad .bk{stroke:var(--red);stroke-dasharray:none;stroke-width:2.4}
+.lad .cur .bk{stroke-width:3;stroke-dasharray:none}.lad .live .wr{stroke:var(--blue);stroke-width:4}.lad .live .dv{fill:var(--blue)}.lad .live .box{fill:var(--blue)}.lad .live .box+.dv{fill:var(--on)}.lad .box{fill:var(--bg);stroke:var(--ink);stroke-width:1.6}
+.sum{display:flex;gap:12px;align-items:center;margin:6px 0 12px}.sum .bar{flex:1}
+</style>
+  <section id="solve" hidden>
+   <div class="lv" id="lv"></div>
+   <div class="sum"><div class="bar"><i id="pb"></i></div><span id="pt"></span></div>
+   <div class="secs" id="secs"></div>
+   <label class="row" style="min-height:44px"><input type="checkbox" id="auto" checked style="width:20px;height:20px"> 회로의 빈칸을 다 채우면 바로 채점</label>
+   <div id="rungs"></div>
+   <div class="row" style="padding:16px 0 60px;border-top:1px solid var(--line)"><button class="p" id="gradeall">이 구간 채점</button><button id="nextsec">다음 구간</button><button id="clear">이 단계 답 지우기</button></div>
+  </section>
+<style>
+.mach{background:var(--soft);border-radius:8px;padding:8px;margin:14px 0}.mach svg{width:100%;height:auto;display:block}.mach text{font-size:13px;fill:var(--ink)}
+.pan{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}.pan .pb{min-width:84px;min-height:56px;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none;line-height:1.3}.pan .pb.dn{background:var(--ink);color:var(--bg)}
+.pan .es{background:#cf1b1b;color:#fff;border:5px solid var(--y);border-radius:40px;min-height:62px;padding:4px 18px}.pan .es.dn{background:#7d0d0d;color:#fff}
+.lamps{display:flex;gap:14px}.lamps span{display:grid;justify-items:center;font-size:13px}.lamps i{width:34px;height:34px;border-radius:50%;border:3px solid var(--ink);background:var(--bg);opacity:.9}
+.lamps .r.on i{background:#f22}.lamps .y.on i{background:#ffc400}.lamps .g.on i{background:#12b34a}
+#ch{width:100%;height:auto;display:block}#ch text{font-size:13px;fill:var(--ink)}
+@media(max-width:640px){.mach text{font-size:21px}.dia text{font-size:19px}#ch text{font-size:18px}}
+</style>
+  <section id="sim" hidden>
+   <div class="row" style="margin-top:14px"><label for="src">돌릴 회로</label><select id="src"></select><label for="spd">속도</label><select id="spd"><option value="0.5">0.5배</option><option value="1" selected>1배</option><option value="2">2배</option><option value="4">4배</option></select><button id="reset">처음부터</button></div>
+   <p id="srcmsg" class="dim" style="font-size:15px"></p>
+   <div class="mach" id="mach"></div>
+   <div class="pan" id="pan"></div>
+   <p id="now" aria-live="off" style="font-weight:700"></p>
+   <h3 style="margin-top:16px">방금 그린 변위 선도 (최근 30초)</h3><div class="scroll"><svg id="ch"></svg></div>
+   <details id="mon"><summary id="monsum"></summary><div class="secs" id="msecs"></div><div id="mrungs"></div></details>
+   <div style="height:60px"></div>
+  </section>
+ </div>
+</main>
+<style>
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-height:78vh;background:var(--bg);color:var(--ink);border-radius:14px 14px 0 0;box-shadow:0 0 40px #0006}dialog::backdrop{background:#0003}
+dialog>div{padding:14px 16px 20px}dialog header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:6px;margin-top:10px;max-height:38vh;overflow:auto;padding:2px}.pal button{display:grid;text-align:left;line-height:1.3;padding:7px 10px}.pal small{font-size:13px;color:var(--dim)}
+.seg{display:flex;gap:6px;margin-top:8px}.seg button{flex:1;padding:6px 4px}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.pick button{padding:8px}.pick svg{display:block;margin:auto}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;z-index:9;max-width:90vw}
+</style>
+<dialog id="dlg" aria-label="빈칸 채우기"><div id="dlgb"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="engine.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), L = window.Ladder;
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const SETN = {A: '자동화설비기능사', B: '반도체설비보전기능사'};
+let D = [], Q = null, tab = 'spec', lv = 1, sec = '', cur = null, st = {};
+try { st = JSON.parse(localStorage.getItem('ladder-lab-1')) || {}; } catch (e) {}
+const save = () => { try { localStorage.setItem('ladder-lab-1', JSON.stringify(st)); } catch (e) {} };
+const toast = m => { $('toast').textContent = m; $('toast').hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').hidden = true, 2200); };
+
+/* ---------- 래더 그리기 ---------- */
+const CW = 86, CH = 74;
+const size = e => { if (e.d !== undefined) return [1, 1]; const k = (e.s || e.p).map(size); return e.s ? [k.reduce((a, b) => a + b[0], 0), Math.max(...k.map(b => b[1]))] : [Math.max(...k.map(b => b[0])), k.reduce((a, b) => a + b[1], 0)]; };
+const two = s => { s = s || ''; if (s.length < 9) return [s]; const w = s.split(' '); if (w.length < 2) return [s]; let a = w[0], i = 1; while (i < w.length - 1 && (a + ' ' + w[i]).length <= 8) a += ' ' + w[i++]; return [a, w.slice(i).join(' ')]; };
+const label = (x, y, s) => two(s).map((t, i) => `<text class="lb" x="${x}" y="${y + i * 13}">${esc(t)}</text>`).join('');
+function sym(x, y, t) { // 접점 기호
+  return `<path class="wr" d="M${x - CW / 2} ${y}H${x - 6}M${x + 6} ${y}H${x + CW / 2}M${x - 6} ${y - 9}V${y + 9}M${x + 6} ${y - 9}V${y + 9}${t === 1 ? `M${x - 9} ${y + 10}L${x + 9} ${y - 10}` : t === 2 ? `M${x} ${y + 6}V${y - 6}M${x - 3} ${y - 2}L${x} ${y - 6}L${x + 3} ${y - 2}` : ''}"/>`;
+}
+// o.bl: 빈칸 id 모음, o.ans: 학생 답, o.gr: 채점 상태, o.lab: 이름표
+function draw(e, outs, o) {
+  const [w, h] = size(e), oh = Math.max(h, outs.length), X0 = 8, W = X0 + w * CW + 24, bx = Math.max(W, 230);
+  let s = '';
+  const leaf = (c, x, y) => {
+    const cx = x + CW / 2, b = o.bl && o.bl.has('c' + c.id), a = b ? o.ans['c' + c.id] : [c.d, c.t];
+    if (!b) return `<g data-d="${c.d}" data-k="${c.t}">${sym(cx, y, c.t)}<text class="dv" x="${cx}" y="${y - 15}">${c.d}</text>${label(cx, y + 23, o.lab[c.d])}</g>`;
+    const mark = o.gr === undefined ? '' : a && a[0] === c.d && a[1] === c.t || o.gr ? 'good' : 'bad';
+    return `<g class="${mark}" data-b="c${c.id}" ${a ? `data-d="${a[0]}" data-k="${a[1]}"` : ''} ${o.ro ? '' : `role="button" tabindex="0" aria-label="빈칸 ${a ? a[0] : ''}"`}><rect class="bk" x="${x + 4}" y="${y - 31}" width="${CW - 8}" height="${CH - 8}" rx="5"/>${a ? sym(cx, y, a[1]) + `<text class="dv" x="${cx}" y="${y - 15}">${a[0]}</text>` + label(cx, y + 23, o.lab[a[0]]) : `<path class="wr" d="M${x} ${y}h4M${x + CW - 4} ${y}h4"/><text class="dv" x="${cx}" y="${y + 6}" style="font-size:20px">?</text>`}</g>`;
+  };
+  const wire = d => { s += `<path class="wr" d="${d}"/>`; };
+  const go = (c, x, y) => { // 오른쪽 끝 x 반환
+    if (c.d !== undefined) { s += leaf(c, x, y); return x + CW; }
+    if (c.s) { for (const k of c.s) x = go(k, x, y); return x; }
+    const pw = size(c)[0] * CW; let yy = y, last = y;
+    for (const k of c.p) { const r = go(k, x, yy); if (r < x + pw) wire(`M${r} ${yy}H${x + pw}`); last = yy; yy += size(k)[1] * CH; }
+    wire(`M${x} ${y}V${last}M${x + pw} ${y}V${last}`); return x + pw;
+  };
+  const y0 = 34, end = go(e, X0, y0); wire(`M${end} ${y0}H${bx}`);
+  outs.forEach((t, i) => {
+    const y = y0 + i * CH, a = t.split(' '), rst = a[0] === 'RST', d = rst ? a[1] : a[0], k = !rst && a[1], b = k && o.bl && o.bl.has('k' + i);
+    if (i) wire(`M${bx} ${y - CH}V${y}`);
+    if (k || rst) {
+      const v = b ? o.ans['k' + i] : k && k.slice(1), mk = b && o.gr !== undefined ? (o.gr || +v === +k.slice(1) ? 'good' : 'bad') : '';
+      s += `<g class="${mk}" data-o="${d}" ${b ? `data-b="k${i}"` + (o.ro ? '' : ' role="button" tabindex="0" aria-label="K값 빈칸"') : ''}><rect class="${b ? 'bk' : 'box'}" x="${bx}" y="${y - 14}" width="96" height="28" rx="4"/><text class="dv" x="${bx + 48}" y="${y + 5}">${rst ? 'RST ' + d : d + ' K' + (v || '?')}</text></g>`;
+    } else s += `<g data-o="${d}"><circle class="box" cx="${bx + 20}" cy="${y}" r="11"/><text class="dv" x="${bx + 20}" y="${y - 17}">${d}</text><path class="wr" d="M${bx} ${y}h9"/></g>`;
+    s += `<g>${two(o.lab[d]).map((q, j) => `<text class="lb" style="text-anchor:start" x="${bx + (k || rst ? 102 : 38)}" y="${y + 4 + j * 13}">${esc(q)}</text>`).join('')}</g>`;
+  });
+  const TW = bx + 196, TH = Math.max(oh * CH + 2, 76);
+  return `<svg class="lad" width="${TW}" height="${TH}" viewBox="0 0 ${TW} ${TH}"><path class="rail" d="M${X0} 4V${TH - 8}"/>${s}</svg>`;
+}
+
+/* ---------- 빈칸 만들기 (문항·단계마다 늘 같은 자리) ---------- */
+const rnd = seed => { let h = 7; for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ h >>> 15, 2246822507); h ^= h >>> 13; return (h >>> 0) / 4294967296; }; };
+function blanks(q, r, i, lv) {
+  const R = rnd(q.id + '-' + i + '-' + lv); R(); R();
+  const ls = L.leaves(r.e), ks = r.outs.map((o, j) => /^[TC]\d+ K/.test(o) ? 'k' + j : '').filter(Boolean);
+  if (lv === 3) return new Set([...ls.map(c => 'c' + c.id), ...ks]);
+  if (lv === 2) { const a = ls.map(c => [R(), 'c' + c.id]).sort((x, y) => x[0] - y[0]).slice(0, Math.ceil(ls.length / 2)); return new Set([...a.map(x => x[1]), ...ks]); }
+  if (ks.length) return new Set([ks[0]]);
+  const g = ls.filter(c => 'XTC'.includes(c.d[0])), pool = r.sec === '출력·램프' || !g.length ? ls.filter(c => c.d !== 'M200') : g;
+  return new Set(['c' + (pool.length ? pool : ls)[Math.floor(R() * (pool.length || ls.length))].id]);
+}
+function prep(q) {
+  if (q.rg) return; let pc = '';
+  q.rg = q.r.map(([c, x, outs, s]) => {
+    const t = c || (outs[0].startsWith('RST') ? outs[0].slice(4) + ' 리셋' : pc); if (c) pc = c;
+    return {c: t, e: L.parse(x), outs, sec: s, b: {}};
+  });
+  q.secs = [...new Set(q.rg.map(r => r.sec))];
+}
+const bl = (r, i) => r.b[lv] || (r.b[lv] = blanks(Q, r, i, lv));
+const slot = (id = Q.id, l = lv) => { const k = id + '-' + l; return st[k] || (st[k] = {a: {}, g: {}}); };
+const ansOf = i => slot().a[i] || {};
+function mine(r, i) { // 학생 답을 끼운 회로
+  const a = ansOf(i), b = bl(r, i), f = e => e.d !== undefined ? (b.has('c' + e.id) ? {d: (a['c' + e.id] || [''])[0], t: (a['c' + e.id] || [0, 0])[1], id: e.id} : e) : e.s ? {s: e.s.map(f)} : {p: e.p.map(f)};
+  return {e: f(r.e), outs: r.outs.map((o, j) => b.has('k' + j) ? o.split(' ')[0] + ' K' + (a['k' + j] || 0) : o)};
+}
+const full = (r, i) => [...bl(r, i)].every(k => ansOf(i)[k]);
+function grade(i) { const r = Q.rg[i], m = mine(r, i); slot().g[i] = m.outs.join() === r.outs.join() && L.same(r.e, m.e) ? 1 : 0; save(); }
+const nm = d => Q.lab[d] ? `${d}(${Q.lab[d]})` : d;
+function read(e, out, top) {
+  if (e.d !== undefined) return e.d === out ? `${e.d} 자기유지` : nm(e.d) + (e.t === 1 ? ' 꺼짐' : e.t === 2 ? '를 누르는 순간' : ' 켜짐');
+  const s = (e.s || e.p).map(k => read(k, out)).join(e.s ? ' 그리고 ' : ' 또는 '); return top || e.s && e.s.length < 2 ? s : `[${s}]`;
+}
+
+/* ---------- 목록 ---------- */
+function prog(id) { let g = 0, l = 0; for (const n of [1, 2, 3]) { const s = st[id + '-' + n]; if (!s) continue; const c = Object.values(s.g).filter(v => v === 1).length; if (c) { g = c; l = n; } } return [g, l]; }
+function home() {
+  $('lists').innerHTML = ['A', 'B'].map(k => { const q = D.filter(x => x.set === k); return `<div class="seth"><h2>${SETN[k]}</h2><span class="dim">PLC 제어작업 ${q.length}문항</span></div><div class="qs">${q.map(x => { const [g, l] = prog(x.id); return `<a href="#q-${x.id.toLowerCase()}"><b>${x.n}</b><span>${esc(x.seq)}</span>${g ? `<div class="bar" title="${l}단계 ${g}/${x.r.length}"><i style="width:${g / x.r.length * 100}%"></i></div>` : `<small class="dim">${x.r.length}개 회로</small>`}</a>`; }).join('')}</div>`; }).join('');
+}
+
+const CARD = [
+  ['a접점과 b접점', '(X0 /X1)', 'M0', {X0: 'a접점', X1: 'b접점', M0: '내부 코일'}, 'a접점은 신호가 켜지면 이어지고, b접점은 신호가 켜지면 끊어집니다. 정지와 비상정지에는 b접점을 자주 씁니다.'],
+  ['직렬과 병렬', '((X0 X1) | X2)', 'Y0', {X0: '그리고', X1: '그리고', X2: '또는', Y0: '출력'}, '옆으로 이으면 모두 켜져야 하고, 아래로 이으면 하나만 켜져도 됩니다.'],
+  ['자기유지', '((X0 | M1) /X1)', 'M1', {X0: '시작', M1: '자기 접점', X1: '정지'}, '코일이 자기 접점으로 자신을 계속 켜 둡니다. 버튼에서 손을 떼도 꺼지지 않습니다.'],
+  ['단계 넘기기', '((X4 | M12) M11)', 'M12', {X4: '전진 완료', M12: '다음 단계', M11: '앞 단계'}, '앞 단계가 켜진 상태에서 완료 센서가 들어오면 다음 단계가 켜집니다. 이 두 과제의 공정은 대부분 이 모양입니다.'],
+  ['타이머 K값', 'M15', 'T1 K30', {M15: '대기 단계', T1: '3초'}, 'K1이 0.1초이므로 3초는 K30입니다. T250번대는 적산타이머라 조건이 꺼져도 시간이 남고, RST로 지웁니다.'],
+  ['편솔과 양솔', '(M12 /M13)', 'Y2', {M12: '시작 단계', M13: '끝 단계', Y2: '솔레노이드'}, '편솔은 출력이 켜져 있는 동안만 전진하므로 필요한 단계 내내 켜 둡니다. 양솔은 전진과 후진 출력이 따로 있고 위치를 기억합니다.']];
+function study() {
+  $('study').hidden = false; const l = D.find(x => x.id === st.last), q = l || D.find(x => x.id === 'B1');
+  $('cont').href = '#q-' + q.id.toLowerCase(); $('cont').textContent = (l ? '이어서 풀기: ' : '첫 문제 시작: ') + (q.set === 'A' ? '자동화 ' : '반도체 ') + q.n + '번';
+  if (!$('cards').innerHTML) $('cards').innerHTML = CARD.map(c => `<div><h3>${c[0]}</h3><div class="scroll">${draw(L.parse(c[1]), [c[2]], {lab: c[3]})}</div><p>${c[4]}</p></div>`).join('');
+}
+
+/* ---------- 문제 조건 ---------- */
+const chips = s => '<div class="chips">' + s.split(' → ').map(t => `<span>${esc(t)}</span>`).join('<i>→</i>') + '</div>';
+function steps(q, s) { // 변위단계선도용: [[실린더, 목표]…] 또는 대기
+  return s.split(' → ').map(t => /초/.test(t) ? {w: t.replace(' 대기', '')} : {m: t.split('·').map(x => q.set === 'A' ? [['공급', '가공', '송출', '배출'].indexOf(x.slice(0, 2)), /전진|하강/.test(x) ? 1 : 0] : [+x[0] - 1, x[1] === '+' ? 1 : 0])});
+}
+function diagram(q, s) {
+  const pl = q.set === 'A' ? new L.PlantA() : new L.PlantB(q), P = pl.cyl.map(c => c.pos), S = steps(q, s), n = S.length, x0 = 78, dx = (560 - x0 - 10) / n, H = 62, y = (i, p) => 28 + i * H + (p ? 0 : 34);
+  const pts = P.map((p, i) => [`${x0},${y(i, p)}`]); let g = '';
+  S.forEach((t, k) => { if (t.m) t.m.forEach(([i, v]) => P[i] = v); else g += `<text x="${x0 + dx * (k + .5)}" y="${28 + P.length * H - 4}" text-anchor="middle">${t.w}</text>`; P.forEach((p, i) => pts[i].push(`${x0 + dx * (k + 1)},${y(i, p)}`)); });
+  for (let k = 0; k <= n; k++) g += `<path d="M${x0 + dx * k} 20V${P.length * H + 6}" stroke="var(--line)"/><text x="${x0 + dx * k}" y="14" text-anchor="middle">${k + 1}</text>`;
+  const N = q.set === 'A' ? ['공급', '가공', '송출', '배출'] : ['실린더1', '실린더2', '실린더3'];
+  return `<svg class="dia" viewBox="0 0 560 ${P.length * H + 32}" role="img" aria-label="변위단계선도 ${esc(s)}">${g}${N.map((t, i) => `<text x="0" y="${28 + i * H + 22}" style="font-weight:700">${t}</text><polyline points="${pts[i].join(' ')}" fill="none" stroke="var(--blue)" stroke-width="3"/>`).join('')}</svg>`;
+}
+function spec() {
+  const q = Q, A = q.set === 'A', ds = Object.keys(q.lab), io = t => ds.filter(d => d[0] === t).sort((a, b) => parseInt(a.slice(1), 8) - parseInt(b.slice(1), 8));
+  const lamps = q.rg.filter(r => /램프/.test(r.c) && r.outs[0][0] === 'Y').map(r => { const m = r.c.match(/^(.*?램프) \((.*)\)$/); return m ? [m[1], m[2]] : [r.c, '']; });
+  const X = io('X'), Y = io('Y'), n = Math.max(X.length, Y.length);
+  $('spec').innerHTML = `<div class="spec"><div><h3>테스트 동작 (${A ? 'PB1' : '스위치1'})</h3>${diagram(q, q.test)}
+   <h3>${A ? '공정 순서' : '변위단계선도'} (${A ? 'PB2 단속, PB3 연속' : '스위치2 단속, 스위치3 연속'})</h3>${A ? chips(q.seq) : diagram(q, q.seq)}</div>
+   <div><h3>추가 조건</h3><dl>${A ? `<dt>재질</dt><dd>${esc(q.mat)}</dd><dt>연속 종료</dt><dd>${esc(q.end)}</dd>${q.note ? `<dt>부가조건</dt><dd>${esc(q.note)}</dd>` : ''}` : `<dt>실린더</dt><dd>${esc(q.cyl)}</dd><dt>연속</dt><dd>${esc(q.end.replace('연속 ', ''))} 뒤 정지</dd>`}${lamps.map(l => `<dt>${esc(l[0])}</dt><dd>${esc(l[1] || '래더에서 확인')}</dd>`).join('')}</dl>
+   <p class="dim" style="font-size:14px">${A ? '램프의 숫자는 테스트 동작 선도의 번호입니다.' : '램프의 “선도 2~7”은 변위단계선도의 번호, “테스트”는 테스트 동작 중 켜지는 경우입니다.'} “단속”과 “연속”의 정확한 점멸 시간은 래더 완성의 설명에 나옵니다.</p>
+   <details><summary>입출력 표 (X·Y는 8진수)</summary><table><tr><th>입력</th><th>기능</th><th>출력</th><th>기능</th></tr>${Array.from({length: n}, (_, i) => `<tr><td>${X[i] || ''}</td><td>${esc(q.lab[X[i]] || '')}</td><td>${Y[i] || ''}</td><td>${esc(q.lab[Y[i]] || '')}</td></tr>`).join('')}</table></details></div></div>
+   <div class="row" style="padding-bottom:60px"><button class="p" id="gosolve">래더 완성하기</button><button id="gosim">모범답안 동작 먼저 보기</button></div>`;
+  $('gosolve').onclick = () => show('solve'); $('gosim').onclick = () => { srcSel = 'key'; show('sim'); };
+}
+
+/* ---------- 래더 완성 ---------- */
+const LV = [['기초', '빈칸 하나, 4지선다'], ['응용', '접점 절반과 K값'], ['실전', '모든 접점과 K값']];
+function solve() {
+  $('lv').innerHTML = LV.map((x, i) => `<button aria-pressed="${lv === i + 1}" data-l="${i + 1}">${x[0]}<small>${x[1]}</small></button>`).join('');
+  if (sec !== 'x' && !Q.secs.includes(sec)) sec = Q.secs.find(s => s === '테스트') || Q.secs[0];
+  bars(); $('rungs').innerHTML = list().map(card).join('') || '<p style="padding:20px 0">다시 볼 회로가 없습니다.</p>';
+}
+const list = () => Q.rg.map((r, i) => i).filter(i => sec === 'x' ? slot().g[i] === 0 || slot().g[i] === 2 : Q.rg[i].sec === sec);
+function bars() {
+  const g = slot().g, ok = Object.values(g).filter(v => v === 1).length, re = Object.values(g).filter(v => v !== 1).length;
+  $('pb').style.width = ok / Q.rg.length * 100 + '%'; $('pt').textContent = `맞힘 ${ok} / ${Q.rg.length}`;
+  $('secs').innerHTML = Q.secs.map(s => { const a = Q.rg.map((r, i) => i).filter(i => Q.rg[i].sec === s); return `<button data-s="${s}" aria-pressed="${sec === s}">${s} ${a.filter(i => g[i] === 1).length}/${a.length}</button>`; }).join('') + `<button data-s="x" aria-pressed="${sec === 'x'}">다시 볼 회로 ${re}</button>`;
+}
+function card(i) {
+  const r = Q.rg[i], s = slot(), g = s.g[i], key = r.outs[0].split(' ')[0];
+  return `<article class="rg" id="r${i}"><header><b>${i + 1}</b><h3>${esc(r.c)}</h3>${g === 1 ? '<span class="ok">맞음</span>' : g === 0 ? '<span class="no">다시</span>' : g === 2 ? '<span class="dim">답 확인함</span>' : ''}</header>
+  <div class="scroll">${draw(r.e, r.outs, {bl: bl(r, i), ans: g === 2 ? keyAns(r) : ansOf(i), gr: g === undefined || g === 2 ? undefined : g, lab: Q.lab, ro: g === 2})}</div>
+  ${g === 1 || g === 2 ? `<p class="dim">읽기: ${esc(read(r.e, key, true))} → ${esc(r.outs.join(', '))}</p>` : ''}${g === 0 ? '<p class="no">모범답안과 다르게 동작합니다. 빨간 칸을 다시 눌러 고쳐 보세요.</p>' : ''}<p class="hint" hidden></p>
+  <div class="row">${g === 1 ? '' : g === 2 ? `<button data-x="redo" data-i="${i}">다시 풀기</button>` : `<button data-x="grade" data-i="${i}">채점</button><button data-x="hint" data-i="${i}">힌트</button><button data-x="key" data-i="${i}">답 보기</button>`}</div></article>`;
+}
+const keyAns = r => { const o = {}; L.leaves(r.e).forEach(c => o['c' + c.id] = [c.d, c.t]); r.outs.forEach((t, j) => { const m = t.match(/ K(\d+)/); if (m) o['k' + j] = +m[1]; }); return o; };
+function redraw(i) { const el = $('r' + i); if (el) { const x = el.querySelector('.scroll').scrollLeft; el.outerHTML = card(i); $('r' + i).querySelector('.scroll').scrollLeft = x; } bars(); }
+function hint(i) {
+  const r = Q.rg[i], K = keyAns(r), a = ansOf(i), k = [...bl(r, i)].find(k => !a[k] || String(a[k]) !== String(K[k])), p = $('r' + i).querySelector('.hint'); if (!k) return;
+  const o = r.outs[+k.slice(1)] || '';
+  p.textContent = k[0] === 'k' ? (o[0] === 'T' ? '타이머는 0.1초 단위입니다. 필요한 초에 10을 곱하세요.' : '카운터의 K는 몇 번 셀지를 뜻합니다.') :
+    `이 칸의 이름은 “${Q.lab[K[k][0]] || K[k][0]}”입니다. ` + (K[k][0] === r.outs[0] ? '자기 코일의 접점으로 켜진 상태를 유지합니다.' : K[k][1] === 1 ? '이것이 켜지면 회로가 끊겨야 합니다.' : K[k][1] === 2 ? '누르는 순간에 한 번만 이어져야 합니다.' : '이것이 켜져야 회로가 이어집니다.');
+  p.hidden = false;
+}
+$('lv').onclick = e => { const b = e.target.closest('[data-l]'); if (b) { lv = +b.dataset.l; solve(); } };
+$('secs').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { const x = $('secs').scrollLeft; sec = b.dataset.s; solve(); $('secs').scrollLeft = x; } };
+$('rungs').onclick = e => {
+  const g = e.target.closest('g[role=button]'), b = e.target.closest('[data-x]');
+  if (g) return open(+g.closest('.rg').id.slice(1), g.dataset.b);
+  if (!b) return; const i = +b.dataset.i, x = b.dataset.x;
+  if (x === 'hint') return hint(i);
+  if (x === 'grade') { if (!full(Q.rg[i], i)) return toast('아직 빈칸이 남아 있습니다.'); grade(i); }
+  if (x === 'key') slot().g[i] = 2;
+  if (x === 'redo') { delete slot().g[i]; delete slot().a[i]; }
+  save(); redraw(i);
+};
+$('rungs').onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('g[role=button]')) { e.preventDefault(); open(+e.target.closest('.rg').id.slice(1), e.target.dataset.b); } };
+$('gradeall').onclick = () => { const a = list().filter(i => slot().g[i] !== 2), f = a.filter(i => full(Q.rg[i], i)); f.forEach(grade); solve(); toast(`${f.length}개 채점, ${f.filter(i => slot().g[i] === 1).length}개 맞음, 빈칸 남은 회로 ${a.length - f.length}개`); };
+$('nextsec').onclick = () => { const k = Q.secs.indexOf(sec); sec = Q.secs[(k + 1) % Q.secs.length]; solve(); $('lv').scrollIntoView(); };
+$('clear').onclick = e => { const b = e.target; if (!b.dataset.s) { b.dataset.s = 1; b.textContent = '한 번 더 누르면 지웁니다'; setTimeout(() => { delete b.dataset.s; b.textContent = '이 단계 답 지우기'; }, 3000); return; } delete st[Q.id + '-' + lv]; save(); solve(); };
+
+/* ---------- 빈칸 입력창 ---------- */
+let pt = 'X', pk = 0;
+function open(i, b) {
+  cur = [i, b]; const r = Q.rg[i], K = keyAns(r)[b], a = ansOf(i)[b];
+  document.querySelectorAll('.cur').forEach(x => x.classList.remove('cur')); $('r' + i)?.querySelector(`[data-b="${b}"]`)?.classList.add('cur');
+  const head = `<header><h3>${i + 1}번 회로, ${b[0] === 'k' ? 'K값' : '접점'} 고르기</h3><button data-z="close">닫기</button></header><p style="font-size:15px;margin:4px 0">${esc(r.c)}</p>`;
+  if (b[0] === 'k') { const t = r.outs[+b.slice(1)][0] === 'T'; $('dlgb').innerHTML = head + `<p class="dim" style="font-size:14px">${t ? '1 = 0.1초' : '세는 횟수'}</p><div class="pal" style="grid-template-columns:repeat(4,1fr)">${(t ? [1, 2, 3, 5, 10, 15, 20, 30, 40, 50, 60, 100] : [1, 2, 3, 4, 5, 6, 8, 10]).map(v => `<button data-v="${v}" ${a === v ? 'class="p"' : ''}>K${v}</button>`).join('')}</div>`; }
+  else if (lv === 1) {
+    const R = rnd(Q.id + i + b + 'p'); R(); const all = Object.keys(Q.lab).filter(d => d[0] === K[0][0] && d !== K[0]), n = +K[0].slice(1);
+    const near = all.sort((x, y) => Math.abs(+x.slice(1) - n) - Math.abs(+y.slice(1) - n)).slice(0, 4).sort(() => R() - .5);
+    while (near.length < 2) near.push(Object.keys(Q.lab).find(d => d !== K[0] && !near.includes(d)));
+    const op = [K, [K[0], K[1] === 0 ? 1 : 0], [near[0], K[1]], [near[1], R() < .5 ? 0 : 1]].map(x => [R(), x]).sort((x, y) => x[0] - y[0]);
+    $('dlgb').innerHTML = head + `<div class="pick">${op.map(([, x]) => `<button data-v="${x}"><svg class="lad" width="${CW}" height="${CH}" viewBox="0 0 ${CW} ${CH}">${sym(CW / 2, 34, x[1])}<text class="dv" x="${CW / 2}" y="19">${x[0]}</text>${label(CW / 2, 57, Q.lab[x[0]])}</svg></button>`).join('')}</div>`;
+  } else { if (a) { pk = a[1]; pt = a[0][0]; } palette(head); }
+  if (!$('dlg').open) { $('dlg').showModal(); $('r' + i)?.scrollIntoView(); }
+}
+function palette(head) {
+  palette.h = head; const ds = Object.keys(Q.lab), types = ['X', 'Y', 'M', 'T', 'C'].filter(t => ds.some(d => d[0] === t));
+  $('dlgb').innerHTML = head + `<div class="seg">${['a접점', 'b접점', '상승펄스'].map((n, i) => `<button data-pk="${i}" aria-pressed="${pk === i}">${n}</button>`).join('')}</div><div class="seg">${types.map(t => `<button data-pt="${t}" aria-pressed="${pt === t}">${t}</button>`).join('')}</div>
+  <div class="pal">${ds.filter(d => d[0] === pt).sort((a, b) => a.slice(1) - b.slice(1)).map(d => `<button data-v="${d},${pk}"><b>${d}</b><small>${esc(Q.lab[d])}</small></button>`).join('')}</div>`;
+}
+$('dlg').onclick = e => {
+  if (e.target === $('dlg')) return $('dlg').close(); const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.z) return $('dlg').close();
+  if (b.dataset.pk) { pk = +b.dataset.pk; return palette(palette.h); } if (b.dataset.pt) { pt = b.dataset.pt; return palette(palette.h); }
+  if (!b.dataset.v) return; const [i, k] = cur, s = slot(), v = b.dataset.v.split(',');
+  (s.a[i] || (s.a[i] = {}))[k] = k[0] === 'k' ? +v[0] : [v[0], +v[1]]; delete s.g[i]; save();
+  const nx = [...bl(Q.rg[i], i)].find(k => !s.a[i][k]);
+  if (nx) { redraw(i); open(i, nx); $('r' + i).querySelector('.cur')?.scrollIntoView({block: 'nearest', inline: 'center'}); }
+  else { if ($('auto').checked) grade(i); redraw(i); $('dlg').close(); if ($('auto').checked) toast(s.g[i] ? '맞았습니다.' : '다시 살펴보세요.'); }
+};
+$('dlg').onclose = () => { document.querySelectorAll('.cur').forEach(x => x.classList.remove('cur')); };
+
+/* ---------- 시뮬레이터 ---------- */
+let S = null, srcSel = 'key', btn = {}, till = {}, hist = [], msec = '';
+const names = q => q.set === 'A' ? [['X14', 'PB1', '테스트'], ['X15', 'PB2', '단속'], ['X16', 'PB3', '연속·조건']] : [['X0', '스위치1', '테스트'], ['X1', '스위치2', '단속'], ['X2', '스위치3', '연속']];
+function sim() {
+  const A = Q.set === 'A';
+  $('src').innerHTML = `<option value="key">모범답안</option>` + LV.map((x, i) => `<option value="${i + 1}">내 답 (${x[0]})</option>`).join(''); $('src').value = srcSel;
+  let rg = Q.rg, msg = '버튼을 눌러 장치를 움직여 보세요. ' + (A ? '테스트는 공작물 없이 움직입니다.' : '');
+  if (srcSel !== 'key') { const keep = lv; lv = +srcSel; const e = Q.rg.filter((r, i) => !full(r, i)).length; rg = Q.rg.map((r, i) => ({...mine(r, i), c: r.c, sec: r.sec})); lv = keep; msg = e ? `빈칸이 남은 회로가 ${e}개입니다. 빈 접점은 끊어진 것으로 보고 돌립니다.` : '내가 완성한 회로로 돌립니다.'; }
+  $('srcmsg').textContent = msg;
+  S = {rg, plc: new L.Plc(rg.map(r => ({e: r.e, outs: r.outs}))), pl: A ? new L.PlantA() : new L.PlantB(Q)}; if (A) S.pl.mag = ['m', 'n', 'm'];
+  btn = {}; till = {}; hist = [];
+  const es = A ? 'X17' : 'X11';
+  $('pan').innerHTML = names(Q).map(b => `<button class="pb" data-p="${b[0]}">${b[1]}<br><span style="font-weight:400;font-size:14px">${b[2]}</span></button>`).join('') + `<button class="es" data-e="${es}" aria-pressed="false">비상정지</button><div class="lamps">${(A ? ['Y7', 'Y10', 'Y11'] : ['Y5', 'Y6', 'Y7']).map((y, i) => `<span class="${'ryg'[i]}" data-y="${y}"><i></i>${['적', '황', '녹'][i]}</span>`).join('')}</div>` + (A ? `<div class="row"><button data-m="m">금속 넣기</button><button data-m="n">비금속 넣기</button><button data-m="">매거진 비우기</button></div>` : '');
+  $('monsum').textContent = srcSel === 'key' ? '실시간 래더 보기 (모범답안이 보입니다)' : '실시간 래더 보기 (내 답)';
+  $('mon').open = false; if (!Q.secs.includes(msec)) msec = '공정';
+  machine(); mon(); paint();
+}
+function mon() {
+  if (!$('mon').open) { $('mrungs').innerHTML = ''; return; }
+  $('msecs').innerHTML = Q.secs.map(s => `<button data-s="${s}" aria-pressed="${msec === s}">${s}</button>`).join('');
+  $('mrungs').innerHTML = S.rg.map((r, i) => r.sec !== msec ? '' : `<article class="rg"><header><b>${i + 1}</b><h3>${esc(r.c)}</h3></header><div class="scroll">${srcSel === 'key' ? draw(r.e, r.outs, {lab: Q.lab}) : (() => { const k = lv; lv = +srcSel; const h = draw(Q.rg[i].e, Q.rg[i].outs, {lab: Q.lab, bl: bl(Q.rg[i], i), ans: ansOf(i), ro: 1}); lv = k; return h; })()}</div></article>`).join('');
+}
+$('mon').ontoggle = () => { mon(); paint(); }; $('msecs').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { msec = b.dataset.s; mon(); paint(); } };
+const box = (x, y, w, h, t) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>${t ? `<text x="${x + w / 2}" y="${y + h / 2 + 5}" text-anchor="middle">${t}</text>` : ''}`;
+const ls = (x, y, d, a = 'middle') => `<g data-ls="${d}"><circle cx="${x}" cy="${y}" r="6" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="${x}" y="${y - 10}" text-anchor="${a}">${d}</text></g>`;
+const bx = p => 372 + p / L.ENDPOS * 270;
+function machine() {
+  if (Q.set === 'B') $('mach').innerHTML = `<svg viewBox="0 0 640 300">${[0, 1, 2].map(i => { const y = 26 + i * 92, c = S.pl.cyl[i], p = [['X3', 'X4'], ['X5', 'X6'], ['X7', 'X10']][i]; return `<g data-c="${i}"><rect class="rod" x="246" y="${y + 24}" width="80" height="10" fill="var(--dim)"/><rect class="head" x="320" y="${y + 6}" width="18" height="46" rx="3" fill="var(--y)" stroke="var(--ink)" stroke-width="2"/></g>${box(96, y, 170, 58, '실린더' + (i + 1) + (c.single ? ' 편솔' : ' 양솔'))}${ls(329, y - 0, p[0])}${ls(549, y - 0, p[1])}<text x="4" y="${y + 24}" data-so="${c.single || c.fwd}">${c.single || c.fwd} ${c.inv ? '후진' : '전진'}</text>${c.bwd ? `<text x="4" y="${y + 46}" data-so="${c.bwd}">${c.bwd} 후진</text>` : ''}`; }).join('')}</svg>`;
+  else $('mach').innerHTML = `<svg viewBox="0 -8 760 338">
+   <rect x="100" y="186" width="230" height="8" fill="var(--ink)"/>
+   <rect data-r="0" y="164" x="80" height="8" width="30" fill="var(--dim)"/><rect data-h="0" x="104" y="154" width="10" height="30" fill="var(--y)" stroke="var(--ink)" stroke-width="2"/>${box(6, 150, 84, 36, '공급')}
+   <path d="M126 20V150M176 20V150" stroke="var(--ink)" stroke-width="3"/><text x="151" y="14" text-anchor="middle">매거진</text><g id="mag"></g>
+   <rect data-r="1" x="246" y="70" width="8" height="20" fill="var(--dim)"/><g data-h="1"><rect x="234" y="0" width="32" height="20" rx="3" fill="var(--y)" stroke="var(--ink)" stroke-width="2"/><path id="bit" d="M246 20h8l-4 22z" fill="var(--ink)"/></g>${box(214, 26, 72, 46, '가공')}
+   <rect data-r="2" x="190" y="222" width="20" height="8" fill="var(--dim)"/><path data-h="2" d="M0 162h8v66h-8z" fill="var(--y)" stroke="var(--ink)" stroke-width="2"/>${box(100, 208, 96, 36, '송출')}
+   <g><rect x="360" y="186" width="300" height="22" rx="11" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/><path id="beltd" d="M372 197H648" stroke="var(--dim)" stroke-width="6" stroke-dasharray="10 12"/></g>
+   <path d="M${bx(L.SENSE)} 120V150" stroke="var(--ink)" stroke-width="3"/><g data-ls="X12"><rect x="${bx(L.SENSE) - 46}" y="96" width="44" height="24" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="${bx(L.SENSE) - 24}" y="88" text-anchor="middle">X12</text></g><g data-ls="X13"><rect x="${bx(L.SENSE) + 2}" y="96" width="44" height="24" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="${bx(L.SENSE) + 26}" y="88" text-anchor="middle">X13</text></g>
+   <rect data-r="3" x="${bx(L.OUTPOS) + 6}" y="70" width="8" height="20" fill="var(--dim)"/><rect data-h="3" x="${bx(L.OUTPOS) - 8}" y="80" width="36" height="10" fill="var(--y)" stroke="var(--ink)" stroke-width="2"/>${box(bx(L.OUTPOS) - 26, 22, 72, 46, '배출')}
+   ${box(bx(L.OUTPOS) - 50, 250, 120, 66)}<text x="${bx(L.OUTPOS) + 10}" y="243" text-anchor="middle">배출박스</text><text id="nout" x="${bx(L.OUTPOS) + 10}" y="280" text-anchor="middle"></text><text id="nout2" x="${bx(L.OUTPOS) + 10}" y="304" text-anchor="middle"></text>
+   ${box(670, 214, 84, 102)}<text x="712" y="206" text-anchor="middle">저장박스</text><text id="nst" x="712" y="260" text-anchor="middle"></text><text id="nst2" x="712" y="288" text-anchor="middle"></text>
+   <g id="pcs"></g><g data-ls="Y5"><circle cx="312" cy="50" r="7" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="324" y="55">모터</text></g><g data-ls="Y6"><circle cx="372" cy="228" r="7" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="384" y="233">컨베이어</text></g></svg>`;
+}
+const pc = (x, y, m) => `<g><rect x="${x - 17}" y="${y}" width="34" height="22" rx="3" fill="${m === 'm' ? '#8fa3b8' : '#f5efe2'}" stroke="#15161a" stroke-width="2"/><text x="${x}" y="${y + 16}" text-anchor="middle" style="fill:#15161a">${m === 'm' ? '금' : '비'}</text></g>`;
+const cnt = a => [`금 ${a.filter(m => m === 'm').length}`, `비금 ${a.filter(m => m === 'n').length}`];
+function paint() {
+  if (!S) return; const v = {...S.plc.v, ...S.pl.sense()}, M = $('mach'), P = S.pl, c = P.cyl;
+  M.querySelectorAll('[data-ls]').forEach(g => g.firstElementChild.setAttribute('fill', v[g.dataset.ls] ? 'var(--blue)' : 'var(--bg)'));
+  M.querySelectorAll('[data-so]').forEach(g => { g.style.fill = v[g.dataset.so] ? 'var(--blue)' : ''; g.style.fontWeight = v[g.dataset.so] ? 700 : 400; });
+  if (Q.set === 'B') c.forEach((k, i) => { const g = M.querySelector(`[data-c="${i}"]`); g.firstElementChild.setAttribute('width', 76 + k.pos * 220); g.lastElementChild.setAttribute('x', 320 + k.pos * 220); });
+  else {
+    const R = i => M.querySelector(`[data-r="${i}"]`), H = i => M.querySelector(`[data-h="${i}"]`);
+    const f = 104 + c[0].pos * 118; R(0).setAttribute('width', f - 78); H(0).setAttribute('x', f);
+    const d = 72 + c[1].pos * 50; R(1).setAttribute('height', d - 66); H(1).setAttribute('transform', `translate(0 ${d})`); $('bit').setAttribute('opacity', P.spin && Math.floor(performance.now() / 80) % 2 ? .4 : 1);
+    const o = 212 + c[2].pos * 134; R(2).setAttribute('width', o - 186); H(2).setAttribute('transform', `translate(${o} 0)`);
+    const e = 74 + c[3].pos * 84; R(3).setAttribute('height', e - 66); H(3).setAttribute('y', e);
+    if (P.run) $('beltd').setAttribute('stroke-dashoffset', -(S.bo = ((S.bo || 0) + 2) % 22));
+    $('mag').innerHTML = P.mag.slice(0, 5).map((m, i) => pc(151, 128 - i * 25 + (i ? 0 : 32), m)).join('') + (P.mag.length > 5 ? `<text x="184" y="40">+${P.mag.length - 5}</text>` : '');
+    const push = c[0].tgt && !P.fed && !P.work && P.mag.length && !(v.M1 && !v.M21); if (push) $('mag').firstElementChild.setAttribute('transform', `translate(${Math.max(0, f + 10 - 134)} 0)`);
+    $('pcs').innerHTML = (P.work ? pc(Math.max(250, o + 25), 160, P.work) : '') + P.belt.map(p => pc(bx(p.x), 160, p.m)).join('');
+    [$('nout').textContent, $('nout2').textContent] = cnt(P.out); [$('nst').textContent, $('nst2').textContent] = cnt(P.store);
+  }
+  $('pan').querySelectorAll('[data-y]').forEach(l => l.classList.toggle('on', !!v[l.dataset.y]));
+  const on = Object.keys(Q.lab).filter(d => d[0] === 'M' && v[d] && !/판별|박스로|완료$/.test(Q.lab[d])).sort((a, b) => b.slice(1) - a.slice(1)), A = Q.set === 'A', stp = on.find(d => { const n = +d.slice(1); return A ? n > 20 && n < 60 : n > 10 && n < 20; }) || on.find(d => +d.slice(1) < 10);
+  $('now').textContent = v.M200 ? '비상정지 중' : stp ? `지금: ${Q.lab[stp]} (${stp})${v.M100 ? ', 연속운전' : ''}` : v.M210 ? '원래 위치로 돌아가는 중' : v.M100 ? '연속운전, 다음 사이클 대기' : '멈춤, 버튼을 기다리는 중';
+  if ($('mon').open) $('mrungs').querySelectorAll('g[data-d],g[data-o]').forEach(g => { const x = g.dataset.o ? v[g.dataset.o] : g.dataset.k === '1' ? !v[g.dataset.d] : v[g.dataset.d]; g.classList.toggle('live', !!x); });
+  chart();
+}
+function chart() {
+  const c = S.pl.cyl, n = c.length, H = 46, w = 700; $('ch').setAttribute('viewBox', `0 0 ${w} ${n * H + 8}`); $('ch').style.minWidth = '520px';
+  $('ch').innerHTML = c.map((k, i) => `<text x="0" y="${i * H + 28}">${Q.set === 'A' ? k.name.slice(0, 2) : k.name}</text><path d="M84 ${i * H + 40}H${w}" stroke="var(--line)"/><polyline fill="none" stroke="var(--blue)" stroke-width="3" points="${hist.map((h, t) => `${84 + t / 300 * (w - 90)},${i * H + 40 - h[i] * 30}`).join(' ')}"/>`).join('');
+}
+let lt = 0, acc = 0, hc = 0;
+setInterval(() => {
+  const now = performance.now(), d = Math.min(200, now - lt); lt = now; if (!S || tab !== 'sim' || $('q').hidden) return;
+  acc += d * +$('spd').value; let ran = 0;
+  while (acc >= 20) {
+    acc -= 20; ran = 1; const inp = {...S.pl.sense()};
+    for (const b of $('pan').querySelectorAll('[data-p]')) inp[b.dataset.p] = !!btn[b.dataset.p] || (till[b.dataset.p] || 0) > now;
+    const e = $('pan').querySelector('[data-e]'); inp[e.dataset.e] = !!btn[e.dataset.e];
+    S.plc.scan(inp, 20); S.pl.step(S.plc.v, 20); if (++hc % 5 === 0) { hist.push(S.pl.cyl.map(c => c.pos)); if (hist.length > 300) hist.shift(); }
+  }
+  if (ran) paint();
+}, 40);
+const press = (b, x) => { btn[b.dataset.p] = x; if (x) till[b.dataset.p] = performance.now() + 150; b.classList.toggle('dn', x); };
+$('pan').addEventListener('pointerdown', e => { const b = e.target.closest('[data-p]'); if (b) press(b, true); });
+for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => $('pan').querySelectorAll('.pb.dn').forEach(b => press(b, false)));
+$('pan').addEventListener('keydown', e => { const b = e.target.closest('[data-p]'); if (b && (e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press(b, true); } });
+$('pan').addEventListener('keyup', e => { const b = e.target.closest('[data-p]'); if (b) press(b, false); });
+$('pan').addEventListener('contextmenu', e => e.preventDefault());
+$('pan').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.e) { const x = btn[b.dataset.e] = !btn[b.dataset.e]; b.classList.toggle('dn', x); b.setAttribute('aria-pressed', x); b.textContent = x ? '비상정지 해제' : '비상정지'; }
+  if (b.dataset.m !== undefined) { if (b.dataset.m) S.pl.mag.push(b.dataset.m); else S.pl.mag = []; }
+});
+$('src').onchange = e => { srcSel = e.target.value; sim(); }; $('reset').onclick = sim;
+
+/* ---------- 화면 전환 ---------- */
+function show(t) {
+  tab = t; for (const k of ['spec', 'solve', 'sim']) { $(k).hidden = k !== t; $('t-' + k).setAttribute('aria-selected', k === t); }
+  if (t === 'spec') spec(); if (t === 'solve') solve(); if (t === 'sim') sim(); scrollTo(0, 0);
+}
+document.querySelector('.tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { if (b.dataset.t === 'sim' && tab === 'solve') srcSel = String(lv); show(b.dataset.t); } };
+function route() {
+  const m = location.hash.match(/^#q-([ab]\d+)$/i), q = m && D.find(x => x.id === m[1].toUpperCase()); $('home').hidden = !!q; $('q').hidden = !q; if ($('dlg').open) $('dlg').close();
+  if (!q) { Q = null; S = null; home(); study(); return; }
+  Q = q; st.last = q.id; save(); prep(q); sec = ''; msec = ''; srcSel = 'key'; $('qt').textContent = (q.set === 'A' ? '자동화 ' : '반도체 ') + q.n + '번';
+  const i = D.indexOf(q); $('prev').disabled = !i; $('next').disabled = i === D.length - 1; show('spec');
+}
+const goto = k => location.hash = '#q-' + D[D.indexOf(Q) + k].id.toLowerCase();
+$('prev').onclick = () => goto(-1); $('next').onclick = () => goto(1); $('back').onclick = () => { location.hash = '#home'; scrollTo(0, 0); };
+addEventListener('hashchange', route);
+
+/* ---------- 첫 화면의 자기유지 회로 ---------- */
+let dm = false, dx = [false, false];
+function demo() {
+  const [a, b] = dx; dm = (a || dm) && !b; const c = (on, d) => `<path d="${d}" fill="none" stroke="${on ? '#0050e0' : '#15161a'}" stroke-width="${on ? 5 : 2.5}"/>`, t = (x, y, s) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="20" font-weight="700" fill="#15161a">${s}</text>`;
+  const n = a || dm;
+  $('demo').innerHTML = c(true, 'M20 14V156') + c(true, 'M20 56H112M20 128H112') + c(a, 'M112 38V74M132 38V74') + c(dm, 'M112 110V146M132 110V146') + c(n, 'M132 56H330M132 128H220V56') + c(!b, 'M330 38V74M350 38V74M322 78L358 34') + c(dm, 'M350 56H500') + `<circle cx="524" cy="56" r="24" fill="${dm ? '#ffd21a' : '#fff'}" stroke="${dm ? '#0050e0' : '#15161a'}" stroke-width="4"/>` + t(122, 26, 'X0 시작') + t(122, 100, 'M0 자기유지') + t(340, 24, 'X1 정지') + t(524, 62, 'M0');
+  $('dmsg').textContent = dm ? (a ? 'X0이 회로를 이었습니다.' : '손을 떼도 M0 접점이 회로를 잇습니다.') : '손을 떼도 켜져 있으면 자기유지입니다.';
+}
+[['dgo', 0], ['dstop', 1]].forEach(([id, k]) => { const f = x => { dx[k] = x; demo(); }; $(id).onclick = () => { f(true); setTimeout(() => f(false), 500); }; }); demo();
+
+fetch('data.json').then(r => r.json()).then(d => { D = d; $('load').hidden = true; route(); }).catch(() => { $('load').textContent = '문제를 불러오지 못했습니다. 새로고침해 주세요.'; });
+}
+</script></body></html>
