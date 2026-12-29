@@ -4,8 +4,9 @@
 const G=window.KDG=window.KDG||{};
 /* ───────── 엔진 ───────── */
 window.KDE=function(X){
- const $=X.$,esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),S=()=>X.S(),sc=()=>G[S().p];
- const css=document.createElement('style');css.textContent=`
+ const $=X.$,esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),S=()=>X.S(),sc=()=>GK(S().p),GK=k=>{const x=S();return x&&x.nara&&x.p==k&&G.nara?G.nara:G[k]};
+ const css=document.createElement('style');css.textContent=`.hbs{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}.hbs i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;background:#2a2f3e;color:#8a8f9e;border:2px solid #4a4f5e}.hbs i.on{background:radial-gradient(circle at 35% 30%,#fff1c2,#e8a838 60%,#a8641a);color:#4a2400;border-color:#ffd36a}.hbl{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;font-size:14px}.hbl p{margin:2px 0}
+
 #ez.kd #em{position:relative;background:#22344e;display:flex;flex-direction:column}#ez.kd #em svg{width:100%;flex:1;min-height:0;height:auto;display:block}@media (max-width:860px) and (min-height:500px){#ez.kd.show{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}#ez.kd #eh{position:sticky;top:0;z-index:3}#ez.kd #em{flex:0 0 auto;height:clamp(210px,34vh,300px);min-height:0}#ez.kd #ep{flex:0 0 auto;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}}#mbox{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .kdn circle{stroke:#141a28;stroke-width:3}.kdn text{font-size:13px;font-weight:700;fill:#fbf3e4;paint-order:stroke;stroke:#10141f;stroke-width:4px;text-anchor:middle}
 .kdn.at circle.c{fill:#f5cf72;stroke:#fff}.kdn.nx circle.r{fill:none;stroke:#ffb27a;stroke-width:3;animation:pw 1.4s infinite}
@@ -19,12 +20,12 @@ window.KDE=function(X){
  const stat=(s,k)=>s.stats.find(x=>x.k==k);
  /* 물건: 선택의 대가이자 증거. 한 번 얻은 것은 다시 주지 않고, 쓰면 줄어든다. 안 쓴 것은 다음 장면으로 간다 */
  const IT=(s,id)=>(s.IT||{})[id],has=(st,id)=>(st.bag||[]).some(x=>x.id==id&&x.u>0),okA=(a,st)=>(!a.ok||a.ok(st))&&(!a.need||has(st,a.need));
- function grant(st,g){const s=sc(),o=[];st.bag=st.bag||[];st.got=st.got||{};for(const id of[].concat(typeof g=='function'?g(st):g||[])){if(!id||st.got[id])continue;const x=IT(s,id);if(!x)continue;st.got[id]=1;st.bag.push({id,n:x.n,d:x.d,k:x.k||'box',u:x.u||1,v:x.v?1:0,how:x.how||''});o.push(x)}return o}
+ function grant(st,g){const s=sc(),o=[];st.bag=st.bag||[];st.got=st.got||{};for(const id of[].concat(typeof g=='function'?g(st):g||[])){if(!id||st.got[id])continue;const x=IT(s,id);if(!x)continue;st.got[id]=1;st.bag.push({id,n:x.n,d:x.d,k:x.k||'box',bk:x.bk,u:x.u||1,v:x.v?1:0,how:x.how||''});o.push(x)}return o}
  function spend(st,id){const x=(st.bag||[]).find(q=>q.id==id&&q.u>0);if(!x)return null;x.u--;if(x.u<1)st.bag=st.bag.filter(q=>q!==x);return x}
  const nmI=(s,id)=>(IT(s,id)||{}).n||id;
  const gH=(gi,used)=>`${gi.length?`<div class="card kdget">${gi.map(x=>`<p>${X.ICO?X.ICO(x.k||'box',36):''}<span><b class="gd">얻은 것: ${esc(x.n)}</b>${x.v?' <b class="vi">[가상]</b>':''}<small>${esc(x.how?x.how+'으로 얻음. ':'')}${esc(x.d)}</small></span></p>`).join('')}</div>`:''}${used?`<p class="s">쓴 것: ${esc(used.n)}${used.u>0?` (남은 횟수 ${used.u})`:' (다 썼습니다)'}</p>`:''}`;
  const cl=(s,k,v)=>Math.max(0,Math.min(stat(s,k).max,v));
- function init(k){const s=G[k],l=L(),v={},it=[];s.stats.forEach(x=>v[x.k]=x.v);(s.items||[]).forEach(([i,ef,t])=>{if(((S().nd)||[])[i]>0){for(const q in ef)v[q]=cl(s,q,v[q]+ef[q]);it.push(t)}});
+ function init(k){const s=GK(k),l=L(),v={},it=[];s.stats.forEach(x=>v[x.k]=x.v);(s.items||[]).forEach(([i,ef,t])=>{if(((S().nd)||[])[i]>0){for(const q in ef)v[q]=cl(s,q,v[q]+ef[q]);it.push(t)}});
   return{k,t:0,N:s.N?s.N(l):s.T+[1,0,-1][l],L:l,v,rec:[],used:{},fl:{},qd:[],qn:[3,2,2][l],ev:{},it,lg:[],ch:[],bag:[],got:{},nd:[...(S().nd||[])],sd:Math.floor(Math.random()*997)}}
  /* 거사 앞의 결심이 결단의 출발점을 바꾼다 */
  function from(st){const s=sc();if(!s.from||!X.dc)return;const l=(S().log||[]).find(x=>x.id==X.dc());if(l&&l.i>=0){const r=s.from(st,l.i);if(r){apply(st,r[0],1);st.it.push(r[1])}}}
@@ -117,10 +118,10 @@ window.KDE=function(X){
   return X.done(r)}
  const recH=(r)=>`<ol class="kdrec">${(r.rec||[]).map(x=>`<li><small>${esc(x.y)}</small><b>${esc(x.t)}</b></li>`).join('')}</ol>`;
  return{
-  has:k=>!!G[k],pre:k=>!!(G[k]&&G[k].pos=='pre'),bt:k=>!!(G[k]&&G[k].bt),sc:k=>G[k],
-  play(){const Sx=S();if(Sx.kq&&Sx.kq.busy&&!(X.wait&&X.wait()))Sx.kq.busy=0;if(!Sx.kq||Sx.kq.k!=Sx.p){Sx.kq=init(Sx.p);from(Sx.kq);X.save();X.show('ez');draw();brief();return}X.show('ez');draw()},
-  recH,real:k=>G[k].real,src:k=>G[k].src,
-  card(r){const s=G[S().p];return`<div class="card"><h3>결단의 기록: ${esc(s.n)}</h3><p><b>${esc(r.n)}</b></p>${recH(r)}${(r.bag||[]).length?`<p class="s">${s.bt&&!r.fail?'싸움터로 가져가는 것':'남은 물건'}: ${r.bag.map(x=>esc(x.n)+(x.u>1?' ×'+x.u:'')).join(', ')}</p>`:''}${r.rv?`<p class="s">남은 기록: ${esc(r.rv)}</p>`:''}${r.ep?`<p>${esc(r.ep)}</p>`:''}<p class="s"><b>실제 역사</b> ${esc(s.real)}</p>${X.srcl(s.src[0])}</div>`},
-  help:()=>`<div class="card"><h3>결단</h3><p>인물마다 실제로 고민한 일 하나가 판의 가운데에 있습니다. 누구는 일의 순서를, 누구는 사흘의 시간을, 누구는 단 한 번의 기회를 고민합니다. 인물을 바꾸면 고민도 바뀝니다.</p><p><b class="gd">한 번에 한 가지</b> 명령마다 일 하나를 고릅니다. 비용은 미리 보이고, 무엇이 오르고 내릴지는 고른 뒤에 <b>전 → 후</b>로 보입니다. 모든 일에는 얻는 것과 잃는 것이 함께 있습니다.</p><p><b class="gd">위험 기준</b> 수치가 정해진 선을 넘으면 그 자리에서 이야기가 끝나고, 실패한 길만의 결말과 기록이 남습니다.</p><p><b class="gd">싸움</b> 외적과 맞서는 장면에서는 지도 위에서 동지들을 움직여 턴제로 싸웁니다. 앞에서 얻은 물건은 ‘모은 것 쓰기’로 한 번씩 쓰고, 쓰면 사라집니다. 싸우는 중에는 턴마다 역사 문제를 하나 풀 수 있고, 맞히면 싸움에 쓸 물건을 하나 고릅니다. 틀려도 잃는 것은 없습니다. 이기면 목표 달성, 물러나면 절반의 성공으로 이야기가 이어집니다.</p><p><b class="gd">역사 문제</b> 명령을 쓰지 않습니다. 맞히면 자원을 얻거나 물건 하나를 고르고, 틀리면 해설을 보고 이어 갑니다.</p><p><b class="gd">맡기기</b> 우리 전력이 막는 힘의 두 배 이상일 때만 맡길 수 있습니다. 1배·2배·4배로 지켜보거나 건너뛸 수 있고, 언제든 멈추고 직접 할 수 있습니다.</p></div>`
+  has:k=>!!GK(k),pre:k=>!!(GK(k)&&GK(k).pos=='pre'),bt:k=>!!(GK(k)&&GK(k).bt),sc:k=>GK(k),
+  play(){const Sx=S();if(Sx.kq&&Sx.kq.busy&&!(X.wait&&X.wait()))Sx.kq.busy=0;if(!Sx.kq||Sx.kq.k!=Sx.p){Sx.kq=init(Sx.p);from(Sx.kq);{const s0=GK(Sx.p);if(s0&&s0.bag0)grant(Sx.kq,s0.bag0(Sx.kq))}X.save();X.show('ez');draw();brief();return}X.show('ez');draw()},
+  recH,real:k=>GK(k).real,src:k=>GK(k).src,
+  card(r){const s=GK(S().p);return`<div class="card"><h3>결단의 기록: ${esc(s.n)}</h3><p><b>${esc(r.n)}</b></p>${recH(r)}${(r.bag||[]).length?`<p class="s">${s.bt&&!r.fail?'싸움터로 가져가는 것':'남은 물건'}: ${r.bag.map(x=>esc(x.n)+(x.u>1?' ×'+x.u:'')).join(', ')}</p>`:''}${r.rv?`<p class="s">남은 기록: ${esc(r.rv)}</p>`:''}${r.ep?`<p>${esc(r.ep)}</p>`:''}<p class="s"><b>실제 역사</b> ${esc(s.real)}</p>${X.srcl(s.src[0])}</div>`},
+  help:()=>`<div class="card"><h3>결단</h3><p>인물마다 실제로 고민한 일 하나가 판의 가운데에 있습니다. 누구는 일의 순서를, 누구는 사흘의 시간을, 누구는 단 한 번의 기회를 고민합니다. 인물을 바꾸면 고민도 바뀝니다.</p><p><b class="gd">한 번에 한 가지</b> 명령마다 일 하나를 고릅니다. 비용은 미리 보이고, 무엇이 오르고 내릴지는 고른 뒤에 <b>전 → 후</b>로 보입니다. 모든 일에는 얻는 것과 잃는 것이 함께 있습니다.</p><p><b class="gd">위험 기준</b> 수치가 정해진 선을 넘으면 그 자리에서 이야기가 끝나고, 실패한 길만의 결말과 기록이 남습니다.</p><p><b class="gd">싸움</b> 외적과 맞서는 장면에서는 지도 위에서 동지들을 움직여 턴제로 싸웁니다. 앞에서 얻은 물건은 ‘모은 것 쓰기’로 한 번씩 쓰고, 쓰면 사라집니다. 싸우는 중에는 턴마다 역사 문제를 하나 풀 수 있고, 맞히면 싸움에 쓸 물건을 하나 고릅니다. 틀려도 잃는 것은 없습니다. 이기면 목표 달성, 물러나면 절반의 성공으로 이야기가 이어집니다.</p><p><b class="gd">한국사볼</b> 인물의 결단에서 목표를 이루면 그 인물의 한국사볼을 하나 얻습니다. 열한 개를 모두 모으면 처음 화면의 ‘한국사볼’에서 <b class="vi">(가상)</b> 마지막 미션이 열립니다.</p><p><b class="gd">역사 문제</b> 명령을 쓰지 않습니다. 맞히면 자원을 얻거나 물건 하나를 고르고, 틀리면 해설을 보고 이어 갑니다.</p><p><b class="gd">맡기기</b> 우리 전력이 막는 힘의 두 배 이상일 때만 맡길 수 있습니다. 1배·2배·4배로 지켜보거나 건너뛸 수 있고, 언제든 멈추고 직접 할 수 있습니다.</p></div>`
  }};
 })();
