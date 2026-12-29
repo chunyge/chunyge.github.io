@@ -9,14 +9,15 @@
      qz [[물음, 답, [틀린 보기], 해설]], qb(st,크기) 역사 문제 혜택, pw(st) [우리 힘, 막는 힘], ai(st,A) 맡겼을 때 고르는 일
    글에 [가상]이 붙은 것은 게임을 위해 지어낸 사람·사건·결말이다. 선택지에는 사실·가상 표시를 하지 않는다. */
 (()=>{'use strict';
-const G=window.KDG={};
+const G=window.KDG=window.KDG||{};
 const U='https://encykorea.aks.ac.kr/Article/',B=(n,id)=>['한국민족문화대백과 「'+n+'」',U+id];
 
 /* ───────── 흥선대원군: 개혁의 순서 ───────── */
-G.hae={n:'개혁의 순서',y:'1864~1870',pos:'pre',bt:1,who:'흥선대원군',
+G.hae={n:'개혁의 순서',y:'1864~1870',pos:'pre',bt:1,skipC:1,who:'흥선대원군',
  intro:'1864년, 열두 살 임금의 아버지가 나랏일을 맡았습니다. 고칠 일은 넷입니다. <b>서원 정리, 호포제, 경복궁 중건, 바다 지키기.</b> 무엇부터 하느냐에 따라 양반의 반발과 나라 곳간이 달라집니다. 개혁 도중에 바다 건너 군함이 올지도 모릅니다.',
  goal:'1871년 봄까지 네 개혁을 모두 이루고 자리를 지킨다',
  goalOk:st=>['seo','hop','gb','sea'].every(k=>st.fl[k]),
+ tip:'모든 일에는 얻는 것과 잃는 것이 함께 있습니다. 먼저 한 개혁이 남긴 물건이 다음 개혁의 길을 엽니다.',
  stats:[
   {k:'fin',n:'나라 곳간',v:6,max:10,d:'lo',lim:0,w:'0이 되면 개혁이 멈춥니다'},
   {k:'ban',n:'양반 반발',v:2,max:10,d:'hi',lim:9,w:'9가 되면 자리에서 밀려납니다'},
@@ -26,31 +27,41 @@ G.hae={n:'개혁의 순서',y:'1864~1870',pos:'pre',bt:1,who:'흥선대원군',
  pr:['ban'],T:6,tl:t=>(1864+t)+'년',
  map:{w:360,h:260,n:[['un','운현궁',190,118],['gb','경복궁',205,72],['seo','화양동 만동묘',300,170],['gh','강화도',95,108],['py','평양',150,28],['ds','덕산 남연군 묘',178,214]]},
  at:st=>st.at||'un',nx:st=>['seo','hop','gb','sea'].filter(k=>!st.fl[k]).map(k=>({seo:'seo',hop:'un',gb:'gb',sea:'gh'})[k]),
+ IT:{mun:{n:'서원 토지 문서',k:'paper',how:'탐색',d:'서원이 숨겨 온 땅과 노비의 장부. 나라 곳간을 메울 숨은 재원입니다'},
+  dong:{n:'백성 동원령',k:'friend',how:'시간 압박',d:'궁궐 공사에 모인 일꾼을 다른 일에도 부를 수 있는 명령'},
+  wonb:{n:'원납전 장부',k:'coin',how:'거래',d:'돈을 바친 사람과 받은 벼슬이 적힌 장부'},
+  yang:{n:'산포수의 맹세',k:'gun',how:'설득',d:'정족산성에서 함께 싸운 호랑이 사냥꾼들의 약속'},
+  pod:{n:'강화 포대 지도',k:'map',how:'탐색',d:'강화 해협의 물길과 포대 자리를 그린 지도'}},
+ ob(st){const v=st.v,f=st.fl;if(v.fin<=2)return'곳간이 바닥나 갑니다. 0이 되면 개혁이 멈춥니다.';if(v.ban>=6)return'양반의 반발이 거셉니다. 9가 되면 자리에서 밀려납니다.';if(!st.ev.yang)return'1866년, 서양 배가 강화도에 올지 모릅니다. 바다 지키기가 4는 되어야 막을 수 있습니다.';if(!f.hop)return'호포제를 펴려면 새 군포 장부를 만드는 데 곳간 2가 듭니다. 그 비용을 메울 숨은 재원이 있다면 아낄 수 있습니다.';if(!f.sea)return'강화도 포대를 쌓으려면 곳간 2 또는 많은 일손이 필요합니다.';return'1871년, 미국 군함이 올 수 있습니다. 싸울 사람과 무기, 물길을 아는 지도가 필요합니다.'},
  acts(st){const v=st.v,f=st.fl,A=[];
-  if(!f.seo)A.push({id:'seo',n:'서원을 정리한다',d:'세금을 내지 않고 땅과 노비를 거느린 서원 수백 곳',at:'seo',main:1,
+  if(!f.seo)A.push({id:'seo',n:'서원을 정리한다',how:'탐색',d:'서원 장부를 뒤져, 세금 없이 거느린 땅과 노비를 찾아낸다',at:'seo',main:1,g:'mun',
    e:st=>({fin:2,min:1,ban:(v.kw>=5?1:3)+(f.hop?2:0)}),
-   r:st=>f.hop&&v.kw<5?'호포제로 이미 성난 양반들이 서원마저 빼앗기자 들고일어납니다. “두 번 짓밟는가!” 상소가 하루에 수십 통씩 올라옵니다.':v.kw>=5?'유생들이 대궐 앞에 엎드렸지만, 새로 선 궁궐의 위엄 앞에서 오래 버티지 못합니다. 서원의 땅이 나라 장부로 돌아옵니다.':'“선비의 근본을 허무는가!” 유생 수천이 도성으로 몰려옵니다. 그래도 서원의 땅이 나라 장부로 돌아옵니다.'});
-  if(!f.hop)A.push({id:'hop',n:'호포제를 편다',d:'양반 집에도 군포를 매긴다',at:'un',main:1,
-   e:st=>({fin:2,min:2,ban:2+(f.seo?1:0)}),r:'양반 집도 노비 이름으로 군포를 냅니다. 농민들은 “이제야 고르다”고 하고, 사랑방에서는 욕설이 나옵니다.'});
-  if(!f.gb)A.push({id:'gb',n:'경복궁을 다시 짓는다',d:'임진왜란 때 불탄 뒤 270년 비어 있던 궁궐',at:'gb',main:1,c:{fin:-3},
-   e:st=>({kw:3,min:-2,ban:1}),r:'수만 명이 돌을 나르고 나무를 벱니다. 궁궐이 높아질수록 왕실의 위엄이 서지만, 부역에 끌려온 백성의 원성도 높아집니다.'});
-  if(!f.sea)A.push({id:'sea',n:'바다를 지킨다',d:'강화도에 포대를 쌓고 서양 배와 통상하지 않는다',at:'gh',main:1,c:{fin:-2},
-   e:st=>st.ev.yang?{def:2,ban:-1}:{def:3,ban:-1,min:1},r:st=>st.ev.yang?'프랑스 배가 다녀간 뒤에야 포대를 쌓습니다. 늦었지만 다음에는 대비가 되어 있을 것입니다.':'강화도에 포대가 서고 포수가 모입니다. 서양을 물리치자는 유생들은 이 일만큼은 손뼉을 칩니다. 다만 바다 건너 새 물건과 새 지식도 함께 막힙니다.'});
-  A.push({id:'won',n:'원납전을 거둔다',d:'궁궐 짓는 데 보태라며 돈을 걷는다',at:'un',e:{fin:3,min:-1,ban:1},r:'“스스로 바친 돈”이라 했지만 고을마다 원망이 섞여 들어옵니다.'});
+   r:st=>f.hop&&v.kw<5?'호포제로 이미 성난 양반들이 서원마저 빼앗기자 들고일어납니다. “두 번 짓밟는가!” 상소가 하루에 수십 통씩 올라옵니다.':v.kw>=5?'유생들이 대궐 앞에 엎드렸지만, 새로 선 궁궐의 위엄 앞에서 오래 버티지 못합니다. 장부 밑에서 숨은 땅의 문서가 나옵니다.':'“선비의 근본을 허무는가!” 유생 수천이 도성으로 몰려옵니다. 서원 창고 밑에서 숨은 땅의 문서가 나옵니다.'});
+  if(!f.hop){A.push({id:'hopm',n:'호포제를 편다: 숨은 땅으로 장부를 메운다',d:'서원에서 찾은 땅의 소출로 새 장부를 만든다',at:'un',main:1,need:'mun',
+    e:st=>(f.hop=1,{fin:2,min:2,ban:2+(f.seo?1:0)}),r:'서원 땅에서 거둔 곡식으로 새 군포 장부를 만듭니다. 곳간은 축나지 않았고, 양반 집도 노비 이름으로 군포를 냅니다.'});
+   A.push({id:'hop',n:'호포제를 편다',d:'양반 집에도 군포를 매긴다. 새 장부를 만드는 데 돈이 든다',at:'un',main:1,c:{fin:-2},
+    e:st=>({min:2,ban:2+(f.seo?1:0)}),r:'양반 집도 노비 이름으로 군포를 냅니다. 농민들은 “이제야 고르다”고 하고, 사랑방에서는 욕설이 나옵니다. 장부를 새로 만드느라 곳간이 축났습니다.'})}
+  if(!f.gb)A.push({id:'gb',n:'경복궁을 다시 짓는다',how:'시간 압박',d:'임진왜란 때 불탄 뒤 270년 비어 있던 궁궐. 기한 안에 일꾼을 모아야 한다',at:'gb',main:1,c:{fin:-3},g:'dong',
+   e:st=>({kw:3,min:-2,ban:1}),r:'기한을 맞추려 고을마다 동원령이 내려집니다. 수만 명이 돌을 나르고, 왕실의 위엄이 섭니다. 끌려온 백성의 원성도 높아집니다.'});
+  if(!f.sea){A.push({id:'seam',n:'바다를 지킨다: 동원한 백성으로 포대를 쌓는다',how:'탐색',d:'궁궐 일꾼을 강화도로 보내고 물길을 살핀다',at:'gh',main:1,need:'dong',g:'pod',
+    e:st=>(f.sea=1,st.ev.yang?{def:2,min:-1}:{def:3,min:-1,ban:-1}),r:'궁궐 일꾼들이 강화도로 건너가 포대를 쌓습니다. 돈은 들지 않았지만 집에 돌아가지 못한 이들의 원성이 큽니다. 물길을 그린 지도가 남습니다.'});
+   A.push({id:'sea',n:'바다를 지킨다',how:'탐색',d:'강화도에 포대를 쌓고 서양 배와 통상하지 않는다',at:'gh',main:1,c:{fin:-2},g:'pod',
+    e:st=>st.ev.yang?{def:2,ban:-1}:{def:3,ban:-1,min:1},r:st=>st.ev.yang?'프랑스 배가 다녀간 뒤에야 포대를 쌓습니다. 늦었지만 물길을 그린 지도가 남습니다.':'강화도에 포대가 서고 포수가 모입니다. 서양을 물리치자는 유생들은 이 일만큼은 손뼉을 칩니다. 다만 바다 건너 새 물건과 새 지식도 함께 막힙니다.'})}
+  A.push({id:'won',n:'원납전을 거둔다',how:'거래',d:'궁궐에 돈을 바치면 벼슬을 준다',at:'un',g:'wonb',e:{fin:3,min:-1,ban:1},r:'“스스로 바친 돈”이라 했지만 고을마다 원망이 섞여 들어옵니다. 돈과 벼슬을 맞바꾼 장부가 쌓입니다.'});
   if(!f.dang)A.push({id:'dang',n:'당백전을 찍는다',d:'엽전 백 개 값을 매긴 큰 돈',at:'un',once:1,e:st=>{f.dangT=st.t+1;return{fin:4,min:-2}},r:'곳간이 단숨에 찹니다. 그러나 장터의 쌀값이 오르기 시작합니다.'});
-  A.push({id:'rest',n:'유림을 달랜다',d:'원로 선비를 운현궁에 불러 잔치를 연다',at:'un',c:{fin:-1},e:{ban:-2,kw:-1},r:'술잔이 돌고 반발이 잦아듭니다. 그러나 “대원군도 양반 눈치를 본다”는 말이 퍼집니다.'});
+  A.push({id:'rest',n:'유림을 달랜다',how:'설득',d:'원로 선비를 운현궁에 불러 잔치를 연다',at:'un',c:{fin:-1},e:{ban:-2,kw:-1},r:'술잔이 돌고 반발이 잦아듭니다. 그러나 “대원군도 양반 눈치를 본다”는 말이 퍼집니다.'});
   return A},
  post(st){const f=st.fl,o=[];if(f.dangT&&st.t>f.dangT&&!f.dangX){f.dangX=1;st.v.fin=Math.max(0,st.v.fin-2);st.v.min=Math.max(0,st.v.min-1);o.push('당백전으로 쌀값이 몇 배로 뛰었습니다. 곳간 −2, 민심 −1. 당백전은 이듬해 쓰지 못하게 됩니다.')}return o},
  ev:[
   {id:'yang',when:st=>st.t>=2,y:'1866년 가을',t:'프랑스 군함이 강화도에 왔습니다',d:'봄에 천주교 신자들을 처형한 일을 따지며 프랑스 군함이 강화부를 차지했습니다. 문수산성에서는 한성근이 맞섰습니다.',
-   o:[{t:'양헌수에게 산포수를 맡겨 정족산성으로 보낸다',ok:st=>st.v.def>=2,why:'바다 지키기 2 이상',e:st=>st.v.def>=4?{def:1,ban:-2,kw:2,fin:-1}:{def:-1,min:-2,ban:1,fin:-1},r:st=>st.v.def>=4?'밤에 강을 건넌 포수들이 정족산성에서 프랑스군을 물리칩니다. 프랑스 배는 외규장각의 책을 싣고 물러납니다.':'포대가 모자라 포수들이 흩어진 채 싸웁니다. 프랑스군이 강화부에 오래 머물다 외규장각의 책을 싣고 떠납니다.',hs:1},
+   o:[{t:'양헌수에게 산포수를 맡겨 정족산성으로 보낸다',ok:st=>st.v.def>=2,why:'바다 지키기 2 이상',g:st=>st.v.def>=4?'yang':null,e:st=>st.v.def>=4?{def:1,ban:-2,kw:2,fin:-1}:{def:-1,min:-2,ban:1,fin:-1},r:st=>st.v.def>=4?'밤에 강을 건넌 포수들이 정족산성에서 프랑스군을 물리칩니다. 프랑스 배는 외규장각의 책을 싣고 물러납니다.':'포대가 모자라 포수들이 흩어진 채 싸웁니다. 프랑스군이 강화부에 오래 머물다 외규장각의 책을 싣고 떠납니다.',hs:1},
     {t:'한양 길목만 굳게 막는다',e:{min:-1,ban:1},r:'도성은 지켰지만 강화도는 한 달 넘게 적의 손에 있었습니다. “섬을 버렸다”는 원성이 큽니다.'},
     {t:'통상을 조건으로 물러가 달라고 한다',e:{fin:2,ban:3,kw:-1},r:'[가상] 프랑스 함장이 조약을 내밉니다. 곳간에는 은이 들어오지만, 유생들이 “나라를 팔았다”며 상소를 쏟아 냅니다.',hs:1}]},
   {id:'opp',when:st=>st.t>=4,y:'1868년 봄',t:'남연군 묘가 파헤쳐질 뻔했습니다',d:'독일 상인 오페르트가 덕산에 있는 대원군 아버지의 무덤을 파헤치려다 달아났습니다.',
    o:[{t:'서양과는 끝내 통상하지 않는다고 못 박는다',e:{def:1,ban:-1,fin:-1},r:'유생들이 앞다투어 지지합니다. 바닷가 고을마다 낯선 배를 감시하는 사람을 둡니다.',hs:1},
     {t:'일을 키우지 않고 조용히 덮는다',e:{min:-1,kw:-1,fin:1},r:'일은 커지지 않았지만, 아버지 무덤도 못 지킨 집권자라는 말이 돕니다.'}]},
   {id:'riot',when:st=>st.v.min<=1,y:'',t:'고을마다 소요가 일어납니다',d:'[가상] 부역과 세금에 지친 백성이 관아로 몰려듭니다.',
-   o:[{t:'수령을 벌하고 세금을 덜어 준다',e:{min:2,fin:-2},r:'고을이 조용해지지만 곳간이 비어 갑니다.'},{t:'군사로 누른다',e:{min:-1,ban:-1,def:-1},r:'소요는 가라앉았지만 바다를 지킬 군사가 고을로 흩어졌습니다.'}]}],
+   o:[{t:'원납전 장부를 불태워 억울한 돈을 돌려준다',need:'wonb',e:{min:3,fin:-1,ban:1},r:'장부가 타오르자 백성들이 환호합니다. 벼슬을 산 양반들은 이를 갈지만 고을이 조용해집니다.'},{t:'수령을 벌하고 세금을 덜어 준다',e:{min:2,fin:-2},r:'고을이 조용해지지만 곳간이 비어 갑니다.'},{t:'군사로 누른다',e:{min:-1,ban:-1,def:-1},r:'소요는 가라앉았지만 바다를 지킬 군사가 고을로 흩어졌습니다.'}]}],
  fail:st=>st.v.ban>=9?'fall':st.v.fin<=0?'stop':null,
  F:{fall:{n:'밀려난 집권자',t:'[가상] 유생들의 상소가 산처럼 쌓이고, 대비와 대신들이 등을 돌립니다. 개혁을 다 끝내기도 전에 대원군은 운현궁 문을 닫습니다. 서원은 다시 문을 열고, 1871년 미국 군함이 왔을 때 조정에는 맞설 사람이 없습니다.',h:'실제로 흥선대원군이 물러난 것은 1873년입니다. 최익현의 상소와 고종의 친정 선언이 계기였습니다. 서원 정리와 호포제에 대한 양반의 반발이 그 밑바탕이었습니다.',rec:'운현궁 문 앞에 붙은 상소문 더미'},
   stop:{n:'멈춘 공사',t:'[가상] 곳간이 바닥났습니다. 궁궐 공사장에서는 일꾼들이 흩어지고, 포대 쌓던 강화도도 손을 놓습니다. 개혁을 하겠다던 약속은 장부의 빈칸으로 남습니다.',h:'실제로는 원납전, 당백전, 도성 문을 지날 때 걷은 돈으로 경복궁을 1868년에 완성했습니다. 그 대가로 물가가 크게 오르고 백성의 원성을 샀습니다.',rec:'반쯤 올라간 궁궐 기둥'}},
@@ -66,88 +77,412 @@ G.hae={n:'개혁의 순서',y:'1864~1870',pos:'pre',bt:1,who:'흥선대원군',
   ['양반 집에도 군포를 매기게 한 흥선대원군의 개혁은?','호포제',['균역법','영정법','대동법'],'호포제는 집집마다 군포를 매겨 양반도 내게 한 제도입니다. 양반들은 노비의 이름으로 냈습니다.'],
   ['병인양요 때 정족산성에서 프랑스군을 물리친 사람은?','양헌수',['어재연','한성근','이경하'],'양헌수는 산포수를 이끌고 밤에 강을 건너 정족산성에서 이겼습니다. 한성근은 문수산성에서 싸웠고, 어재연은 1871년 신미양요 때 광성보에서 전사했습니다.']],
  qb:(st,n)=>{st.v.fin=Math.min(10,st.v.fin+n);return`나라 곳간 +${n}`},
- pw:st=>[st.v.fin+st.v.kw+st.v.min,Math.max(1,st.v.ban*2+['seo','hop','gb','sea'].filter(k=>!st.fl[k]).length*2)],
- ai(st,A){const v=st.v,g=id=>A.find(a=>a.id==id);if(v.fin<=3&&g('won'))return'won';if(v.ban>=6&&g('rest')&&v.fin>=2)return'rest';for(const k of['gb','sea','hop','seo'])if(g(k)&&(!(g(k).c||{}).fin||v.fin+(g(k).c||{}).fin>0))return k;return A[0].id},
- src:[B('이하응','E0046384'),B('서원훼철령','E0076385'),B('병인양요','E0023830')],
+ pw:st=>[st.v.fin+st.v.kw+st.v.min+(st.bag||[]).length,Math.max(1,st.v.ban*2+['seo','hop','gb','sea'].filter(k=>!st.fl[k]).length*2)],
+ ai(st,A){const v=st.v,g=id=>A.find(a=>a.id==id);if(v.fin<=3&&g('won'))return'won';if(v.ban>=6&&g('rest')&&v.fin>=2)return'rest';for(const k of['gb','seam','sea','hopm','hop','seo'])if(g(k)&&(!(g(k).c||{}).fin||v.fin+(g(k).c||{}).fin>0))return k;return A[0].id},
+ src:[B('이하응','E0046384'),B('서원훼철령','E0076385'),B('신미양요','E0032961')],
  real:'실제 순서: 1865년 경복궁 중건 시작과 만동묘 철폐 → 1866년 병인양요 → 1868년 경복궁 완성 → 1871년 호포제와 서원 47곳만 남기기, 신미양요 뒤 척화비.'};
 
-/* ───────── 엔진 ───────── */
-window.KDE=function(X){
- const $=X.$,esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),S=()=>X.S(),sc=()=>G[S().p];
- const css=document.createElement('style');css.textContent=`
-#ez.kd #em{position:relative;background:#22344e}#ez.kd #em svg{width:100%;height:100%;display:block}
-.kdn circle{stroke:#141a28;stroke-width:3}.kdn text{font-size:13px;font-weight:700;fill:#fbf3e4;paint-order:stroke;stroke:#10141f;stroke-width:4px;text-anchor:middle}
-.kdn.at circle.c{fill:#f5cf72;stroke:#fff}.kdn.nx circle.r{fill:none;stroke:#ffb27a;stroke-width:3;animation:pw 1.4s infinite}
-.kdgo{position:absolute;left:8px;right:8px;top:6px;padding:5px 10px;background:#0e1320e6;border-left:5px solid var(--gold);border-radius:6px;font-size:14.5px;line-height:1.35;z-index:1}.kdgo.ok{border-left-color:#9fe0a8;background:#183424ee}
-.kdst{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}.kdst>div{background:var(--d);border-radius:6px;padding:5px 8px}.kdst span{display:flex;justify-content:space-between;font-size:14px}.kdst b{font-variant-numeric:tabular-nums}.kdst .dg{outline:2px solid #e8402f}.kdst .bar i.hi{background:#e8402f}
-.kda{display:grid;gap:8px}.kda button{text-align:left;display:grid;gap:2px}.kda button b{font-size:16.5px}.kda .cost{justify-self:start;margin:2px 0 0}.kdu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.kdu button{font-size:14px;padding:4px 6px;min-height:42px}
-#ez.kd #ep.mini .kdh{display:none}.kdlog{font-size:14px;color:var(--dim);max-height:150px;overflow:auto;display:grid;gap:3px}.kdlog p{margin:0;border-left:3px solid var(--line);padding-left:7px}
-.chl{display:grid;gap:4px;margin:4px 0}.chl span{background:var(--d);border-radius:5px;padding:3px 9px}.chl .up{color:#9fe0a8}.chl .dn{color:#ff9a86}.kdrec{list-style:none;margin:0;padding:0;display:grid;gap:5px}.kdrec li{background:var(--d);border-radius:6px;padding:6px 10px}.kdrec small{display:block;color:var(--gold)}
-.kdsp{display:flex;gap:6px}.kdsp button{flex:1}`;document.head.appendChild(css);
- const L=()=>X.lv(),pm=st=>[.7,1,1.35][st.L],qs=st=>[1,1,2][st.L],tx=(x,st)=>typeof x=='function'?x(st):x||'';
- const stat=(s,k)=>s.stats.find(x=>x.k==k);
- const cl=(s,k,v)=>Math.max(0,Math.min(stat(s,k).max,v));
- function init(k){const s=G[k],l=L(),v={},it=[];s.stats.forEach(x=>v[x.k]=x.v);(s.items||[]).forEach(([i,ef,t])=>{if(((S().nd)||[])[i]>0){for(const q in ef)v[q]=cl(s,q,v[q]+ef[q]);it.push(t)}});
-  return{k,t:0,N:s.T+[1,0,-1][l],L:l,v,rec:[],used:{},fl:{},qd:[],qn:[3,2,2][l],ev:{},it,lg:[],ch:[]}}
- /* 변화를 적용하고 전→후 목록을 돌려준다. 압박 수치가 오를 때는 난이도만큼 커진다 */
- function apply(st,e,noPm){const s=sc(),o=[];if(!e)return o;for(const k in e){if(!stat(s,k))continue;let d=e[k];if(!noPm&&d>0&&(s.pr||[]).includes(k))d=Math.max(1,Math.round(d*pm(st)));const a=st.v[k],b=cl(s,k,a+d);st.v[k]=b;if(a!=b)o.push([k,a,b])}return o}
- const chH=(o)=>{const s=sc();return o.length?`<div class="chl">${o.map(([k,a,b])=>{const x=stat(s,k),good=x.d=='hi'?b<a:b>a;return`<span class="${good?'up':'dn'}">${x.n} <b>${a} → ${b}</b></span>`}).join('')}</div>`:''};
- const costH=(a,st)=>{const s=sc(),c=a.c||{},p=Object.keys(c).filter(k=>stat(s,k)).map(k=>`${stat(s,k).n} ${c[k]>0?'+':'−'}${Math.abs(c[k])}`),last=st.N-st.t<=1;return`<i class="cost${last?' last':''}">${last?'마지막 명령':'명령 1'}${p.length?' · '+p.join(' · '):''}</i>`};
- const dangerOf=(st)=>{const s=sc();return s.stats.filter(x=>x.lim>=0&&(x.d=='hi'?st.v[x.k]>=x.lim-2:st.v[x.k]<=x.lim+1))};
- function draw(){const s=sc(),st=S().kq,p=X.P();$('#ez').classList.add('kd');
-  $('#eh').innerHTML=`<button class="mbar big" id="kdg"><span><small>결단 · ${esc(s.who||p.n)}</small>${esc(s.n)}</span><span class="nb">${esc(s.tl(Math.min(st.t,st.N-1)))} · 남은 명령 <b>${Math.max(0,st.N-st.t)}</b></span></button><button id="kdm">메뉴</button>`;
-  $('#kdg').onclick=()=>brief();$('#kdm').onclick=()=>X.tab('menu');
-  const M=s.map,at=s.at(st),nx=s.nx?s.nx(st):[],ok=s.goalOk&&s.goalOk(st);
-  $('#em').innerHTML=`<div class="kdgo${ok?' ok':''}" id="kdgo"><b>${ok?'목표 달성 ✓':'목표'}</b> ${esc(s.goal)}</div><svg viewBox="0 0 ${M.w} ${M.h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="결단의 무대: 지금 ${esc((M.n.find(n=>n[0]==at)||[])[1]||'')}">${M.n.map(([id,n,x,y])=>`<g class="kdn${id==at?' at':''}${nx.includes(id)&&id!=at?' nx':''}"><circle class="r" cx="${x}" cy="${y}" r="15"/><circle class="c" cx="${x}" cy="${y}" r="9" fill="#7a8bb0"/><text x="${x}" y="${y+27}">${esc(n)}</text></g>`).join('')}</svg>`;
-  const A=s.acts(st).filter(a=>!a.once||!st.used[a.id]),R=pwr(st),can=R>=2&&!st.au;
-  $('#ep').innerHTML=`<div class="kdst">${s.stats.map(x=>{const v=st.v[x.k],dg=x.lim>=0&&(x.d=='hi'?v>=x.lim-2:v<=x.lim+1);return`<div class="${dg?'dg':''}" title="${esc(x.w)}"><span>${esc(x.n)}<b>${v}/${x.max}</b></span><div class="bar"><i class="${x.d=='hi'?'hi':''}" style="width:${v/x.max*100}%"></i></div></div>`}).join('')}</div>
-  ${dangerOf(st).length?`<p class="rd s">● 위험 ${dangerOf(st).map(x=>x.n+': '+x.w).join(' / ')}</p>`:''}
-  <div class="kdh"><p class="s">한 번에 한 가지를 합니다. 무엇이 오르고 내릴지는 하고 나서 알 수 있습니다.</p><div class="kda">${A.map(a=>{const ok=!a.ok||a.ok(st);return`<button data-a="${a.id}" ${ok?'':'disabled'}><b>${esc(a.n)}</b><small>${esc(tx(a.d,st))}${ok?'':' · '+esc(a.why||'')}</small>${costH(a,st)}</button>`}).join('')}</div></div>
-  <div class="kdu"><button id="kdq" ${st.qn>0&&qLeft(st)?'':'disabled'}>역사 문제<small>${st.qn>0&&qLeft(st)?st.qn+'번 남음':'다 풀었음'}</small></button><button id="kdau" ${can?'':'disabled'}>맡기기<small>전력 ${R.toFixed(1)}배${can?'':' · 2배부터'}</small></button><button id="kdmi">${$('#ep').classList.contains('mini')?'패널 펴기':'패널 접기'}<small>지도 넓게</small></button></div>
-  ${st.lg.length?`<div class="kdlog kdh" aria-live="polite">${st.lg.slice(-6).map(t=>`<p>${t}</p>`).join('')}</div>`:''}`;
-  $('#ep').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a));
-  $('#kdq').onclick=()=>quiz();$('#kdau').onclick=()=>autoDlg();$('#kdmi').onclick=()=>{$('#ep').classList.toggle('mini');draw()}}
- const pwr=st=>{const s=sc();if(!s.pw)return 0;const[a,b]=s.pw(st);return a/Math.max(1,b)};
- const qLeft=st=>sc().qz.filter((_,i)=>!st.qd.includes(i)).length;
- const modal=(h)=>new Promise(r=>{X.dlg(h);const b=$('#mbox');b.querySelectorAll('[data-o]').forEach(x=>x.onclick=()=>{X.close();r(x.dataset.o)})});
- function brief(){const s=sc(),st=S().kq;X.dlg(`<div><span class="tag pol">결단</span> <span class="tag alt">${esc(s.y)}</span> <span class="tag">난이도 ${['하','중','상'][st.L]}</span></div><h2>${esc(s.n)}</h2><p>${s.intro}</p><div class="card"><p><b class="gd">목표</b> ${esc(s.goal)}</p>${s.stats.filter(x=>x.lim>=0).map(x=>`<p class="s"><b>${esc(x.n)}</b> ${esc(x.w)}</p>`).join('')}</div>${st.it.length?`<div class="card"><h3>모아 온 것이 힘이 됩니다</h3>${st.it.map(t=>`<p>${esc(t)}</p>`).join('')}</div>`:''}<div class="card"><p class="s">${['하: 명령이 한 번 더 있고 압박이 덜 오릅니다. 실패해도 다시 할 수 있습니다. 역사 문제 3번, 보기 2개.','중: 기본입니다. 실패해도 다시 할 수 있습니다. 역사 문제 2번, 보기 3개.','상: 명령이 한 번 적고 압박이 빨리 오릅니다. 실패하면 그대로 이어집니다. 역사 문제 2번, 보기 4개, 혜택 두 배.'][st.L]}</p></div><button class="hot" data-o="1">시작한다</button>`);$('#mbox [data-o]').onclick=()=>X.close()}
- /* 한 차례 */
- async function act(id,auto){const s=sc(),st=S().kq;if(!st||st.busy)return;const a=s.acts(st).find(x=>x.id==id);if(!a||a.ok&&!a.ok(st))return;st.busy=1;
-  const o=[...apply(st,a.c,1)],e=typeof a.e=='function'?a.e(st):a.e;o.push(...apply(st,e));if(a.main)st.fl[a.id]=1;st.used[a.id]=(st.used[a.id]||0)+1;if(a.at)st.at=a.at;
-  const y=s.tl(st.t),r=tx(a.r,st);st.rec.push({y,t:a.n,r});st.ch.push(a.n);if(a.main||a.hs)X.hist('결단 · '+y,a.n,r.split(/(?<=다\.)\s/)[0]);st.lg.push(`<b>${esc(y)}</b> ${esc(a.n)}`);st.t++;
-  const po=s.post?s.post(st):[];st.busy=0;X.save();X.sfx(o.some(([k,x,b])=>{const q=stat(s,k);return q.d=='hi'?b>x:b<x})?'tap':'go');
-  if(!auto)await modal(`<p><small>${esc(y)}</small></p><h2>${esc(a.n)}</h2><p class="res">${r}</p>${chH(o)}${po.map(t=>`<p class="rd">${esc(t)}</p>`).join('')}<button class="hot" data-o="1">계속</button>`);else{st.lg.push(o.map(([k,x,b])=>stat(s,k).n+' '+x+'→'+b).join(', ')||'변화 없음');po.forEach(t=>st.lg.push(t))}
-  return after(auto)}
- async function after(auto){const s=sc(),st=S().kq;let f=s.fail(st);if(f)return finish(f,auto);
-  for(const ev of s.ev||[]){if(st.ev[ev.id]||!ev.when(st))continue;st.ev[ev.id]=1;X.save();await event(ev,auto);f=s.fail(st);if(f)return finish(f,auto)}
-  if(st.t>=st.N||(s.done&&s.done(st)))return finish(null,auto);X.save();if(!auto)draw()}
- async function event(ev,auto){const s=sc(),st=S().kq;let i;const O=ev.o.map((o,j)=>({o,j,ok:!o.ok||o.ok(st)}));
-  if(auto){const c=s.aiE?s.aiE(st,ev):O.find(x=>x.ok).j;i=c}else i=+await modal(`<div><span class="tag pol">사건</span>${ev.y?` <span class="tag alt">${esc(ev.y)}</span>`:''}</div><h2>${esc(ev.t)}</h2><p>${tx(ev.d,st)}</p>${O.map(x=>`<button data-o="${x.j}" ${x.ok?'':'disabled'}>${esc(x.o.t)}${x.ok?'':`<small>${esc(x.o.why||'')}</small>`}</button>`).join('')}`);
-  const o=ev.o[i],e=typeof o.e=='function'?o.e(st):o.e,ch=apply(st,e),r=tx(o.r,st);st.rec.push({y:ev.y||s.tl(Math.min(st.t,st.N-1)),t:ev.t+': '+o.t,r});if(o.hs||1)X.hist('사건 · '+(ev.y||ev.t),o.t,r.split(/(?<=다\.)\s/)[0]);st.ch.push(o.t);st.lg.push(`<b>${esc(ev.t)}</b> ${esc(o.t)}`);X.save();
-  if(!auto)await modal(`<h2>${esc(o.t)}</h2><p class="res">${r}</p>${chH(ch)}<button class="hot" data-o="1">계속</button>`)}
- /* 역사 문제: 맞히면 혜택, 틀리면 해설 뒤 그대로 */
- async function quiz(){const s=sc(),st=S().kq;if(st.qn<1)return;const i=s.qz.findIndex((_,j)=>!st.qd.includes(j));if(i<0)return;const q=s.qz[i],op=[q[1],...q[2].slice(0,st.L+1)].sort(()=>Math.random()-.5);
-  const a=await modal(`<div><span class="tag pol">역사 문제</span> <span class="tag">${st.qn}번 남음</span></div><h2>${esc(q[0])}</h2><p class="s">맞히면 혜택이 있습니다. 명령은 줄지 않습니다.</p>${op.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join('')}`);
-  st.qd.push(i);st.qn--;const ok=a==q[1];let g='';if(ok){g=s.qb(st,qs(st))}X.save();X.sfx(ok?'ok':'bad');
-  await modal(`<h2>${ok?'맞았습니다':'아쉽습니다'}</h2><p class="gd">${ok?'혜택: '+esc(g):`답은 ‘${esc(q[1])}’입니다. 혜택은 없지만 그대로 이어 갑니다.`}</p><div class="card"><p>${esc(q[3])}</p>${X.srcl(s.src[0])}</div><button class="hot" data-o="1">돌아가기</button>`);draw()}
- /* 맡기기: 전력이 막는 힘의 두 배 이상일 때만. 빠르기를 고르거나 건너뛴다 */
- let auS=null;
- function autoDlg(){const st=S().kq;if(pwr(st)<2)return;X.dlg(`<h2>남은 일을 맡길까요?</h2><p>남은 명령 ${st.N-st.t}번을 측근들이 판단해 진행합니다. 사건이 생기면 그들이 고릅니다. 결과는 직접 할 때보다 나쁠 수도 있습니다.</p><p class="s">전력 ${pwr(st).toFixed(1)}배</p><div class="kdsp"><button data-s="900">1배</button><button data-s="450">2배</button><button data-s="200">4배</button></div><button class="hot" data-s="0">건너뛰기<small>결과로 바로 갑니다</small></button><button data-s="x">직접 한다</button>`);
-  $('#mbox').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{X.close();if(b.dataset.s!='x')runAuto(+b.dataset.s)})}
- async function runAuto(ms){const s=sc(),st=S().kq;st.au=1;X.hist('결단 · '+s.tl(st.t),'남은 일을 측근에게 맡김','');X.save();auS={stop:0};draw();
-  const bar=()=>{const p=$('#ep');if(!p)return;let d=p.querySelector('.kdauto');if(!d){d=document.createElement('div');d.className='kdauto card';p.prepend(d)}d.innerHTML=`<p><b class="gd">맡겨 두었습니다</b> ${ms?'':'건너뛰는 중'}</p><div class="kdsp">${[900,450,200].map((x,i)=>`<button data-sp="${x}" class="${x==ms?'on':''}">${i?i*2:1}배</button>`).join('')}<button data-sp="0">건너뛰기</button><button data-sp="x">멈추고 직접</button></div>`;d.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{if(b.dataset.sp=='x')auS.stop=1;else ms=+b.dataset.sp})};
-  while(S().kq&&S().kq===st&&!auS.stop){if(ms)await new Promise(r=>setTimeout(r,ms));const A=s.acts(st).filter(a=>(!a.once||!st.used[a.id])&&(!a.ok||a.ok(st)));if(!A.length)break;const id=s.ai?s.ai(st,A):A[0].id;await act(id,1);if(!S().kq)return;draw();bar()}
-  if(S().kq){st.au=0;X.save();draw()}}
- /* 끝: 실패는 따로 쓴 결말과 기록으로 남는다 */
- function finish(fk,auto){const s=sc(),Sx=S(),st=Sx.kq;let r;if(fk){const F=s.F[fk];r={z:'x',k:fk,n:F.n,t:F.t,h:F.h,rv:F.rec,fail:1,fx:{}}}else{const e=s.end(st);r={k:e.k||e.z+e.n,...e}}
-  r.rec=st.rec;r.ch=st.ch;r.L=st.L;Sx.kd=r;Sx.kq=null;const D=X.D();D.kdE=D.kdE||{};const a=D.kdE[Sx.p]=D.kdE[Sx.p]||[];if(!a.includes(r.n))a.push(r.n);X.hist('결단의 끝',r.n,'');X.save();$('#ez').classList.remove('kd');
-  return X.done(r)}
- const recH=(r)=>`<ol class="kdrec">${(r.rec||[]).map(x=>`<li><small>${esc(x.y)}</small><b>${esc(x.t)}</b></li>`).join('')}</ol>`;
- return{
-  has:k=>!!G[k],pre:k=>!!(G[k]&&G[k].pos=='pre'),bt:k=>!!(G[k]&&G[k].bt),sc:k=>G[k],
-  play(){const Sx=S();if(!Sx.kq||Sx.kq.k!=Sx.p){Sx.kq=init(Sx.p);X.save();X.show('ez');draw();brief();return}X.show('ez');draw()},
-  recH,real:k=>G[k].real,src:k=>G[k].src,
-  card(r){const s=G[S().p];return`<div class="card"><h3>결단의 기록: ${esc(s.n)}</h3><p><b>${esc(r.n)}</b></p>${recH(r)}${r.rv?`<p class="s">남은 것: ${esc(r.rv)}</p>`:''}${r.ep?`<p>${esc(r.ep)}</p>`:''}<p class="s"><b>실제 역사</b> ${esc(s.real)}</p>${X.srcl(s.src[0])}</div>`},
-  help:()=>`<div class="card"><h3>결단</h3><p>인물마다 실제로 고민한 일 하나가 판의 가운데에 있습니다. 흥선대원군은 개혁의 순서를 정합니다. 인물을 바꾸면 고민도 바뀝니다.</p><p><b class="gd">한 번에 한 가지</b> 명령마다 일 하나를 고릅니다. 비용은 미리 보이고, 무엇이 오르고 내릴지는 고른 뒤에 <b>전 → 후</b>로 보입니다. 모든 일에는 얻는 것과 잃는 것이 함께 있습니다.</p><p><b class="gd">위험 기준</b> 수치가 정해진 선을 넘으면 그 자리에서 이야기가 끝나고, 실패한 길만의 결말과 기록이 남습니다.</p><p><b class="gd">역사 문제</b> 명령을 쓰지 않습니다. 맞히면 자원이나 시간을 얻고, 틀리면 해설을 보고 이어 갑니다.</p><p><b class="gd">맡기기</b> 우리 전력이 막는 힘의 두 배 이상일 때만 맡길 수 있습니다. 1배·2배·4배로 지켜보거나 건너뛸 수 있고, 언제든 멈추고 직접 할 수 있습니다.</p></div>`
- }};
+
+/* ───────── 전봉준: 봉기의 확산 ───────── */
+{const IT0={tm:{how:'설득'},jc:{how:'설득'},gr:{how:'거래'},mb:{how:'설득'},hs:{how:'설득'},mjb:{how:'탐색'},bae:{how:'거래'},jt:{how:'설득'},pg:{how:'설득'},kg:{how:'설득'},bk:{how:'설득'},nob:{how:'숨기기'},tam:{how:'탐색'},jap:{how:'거래'},tj:{how:'거래'}},V={jj:['전주',0],sr:['삼례',2],gg:['금구',2],gj:['김제',1],ti:['태인',2],ju:['정읍',2],gb:['고부',1],ba:['부안',1],gc:['고창',1],mj:['무장',2],nw:['남원',2],ns:['논산',1]},
+ AD={jj:['sr','gg','gj','ti','nw'],sr:['jj','ns'],gg:['jj','gj','ti'],gj:['jj','gg','ba'],ti:['jj','gg','ju'],ju:['ti','gb','mj'],gb:['ju','ba','gc'],ba:['gb','gj'],gc:['gb','mj'],mj:['gc','ju'],nw:['jj'],ns:['sr']},
+ own=st=>st.fl.own||(st.fl.own=['jj']),VI={sr:'tm',gg:'jc',gj:'gr',ti:'mb',ju:'hs',gb:'mjb',ba:'bae',gc:'jt',mj:'pg',nw:'kg',ns:'bk'},can=st=>Object.keys(V).filter(k=>!own(st).includes(k)&&own(st).some(o=>AD[o].includes(k))),RF=[['nob','노비 문서를 불태운다','종과 백정의 이름이 적힌 문서',{min:2,ban:2}],['tam','탐관오리를 벌한다','백성을 쥐어짠 수령과 아전',{min:1,ban:1,food:1}],['jap','이름 없는 잡세를 없앤다','장터마다 붙던 갖가지 세금',{min:2,food:-1}],['tj','땅을 고루 나누어 짓게 한다','지주의 땅을 농사짓는 이에게',{min:3,ban:3}]];
+G.bj={IT:{tm:{n:'삼례 대도소의 통문',k:'paper',how:'설득',d:'다시 일어나자는 글. 고을마다 돌리면 사람이 모입니다'},jc:{n:'원평의 죽창 다발',k:'sword',how:'설득',d:'대나무를 깎아 만든 창'},gr:{n:'김제 들녘의 군량',k:'food',how:'거래',d:'가을걷이에서 떼어 놓은 쌀'},mb:{n:'태인의 농민 명부',k:'paper',how:'설득',d:'함께하겠다는 사람들의 이름'},hs:{n:'정읍 포수들의 화승총',k:'gun',how:'설득',d:'사냥꾼과 포수가 가져온 총'},mjb:{n:'만석보 물세 장부',k:'scroll',how:'탐색',d:'조병갑이 거둔 물세가 적힌 장부. 봉기의 까닭을 보여 줍니다'},bae:{n:'부안 포구의 배',k:'boat',how:'거래',d:'물길로 군량을 나를 배'},jt:{n:'고창의 장태',k:'leaf',how:'설득',d:'짚을 넣은 대나무 통. 굴리며 총알을 막습니다'},pg:{n:'무장 포고문',k:'paper',how:'설득',d:'손화중과 함께 낸 글'},kg:{n:'김개남 부대의 깃발',k:'flag',how:'설득',d:'남원의 대군이 함께한다는 표시'},bk:{n:'북접 농민군',k:'friend',how:'설득',d:'손병희가 이끌고 온 사람들'},nob:{n:'풀려난 노비들',k:'friend',how:'숨기기',d:'불탄 문서와 함께 자유를 얻은 사람들'},tam:{n:'관아에서 거둔 곡식',k:'food',how:'탐색',d:'아전들이 숨겨 둔 곡식'},jap:{n:'장꾼들의 성금',k:'coin',how:'거래',d:'잡세가 없어진 장터에서 모인 돈'},tj:{n:'새 땅 문서',k:'scroll',v:1,how:'거래',d:'[가상] 농사짓는 이의 이름을 적은 문서'},drill:{n:'훈련된 포수들',k:'gun',how:'시간 압박',d:'짧은 시간에 총 다루는 법을 익힌 사람들'}},
+ ob(st){const v=st.v,o=own(st);if(v.food<=2)return'군량이 떨어져 갑니다. 0이 되면 농민군이 흩어집니다.';if(v.pres>=6)return'관군과 일본군이 바짝 다가옵니다. 압박이 9가 되면 진압됩니다.';if(o.length<4)return`논산에 모이려면 고을 네 곳이 먼저 일어나야 합니다. 지금 ${o.length}곳입니다.`;if(!o.includes('ns'))return'삼례를 거쳐 논산에 모여야 공주로 갈 수 있습니다.';return'공주 우금치의 신식 총을 넘으려면 총, 창, 장태, 사람이 필요합니다.'},
+ G_bj:1,n:'봉기의 확산',y:'1894년 6~10월',pos:'fin',bt:1,skipC:1,who:'전봉준',
+ intro:'전주화약 뒤, 농민군은 전라도 고을마다 집강소를 두었습니다. 일본군이 궁궐을 차지했다는 소식이 들려옵니다. 다시 일어서려면 <b>고을마다 농민을 일으켜 세력을 넓혀야</b> 합니다. 그러나 넓힐수록 관군과 일본군의 눈이 쏠립니다. 집강소의 개혁은 민심을 얻지만 양반을 등 돌리게 합니다.',
+ goal:'논산에 모여 공주로 갈 세력 9 이상을 모은다',goalOk:st=>own(st).includes('ns')&&st.v.pow>=9,
+ stats:[{k:'pow',n:'세력',v:3,max:15,d:'lo',lim:-1,w:'우금치에서 싸울 힘입니다'},{k:'food',n:'군량',v:5,max:10,d:'lo',lim:0,w:'0이 되면 농민군이 흩어집니다'},{k:'pres',n:'관군 압박',v:1,max:10,d:'hi',lim:9,w:'9가 되면 다시 일어나기 전에 진압됩니다'},{k:'min',n:'민심',v:4,max:10,d:'lo',lim:-1,w:'높을수록 고을이 쉽게 일어납니다'},{k:'ban',n:'양반 반발',v:1,max:10,d:'hi',lim:-1,w:'6이 넘으면 양반들이 민보군을 만듭니다'},{k:'prep',n:'싸움 준비',v:1,max:10,d:'lo',lim:-1,w:'높을수록 우금치에서 덜 무너집니다'}],
+ pr:['pres','ban'],T:8,tl:t=>['1894년 6월','6월 하순','7월','8월','8월 하순','9월','9월 하순','10월','10월 하순'][t]||'10월',
+ items:[[0,{food:2},'집강소의 곡식: 군량 +2'],[1,{prep:1},'대나무 장태: 싸움 준비 +1'],[2,{prep:1},'황토현에서 얻은 총: 싸움 준비 +1']],
+ map:{w:320,h:270,n:Object.entries({jj:[190,128],sr:[200,92],gg:[150,140],gj:[105,120],ti:[160,178],ju:[140,210],gb:[95,195],ba:[55,160],gc:[85,240],mj:[40,215],nw:[262,190],ns:[180,52],gj2:0}).filter(([,p])=>p).map(([k,p])=>[k,V[k][0],p[0],p[1]]).concat([['gongju','공주 우금치',150,18]])},
+ at:st=>st.at||'jj',nx:st=>can(st).concat(own(st).includes('ns')?['gongju']:[]),
+ acts(st){const v=st.v,f=st.fl,A=can(st).map(k=>({id:'up_'+k,how:IT0[VI[k]].how,g:k=='ns'?(f.buk?'bk':null):VI[k],n:V[k][0]+'의 농민을 일으킨다',d:k=='ns'?'공주로 가는 길목, 모두가 모일 자리':k=='nw'?'김개남의 근거지':'이웃 고을에 통문을 돌린다',at:k,c:{food:-1},ok:k=='ns'?st=>own(st).length>=4:null,why:'고을 네 곳이 먼저 일어나야 합니다',
+   e:st=>{own(st).push(k);const g=V[k][1]+(v.min>=7?1:0)+(k=='ns'&&f.buk?3:0);return{pow:g,pres:1+(own(st).length>=7?1:0)+(k=='ns'?1:0)}},hs:k=='ns',
+   r:k=='ns'?(f.buk?'손병희가 이끄는 북접 농민군이 논산으로 와 합류합니다. 남접과 북접이 처음으로 한 깃발 아래 섭니다.':'논산에 깃발을 세웠지만 북쪽에서 오기로 한 사람들은 보이지 않습니다.'):v.min>=7?`${V[k][0]} 사람들이 먼저 나와 기다리고 있습니다. 집강소 이야기를 들었다고 합니다.`:`${V[k][0]}에 통문이 돕니다. 사발 둘레에 이름을 적은 사람들이 모여듭니다. 관아에서는 서울로 급보를 띄웁니다.`}));
+  RF.forEach(([id,n,d,e])=>{if(!f[id])A.push({id,n,d,at:'jj',once:1,e,g:id,how:IT0[id].how,r:id=='nob'?'종이 타는 연기 속에서 늙은 노비가 처음으로 이름을 부릅니다. 양반집 대문이 굳게 닫힙니다.':id=='tj'?'[가상] 지주의 땅에 새 말뚝이 박힙니다. 기뻐하는 소작인 곁에서 지주들은 서울에 사람을 보냅니다.':id=='tam'?'아전들이 감춰 둔 곡식이 마당에 쏟아집니다. 쫓겨난 수령의 친척들은 앙심을 품습니다.':'장터가 오랜만에 붐빕니다. 그러나 집강소 곳간에 들어오던 것도 줄어듭니다.'})});
+  A.push({id:'food',n:'군량을 모은다',how:'거래',d:'고을마다 쌀을 거둔다',at:st.at||'jj',e:{food:2,min:-1},r:'쌀가마가 쌓이지만 “농민군도 걷어 간다”는 말이 돕니다.'});
+  A.push({id:'drill',n:'싸움을 익힌다',how:'시간 압박',g:'drill',d:'화승총과 장태 다루기',at:'jj',c:{food:-1},e:{prep:2},r:'짚을 넣은 대나무 장태를 굴리며 고개를 오르는 연습을 합니다.'});
+  if(!f.buk)A.push({id:'buk',n:'북접에 사람을 보낸다',d:'최시형의 동학 교단과 손을 잡자고 한다',at:'ns',once:1,e:{pres:1,prep:-1},f:1,hs:1,r:'충청도로 간 사람이 돌아옵니다. “싸움을 말리던 이들도 이번에는 함께하겠다고 합니다.” 말이 도는 동안 훈련은 미뤄졌습니다.'});
+  return A},
+ ev:[{id:'jp',when:st=>st.t>=2,y:'1894년 6월 21일',t:'일본군이 궁궐을 차지했습니다',d:'일본군이 경복궁에 들어가 임금을 손에 넣고, 곧 청나라와 전쟁을 벌였습니다. 농민군 안에서 “당장 일어나자”는 목소리가 큽니다.',
+   o:[{t:'가을걷이가 끝나기를 기다린다',e:{food:2,pres:1},r:'들판의 벼가 익어 갑니다. 그동안 일본군은 청나라 군대를 몰아냅니다.'},{t:'곧장 다시 일어난다',e:{pow:2,food:-2,prep:-1},r:'준비도 없이 깃발을 들자 젊은이들이 몰려옵니다. 곳간은 빠르게 비어 갑니다.'}]},
+  {id:'minbo',when:st=>st.v.ban>=6,y:'',t:'양반들이 민보군을 만들었습니다',d:'고을의 양반과 아전들이 사람을 모아 농민군을 막겠다고 나섰습니다.',
+   o:[{t:'만석보 물세 장부를 고을에 펼쳐 보인다',need:'mjb',e:{ban:-3,min:1},r:'장부를 본 아전과 양반 몇이 고개를 숙입니다. “우리가 막을 일이 아니었다.” 민보군 절반이 흩어집니다.'},{t:'민보군과 맞서 싸운다',e:{pow:-1,ban:-2,food:-1},r:'민보군은 흩어졌지만 우리 쪽에서도 다친 사람이 많습니다.'},{t:'개혁을 조금 늦추겠다고 달랜다',e:{ban:-3,min:-2},r:'양반들은 칼을 거두었습니다. 집강소를 믿던 농민들 사이에서는 실망하는 소리가 납니다.'}]},
+  {id:'sam',when:st=>st.t>=5,y:'1894년 9월',t:'삼례에서 다시 일어납니다',d:'전봉준이 삼례에 대도소를 차리고 다시 일어나자는 통문을 돌립니다. 이번에는 일본군을 몰아내는 싸움입니다.',
+   o:[{t:'대도소의 통문을 모든 고을에 돌린다',need:'tm',e:st=>({pow:Math.ceil(own(st).length/2)+1,pres:2}),r:'이미 한 번 돌았던 통문입니다. 사람들이 알아보고 먼저 나섭니다.'},{t:'모든 고을에 통문을 돌린다',e:st=>({pow:Math.ceil(own(st).length/3),pres:2}),r:'일어난 고을마다 사람이 더 나옵니다. 그만큼 서울과 일본군도 바쁘게 움직입니다.'},{t:'믿을 수 있는 고을에만 알린다',e:{pow:1,prep:1},r:'소리 없이 사람이 모입니다. 크지는 않지만 흔들리지 않는 무리입니다.'}]}],
+ fail:st=>st.v.pres>=9?'crush':st.v.food<=0?'scatter':null,
+ F:{crush:{n:'일어나기 전에 꺾인 깃발',t:'[가상] 고을마다 깃발을 너무 빨리 올렸습니다. 공주로 가기도 전에 관군과 일본군이 먼저 들이닥쳐 집강소를 하나씩 불태웁니다. 농민군의 이름은 관아의 체포 명단으로만 남습니다.',h:'실제로 농민군은 1894년 9월 다시 일어나 논산에 모였고, 11월 공주 우금치에서 일본군과 관군에게 크게 졌습니다.',rec:'관아에 쌓인 체포 명단'},
+  scatter:{n:'흩어진 농민군',t:'[가상] 곳간이 비자 사람들이 하나둘 집으로 돌아갑니다. 가을걷이를 하러 간 농민들은 다시 오지 않습니다. 통문은 남았지만 그 둘레의 이름은 점점 지워집니다.',h:'실제 농민군은 가을걷이 뒤인 9월에 다시 모였습니다. 군량은 집강소가 거두어 마련했습니다.',rec:'이름이 반쯤 지워진 사발통문'}},
+ end(st){const v=st.v,o=own(st),B=(st.bag||[]).map(x=>x.id),fx={t:v.food>=5||B.includes('gr')||B.includes('tam')?1:v.food<=1?-1:0,s:v.prep>=5||B.includes('jt')?-1:v.prep<=1?1:0,h:v.pow>=11||B.includes('bk')?1:0,u:v.min>=7?1:0},ep=v.min>=7?'집강소에서 노비 문서를 태우고 잡세를 없앤 일은, 농민군이 진 뒤에도 고을 사람들의 입에서 입으로 전해집니다.':'개혁보다 싸움을 서두른 탓에, 고을 사람들에게 남은 것은 무거운 군량 부담의 기억입니다.';
+  if(o.includes('ns')&&v.pow>=9)return{z:'w',n:'논산에 모인 대군',t:`${o.length}개 고을이 일어났고, 논산에 ${st.fl.buk?'남접과 북접이 함께':'남접만'} 모였습니다. 이제 공주 우금치입니다.`,ep,fx};
+  if(v.pow>=6)return{z:'p',n:'모자란 채 떠나는 길',t:`${o.length}개 고을이 일어났지만 ${o.includes('ns')?'세력이 모자랍니다':'논산에 모이지 못했습니다'}. 그래도 공주로 향합니다.`,ep,fx:{...fx,h:fx.h-1}};
+  return{z:'x',n:'공주로 가지 못한 깃발',t:'[가상] 세력이 너무 작습니다. 전봉준은 남은 사람들을 고향으로 돌려보내고 깃발을 접습니다. 우금치의 싸움은 일어나지 않았습니다.',h:'실제로는 수만 명이 공주로 향했고, 우금치에서 수십 번을 오르다 무너졌습니다.',ep,fx}},
+ qz:[['1894년 전주화약 뒤 농민군이 전라도 고을마다 둔 자치 기구는?','집강소',['향약','군국기무처','도평의사사'],'농민군은 집강소를 두고 폐정 개혁을 실천했습니다. 전주 감영에는 대도소를 두었습니다.'],
+  ['고부 군수 조병갑이 농민에게 물세를 거두려고 쌓은 보는?','만석보',['벽골제','의림지','수리조합'],'조병갑은 이미 보가 있는데도 만석보를 새로 쌓게 하고 물세를 거두었습니다. 1894년 1월 고부 봉기의 원인이 되었습니다.'],
+  ['2차 봉기 때 농민군이 일본군과 관군에게 크게 진 공주의 고개는?','우금치',['황토현','문경새재','추풍령'],'1894년 11월 농민군은 공주 우금치에서 신식 총과 대포를 앞세운 일본군과 관군에게 크게 졌습니다.'],
+  ['2차 봉기 때 북접 농민군을 이끌고 논산에서 전봉준과 합류한 사람은?','손병희',['김개남','손화중','최제우'],'북접의 손병희는 논산에서 전봉준의 남접과 합류했습니다. 김개남과 손화중은 남접의 지도자입니다.']],
+ qb:(st,n)=>{st.v.pres=Math.max(0,st.v.pres-n);return`관군 압박 −${n}`},
+ pw:st=>[st.v.pow+st.v.prep,st.v.pres*2+4],
+ ai(st,A){const v=st.v,g=id=>A.find(a=>a.id==id);if(v.food<=2&&g('food'))return'food';if(g('up_ns')&&v.pres<7)return'up_ns';if(v.pres<6){const u=A.filter(a=>a.id.startsWith('up_'));if(u.length)return u.sort((a,b)=>V[b.id.slice(3)][1]-V[a.id.slice(3)][1])[0].id}if(g('jap'))return'jap';if(g('drill'))return'drill';return A[0].id},
+ src:[B('전봉준','E0049437'),B('동학운동','E0016865'),B('우금치전투','E0039816')],
+ real:'실제 흐름: 1894년 5월 전주화약과 집강소 → 6월 일본군의 경복궁 점령 → 9월 삼례 재기포 → 10월 논산에서 남접·북접 합류 → 11월 공주 우금치에서 패배 → 12월 순창에서 전봉준 체포.'}}
+
+/* ───────── 김옥균: 3일의 정변 ───────── */
+G.ok={IT:{sin:{n:'일사래위 친서',k:'seal',how:'설득',d:'“일본 공사는 와서 나를 지켜라.” 임금이 연필로 쓴 글'},jpy:{n:'일본 공사관의 약속',k:'friend',how:'거래',d:'일본군 백오십 명이 끝까지 남겠다는 약속. 대신 개화당은 일본에 빚을 집니다'},qr:{n:'청군 동정 보고',k:'note',how:'탐색',d:'위안스카이가 언제 움직일지 적은 쪽지'},law:{n:'개혁 정강',k:'paper',how:'설득',d:'새 정부가 하려는 일을 적은 글'},cad:{n:'사관생도 경비대',k:'sword',how:'시간 압박',d:'문마다 선 젊은 생도들'},hide:{n:'공사관 뒷길과 배편',k:'map',how:'숨기기',d:'일이 틀어지면 인천까지 빠져나갈 길'}},
+ ob(st){const v=st.v;if(v.jp<=3)return'일본군이 발을 뺄 낌새입니다. 일본 지원이 1이 되면 정변이 무너집니다.';if(v.qing>=6)return'청군의 경계가 높아집니다. 8이 되면 곧바로 쳐들어옵니다.';if(!st.fl.move)return'창덕궁은 넓어 지키기 어렵습니다. 적은 군사로 지킬 곳이 필요합니다.';return'청군이 오기 전에 병력 7, 일본 지원 5, 임금의 믿음 3을 갖춰야 버틸 수 있습니다. 버티지 못하면 빠져나갈 길도 있어야 합니다.'},
+ n:'3일의 정변',y:'1884년 12월 4~6일',pos:'fin',bt:0,from:(st,i)=>[[{jp:1,qing:1},{min:1,qing:-1},{jp:-2,sold:2}][i],['일본의 약속을 믿고 일어섰습니다: 일본 지원 +1, 청군 경계 +1','때를 기다리며 백성을 가르쳤습니다: 민심 +1, 청군 경계 −1','우리 힘으로만 하려 했습니다: 일본 지원 −2, 우리 병력 +2'][i]],who:'김옥균',
+ intro:'1884년 12월 4일 저녁, 우정총국 축하연. 불길이 오르면 정변이 시작됩니다. 사흘 안에 <b>누구를 설득하고, 어디를 지킬지</b> 정해야 합니다. 일본 공사는 군사를 빌려주겠다 했지만 마음이 자주 바뀝니다. 하도감에는 청나라 군사 천오백이 있습니다.',
+ goal:'청군이 움직여도 버틸 힘을 만든다: 우리 병력 7, 일본 지원 5, 고종의 믿음 3 이상',goalOk:st=>st.v.sold>=7&&st.v.jp>=5&&st.v.king>=3,
+ stats:[{k:'sold',n:'우리 병력',v:3,max:10,d:'lo',lim:-1,w:'궁궐을 지킬 사관생도와 군사'},{k:'jp',n:'일본 지원',v:5,max:10,d:'lo',lim:1,w:'1 이하면 일본군이 빠져 정변이 무너집니다'},{k:'king',n:'고종의 믿음',v:4,max:10,d:'lo',lim:0,w:'0이 되면 임금이 개화당을 버립니다'},{k:'qing',n:'청군 경계',v:2,max:10,d:'hi',lim:-1,w:'높을수록 청군이 일찍 움직입니다. 8이면 곧바로 공격합니다'},{k:'min',n:'민심',v:2,max:10,d:'lo',lim:-1,w:'백성은 개화당을 왜당이라 부릅니다'}],
+ pr:['qing'],T:7,tl:t=>['12월 4일 저녁','4일 밤','5일 새벽','5일 아침','5일 낮','5일 저녁','6일 새벽','6일 아침','6일 낮','6일 오후'][t]||'6일 오후',
+ items:[[0,{sold:2},'사관생도들: 우리 병력 +2'],[1,{min:1},'새 정부의 개혁안: 민심 +1'],[2,{sold:1},'약속의 암호: 우리 병력 +1']],
+ map:{w:340,h:250,n:[['uj','우정총국',170,175],['cd','창덕궁',150,55],['gu','경우궁',230,70],['jgw','일본 공사관',90,140],['hd','하도감 청군',270,190],['jn','종로',175,120]]},
+ at:st=>st.at||'uj',nx:st=>st.fl.move?['cd','hd']:['gu','cd'],
+ acts(st){const v=st.v,f=st.fl,A=[];
+  if(!f.move)A.push({id:'move',n:'임금을 경우궁으로 모신다',d:'좁은 궁이라 적은 군사로도 지킬 수 있다',at:'gu',once:1,e:{sold:2,king:-1},hs:1,r:'“청나라 군사가 난을 일으켰습니다.” 임금을 경우궁으로 옮깁니다. 문이 좁아 생도 몇으로도 지킬 수 있습니다. 임금의 눈에 의심이 스칩니다.'});
+  A.push({id:'tell',n:'임금께 개혁의 뜻을 아뢴다',how:'설득',g:'sin',d:'밤새 마주 앉아 새 나라 이야기를 한다',at:f.move?'gu':'cd',e:{king:2,sold:-1},r:st=>st.got&&st.got.sin&&st.used.tell>1?'임금이 고개를 끄덕입니다. 그러나 그 사이 문을 지키던 생도 몇이 지쳐 잠이 듭니다.':'임금이 연필을 들어 일본 공사에게 와서 지키라는 글을 씁니다. 그 사이 문을 지키던 생도 몇이 지쳐 잠이 듭니다.'});
+  A.push({id:'jps',n:'임금의 친서를 다케조에에게 보인다',how:'설득',need:'sin',d:'임금이 직접 부른 것이니 물러서지 말라',at:'jgw',e:{jp:3},r:'친서를 읽은 다케조에가 군사를 궁으로 보냅니다. 이번만큼은 물러설 핑계가 없습니다.'});
+  A.push({id:'jp',n:'다케조에 공사를 다시 설득한다',how:'거래',g:'jpy',d:'일본군 백오십 명이 끝까지 남아 주어야 한다',at:'jgw',e:{jp:2,min:-1},r:'다케조에가 “끝까지 지키겠다”고 말합니다. 공사관을 드나드는 모습을 본 백성들이 수군댑니다.'});
+  if(!f.law)A.push({id:'law',how:'설득',g:'law',n:'새 정부의 개혁 정강을 알린다',d:'청에 대한 사대를 끊고, 신분을 가리지 않고 사람을 쓴다',at:'jn',once:1,e:{min:2,qing:2},hs:1,r:'종로에 방이 붙습니다. 글을 읽는 이들 사이에 웅성거림이 일고, 하도감의 청군 진영에도 그 글이 들어갑니다.'});
+  if(!f.purge)A.push({id:'purge',n:'반대편 대신들을 제거한다',d:'민씨 세력의 대신들이 살아 있으면 다시 일어난다',at:'gu',once:1,e:{sold:1,king:-2,qing:1},hs:1,r:'민씨 세력의 대신 여럿이 목숨을 잃습니다. 문은 조용해졌지만, 임금과 왕비는 개화당을 두려워하기 시작합니다.'});
+  A.push({id:'watch',how:'탐색',g:'qr',n:'청군 진영을 살핀다',d:'사람을 보내 위안스카이의 움직임을 엿본다',at:'hd',e:{qing:-2,jp:-1},r:'청군이 아직 움직이지 않는다는 소식입니다. 사람을 보낸 일을 안 일본 공사는 “우리를 못 믿느냐”며 불쾌해합니다.'});
+  A.push({id:'gate',how:'시간 압박',g:'cad',n:'궁궐 문을 굳게 지킨다',d:'생도와 군사를 문마다 세운다',at:f.move?'gu':'cd',e:{sold:2,min:-1},r:'문마다 총구가 섭니다. 궁 밖을 지나던 사람들은 무슨 일이냐며 발걸음을 서두릅니다.'});
+  A.push({id:'hide',n:'빠져나갈 길을 마련해 둔다',how:'숨기기',g:'hide',d:'공사관 뒷길과 인천행 배편을 알아 둔다',at:'jgw',e:{sold:-1,king:-1},r:'믿을 만한 일꾼에게 뒷길을 맡깁니다. 그 사이 문을 지킬 사람이 하나 줄었고, 눈치챈 임금은 개화당이 도망칠 궁리부터 한다며 언짢아합니다.'});
+  return A},
+ ev:[{id:'back',when:st=>st.t>=3&&st.fl.move,y:'12월 5일',t:'임금과 왕비가 창덕궁으로 돌아가길 원합니다',d:'경우궁이 좁고 불편하다며 왕비가 창덕궁으로 돌아가자고 합니다. 창덕궁은 넓어 적은 군사로는 지키기 어렵습니다.',
+   o:[{t:'뜻을 받들어 창덕궁으로 옮긴다',e:{king:2,sold:-3},r:'임금의 얼굴이 밝아집니다. 그러나 넓은 궁궐의 문마다 세울 사람이 모자랍니다.'},{t:'안전을 이유로 거절한다',e:{king:-2,sold:1},r:'임금은 말없이 돌아앉습니다. “내가 갇힌 것이냐.”'}]},
+  {id:'qing',when:st=>st.v.qing>=8||st.t>=st.N,y:st=>st.t>=st.N?'12월 6일 오후':'12월 '+(st.t<3?'5일':'6일'),t:'청군이 궁궐로 몰려옵니다',d:st=>{const v=st.v,h=v.sold>=7&&v.jp>=5&&v.king>=3;return h?'청군 천오백이 창덕궁으로 쳐들어옵니다. 그러나 문마다 우리 군사가 서 있고, 일본군도 물러서지 않습니다.':'청군 천오백이 쳐들어오자 다케조에가 일본군을 물리겠다고 합니다. 문을 지키던 군사들이 흩어집니다.'},
+   o:[{t:'임금 곁에서 끝까지 버틴다',e:st=>(st.fl.res=st.v.sold>=(st.got&&st.got.qr?6:7)&&st.v.jp>=5&&st.v.king>=3?'hold':'stay',{}),r:st=>st.fl.res=='hold'?'[가상] 한나절의 싸움 끝에 청군이 물러납니다. 개화당 정부는 살아남았습니다.':'[가상] 홍영식과 함께 임금 곁에 남습니다. 청군이 문을 부수고 들어옵니다.'},
+    {t:'미리 알아 둔 뒷길로 빠져나간다',need:'hide',e:st=>(st.fl.res='exile',{}),r:'김옥균, 박영효, 서광범, 서재필이 뒷길로 일본 공사관에 닿습니다. 인천에서 일본 배에 오릅니다.'},{t:'성난 군중을 뚫고 공사관으로 간다',e:st=>(st.fl.res='flee',{}),r:'[가상] 거리마다 “왜당을 잡아라”는 소리입니다. 공사관에 닿았을 때 곁에 남은 동지는 절반뿐입니다.'},
+    {t:'임금의 친서를 들고 위안스카이와 담판한다',need:'sin',ok:st=>st.v.king>=4,why:'고종의 믿음 4 이상',e:st=>(st.fl.res='deal',{}),r:'[가상] 임금의 이름으로 청군에 글을 보냅니다. “개혁은 임금의 뜻이다.” 청군이 진격을 멈추고 조건을 내겁니다.'}]}],
+ post(st){const o=[],L=st.L;if(L==2||st.t%2==1){st.v.qing=Math.min(10,st.v.qing+1);o.push('시간이 흐르며 청군의 경계가 높아집니다. 청군 경계 +1')}if(L>=1&&st.t%3==0){st.v.jp=Math.max(0,st.v.jp-1);o.push('다케조에의 마음이 흔들립니다. 일본 지원 −1')}return o},
+ done:st=>!!st.fl.res,fail:st=>st.v.jp<=1?'jp':st.v.king<=0?'king':null,
+ F:{jp:{n:'먼저 빠져나간 일본군',t:'[가상] 청군이 오기도 전에 다케조에가 일본군을 물립니다. 남은 것은 생도 몇과 개화당 몇 사람뿐입니다. 정변은 이틀을 넘기지 못합니다.',h:'실제로는 12월 6일 청군이 공격하자 일본군이 물러났고, 정변은 사흘 만에 끝났습니다.',rec:'일본 공사관 앞에 버려진 개혁안'},
+  king:{n:'임금이 등을 돌림',t:'[가상] 임금이 “나는 이 일을 몰랐다”는 교서를 내립니다. 개화당은 임금을 볼모로 잡은 역적이 됩니다.',h:'실제로 고종은 정변 초기 개화당의 말을 따랐지만, 청군이 들어오자 청군 진영으로 옮겨 갔습니다.',rec:'역적의 이름이 적힌 교서'}},
+ end(st){const r=st.fl.res,v=st.v;
+  if(r=='hold')return{z:'w',n:'살아남은 개화당 정부',t:'[가상] 개화당 정부가 사흘을 넘겼습니다. 그러나 그 대가는 큽니다. 일본군이 궁궐을 지키는 나라가 되었고, 청나라는 보복을 벼릅니다. 백성은 여전히 “왜당”이라 부릅니다.',ep:'성공한 정변도 유지 비용이 남습니다: 일본에 진 빚, 청의 보복, 따르지 않는 민심.'};
+  if(r=='deal')return{z:'p',n:'청과의 담판',t:'[가상] 청군이 물러나는 대신 개화당 몇 사람이 물러납니다. 개혁 정강 가운데 몇 조목은 살아남았지만, 청의 간섭은 더 깊어집니다.',ep:'개혁은 반쯤 남았고, 임금은 청과 개화당 사이에서 저울질을 계속합니다.'};
+  if(r=='stay')return{z:'x',n:'궁에 남은 사람들',t:'홍영식과 박영교가 임금 곁에 남았다가 청군에게 목숨을 잃습니다. [가상] 김옥균도 그 곁에 있었다면, 개화당의 이름은 이날로 끊겼을 것입니다.',ep:'남은 이들의 가족은 연좌되어 화를 입었습니다.'};
+  if(r=='flee')return{z:'x',n:'쫓기는 망명',t:'[가상] 뒷길을 마련하지 않은 탓에 동지 여럿을 거리에서 잃었습니다. 살아남은 이들은 일본으로 건너가지만, 개화당은 사람도 기록도 많이 잃었습니다.',ep:'실제로는 김옥균·박영효·서광범·서재필 등이 일본 공사관을 거쳐 일본으로 망명했습니다.'};
+  return{z:'x',n:'삼일천하, 망명의 길',t:'정변은 사흘 만에 끝났습니다. 김옥균은 일본으로 망명해 10년을 떠돌다 1894년 상하이에서 홍종우에게 암살됩니다. 개혁의 꿈은 그가 남긴 『갑신일록』에 남았습니다.',ep:'갑신정변 뒤 조선은 일본과 한성조약을, 청과 일본은 톈진조약을 맺습니다.'}},
+ qz:[['갑신정변이 시작된 축하연은 어느 기관의 개국 잔치였나요?','우정총국',['전환국','박문국','기기창'],'1884년 12월 4일 우정총국 개국 축하연에서 정변이 시작되었습니다. 우정총국은 근대 우편 업무를 맡은 기관입니다.'],
+  ['갑신정변을 사흘 만에 끝낸 군대는?','청나라 군대',['일본 군대','러시아 군대','미국 군대'],'위안스카이가 이끄는 청군이 궁궐을 공격하자 일본군이 물러났고, 정변은 사흘 만에 끝났습니다.'],
+  ['김옥균이 갑신정변의 경과를 적은 기록은?','갑신일록',['서유견문','조선책략','한중록'],'『갑신일록』은 김옥균이 일본 망명 중에 정변의 경과를 적은 기록입니다. 『서유견문』은 유길준, 『조선책략』은 황쭌셴의 책입니다.'],
+  ['갑신정변 뒤 청과 일본이 조선에서 군대를 함께 물리기로 맺은 조약은?','톈진조약',['한성조약','제물포조약','강화도조약'],'1885년 청과 일본은 톈진조약을 맺어 두 나라 군대를 물리고, 앞으로 파병할 때 서로 알리기로 했습니다. 한성조약은 조선과 일본 사이의 조약입니다.']],
+ qb:(st,n)=>{st.N+=n;return`시간 연장: 명령 +${n}`},
+ pw:st=>[st.v.sold+st.v.jp,Math.max(1,st.v.qing)*2+5],
+ ai(st,A){const v=st.v,g=id=>A.find(a=>a.id==id);if(g('move'))return'move';if(v.jp<=3)return g('jps')?'jps':'jp';if(!(st.got||{}).hide&&st.t>=st.N-2)return'hide';if(v.qing>=6&&g('watch'))return'watch';if(v.king<=2)return'tell';if(v.sold<7)return'gate';return'jp'},
+ aiE:(st,ev)=>ev.id=='back'?1:st.v.sold>=7&&st.v.jp>=5&&st.v.king>=3?0:1,
+ src:[B('갑신정변','E0000922'),B('김옥균','E0009911')],
+ real:'실제 흐름: 12월 4일 우정총국 축하연에서 정변 → 고종을 경우궁으로 옮기고 수구파 대신 제거 → 5일 새 정부 수립, 고종은 창덕궁으로 돌아감 → 6일 청군 공격, 일본군 철수 → 김옥균 등 일본 망명. 이른바 삼일천하.'};
+
+/* ───────── 김홍집: 누구의 개혁인가 ───────── */
+{const BL=[
+ ['nobi','공사 노비법을 없애는 안건','양반과 상민, 종의 구분을 법에서 지운다',{prog:2,ban:2,auto:1},{prog:1,ban:1},{jpp:1,ban:-1},'신분을 가르는 법이 사라집니다. 사랑방의 양반들은 “하늘이 무너졌다”고 합니다.','“종의 자식은 종”이라는 법만 먼저 없앱니다. 양반들의 불만이 조금 덜합니다.','안건을 미루자 일본 공사관에서 “개혁이 더디다”는 글이 옵니다.'],
+ ['gwa','과거 시험을 없애는 안건','글 외우는 시험 대신 실무를 보고 사람을 뽑는다',{prog:2,ban:2,king:-1},{prog:1,ban:1},{jpp:1},'오백 년 이어 온 과거가 끝납니다. 시험을 준비하던 선비들이 붓을 꺾습니다.','과거를 없애되 새 인재 선발법을 함께 만듭니다. 선비들 일부가 새 시험을 보겠다고 합니다.','과거는 그대로 둡니다. 일본 고문은 “낡은 제도”라며 혀를 찹니다.'],
+ ['don','은본위 화폐와 도량형 통일 안건','장터마다 다르던 돈과 자를 하나로',{prog:1,auto:-1},{prog:1,jpp:1},{auto:1,jpp:1},'돈과 자가 하나로 맞춰집니다. 그러나 함께 들어온 조항으로 일본 돈도 조선 땅에서 그대로 쓰이게 됩니다.','일본 돈을 쓰게 하는 조항을 빼자고 버팁니다. 공사관이 불쾌해합니다.','돈 문제는 나중에 다루기로 합니다. 장터의 혼란은 이어집니다.'],
+ ['hon','조혼 금지와 과부 재가 허용 안건','어린 혼인을 막고, 남편 잃은 여인도 다시 혼인하게 한다',{prog:1,ban:1},{prog:1},{ban:-1},'열 살 남짓한 아이들의 혼인이 금지되고, 과부도 다시 시집갈 수 있게 됩니다.','나이를 정해 혼인을 막되 집안 사정은 살피기로 합니다.','풍속은 쉽게 바꿀 수 없다며 미룹니다.'],
+ ['jp','일본 고문관과 차관을 들이는 안건','일본이 내정 고문을 두고 돈을 빌려주겠다고 한다',{jpp:-2,auto:-2,prog:1},{jpp:-1,auto:-1},{jpp:2,auto:1},'일본 고문들이 관청마다 자리를 잡습니다. 압력은 줄었지만, 결정은 그들의 손을 거치게 됩니다.','고문 몇 사람만 받고 돈은 거절합니다.','“스스로 하겠다”고 버팁니다. 일본 공사가 낯빛을 바꿉니다.'],
+ ['yeon','연좌제와 고문을 없애는 안건','죄인의 가족까지 벌하는 일을 끝낸다',{prog:1,king:-1},{prog:1},{},'한 사람의 죄로 온 집안이 벌받던 법이 끝납니다. 왕실 가까운 이들은 역적의 가족을 풀어 주는 것이냐며 불안해합니다.','큰 죄가 아니면 가족을 벌하지 않기로 합니다.','안건을 내려놓습니다. 감옥의 가족들은 계속 기다립니다.']],
+ cur=st=>BL[st.t]||null;
+G.hj={n:'누구의 개혁인가',y:'1894년 7월~1895년',pos:'fin',bt:0,from:(st,i)=>[[{prog:1},{auto:1,jpp:1},{auto:1,ban:1}][i],['곧바로 총재를 맡았습니다: 개혁 진도 +1','일본군이 물러나야 한다며 버텼습니다: 자주성 +1, 일본 압력 +1','농민군의 요구부터 들었습니다: 자주성 +1, 양반 반발 +1'][i]],who:'김홍집',
+ intro:'1894년 7월, 일본군이 궁궐을 차지한 가운데 군국기무처가 열렸습니다. 총재 김홍집 앞에 안건이 하나씩 올라옵니다. <b>그대로 채택할지, 고쳐서 채택할지, 미룰지</b> 정해야 합니다. 개혁은 옳지만, 일본이 등 뒤에서 재촉하고 양반은 반발합니다.',
+ goal:'개혁 진도 7 이상, 자주성 3 이상을 지킨다',goalOk:st=>st.v.prog>=7&&st.v.auto>=3,
+ stats:[{k:'prog',n:'개혁 진도',v:0,max:12,d:'lo',lim:-1,w:'채택한 안건만큼 오릅니다'},{k:'auto',n:'자주성',v:4,max:10,d:'lo',lim:0,w:'0이 되면 일본의 꼭두각시 내각이 됩니다'},{k:'jpp',n:'일본 압력',v:3,max:10,d:'hi',lim:9,w:'9가 되면 일본이 내각을 갈아치웁니다'},{k:'ban',n:'양반 반발',v:2,max:12,d:'hi',lim:-1,w:'높을수록 끝이 위험해집니다'},{k:'king',n:'임금의 믿음',v:5,max:10,d:'lo',lim:-1,w:'낮으면 임금이 다른 나라에 기댑니다'}],
+ pr:['jpp','ban'],T:6,tl:t=>['1894년 7월','8월','9월','10월','11월','12월','1895년 봄'][t]||'1895년',
+ items:[[0,{prog:1},'보고 들은 공책: 개혁 진도 +1'],[1,{auto:1},'백성들의 호소문: 자주성 +1'],[2,{king:1},'고종의 허락: 임금의 믿음 +1']],
+ map:{w:330,h:230,n:[['gm','군국기무처',160,110],['gb','경복궁',160,40],['jg','일본 공사관',60,150],['ub','운현궁(대원군)',265,140],['jn','종로',175,195]]},
+ at:st=>st.at||'gm',nx:st=>cur(st)?[cur(st)[0]=='jp'?'jg':'gm']:['gb'],
+ acts(st){const b=cur(st);if(!b)return[{id:'wait',n:'다음 회의를 기다린다',d:'남은 일을 정리한다',at:'gm',e:{},r:'회의가 끝났습니다.'}];
+  return[{id:'a_'+b[0],n:'그대로 채택한다',d:b[1]+': '+b[2],at:b[0]=='jp'?'jg':'gm',e:b[3],r:b[6],hs:1},{id:'m_'+b[0],n:'고쳐서 채택한다',d:b[1]+'을 조금 늦추고 다듬는다',at:'gm',e:b[4],r:b[7]},{id:'d_'+b[0],n:'미룬다',d:'더 논의하자며 내려놓는다',at:'gm',e:b[5],r:b[8]}]},
+ ev:[{id:'war',when:st=>st.t>=3,y:'1894년 9월',t:'일본군이 평양에서 청군을 이겼습니다',d:'청일전쟁의 판이 기울었습니다. 일본 공사가 더 큰 개혁을 서두르라고 합니다.',
+   o:[{t:'일본의 요구를 받아 속도를 낸다',e:{prog:2,auto:-2,jpp:-1},r:'안건이 하루에 열 개씩 통과됩니다. 그러나 누가 만든 개혁이냐는 물음이 따라붙습니다.'},{t:'조선의 속도를 지키겠다고 맞선다',e:{auto:2,jpp:2},r:'일본 공사가 책상을 칩니다. “그렇다면 다른 사람을 찾겠소.”'}]},
+  {id:'dan',when:st=>st.t>=st.N,y:'1895년 겨울',t:'단발령을 내릴 것인가',d:'을미사변으로 왕비가 시해된 뒤, 다시 총리대신이 된 김홍집에게 “상투를 자르라”는 명을 내리라는 요구가 올라옵니다.',
+   o:[{t:'단발령을 내린다',e:st=>(st.fl.dan=1,{prog:2,ban:4,king:-2}),r:'궁궐부터 상투가 잘립니다. 고을마다 “목은 잘려도 머리는 못 자른다”는 외침이 터지고 의병이 일어납니다.',hs:1},{t:'백성의 마음이 풀릴 때까지 미룬다',e:{jpp:3,ban:-1},r:'[가상] 단발령을 미룹니다. 일본 공사관과 개화파 관리들이 김홍집을 겁쟁이라 부릅니다.',hs:1}]}],
+ done:st=>!!st.ev.dan,fail:st=>st.v.auto<=0?'puppet':st.v.jpp>=9?'swap':null,
+ F:{puppet:{n:'꼭두각시 내각',t:'[가상] 개혁안은 쏟아지지만 모두 일본 공사관의 책상에서 나옵니다. 백성들은 군국기무처를 “왜놈의 기무처”라 부르고, 김홍집의 이름은 친일의 상징이 됩니다.',h:'실제 갑오개혁에도 일본의 간섭이 컸지만, 신분제 폐지 같은 조항에는 농민군과 개화파의 오랜 요구가 담겨 있었습니다.',rec:'일본어로 적힌 개혁안 초고'},
+  swap:{n:'갈아치워진 내각',t:'[가상] 일본 공사가 김홍집을 물러나게 하고 말 잘 듣는 사람을 앉힙니다. 개혁은 남이 이어 갑니다.',h:'실제로 1894년 12월 일본은 박영효를 끌어들여 김홍집·박영효 연립 내각을 세우고 2차 개혁을 밀어붙였습니다.',rec:'반쯤 쓰다 만 안건 목록'}},
+ end(st){const v=st.v,d=st.fl.dan==1;
+  if(v.prog>=7&&v.auto>=3&&v.ban<9)return{z:'w',n:d?'옳은 개혁, 위태로운 끝':'자주를 지킨 개혁',t:d?'개혁은 크게 나아갔습니다. 그러나 단발령으로 쌓인 반발은 1896년 아관파천 때 터집니다. 김홍집은 “내가 가야 할 길”이라며 피하지 않습니다.':'[가상] 신분제와 과거제가 사라지고, 일본의 요구는 한 걸음씩 막아 냈습니다. 단발령을 미룬 덕에 김홍집은 아관파천의 화를 피합니다.',ep:d?'1896년 2월, 김홍집은 광화문 앞에서 성난 군중에게 목숨을 잃습니다.':'[가상] 살아남은 김홍집은 개혁을 이어 갈 기회를 얻습니다.'};
+  if(v.prog>=4)return{z:'p',n:'반쯤 된 개혁',t:'몇 가지 낡은 제도가 사라졌지만, 미룬 안건과 일본의 손길이 남았습니다.',ep:v.ban>=8?'쌓인 반발은 1896년 아관파천 때 김홍집에게 돌아갑니다.':'개혁은 다음 내각으로 넘어갑니다.'};
+  return{z:'x',n:'미뤄진 개혁',t:'[가상] 안건마다 미루다 보니 군국기무처는 이름만 남았습니다. 낡은 제도도, 일본의 압력도 그대로입니다.',ep:'갑오개혁의 이름으로 남은 것은 몇 장의 회의록뿐입니다.'}},
+ qz:[['1894년 갑오개혁 때 개혁 안건을 심의한 기구는?','군국기무처',['통리기무아문','집강소','비변사'],'군국기무처는 1894년 7월 설치되어 신분제 폐지, 과거제 폐지 등 200여 건의 개혁안을 의결했습니다. 통리기무아문은 1880년의 기구입니다.'],
+  ['1895년 1월 고종이 종묘에 바친, 근대 개혁의 기본 강령은?','홍범 14조',['14개조 정강','헌의 6조','대한국 국제'],'홍범 14조는 2차 갑오개혁 때 반포되었습니다. 14개조 정강은 갑신정변, 헌의 6조는 관민공동회의 결의입니다.'],
+  ['을미사변 뒤 내려져 의병이 일어나는 계기가 된 명령은?','단발령',['호패법','신해통공','금난전권'],'1895년 말 내려진 단발령은 을미의병의 계기가 되었습니다.'],
+  ['1896년 고종이 러시아 공사관으로 거처를 옮긴 사건은?','아관파천',['을미사변','임오군란','갑신정변'],'아관파천으로 김홍집 내각이 무너지고, 김홍집은 광화문에서 군중에게 목숨을 잃었습니다.']],
+ qb:(st,n)=>{st.v.jpp=Math.max(0,st.v.jpp-n);return`일본 압력 −${n}`},
+ pw:st=>[st.v.prog+st.v.auto+st.v.king,st.v.jpp*2+st.v.ban+2],
+ ai(st,A){const v=st.v;const a=A.find(x=>x.id.startsWith('a_')),m=A.find(x=>x.id.startsWith('m_')),d=A.find(x=>x.id.startsWith('d_'));if(!a)return A[0].id;if(a.id=='a_jp')return v.jpp>=6?m.id:d.id;if(v.jpp>=7)return a.id;return v.ban>=7?m.id:a.id},
+ aiE:(st,ev)=>ev.id=='war'?(st.v.jpp>=6?0:1):1,
+ src:[B('김홍집','E0011098'),B('단발령','E0013579'),B('아관파천','E0034214')],
+ real:'실제 흐름: 1894년 7월 군국기무처, 신분제·과거제 폐지 → 12월 김홍집·박영효 연립 내각, 홍범 14조 → 1895년 을미사변 뒤 3차 내각, 단발령 → 1896년 2월 아관파천, 김홍집 피살.'}}
+
+/* ───────── 최익현: 명분과 타협 ───────── */
+G.ih={n:'명분과 타협',y:'1905년 11월~1906년 6월',pos:'fin',bt:0,skipC:1,who:'최익현',
+ intro:'을사늑약이 맺어졌습니다. 일흔셋의 최익현은 붓을 듭니다. 상소로 할 것인가, 의병으로 할 것인가. <b>명분을 높이 세우면 사람이 모이지만 관의 칼끝도 가까워집니다.</b> 타협하면 살아남지만 명분이 흐려집니다. 길의 끝 순창에는 같은 나라 군사가 기다릴지도 모릅니다.',
+ goal:'의병 7 이상, 명분 6 이상으로 순창에 이른다',goalOk:st=>st.v.army>=7&&st.v.cause>=6,
+ stats:[{k:'cause',n:'명분',v:5,max:10,d:'lo',lim:-1,w:'높을수록 선비와 백성이 따릅니다'},{k:'army',n:'의병',v:1,max:12,d:'lo',lim:-1,w:'모인 사람'},{k:'yu',n:'유림의 지지',v:3,max:10,d:'lo',lim:-1,w:'격문이 고을에 닿는 힘'},{k:'pres',n:'관의 압박',v:1,max:10,d:'hi',lim:9,w:'9가 되면 일어서기 전에 붙잡힙니다'},{k:'food',n:'군량',v:3,max:10,d:'lo',lim:0,w:'0이 되면 의병이 흩어집니다'}],
+ pr:['pres'],T:7,tl:t=>['1905년 11월','12월','1906년 1월','2월','4월','6월 4일','6월 7일','6월 10일'][t]||'1906년 6월',
+ items:[[0,{yu:1},'의병을 부르는 격문: 유림의 지지 +1'],[1,{army:1,food:1},'제자 임병찬: 의병 +1, 군량 +1'],[2,{army:1},'관아의 무기: 의병 +1']],
+ map:{w:320,h:250,n:[['seoul','한양',230,25],['ms','태인 무성서원',150,110],['ju','정읍',110,145],['nj','내장사',95,190],['sc','순창',165,215],['gs','곡성',240,210]]},
+ at:st=>st.at||'seoul',nx:st=>st.t<4?['seoul','ms']:['ju','sc'],
+ acts(st){const f=st.fl,A=[];
+  if(!f.sang)A.push({id:'sang',n:'을사오적을 벌하라는 상소를 올린다',d:'조약에 도장 찍은 대신들의 목을 베라',at:'seoul',once:1,e:{cause:2,yu:2,pres:2},hs:1,r:'상소가 올라가자 일본 헌병이 최익현을 끌어냅니다. 풀려났지만 이름은 더 높아졌습니다.'});
+  A.push({id:'soft',n:'조약을 고치자는 부드러운 글을 올린다',d:'임금과 대신들이 받아들일 만한 말로',at:'seoul',e:{pres:-2,cause:-2},r:'[가상] 관리들이 “노인이 철이 들었다”고 합니다. 그러나 문하생 몇은 스승을 떠납니다.'});
+  A.push({id:'gyeok',n:'고을에 격문을 돌린다',d:'호남의 선비와 포수에게',at:'ms',c:{food:-1},e:st=>({army:1+Math.floor(st.v.yu/3),pres:1}),r:'무성서원 마당에 사람이 모입니다. 갓 쓴 선비 옆에 총을 멘 포수가 섭니다.'});
+  if(!f.ilbon)A.push({id:'ilbon',n:'일본 정부에 보내는 글을 쓴다',d:'일본이 저지른 열여섯 가지 죄를 따진다',at:'ms',once:1,e:{cause:3,pres:2},hs:1,r:'“신의를 버린 죄, 남의 나라를 빼앗은 죄….” 이 글은 일본 정부에도 전해집니다.'});
+  A.push({id:'arms',n:'관아의 무기고를 연다',d:'의병에게 총과 화약을',at:'ju',e:{army:2,cause:-1,pres:2},r:'총과 화약을 얻었습니다. 그러나 “선비가 관아를 털었다”는 말이 돕니다.'});
+  A.push({id:'food',n:'임병찬과 군량을 모은다',d:'마을마다 쌀을 부탁한다',at:'nj',e:{food:2,yu:-1},r:'쌀은 모였지만, 쌀을 내놓은 마을의 유생 몇은 “노인이 일을 크게 만든다”고 투덜댑니다.'});
+  A.push({id:'lec',n:'제자들에게 의리를 강론한다',d:'왜 일어서야 하는지를 다시 묻는다',at:'ms',e:{cause:1,yu:1,army:-1},r:'강론이 밤늦게 이어집니다. 기다리다 지친 포수 몇이 집으로 돌아갑니다.'});
+  return A},
+ ev:[{id:'sun',when:st=>st.t>=st.N,y:'1906년 6월 11일',t:'순창에서 진위대가 길을 막습니다',d:'전주와 남원의 진위대가 의병을 에워쌉니다. 진위대는 대한제국의 군대입니다. 맞은편에 선 이들이 같은 말을 쓰는 같은 나라 사람입니다.',
+   o:[{t:'“동족끼리 죽일 수 없다”며 의병을 해산한다',e:st=>(st.fl.res='dis',{}),r:'최익현은 의병을 흩어지게 하고 열두 명의 제자와 함께 남습니다. 붙잡혀 쓰시마로 끌려갑니다.',hs:1},
+    {t:'길을 열기 위해 싸운다',e:st=>(st.fl.res='fight',{}),r:'[가상] 총성이 울립니다. 쓰러진 이들의 얼굴을 보니 모두 조선 사람입니다.',hs:1},
+    {t:'진위대 장교에게 글을 보내 함께하자고 한다',ok:st=>st.v.cause>=7,why:'명분 7 이상',e:st=>(st.fl.res='join',{}),r:'[가상] 장교가 글을 읽고 오래 망설입니다. 진위대 몇 사람이 총구를 돌려 의병 쪽에 섭니다.',hs:1}]}],
+ done:st=>!!st.fl.res,fail:st=>st.v.pres>=9?'caught':st.v.food<=0?'scatter':null,
+ F:{caught:{n:'일어서기 전에 끌려감',t:'[가상] 의병을 일으키기도 전에 일본 헌병이 서원을 에워쌉니다. 격문은 불태워지고, 최익현은 한마디 말도 남기지 못한 채 끌려갑니다.',h:'실제로 최익현은 1906년 6월 태인 무성서원에서 의병을 일으켰고, 정읍·순창을 거쳤습니다.',rec:'불에 탄 격문 한 귀퉁이'},
+  scatter:{n:'흩어진 의병',t:'[가상] 쌀이 떨어지자 사람들이 하나둘 떠납니다. 노인의 상소는 남았지만 그 곁에 설 사람은 없습니다.',h:'실제로 최익현의 의병은 수백 명에 이르렀고, 임병찬이 군량과 조직을 맡았습니다.',rec:'빈 쌀자루와 상소 초고'}},
+ end(st){const r=st.fl.res,v=st.v,big=v.army>=7&&v.cause>=6;
+  if(r=='join')return{z:big?'w':'p',n:'총구를 돌린 진위대',t:'[가상] 같은 나라 군사가 의병이 되었습니다. 이 소식에 호남의 다른 고을에서도 사람들이 일어납니다.',ep:'명분이 칼보다 먼저 사람을 움직였습니다.'};
+  if(r=='fight')return{z:'x',n:'같은 피를 흘린 싸움',t:'[가상] 길은 열렸지만, 의병의 명분이 무너졌습니다. “일본과 싸운다던 이들이 조선 군사를 죽였다”는 말이 퍼지고 사람들이 등을 돌립니다.',ep:'최익현이 실제로 싸움을 피한 까닭을 거꾸로 보여 주는 결말입니다.'};
+  return{z:big?'p':'x',n:'싸우지 않은 의병장',t:'최익현은 쓰시마에 갇혀 1907년 1월 세상을 떠납니다. 일본이 주는 음식을 먹지 않았다는 이야기가 전해집니다. 그가 해산을 택한 뜻은 뒤의 의병들에게 이어집니다.',ep:big?'모인 의병은 흩어졌지만, 그 가운데 많은 이가 다시 다른 의병에 들어갑니다.':'모인 사람이 적어 해산은 조용히 끝났습니다.'}},
+ qz:[['1876년 최익현이 도끼를 들고 대궐 앞에 엎드려 반대한 조약은?','강화도 조약',['제물포 조약','한성 조약','을사늑약'],'최익현은 1876년 도끼를 메고 상소를 올려 일본과의 수교를 반대했습니다(지부복궐척화의소).'],
+  ['1906년 최익현이 의병을 일으킨 곳은?','태인 무성서원',['안동 도산서원','영주 소수서원','홍성 홍주성'],'최익현은 1906년 6월 전북 태인의 무성서원에서 의병을 일으켰습니다.'],
+  ['최익현과 함께 의병을 이끌고, 뒤에 독립의군부를 만든 제자는?','임병찬',['신돌석','민종식','유인석'],'임병찬은 최익현과 함께 거병했고, 1912년 고종의 밀명을 받아 독립의군부를 조직했습니다.'],
+  ['1873년 최익현의 상소가 계기가 되어 물러난 사람은?','흥선대원군',['김홍집','민영환','김옥균'],'최익현의 계유상소를 계기로 고종이 직접 나라를 다스리게 되고, 흥선대원군은 물러났습니다.']],
+ qb:(st,n)=>{st.v.pres=Math.max(0,st.v.pres-n);return`관의 압박 −${n}`},
+ pw:st=>[st.v.army+st.v.cause,st.v.pres*2+6],
+ ai(st,A){const v=st.v,g=id=>A.find(a=>a.id==id);if(g('sang'))return'sang';if(v.food<=1)return'food';if(v.pres>=7)return'soft';if(g('ilbon')&&v.pres<=5)return'ilbon';return v.army<7?'gyeok':'lec'},
+ aiE:st=>st.v.cause>=7?2:0,
+ src:[B('최익현','E0057582'),B('임병찬','E0047459')],
+ real:'실제 흐름: 1905년 11월 을사늑약 → 최익현 상소, 일본 헌병에 끌려갔다 풀려남 → 1906년 6월 태인 무성서원 거병, 정읍·순창 → 진위대와 마주하자 동족끼리 싸울 수 없다며 해산 → 쓰시마 유배, 1907년 1월 순국.'};
+
+/* ───────── 서재필: 신문의 논조와 정부의 압박 ───────── */
+G.jp={n:'신문의 논조',y:'1896년 4월~1898년 3월',pos:'fin',bt:0,who:'서재필',
+ intro:'1896년 4월, 독립신문 첫 호가 나옵니다. 순한글로, 영문판도 함께. 호마다 <b>무엇을 첫머리에 실을지</b> 고릅니다. 날카롭게 쓰면 읽는 사람이 늘지만 정부가 불편해합니다. 정부의 돈으로 시작한 신문이라는 점도 잊으면 안 됩니다. 목표는 백성이 스스로 모이는 날입니다.',
+ goal:'만민공동회에 사람을 모은다: 독자 7 이상, 민권 의식 6 이상',goalOk:st=>st.v.read>=7&&st.v.aw>=6,
+ stats:[{k:'read',n:'독자',v:2,max:12,d:'lo',lim:-1,w:'신문을 읽고 돌려 보는 사람'},{k:'aw',n:'민권 의식',v:1,max:10,d:'lo',lim:-1,w:'스스로 말하려는 마음'},{k:'gov',n:'정부의 압박',v:2,max:10,d:'hi',lim:9,w:'9가 되면 신문이 문을 닫습니다'},{k:'fund',n:'자금',v:4,max:10,d:'lo',lim:0,w:'0이 되면 신문을 찍지 못합니다'}],
+ pr:['gov'],T:7,tl:t=>['1896년 4월','7월','11월','1897년 2월','8월','10월','1898년 2월','1898년 3월'][t]||'1898년',
+ items:[[0,{read:1},'한글 활자: 독자 +1'],[1,{aw:1},'나무 연단: 민권 의식 +1'],[2,{aw:1},'첫 연설을 할 상인: 민권 의식 +1']],
+ map:{w:330,h:220,n:[['sm','독립신문사',120,110],['dg','독립문 터',60,50],['gb','경운궁',200,80],['rs','러시아 공사관',255,40],['jn','종로',190,170]]},
+ at:st=>st.at||'sm',nx:st=>st.t>=st.N-2?['jn']:['sm'],
+ acts(st){const f=st.fl,A=[{id:'cor',n:'관리의 부패를 꼬집는다',d:'뇌물 받은 군수의 이름까지',at:'sm',c:{fund:-1},e:{read:2,aw:1,gov:2},r:'신문이 나온 날 장터에서 그 군수 이야기만 합니다. 정부 대신 하나가 신문사로 사람을 보냅니다.'},
+  {id:'easy',n:'순한글로 쉽게 쓴다',d:'띄어쓰기를 하고 아낙도 읽을 수 있게',at:'sm',c:{fund:-1},e:{read:2,aw:1},r:'우물가에서 신문을 소리 내어 읽는 소리가 들립니다. 한문만 읽던 관리들은 “상스럽다”며 펼쳐 보지도 않습니다.'},
+  {id:'eng',n:'영문판에 조선의 사정을 싣는다',d:'공사관과 외국 상인이 읽는다',at:'gb',c:{fund:-1},e:{gov:-1,aw:0,read:0},r:'외국 공사관에서 신문을 챙겨 봅니다. 정부는 바깥의 눈을 의식해 함부로 하지 못합니다. 다만 조선 사람 독자는 늘지 않습니다.'},
+  {id:'praise',n:'정부의 새 정책을 칭찬한다',d:'정부 보조금을 계속 받기 위해',at:'gb',e:{fund:2,gov:-2,read:-1},r:'보조금이 들어옵니다. 독자 몇은 “관보와 다를 게 무엇이냐”며 구독을 끊습니다.'}];
+  if(!f.gate)A.push({id:'gate',n:'독립문 성금을 모은다',d:'영은문을 헐고 독립문을 세우자',at:'dg',once:1,e:{fund:2,aw:1,read:1,gov:1},r:'왕세자부터 기생, 아이들까지 성금을 냅니다. 청에서 벗어나자는 뜻이지만, 친러 대신들은 이 열기가 어디로 갈지 걱정합니다.'});
+  A.push({id:'deb',n:'토론회를 연다',d:'독립협회 회원들이 찬반을 나누어 말한다',at:'sm',c:{fund:-1},e:{aw:2,gov:1},r:'“나라의 일은 백성이 의논해야 한다.” 젊은 회원들이 연단에 오르는 법을 배웁니다.'});
+  if(st.ev.rus)A.push({id:'rus',n:'러시아의 이권 요구를 비판한다',d:'절영도를 빌려 달라는 러시아의 요구',at:'rs',c:{fund:-1},e:{aw:2,read:2,gov:2},hs:1,r:'“땅 한 치도 남에게 줄 수 없다.” 신문이 나가자 종로에 사람들이 웅성웅성 모입니다. 러시아 공사관이 정부에 항의합니다.'});
+  return A},
+ ev:[{id:'cut',when:st=>st.v.gov>=6,y:'',t:'정부가 고문 계약을 끝내겠다고 합니다',d:'정부 대신들이 서재필의 중추원 고문 자리를 거두겠다고 합니다. 신문 보조금도 끊길 수 있습니다.',
+   o:[{t:'논조를 누그러뜨리겠다고 약속한다',e:{gov:-3,aw:-1},r:'압박이 풀렸지만, 기사에 힘이 빠졌다는 소리를 듣습니다.'},{t:'신문의 일은 신문이 정한다고 답한다',e:{gov:1,read:1,fund:-1},r:'대신들이 얼굴을 붉힙니다. 이 이야기가 퍼져 신문을 사는 사람이 더 늘어납니다.'}]},
+  {id:'rus',when:st=>st.t>=5,y:'1898년 2월',t:'러시아가 절영도를 빌려 달라 합니다',d:'러시아가 부산 앞바다 절영도에 석탄 창고를 두겠다며 땅을 요구했습니다. 러시아 군사 교관과 재정 고문도 이미 와 있습니다.',
+   o:[{t:'다음 호 첫머리에 다루기로 한다',e:{aw:1},r:'기자들이 밤새 원고를 씁니다.'},{t:'정부의 발표를 기다린다',e:{gov:-1,aw:-1},r:'신중했지만, 종로의 상인들은 먼저 모여 이야기를 나누기 시작합니다.'}]},
+  {id:'man',when:st=>st.t>=st.N,y:'1898년 3월 10일',t:'종로에 백성이 모입니다',d:'쌀장수 현덕호가 회장으로 뽑힌다는 소문입니다. 신문이 키운 목소리가 오늘 거리에서 처음 울립니다.',o:[{t:'연단 아래에서 지켜본다',e:{},r:'만 명이 넘는 사람이 종로에 모였습니다. 러시아 교관과 고문을 돌려보내라는 결의가 나옵니다.'}]}],
+ done:st=>!!st.ev.man,fail:st=>st.v.gov>=9?'shut':st.v.fund<=0?'broke':null,
+ F:{shut:{n:'문 닫은 신문사',t:'[가상] 정부가 신문을 멈추게 하고 서재필에게 나라를 떠나라고 합니다. 종로에 모이자던 날은 오지 않습니다.',h:'실제로 서재필은 정부와 외국 공사관의 압력 속에 1898년 5월 미국으로 떠났습니다. 그러나 그 전인 3월에 만민공동회가 열렸습니다.',rec:'찍히지 못한 마지막 호의 원고'},
+  broke:{n:'멈춘 인쇄기',t:'[가상] 종이와 먹을 살 돈이 떨어졌습니다. 인쇄기가 멈추자 독자들도 흩어집니다.',h:'실제 독립신문은 정부 보조금으로 시작해 구독료와 광고를 더해 1899년까지 나왔습니다.',rec:'외상 장부와 멈춘 인쇄기'}},
+ end(st){const v=st.v;if(v.read>=7&&v.aw>=6)return{z:'w',n:'만민공동회',t:'1898년 3월 10일 종로에 만 명이 넘는 사람이 모였습니다. 신분을 가리지 않고 연단에 올라 나라의 일을 말합니다. 백성이 스스로 모인 첫 대중 집회입니다.',ep:'두 달 뒤 서재필은 미국으로 떠나지만, 신문과 집회는 윤치호와 이상재 등이 이어 갑니다. 그해 12월 독립협회는 강제로 해산됩니다.'};
+  if(v.read>=4)return{z:'p',n:'작은 공동회',t:'[가상] 종로에 모인 사람은 수백에 그칩니다. 연설은 뜨거웠지만 정부는 귀 기울이지 않습니다.',ep:'신문을 더 많은 사람에게 닿게 했다면 달랐을지도 모릅니다.'};
+  return{z:'x',n:'아무도 오지 않은 종로',t:'[가상] 연단은 세웠지만 모인 사람은 회원 몇뿐입니다. 신문이 말하는 쪽만 있고 듣는 쪽이 없었습니다.',ep:'민권은 글만으로 자라지 않는다는 것을 보여 주는 결말입니다.'}},
+ qz:[['1896년 서재필이 만든, 우리나라 최초의 민간 신문은?','독립신문',['한성순보','황성신문','대한매일신보'],'독립신문은 1896년 4월 7일 순한글과 영문으로 창간되었습니다. 한성순보는 1883년 정부가 펴낸 신문입니다.'],
+  ['청의 사신을 맞던 영은문을 헐고 세운 것은?','독립문',['환구단','독립관','석조전'],'독립협회는 성금을 모아 영은문 자리 근처에 독립문을 세웠습니다.'],
+  ['1898년 3월 종로에서 처음 열린 대중 집회는?','만민공동회',['관민공동회','군국기무처','보안회'],'만민공동회는 러시아의 이권 요구와 내정 간섭에 반대했습니다. 관민공동회는 그해 10월 정부 대신이 함께한 집회입니다.'],
+  ['관민공동회에서 결의해 고종에게 올린 개혁안은?','헌의 6조',['홍범 14조','14개조 정강','폐정 개혁안'],'헌의 6조는 외국에 기대지 말 것, 재정을 탁지부가 맡을 것 등을 담았습니다.']],
+ qb:(st,n)=>{st.v.fund=Math.min(10,st.v.fund+n);return`자금 +${n}`},
+ pw:st=>[st.v.read+st.v.aw+st.v.fund,st.v.gov*2+6],
+ ai(st,A){const v=st.v,g=id=>A.find(a=>a.id==id);if(v.fund<=1)return g('gate')?'gate':'praise';if(v.gov>=6)return'eng';if(g('rus'))return'rus';return v.read<7?'easy':'deb'},
+ src:[B('서재필','E0028152'),B('독립신문','E0015984'),B('독립협회','E0015993')],
+ real:'실제 흐름: 1896년 4월 독립신문 창간 → 7월 독립협회 → 1897년 독립문 완공 → 1898년 3월 10일 종로 만민공동회 → 5월 서재필 미국으로 떠남 → 12월 독립협회 해산.'};
+
+/* ───────── 박에스더: 진료소의 하루 ───────── */
+{const PT=[
+ ['눈이 짓무른 아이','눈곱이 끼고 눈꺼풀이 부었습니다',[['깨끗한 물로 씻고 안약을 넣는다',1],['침을 놓는다',0],['약초 즙을 바르게 한다',0]],'한성에서는 아이들 눈병이 흔했습니다. 손을 씻고 수건을 따로 쓰게 해야 옮지 않습니다.'],
+ ['열이 펄펄 끓는 산모','아이를 낳은 지 사흘, 오한이 납니다',[['손과 도구를 끓는 물로 소독하고 열을 내린다',1],['방을 뜨겁게 해 땀을 낸다',0],['굿을 하라고 돌려보낸다',0]],'아이를 낳은 뒤의 열은 더러운 손과 도구로 옮는 일이 많았습니다.'],
+ ['이틀마다 떠는 농부','하루 걸러 오한과 열이 반복됩니다',[['금계랍(키니네)을 먹인다',1],['찬물에 몸을 담그게 한다',0],['피를 뽑는다',0]],'학질(말라리아)에는 금계랍이 쓰였습니다. 모기가 많은 여름에 흔했습니다.'],
+ ['손을 덴 아이','부뚜막에서 끓는 물에 데었습니다',[['찬물로 식히고 깨끗한 천으로 감싼다',1],['된장을 바른다',0],['물집을 터뜨린다',0]],'민간에서는 된장이나 간장을 발랐지만, 오히려 곪기 쉬웠습니다.'],
+ ['하루 종일 설사한 할머니','물만 마셔도 쏟아 냅니다',[['끓인 물에 소금과 설탕을 타 먹이고 따로 눕힌다',1],['굶긴다',0],['우물물을 많이 마시게 한다',0]],'콜레라 같은 돌림병은 물로 옮았습니다. 끓인 물과 따로 눕히는 일이 중요했습니다.'],
+ ['기침을 오래 한 젊은 여인','석 달째 기침을 하고 마릅니다',[['잘 먹고 쉬게 하며 식구와 그릇을 따로 쓰게 한다',1],['기침 멎는 약만 준다',0],['일을 더 하게 한다',0]],'폐결핵은 그때 고칠 약이 없었습니다. 박에스더도 1910년 폐결핵으로 세상을 떠났습니다.'],
+ ['곪은 상처의 일꾼','발에 박힌 가시가 곪았습니다',[['고름을 빼고 소독한 뒤 붕대를 감는다',1],['그대로 둔다',0],['불에 달군 쇠로 지진다',0]],'소독한 칼과 붕대가 있으면 곪은 상처는 쉽게 낫습니다.'],
+ ['몰래 찾아온 양반집 부인','남자 의사에게는 보일 수 없다며 쓰개치마를 꼭 쥡니다',[['휘장을 치고 둘만 있는 방에서 진찰한다',1],['다른 환자들 앞에서 진찰한다',0],['남편을 불러 함께 듣게 한다',0]],'여성 환자는 남자 의사 앞에 몸을 보이기 어려웠습니다. 그래서 여의사가 꼭 필요했습니다.']],
+ now=st=>PT[(st.fl.q||[0])[0]%PT.length];
+G.es={n:'진료소의 하루',y:'1903년 평양',pos:'fin',bt:0,who:'박에스더',
+ intro:'평양 광혜여원의 아침입니다. 문밖에 환자들이 줄을 섭니다. <b>증상을 보고 처치를 고릅니다.</b> 약은 넉넉하지 않습니다. 누구부터 치료할지도 정해야 합니다. 믿음이 쌓이면 숨어 지내던 여자 환자들이 찾아오고, 소문이 나쁘게 퍼지면 진료를 막으려는 사람도 생깁니다.',
+ goal:'오늘 환자 6명을 돌보고 믿음 6을 얻는다',goalOk:st=>(st.fl.ok||0)>=6&&st.v.tr>=6,
+ stats:[{k:'med',n:'약',v:4,max:10,d:'lo',lim:-1,w:'처치할 때마다 줄어듭니다'},{k:'tr',n:'믿음',v:3,max:10,d:'lo',lim:-1,w:'높을수록 여자 환자가 찾아옵니다'},{k:'rum',n:'나쁜 소문',v:1,max:10,d:'hi',lim:-1,w:'높으면 진료를 막는 사람이 옵니다'},{k:'hp',n:'몸의 기운',v:6,max:10,d:'lo',lim:0,w:'0이 되면 쓰러집니다'}],
+ pr:['rum'],T:8,tl:t=>['아침 8시','9시','10시','11시','낮 1시','2시','3시','4시','5시'][t]||'저녁',
+ items:[[0,{med:2},'왕진 가방: 약 +2'],[1,{hp:1},'당나귀 썰매: 몸의 기운 +1'],[2,{tr:1},'위생 그림: 믿음 +1']],
+ map:{w:320,h:220,n:[['wait','대기실',60,110],['room','진찰실',160,110],['med','약방',260,70],['well','우물',260,170],['vil','마을 왕진',160,30]]},
+ at:st=>st.at||'wait',nx:st=>['room'],
+ acts(st){const p=now(st),f=st.fl;f.q=f.q||[0];const rot=((f.q[0]||0)*2+(st.sd||0))%3,A=p[2].map((o,i)=>({id:'t'+i,n:o[0],d:p[0]+': '+p[1],at:'room',c:o[1]&&p[0]!='몰래 찾아온 양반집 부인'?{med:-1}:{},ok:st=>!o[1]||st.v.med>0||p[0]=='몰래 찾아온 양반집 부인',why:'약이 없습니다',
+   e:st=>{const g=o[1];if(g)f.ok=(f.ok||0)+1;else f.bad=(f.bad||0)+1;f.q.shift();if(!f.q.length)f.q.push((f.n=(f.n||0)+1));const fem=p[0]=='몰래 찾아온 양반집 부인';return g?{tr:fem?3:1,hp:-1}:{rum:2,tr:-1,hp:-1}},
+   r:o[1]?`${p[0]}의 얼굴이 한결 편안해집니다. ${p[3]}`:`처치가 맞지 않았습니다. ${p[0]}의 가족이 “서양 의술도 별수 없다”며 데려갑니다. ${p[3]}`}));for(let r=0;r<rot;r++)A.push(A.shift());
+  A.push({id:'next',n:'다른 환자를 먼저 본다',d:'이 환자는 기다리게 하고 더 급한 사람을 찾는다',at:'wait',e:st=>{f.q.push(f.q.shift());if(f.q.length<2)f.q.push((f.n=(f.n||0)+1));return{tr:-1}},r:'기다리게 된 환자가 서운한 얼굴입니다. 대기실에서 더 급해 보이는 사람을 데려옵니다.'});
+  A.push({id:'teach',n:'대기실에서 손 씻기를 가르친다',d:'위생 그림을 펴고 물을 끓이는 법을 알린다',at:'well',e:{rum:-2,hp:-1},r:'아낙들이 그림을 들여다봅니다. “서양 귀신 이야기”는 쏙 들어갑니다. 그 사이 진찰은 한 사람도 하지 못했습니다.'});
+  A.push({id:'rest',n:'잠깐 앉아 숨을 돌린다',d:'아침부터 한 번도 쉬지 못했다',at:'med',e:{hp:2,tr:-1},r:'숨이 돌아옵니다. 문밖에서 “의사 선생이 어디 갔느냐”는 소리가 들립니다.'});
+  return A},
+ ev:[{id:'fem',when:st=>st.v.tr>=6,y:'',t:'여자 환자들이 줄을 섭니다',d:'“여자 의사가 있다더라.” 쓰개치마를 쓴 여인들이 대기실을 채웁니다.',o:[{t:'모두 맞아들인다',e:st=>{st.fl.q.push(7,7);return{hp:-1}},r:'오늘 해 질 때까지 손이 쉬지 않을 것입니다.'},{t:'급한 사람만 오늘 보고 나머지는 내일 오게 한다',e:{tr:-1},r:'몇 사람은 내일 다시 오겠다며 돌아갑니다.'}]},
+  {id:'rum',when:st=>st.v.rum>=5,y:'',t:'진료를 막으려는 사람들이 왔습니다',d:'[가상] “서양 의사가 아이 눈을 뽑아 약을 만든다”는 소문을 믿은 사람들이 문 앞을 막습니다.',o:[{t:'마을 어른을 진찰실에 들여 직접 보게 한다',e:{rum:-3,hp:-1},r:'어른이 고개를 끄덕이며 돌아갑니다. 문 앞의 사람들이 흩어집니다.'},{t:'문을 닫고 진료를 이어 간다',e:{rum:1,tr:-1},r:'안은 조용하지만 바깥의 웅성거림은 커집니다.'}]}],
+ fail:st=>st.v.hp<=0?'faint':null,
+ F:{faint:{n:'쓰러진 의사',t:'[가상] 마지막 환자를 보다 눈앞이 캄캄해집니다. 대기실의 환자들은 다른 날을 기약하며 돌아갑니다.',h:'박에스더는 쉬지 않고 진료하다 폐결핵에 걸려 1910년 서른넷의 나이로 세상을 떠났습니다. 한국 최초의 여의사였습니다.',rec:'펼쳐진 채 남은 진료 일지'}},
+ end(st){const n=st.fl.ok||0,b=st.fl.bad||0,v=st.v;
+  if(n>=6&&v.tr>=6)return{z:'w',n:'줄이 늘어난 진료소',t:`오늘 ${n}명을 돌보았습니다. 숨어 지내던 여인들도 찾아왔습니다. 진료 일지에 이름이 빼곡합니다.`,ep:'박에스더는 열 달 동안 삼천 명 넘는 환자를 돌보았다고 전해집니다.'};
+  if(n>=3)return{z:'p',n:'바빴던 하루',t:`오늘 ${n}명을 돌보았${b?'고 '+b+'명은 처치가 맞지 않았':''}습니다. 내일은 더 많은 사람이 올지도 모릅니다.`,ep:'믿음은 하루아침에 쌓이지 않습니다.'};
+  return{z:'x',n:'텅 빈 대기실',t:`[가상] 돌본 환자는 ${n}명뿐입니다. 소문이 나빠져 내일은 아무도 오지 않을 것 같습니다.`,ep:'서양 의술을 낯설어하던 사람들의 마음을 얻는 일이 진료만큼 어려웠습니다.'}},
+ qz:[['박에스더가 1900년 졸업한, 미국 볼티모어의 학교는?','볼티모어 여자 의과대학',['하버드 의과대학','세브란스 의학교','이화학당'],'박에스더(김점동)는 1900년 볼티모어 여자 의과대학을 졸업하고 한국 최초의 여의사가 되었습니다.'],
+  ['박에스더가 처음 일한, 이화학당 안의 여성 병원은?','보구여관',['광혜원','대한의원','제중원'],'보구여관은 1887년 이화학당 안에 세워진 우리나라 최초의 여성 전용 병원입니다.'],
+  ['박에스더와 함께 평양에서 여성 진료를 한 미국인 의사는?','로제타 셔우드 홀',['호러스 알렌','올리버 에비슨','메리 스크랜턴'],'로제타 홀은 평양에 광혜여원을 세우고, 박에스더가 미국에서 공부하도록 도왔습니다.'],
+  ['조선 말 학질(말라리아) 치료에 쓰인 약은?','금계랍',['우두','청심환','감초'],'금계랍은 키니네를 이르던 말입니다. 우두는 천연두를 막는 접종입니다.']],
+ qb:(st,n)=>{st.v.med=Math.min(10,st.v.med+n);return`약 +${n}`},
+ pw:st=>[st.v.med+st.v.hp+st.v.tr,st.v.rum*2+12],
+ ai(st,A){const ok=A.find(a=>{const i=+a.id.slice(1);return a.id[0]=='t'&&now(st)[2][i]&&now(st)[2][i][1]});if(st.v.hp<=2&&A.find(a=>a.id=='rest'))return'rest';if(st.v.rum>=4)return'teach';if(ok&&(!ok.ok||ok.ok(st)))return ok.id;return'next'},
+ aiE:()=>0,
+ src:[B('박에스더','E0068980'),B('보구녀관','E0023228'),B('광혜여원','E0076586')],
+ real:'실제 삶: 1876년 김점동으로 태어나 이화학당에서 공부 → 1900년 미국에서 의사가 되어 귀국 → 보구여관과 평양 광혜여원에서 진료, 당나귀 썰매로 왕진 → 1910년 폐결핵으로 세상을 떠남.'}}
+
+/* ───────── 윤희순: 의병의 살림 ───────── */
+G.hs={n:'의병의 살림',y:'1907년 여름~가을',pos:'fin',bt:1,skipC:1,who:'윤희순',
+ intro:'1907년, 군대가 해산되자 의병이 다시 일어납니다. 시아버지 유홍석이 의병을 이끌고, 윤희순은 마을 여인들과 <b>의병의 살림</b>을 맡습니다. 밥과 총알, 그리고 사기. 하나를 챙기면 다른 하나가 비고, 일이 커질수록 일본군의 눈에 띕니다.',
+ goal:'싸움 전까지 군량 4, 탄약 6, 사기 6 이상을 갖춘다',goalOk:st=>st.v.food>=4&&st.v.ammo>=6&&st.v.mor>=6,
+ stats:[{k:'food',n:'군량',v:3,max:10,d:'lo',lim:0,w:'0이 되면 의병이 흩어집니다'},{k:'ammo',n:'탄약',v:2,max:10,d:'lo',lim:-1,w:'싸움에서 쓸 화약과 총알'},{k:'mor',n:'사기',v:3,max:10,d:'lo',lim:-1,w:'높을수록 끝까지 버팁니다'},{k:'vil',n:'마을의 마음',v:5,max:10,d:'lo',lim:1,w:'1 이하면 마을이 의병을 숨겨 주지 않습니다'},{k:'jpn',n:'일본군의 눈',v:1,max:10,d:'hi',lim:9,w:'9가 되면 마을이 불타고 살림이 끊깁니다'}],
+ pr:['jpn'],T:7,tl:t=>['1907년 7월','8월 1일','8월','9월','9월 하순','10월','10월 하순','11월'][t]||'가을',
+ items:[[0,{ammo:2},'놋그릇 총알: 탄약 +2'],[1,{mor:1},'「안사람 의병가」: 사기 +1'],[2,{food:2},'솥째 나른 밥: 군량 +2']],
+ map:{w:320,h:230,n:[['gj','춘천 가정리',150,120],['san','여우내골 산막',70,60],['jugil','가평 주길리',240,170],['jang','장터',230,70],['ma','이웃 마을',90,185]]},
+ at:st=>st.at||'gj',nx:st=>st.t>=st.N-1?['jugil']:['san','ma'],
+ acts(st){return[{id:'bap',n:'아낙들과 밥을 지어 나른다',d:'솥을 이고 산길을 오른다',at:'san',e:{food:3,jpn:1},r:'산막에 밥 냄새가 퍼집니다. 연기를 본 일본군 척후가 골짜기를 기웃거립니다.'},
+  {id:'chong',n:'놋그릇을 녹여 총알을 만든다',d:'집집마다 놋그릇과 숟가락을 모은다',at:'gj',e:{ammo:3,vil:-1},r:'화덕에서 놋쇠가 녹습니다. 시집올 때 가져온 그릇을 내놓은 여인이 눈시울을 붉힙니다.'},
+  {id:'song',n:'「안사람 의병가」를 함께 부른다',d:'“아무리 왜놈들이 강성한들…”',at:'gj',e:{mor:2,jpn:1},r:'노래가 골짜기를 울립니다. 의병들이 따라 부릅니다. 그 노래는 일본군의 귀에도 들어갑니다.'},
+  {id:'don',n:'군자금을 모은다',d:'마을마다 돈과 곡식을 부탁한다',at:'ma',e:{food:1,ammo:1,vil:-2},r:'곡식과 돈이 들어옵니다. 몇 집은 “우리도 먹고살아야 한다”며 문을 닫습니다.'},
+  {id:'hide',n:'살림을 산막 깊이 옮긴다',d:'일본군의 눈을 피해 거처를 바꾼다',at:'san',e:{jpn:-2,food:-1,mor:-1},r:'솥과 화약을 지고 밤길을 걷습니다. 지친 사람들의 걸음이 무겁습니다.'},
+  {id:'news',n:'의병의 소식을 마을에 전한다',d:'어디서 이겼는지, 왜 싸우는지',at:'jang',e:{vil:2,mor:1,jpn:1},r:'장터에서 이야기를 들은 사람들이 고개를 끄덕입니다. 그 가운데 누가 일본군에게 말을 전할지는 알 수 없습니다.'}]},
+ post(st){const o=[];st.v.food=Math.max(0,st.v.food-1);o.push('의병들이 한 차례 끼니를 먹었습니다. 군량 −1');if(st.L==2&&st.t%2==0){st.v.mor=Math.max(0,st.v.mor-1);o.push('지친 기색이 돕니다. 사기 −1')}return o},
+ ev:[{id:'gun',when:st=>st.t>=1,y:'1907년 8월 1일',t:'군대가 해산되었습니다',d:'서울에서 대한제국 군대가 해산되고, 군인들이 총을 들고 의병에 합류합니다.',o:[{t:'해산 군인들을 맞아들인다',e:{mor:2,food:-2},r:'총 쏘는 법을 아는 이들이 왔습니다. 그만큼 먹일 입도 늘었습니다.'},{t:'믿을 만한 사람만 받는다',e:{mor:1,vil:1},r:'조심스럽게 사람을 받습니다. 마을 사람들이 안심합니다.'}]},
+  {id:'sch',when:st=>st.v.jpn>=6,y:'',t:'일본군이 마을을 뒤집니다',d:'[가상] 일본군이 집집마다 문을 열고 화약과 의병을 찾습니다.',o:[{t:'화약을 장독에 숨기고 시치미를 뗀다',e:{jpn:-2,ammo:-1},r:'장독 하나가 깨졌지만 들키지 않았습니다.'},{t:'여인들이 앞을 막아선다',e:{vil:2,mor:1,jpn:1},r:'“여기엔 아낙들뿐이오.” 일본군이 물러가지만 다음에 또 올 것입니다.'}]}],
+ fail:st=>st.v.food<=0?'starve':st.v.jpn>=9?'burn':st.v.vil<=1?'alone':null,
+ F:{starve:{n:'끊긴 밥줄',t:'[가상] 밥이 떨어지자 의병들이 골짜기를 내려갑니다. 산막에는 식은 솥만 남았습니다.',h:'실제 윤희순은 1907년 여성 30여 명으로 안사람 의병단을 꾸려 군량과 탄약을 도왔습니다.',rec:'식은 가마솥'},
+  burn:{n:'불타는 마을',t:'[가상] 일본군이 살림의 근거지를 찾아내고 마을에 불을 지릅니다. 의병은 싸우기도 전에 보급을 잃습니다.',h:'실제로 일본군은 의병을 도운 마을을 불태우는 일이 많았습니다. 윤희순은 1911년 만주로 망명해 독립운동을 이어 갔습니다.',rec:'그을린 놋그릇 조각'},
+  alone:{n:'등 돌린 마을',t:'[가상] 거듭된 부탁에 지친 마을이 문을 닫습니다. 의병을 숨겨 줄 집이 한 곳도 없습니다.',h:'실제 의병은 마을 사람들의 도움 없이는 버틸 수 없었습니다. 윤희순의 의병가는 그 마음을 모으는 노래였습니다.',rec:'닫힌 대문들'}},
+ end(st){const v=st.v,fx={t:v.food>=5?1:v.food<=2?-1:0,s:v.ammo>=6?-1:v.ammo<=2?1:0,h:v.mor>=7?1:0,u:v.vil>=7?1:0},ep=v.vil>=6?'마을이 끝까지 의병을 숨겨 주었습니다. 살림을 맡았던 여인들의 이름은 노래 속에 남습니다.':'싸움은 이어지지만 마을은 지쳤습니다. 다음 해에는 더 많은 사람이 떠날 것입니다.';
+  if(v.food>=4&&v.ammo>=6&&v.mor>=6)return{z:'w',n:'든든한 살림',t:'밥과 총알과 노래가 모두 준비되었습니다. 이제 주길리 골짜기입니다.',ep,fx};
+  return{z:'p',n:'모자란 살림',t:`${['군량','탄약','사기'].filter((n,i)=>[v.food,v.ammo,v.mor][i]<[4,6,6][i]).join(', ')}이 모자란 채 싸움터로 갑니다.`,ep,fx}},
+ qz:[['윤희순이 지어 여성들의 항일 의지를 북돋운 노래는?','안사람 의병가',['애국가','독립군가','용진가'],'윤희순은 「안사람 의병가」 등 여러 의병가를 지었습니다.'],
+  ['1907년 의병이 크게 늘어난 계기가 된 사건은?','군대 해산',['단발령','을미사변','아관파천'],'1907년 8월 대한제국 군대가 해산되자 많은 군인이 의병에 합류해 정미의병이 커졌습니다.'],
+  ['윤희순의 시아버지로, 춘천에서 의병을 이끈 사람은?','유홍석',['유인석','이인영','허위'],'유홍석은 1895년과 1907년 춘천 일대에서 의병을 이끌었습니다. 유인석은 그의 친척입니다.'],
+  ['윤희순이 1911년 망명한 뒤 독립운동을 이어 간 곳은?','만주',['연해주','하와이','상하이'],'윤희순은 만주로 망명해 노학당을 세우고 독립운동가를 길렀습니다.']],
+ qb:(st,n)=>{st.v.jpn=Math.max(0,st.v.jpn-n);return`일본군의 눈 −${n}`},
+ pw:st=>[st.v.food+st.v.ammo+st.v.mor,st.v.jpn*2+8],
+ ai(st,A){const v=st.v;if(v.food<=2)return'bap';if(v.jpn>=6)return'hide';if(v.ammo<5)return v.vil>=4?'chong':'news';if(v.mor<5)return'song';if(v.vil<4)return'news';return'bap'},
+ aiE:st=>st.v.food>=4?0:1,
+ src:[B('윤희순','E0042725'),B('유홍석','E0042017'),B('의병','E0043232')],
+ real:'실제 삶: 1895년 「안사람 의병가」 등을 지음 → 1907년 여성 30여 명의 안사람 의병단, 군자금과 탄약 마련 → 1911년 만주 망명, 노학당 → 1935년 세상을 떠남.'};
+
+/* ───────── 신돌석: 유격의 거점 ───────── */
+{const N={yh:['영해',120,120,0],ph:['평해',130,60,1],uj:['울진',140,20,1],il:['일월산',60,90,0],yy:['영양',40,140,1],cs:['청송',60,200,1],ba:['백암산',85,40,0]},AD={yh:['ph','il','cs','yy'],ph:['yh','uj','ba'],uj:['ph','ba'],il:['yh','yy','ba'],yy:['il','yh','cs'],cs:['yy','yh'],ba:['ph','uj','il']},mt=k=>['il','ba'].includes(k);
+G.ds={n:'유격의 거점',y:'1907년 가을~1908년 1월',pos:'fin',bt:1,skipC:1,who:'신돌석',
+ intro:'평민 의병장 신돌석은 태백산 자락과 동해안을 오가며 싸웁니다. 큰길은 일본군의 것, 산짐승 길은 우리의 것입니다. <b>어디에 거점을 두고, 언제 기습할지</b> 고릅니다. 기습할수록 무기와 기세를 얻지만 추격이 따라붙습니다.',
+ goal:'눈이 오기 전 부하 7, 탄약 6 이상으로 독곡에 닿는다',goalOk:st=>st.v.men>=7&&st.v.ammo>=6,
+ stats:[{k:'men',n:'부하',v:4,max:12,d:'lo',lim:0,w:'0이 되면 부대가 무너집니다'},{k:'ammo',n:'탄약',v:3,max:10,d:'lo',lim:-1,w:'기습과 싸움에 씁니다'},{k:'sup',n:'백성의 도움',v:4,max:10,d:'lo',lim:-1,w:'높을수록 사람과 쌀이 모입니다'},{k:'ch',n:'추격',v:1,max:10,d:'hi',lim:9,w:'9가 되면 포위됩니다'},{k:'mo',n:'기세',v:3,max:10,d:'lo',lim:-1,w:'높을수록 싸움에서 밀어붙입니다'}],
+ pr:['ch'],T:7,tl:t=>['1907년 9월','10월','11월','12월','12월 하순','1908년 1월 초','1월','1월 하순'][t]||'1908년',
+ items:[[0,{sup:1},'포구의 어부들: 백성의 도움 +1'],[1,{ch:-1},'흰 겉옷 백 벌: 추격 −1'],[2,{ammo:2},'일본군 분견소의 총: 탄약 +2']],
+ map:{w:220,h:240,n:Object.entries(N).map(([k,x])=>[k,x[0],x[1],x[2]]).concat([['dg','평해 독곡',190,80]])},
+ at:st=>st.at||'yh',nx:st=>st.t>=st.N-1?['dg']:(AD[st.at||'yh']||[]),
+ acts(st){const a=st.at||'yh',A=AD[a].map(k=>({id:'go_'+k,n:N[k][0]+'(으)로 거점을 옮긴다',d:mt(k)?'깊은 산, 일본군이 따라오기 어렵다':'고을 가까이, 사람과 쌀이 가깝다',at:k,e:mt(k)?{ch:-2,sup:-1}:{sup:1,ch:1},r:mt(k)?`${N[k][0]}의 산짐승 길로 들어섭니다. 발자국이 눈 덮인 낙엽 속으로 사라집니다. 고을과는 멀어졌습니다.`:`${N[k][0]} 가까이로 옮깁니다. 쌀을 지고 오는 사람이 늘지만 낯선 눈길도 늘어납니다.`}));
+  if(N[a][3])A.push({id:'hit',n:N[a][0]+' 분견소를 기습한다',d:'밤에 들이쳐 총과 탄약을 빼앗는다',at:a,ok:st=>st.v.men>=3,why:'부하 3명 이상',c:{ammo:-1},e:{ammo:3,mo:2,ch:2,men:-1},hs:1,r:'새벽 어둠 속에서 분견소가 불탑니다. 총 몇 자루와 탄약 상자를 들고 산으로 사라집니다. 다친 부하가 있습니다.'});
+  A.push({id:'jang',n:'장터에서 보급을 받는다',d:'장꾼으로 꾸며 쌀과 화약을 구한다',at:a,e:{ammo:1,men:1,ch:1},r:'장꾼 차림의 부하들이 쌀자루를 지고 돌아옵니다. 장터에서 누가 지켜봤을지 모릅니다.'});
+  A.push({id:'gather',n:'평민들을 의병으로 모은다',d:'“양반이 아니어도 나라를 지킬 수 있다”',at:a,e:{men:2,sup:-1},r:'머슴과 포수, 어부의 아들들이 찾아옵니다. 그만큼 마을의 일손이 비어 불평도 나옵니다.'});
+  A.push({id:'trail',n:'눈길 매복을 익힌다',d:'흰 옷을 입고 눈밭에 엎드리는 법',at:a,c:{ammo:-1},e:{mo:2},r:'눈밭에 엎드린 부하들이 보이지 않습니다. 쏘아 본 총알만큼 탄약이 줄었습니다.'});
+  return A},
+ post(st){if(st.L>=1&&!['il','ba'].includes(st.at||'yh')){st.v.ch=Math.min(10,st.v.ch+1);return['산 밖에 머무는 동안 일본군 수색대가 다가옵니다. 추격 +1']}return[]},
+ ev:[{id:'13',when:st=>st.t>=3,y:'1907년 12월',t:'13도 창의군이 서울로 모입니다',d:'전국 의병이 양주에 모여 서울로 진격한다고 합니다. 그러나 평민 의병장은 지휘부에서 빠졌다는 말이 들려옵니다.',
+   o:[{t:'그래도 서울로 간다',e:{men:-2,mo:-1,ch:-2},r:'먼 길에 지친 부하들이 하나둘 낙오합니다. 다만 일본군의 추격은 잠시 따돌렸습니다.',hs:1},{t:'동해안에 남아 싸운다',e:st=>(st.fl.stay=1,{sup:2,mo:1,ch:1}),r:'“우리는 우리 땅을 지킨다.” 고을 사람들이 더 굳게 믿어 줍니다.',hs:1}]}],
+ fail:st=>st.v.ch>=9?'siege':st.v.men<=0?'broken':null,
+ F:{siege:{n:'포위된 산',t:'[가상] 일본군이 산을 둘러싸고 불을 지릅니다. 산짐승 길마저 막혀 부대가 흩어집니다.',h:'실제로 신돌석은 끝까지 붙잡히지 않았으나, 1908년 12월 현상금을 노린 사람들에게 살해되었습니다.',rec:'눈 위에 끊긴 발자국'},
+  broken:{n:'흩어진 부대',t:'[가상] 기습마다 다친 사람이 늘더니 끝내 남은 이가 없습니다. 태백산 호랑이의 이름만 남습니다.',h:'실제 신돌석 부대는 한때 수백에서 천여 명에 이르렀습니다.',rec:'버려진 화승총 한 자루'}},
+ end(st){const v=st.v,fx={t:v.sup>=6?1:0,s:v.mo>=6?-1:v.mo<=2?1:0,h:v.men>=8?1:0,u:v.ammo>=7?1:v.ammo<=1?-1:0},ep=st.fl.stay?'동해안에 남아 싸운 덕에 백성들은 “신장군”을 오래 기억합니다.':'서울로 간 길에서 많은 부하를 잃었지만, 평민도 의병장이 될 수 있음을 보여 주었습니다.';
+  if(v.men>=7&&v.ammo>=6)return{z:'w',n:'눈밭을 고른 의병',t:'부하와 탄약을 갖추고 독곡의 눈밭에 먼저 자리를 잡았습니다. 오늘은 우리가 고른 자리입니다.',ep,fx};
+  return{z:'p',n:'지친 채 맞는 눈밭',t:'모자란 채로 독곡에 닿았습니다. 그래도 산은 우리 편입니다.',ep,fx:{...fx,h:fx.h-1}}},
+ qz:[['신돌석이 처음 의병을 일으킨 곳은?','영해',['홍주','춘천','태인'],'신돌석은 1906년 4월 고향 영해에서 의병을 일으켰습니다.'],
+  ['산을 타며 날쌔게 싸워 신돌석에게 붙은 별명은?','태백산 호랑이',['백두산 호랑이','하늘을 나는 장군','홍의 장군'],'신돌석은 태백산 일대를 누벼 태백산 호랑이로 불렸습니다. 홍의 장군은 임진왜란 때 곽재우입니다.'],
+  ['1908년 서울 진공 작전을 펼친 전국 의병 연합 부대는?','13도 창의군',['별기군','대한 독립군','한국 광복군'],'1907년 말 이인영·허위 등이 13도 창의군을 꾸려 서울 진공을 꾀했습니다.'],
+  ['신돌석처럼 신분이 양반이 아닌 의병장을 무엇이라 부르나요?','평민 의병장',['유생 의병장','해산 군인','보부상'],'을사늑약 뒤 의병에서는 신돌석처럼 평민 출신 의병장이 늘었습니다.']],
+ qb:(st,n)=>{st.v.ch=Math.max(0,st.v.ch-n);return`추격 −${n}`},
+ pw:st=>[st.v.men+st.v.ammo+st.v.mo,st.v.ch*2+8],
+ ai(st,A){const v=st.v,g=id=>A.find(a=>a.id==id);if(v.ch>=6){const m=A.find(a=>a.id.startsWith('go_')&&mt(a.id.slice(3)));if(m)return m.id}if(g('hit')&&v.men>=4&&v.ch<=5&&v.ammo>=1)return'hit';if(v.men<6)return'gather';if(v.ammo<5)return'jang';return'trail'},
+ aiE:()=>1,
+ src:[B('신돌석','E0032784'),B('십삼도창의군','E0033997'),B('의병','E0043232')],
+ real:'실제 흐름: 1906년 영해 거병 → 평해·울진·영양·일월산 일대 유격전 → 1907년 13도 창의군 결성 때 평민이라 지휘부에서 빠졌다는 이야기 → 1908년 1월 평해 독곡 등에서 싸움 → 1908년 12월 피살.'}}
+
+/* ───────── 이준: 열리지 않는 문 ───────── */
+G.jn={n:'열리지 않는 문',y:'1907년 6월 25일~7월 14일',pos:'fin',bt:0,skipC:1,who:'이준',
+ intro:'헤이그에 닿았습니다. 만국평화회의는 대한제국 특사를 들여보내 주지 않습니다. 그래도 날마다 <b>누구를 찾아가 어떤 말로 설득할지</b> 정해야 합니다. 회의장 문은 닫혀도, 세계의 귀는 열 수 있을지 모릅니다. 일본 대표단은 특사가 가짜라고 퍼뜨립니다.',
+ goal:'세계 여론 9 이상을 얻는다',goalOk:st=>st.v.op>=9,
+ stats:[{k:'op',n:'세계 여론',v:0,max:12,d:'lo',lim:-1,w:'신문과 사람들이 한국의 호소를 듣는 정도'},{k:'del',n:'대표단의 호응',v:1,max:10,d:'lo',lim:-1,w:'우리를 도우려는 나라 대표'},{k:'jpn',n:'일본의 방해',v:2,max:10,d:'hi',lim:9,w:'9가 되면 헤이그에서 쫓겨납니다'},{k:'hp',n:'특사단의 기운',v:6,max:10,d:'lo',lim:0,w:'0이 되면 더 움직일 수 없습니다'}],
+ pr:['jpn'],T:7,tl:t=>['6월 25일','6월 27일','6월 29일','7월 1일','7월 5일','7월 9일','7월 12일','7월 13일'][t]||'7월 14일',
+ items:[[0,{del:1},'황제의 신임장: 대표단의 호응 +1'],[1,{op:1},'통역할 이위종: 세계 여론 +1'],[2,{op:1},'호소문: 세계 여론 +1']],
+ map:{w:330,h:230,n:[['hotel','드 용 호텔',70,170],['rid','회의장',165,60],['ru','러시아 대표단',265,50],['us','미국·영국 대표단',270,140],['press','신문사',150,190],['club','국제협회',60,70]]},
+ at:st=>st.at||'hotel',nx:st=>['ru','us','press','club'].filter(k=>k!=st.at),
+ acts(st){const f=st.fl,A=[];
+  if(!f.ru)A.push({id:'ru',n:'의장 넬리도프를 찾아간다',d:'회의를 이끄는 러시아 대표',at:'ru',once:1,e:{op:1,jpn:1,hp:-1},r:'넬리도프는 “초청은 네덜란드 정부가 한다”며 만나 주지 않습니다. 문전박대 이야기를 들은 기자 몇이 수첩을 꺼냅니다.'});
+  A.push({id:'dele',n:'각국 대표단을 찾아다닌다',d:'미국, 영국, 프랑스, 네덜란드',at:'us',e:{del:1,jpn:1,hp:-1},r:'정중히 듣던 대표들이 마지막엔 고개를 젓습니다. “일본과 맺은 조약이 있습니다.” 그래도 한두 사람은 몰래 명함을 건넵니다.'});
+  if(!f.paper)A.push({id:'paper',n:'『평화회의보』에 호소문을 싣는다',d:'영국 언론인 스테드가 펴내는 회의 신문',at:'press',once:1,e:{op:3,jpn:2},hs:1,r:'“왜 대한제국을 내쫓는가.” 호소문이 실린 신문이 회의장 복도에 깔립니다. 일본 대표단의 얼굴이 굳어집니다.'});
+  if(!f.speech)A.push({id:'speech',n:'국제협회에서 이위종이 연설한다',d:'각국 기자와 지식인 앞에서 프랑스어로',at:'club',once:1,e:{op:3,del:1,hp:-1},hs:1,r:'스무 살의 이위종이 연단에 섭니다. “한국을 위한 호소.” 연설이 끝나자 박수와 함께 한국을 돕자는 결의가 나옵니다.'});
+  A.push({id:'meet',n:'기자들을 만난다',d:'호텔 로비에서 인터뷰를 한다',at:'hotel',e:{op:2,jpn:1,hp:-1},r:'기자들이 을사늑약이 어떻게 맺어졌는지 묻습니다. 일본 쪽 사람도 로비 한구석에서 듣고 있습니다.'});
+  A.push({id:'rest',n:'하루를 쉬며 다음 길을 준비한다',d:'지친 몸과 마음을 추스른다',at:'hotel',e:{hp:2,op:-1},r:'이준이 창밖을 오래 바라봅니다. 그 사이 신문의 관심은 다른 소식으로 옮겨 갑니다.'});
+  return A},
+ ev:[{id:'fake',when:st=>st.v.jpn>=5,y:'',t:'일본 대표단이 특사는 가짜라고 합니다',d:'일본 대표단이 “한국 황제는 특사를 보낸 적이 없다”는 말을 퍼뜨립니다.',
+   o:[{t:'황제의 신임장을 기자들 앞에 펼친다',ok:st=>(st.nd||[])[0]>0,why:'황제의 신임장이 있어야 합니다',e:{op:2,jpn:1},r:'옥새가 찍힌 신임장을 본 기자들이 고개를 끄덕입니다.'},{t:'대꾸하지 않고 할 일을 한다',e:{op:-1,hp:1},r:'말싸움은 피했지만 “가짜 특사”라는 소문은 남습니다.'}]},
+  {id:'end',when:st=>st.t>=st.N,y:'1907년 7월 14일',t:'이준이 헤이그에서 숨을 거둡니다',d:'회의장 문은 끝내 열리지 않았습니다. 이준은 숙소에서 세상을 떠납니다.',o:[{t:'남은 두 사람이 그의 뜻을 잇기로 한다',e:{},r:'이상설과 이위종은 미국과 유럽을 돌며 호소를 이어 갑니다.'}]}],
+ done:st=>!!st.ev.end,fail:st=>st.v.jpn>=9?'out':st.v.hp<=0?'down':null,
+ F:{out:{n:'쫓겨난 특사단',t:'[가상] 네덜란드 정부가 특사단에게 헤이그를 떠나라고 합니다. 호소문은 가방 속에 그대로 남습니다.',h:'실제 특사단은 회의장에 들어가지 못했지만 헤이그에 머물며 신문 기고와 연설로 일본의 침략을 알렸습니다.',rec:'펼쳐 보지도 못한 호소문'},
+  down:{n:'지쳐 쓰러진 특사단',t:'[가상] 밤낮으로 문을 두드리다 셋 모두 앓아눕습니다. 연설할 날을 앞두고 움직일 수 없게 됩니다.',h:'실제로 이준은 7월 14일 헤이그에서 세상을 떠났습니다. 그 전에 이위종의 연설과 신문 기고가 이루어졌습니다.',rec:'쓰다 만 연설문'}},
+ end(st){const v=st.v;if(v.op>=9)return{z:'w',n:'세계가 들은 호소',t:'회의장 문은 열리지 않았지만, 『평화회의보』와 각국 신문이 대한제국의 호소를 실었습니다. 을사늑약이 강제로 맺어졌다는 사실이 세계에 알려졌습니다.',ep:'일본은 이 일을 빌미로 1907년 7월 고종을 물러나게 합니다.'};
+  if(v.op>=4)return{z:'p',n:'몇 줄의 기사',t:'몇몇 신문이 특사단의 이야기를 짧게 실었습니다. 세계는 들었지만 오래 기억하지는 않습니다.',ep:'일본은 이 일을 빌미로 1907년 7월 고종을 물러나게 합니다.'};
+  return{z:'x',n:'닫힌 문 앞에서',t:'[가상] 특사단의 이야기는 회의 기록 어디에도 남지 않았습니다. 세계는 그런 일이 있었는지도 모릅니다.',ep:'실제로는 기고와 연설이 신문에 실려, 기록이 남았습니다.'}},
+ qz:[['1907년 이준·이상설·이위종이 특사로 간 회의는?','제2회 만국평화회의',['파리 강화 회의','워싱턴 회의','카이로 회담'],'세 특사는 1907년 네덜란드 헤이그에서 열린 제2회 만국평화회의에 고종의 밀서를 들고 갔습니다.'],
+  ['헤이그 특사 사건을 빌미로 일본이 한 일은?','고종을 강제로 물러나게 했다',['한국 광복군을 해산했다','105인 사건을 일으켰다','토지 조사 사업을 끝냈다'],'일본은 1907년 7월 고종을 강제로 퇴위시키고 한일 신협약(정미 7조약)을 맺었습니다.'],
+  ['헤이그 특사가 무효라고 알리려 한 조약은?','을사늑약',['강화도 조약','한일 의정서','한성 조약'],'1905년 을사늑약으로 대한제국은 외교권을 빼앗겼습니다. 특사들은 이 조약이 강제로 맺어져 무효라고 알렸습니다.'],
+  ['헤이그 특사 가운데 국제협회에서 프랑스어로 연설한 사람은?','이위종',['이상설','이준','헐버트'],'이위종은 외교관 아버지를 따라 유럽에서 자라 여러 나라 말을 했습니다. 「한국을 위한 호소」를 연설했습니다.']],
+ qb:(st,n)=>{st.v.jpn=Math.max(0,st.v.jpn-n);return`일본의 방해 −${n}`},
+ pw:st=>[st.v.op+st.v.del+st.v.hp,st.v.jpn*2+8],
+ ai(st,A){const v=st.v,g=id=>A.find(a=>a.id==id);if(v.hp<=2)return'rest';if(g('speech'))return'speech';if(g('paper')&&v.jpn<=5)return'paper';if(g('ru'))return'ru';return v.jpn>=6?'rest':'meet'},
+ aiE:()=>0,
+ src:[B('헤이그 특사 사건','E0063241'),B('이준','E0045985')],
+ real:'실제 흐름: 1907년 4월 고종의 밀서 → 6월 25일 헤이그 도착, 회의 참석 거부당함 → 7월 『평화회의보』에 호소문, 이위종의 「한국을 위한 호소」 연설 → 7월 14일 이준 순국 → 7월 고종 강제 퇴위.'};
+
+/* ───────── 안중근: 하얼빈의 아침 ───────── */
+G.jg={n:'하얼빈의 아침',y:'1909년 10월 24~26일',pos:'fin',bt:0,from:(st,i)=>[[{team:1,calm:1},{team:1},{prep:1,eye:-1}][i],['손가락을 끊어 맹세했습니다: 동지의 결속 +1, 침착 +1','글로 맹세했습니다: 동지의 결속 +1','한 해 더 힘을 기르자고 했습니다: 준비 +1, 감시 −1'][i]],who:'안중근',
+ intro:'이토 히로부미가 하얼빈에 온다는 소식입니다. 26일 아침까지 남은 시간은 이틀. <b>동지와 역할을 나누고, 역에서 기다릴 때를 정하고, 단 한 번의 기회</b>를 준비합니다. 너무 서두르면 러시아 경비의 눈에 띄고, 너무 늦으면 기회를 놓칩니다.',
+ goal:'26일 아침, 준비·정보·침착의 합을 12 이상으로 만든다',goalOk:st=>st.v.prep+st.v.info+st.v.calm>=12,
+ stats:[{k:'prep',n:'준비',v:2,max:8,d:'lo',lim:-1,w:'총과 길과 자리'},{k:'info',n:'정보',v:1,max:8,d:'lo',lim:-1,w:'이토의 열차가 언제 어디로 오는지'},{k:'calm',n:'침착',v:3,max:8,d:'lo',lim:-1,w:'떨리지 않는 손'},{k:'eye',n:'감시',v:1,max:10,d:'hi',lim:9,w:'9가 되면 역에 들어가기 전에 붙잡힙니다'},{k:'team',n:'동지의 결속',v:3,max:8,d:'lo',lim:-1,w:'서로를 믿는 마음'}],
+ pr:['eye'],T:6,tl:t=>['10월 24일 낮','24일 밤','25일 아침','25일 낮','25일 밤','26일 새벽','26일 아침'][t]||'26일 아침',
+ items:[[0,{info:2},'기차 시간표: 정보 +2'],[1,{prep:2},'참모중장의 권총: 준비 +2'],[2,{calm:1,team:1},'단지 동맹의 피: 침착 +1, 동지의 결속 +1']],
+ map:{w:330,h:220,n:[['inn','김성백의 집',70,150],['hb','하얼빈역',230,120],['cg','채가구역',260,40],['pl','역 승강장',280,180],['po','우체국(전보)',120,50]]},
+ at:st=>st.at||'inn',nx:st=>st.t>=st.N-1?['pl']:['hb','cg'],
+ acts(st){const f=st.fl,A=[];
+  if(!f.role)A.push({id:'role',n:'역할을 나눈다',d:'우덕순·조도선은 채가구, 나는 하얼빈',at:'cg',once:1,e:{team:2,prep:1,eye:1},hs:1,r:'두 역에서 기다리기로 합니다. 하나가 놓쳐도 다른 하나가 있습니다. 채가구에 낯선 조선 사람들이 내리자 러시아 경비가 쳐다봅니다.'});
+  A.push({id:'tele',n:'이토의 열차 시간을 알아본다',d:'신문과 역무원, 전보를 살핀다',at:'po',e:{info:2,eye:1},r:'“26일 아침, 하얼빈 도착.” 신문 한 귀퉁이와 역무원의 말이 맞아떨어집니다. 이것저것 묻는 조선 사람을 기억하는 이가 생겼습니다.'});
+  A.push({id:'look',n:'역을 미리 둘러본다',d:'승강장과 경비 서는 자리를 눈에 익힌다',at:'hb',e:{prep:2,info:1,eye:2},r:'어디에 서야 할지 보입니다. 같은 자리를 두 번 지나가는 조선 사람을 러시아 헌병이 쳐다봅니다.'});
+  A.push({id:'gun',n:'권총을 손질한다',d:'여덟 발, 탄두에 십자를 새긴다',at:'inn',e:{prep:1,calm:1,team:-1},r:'방 안에 기름 냄새가 납니다. 동지들은 말없이 그 모습을 지켜봅니다. 서로 할 말이 줄어듭니다.'});
+  A.push({id:'write',n:'노래를 지어 마음을 정한다',d:'「장부가」, 장부가 세상에 처함에…',at:'inn',e:{calm:2,info:-1},r:'붓을 들고 노래를 짓습니다. 마음이 가라앉습니다. 그 사이 역에서 들려올 소식을 놓쳤습니다.'});
+  A.push({id:'hide',n:'몸을 숨기고 기다린다',d:'여관을 옮기고 밖에 나가지 않는다',at:'inn',e:{eye:-2,info:-1,team:-1},r:'감시의 눈길이 걷힙니다. 바깥 소식도, 동지의 소식도 함께 끊깁니다.'});
+  A.push({id:'oath',n:'동지들과 마지막 약속을 한다',d:'잘린 손가락을 맞대고 다짐한다',at:'inn',e:{team:2,calm:1,eye:1},r:'“누가 살아남든, 이 일을 세상에 알리자.” 늦은 밤, 방에서 낮은 목소리가 새어 나갑니다.'});
+  return A},
+ climax:st=>{const v=st.v,sum=v.prep+v.info+v.calm,w=Math.max(8,Math.min(40,6+sum*2+(v.team>=5?4:0)-v.eye)),c=st.L==2?54:st.L==0?36:44;return{t:'10월 26일 오전 9시 30분',d:'이토가 열차에서 내려 러시아 군대를 사열합니다. 군중 사이에서 거리가 가까워집니다. 기회는 한 번입니다. 표시가 밝은 칸에 들어왔을 때 누르세요.',zone:[c-w/2,c+w/2],spd:st.L==2?1.15:st.L==0?.6:.85,btn:'지금'}},
+ climaxAuto:st=>st.v.prep+st.v.info+st.v.calm>=14&&st.v.eye<=4,
+ done:st=>st.fl.cx!=null,fail:st=>st.v.eye>=9?'caught':null,
+ F:{caught:{n:'역에 닿기 전에',t:'[가상] 같은 자리를 서성이던 조선 사람을 러시아 헌병이 붙잡습니다. 권총이 발견되고, 이토의 열차는 아무 일 없이 하얼빈에 닿습니다.',h:'실제로 채가구역의 우덕순과 조도선은 러시아 경비 때문에 움직이지 못했습니다. 하얼빈역의 안중근이 의거를 이루었습니다.',rec:'헌병 수첩에 적힌 이름 하나'}},
+ end(st){const hit=st.fl.cx;if(hit)return{z:'w',n:'하얼빈의 총성',t:'오전 9시 30분, 세 발이 이토 히로부미에게 맞습니다. 안중근은 러시아 말로 “코레아 우라(대한 만세)”를 외치고 붙잡힙니다.',ep:'뤼순 감옥에서 『동양평화론』을 쓰다 1910년 3월 26일 순국합니다. 재판정에서 그는 자신을 대한의군 참모중장이라 밝혔습니다.'};
+  return{z:'x',n:'놓친 기회',t:'[가상] 손이 떨렸습니다. 총성이 울렸지만 이토는 수행원들 사이로 사라집니다. 안중근은 그 자리에서 붙잡힙니다.',ep:'[가상] 의거가 실패했다면 동양 평화를 묻는 재판도, 『동양평화론』도 남지 않았을 것입니다.'}},
+ qz:[['안중근이 1909년 의거를 일으킨 곳은?','하얼빈역',['뤼순역','블라디보스토크역','상하이역'],'안중근은 1909년 10월 26일 하얼빈역에서 이토 히로부미를 쏘았습니다.'],
+  ['안중근이 1909년 초 동지들과 손가락을 잘라 맹세한 모임은?','단지 동맹',['신민회','대한 광복회','의열단'],'안중근은 1909년 연해주에서 동지 11명과 단지 동맹을 맺었습니다.'],
+  ['안중근이 뤼순 감옥에서 쓰다가 끝내지 못한 글은?','동양평화론',['조선상고사','독립정신','백범일지'],'『동양평화론』은 한·중·일이 평화롭게 함께하는 길을 다룬 글입니다.'],
+  ['채가구역에서 이토를 기다렸던 안중근의 동지는?','우덕순',['윤봉길','이봉창','나석주'],'우덕순과 조도선은 채가구역에서 기다렸으나 러시아 경비 때문에 거사하지 못했습니다.']],
+ qb:(st,n)=>{st.v.eye=Math.max(0,st.v.eye-n);return`감시 −${n}`},
+ pw:st=>[st.v.prep+st.v.info+st.v.calm,st.v.eye*2+10],
+ ai(st,A){const v=st.v,g=id=>A.find(a=>a.id==id);if(g('role'))return'role';if(v.eye>=6)return'hide';if(v.info<3)return'tele';if(v.prep<4)return'look';if(v.calm<4)return'write';return'gun'},
+ aiE:()=>0,
+ src:[B('안중근','E0035026'),B('이토 포살 의거','E0046347'),B('단지동맹','E0066338')],
+ real:'실제 흐름: 1909년 2월 단지 동맹 → 10월 22일 하얼빈 도착 → 24일 우덕순·조도선은 채가구, 안중근은 하얼빈으로 → 26일 오전 9시 30분 이토 히로부미 사살, 체포 → 1910년 3월 26일 뤼순 감옥에서 순국.'};
+
 })();
