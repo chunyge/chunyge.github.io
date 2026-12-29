@@ -161,5 +161,11 @@
     "url": "https://drive.google.com/file/d/1aDltU1kAKkSNfQyyeTpxd5F8LFxZJDGE/view",
     "note": "통합판",
     "pdf": "papers/daily-2026-12-29.pdf"
+  },
+  {
+    "series": "news",
+    "date": "2026-12-29",
+    "url": "news/news-2026-12-29.html",
+    "note": "정보부 뉴스 브런치"
   }
 ]
