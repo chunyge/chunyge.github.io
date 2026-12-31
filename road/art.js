@@ -57,7 +57,7 @@ function foe(L,q){const y=yr(L),f=L.foe,k=q.k,w={sol:'rifle',bay:'bay',off:'sabr
  else if(/러시아/.test(f))o={hat:'ush',a:'#5a6650',p:'#3c4438',coat:1,belt:'#2a201c'};
  else if(/형사/.test(f))o={hat:'fedora',a:'#34302a',p:'#26231f',col:'#e8e2d2',btn:'#34302a',coat:1,w:k=='gd'?'pistol':w};
  else if(/교사|학생/.test(f))o={hat:'cap',hc:'#16182a',a:'#1e2232',p:'#1a1d2a',col:'#e8e2d2',btn:'#c9b06a',w:k=='gd'?'':w};
- else if(/경찰/.test(f)&&!/군/.test(f)||/군경/.test(f)&&y<1930)o={hat:'cap',hc:'#20222c',a:'#2a2e3c',p:'#22252f'};
+ else if(/경찰|순사/.test(f)&&!/군/.test(f)||/군경/.test(f)&&y<1930)o={hat:'cap',hc:'#20222c',a:'#2a2e3c',p:'#22252f'};
  else if(/헌병/.test(f))o={hat:'cap',hc:'#6a6244',a:'#7a7250',p:'#665e42',gt:'#3a2a1c'};
  else if(y<1905)o={hat:'cap',hc:'#22304e',a:'#26365a',p:'#26365a',gt:'#e4dcc8',pk:1};
  else if(y<1930)o={hat:'cap',hc:'#7a7046',a:'#8a7f52',p:'#766c44',gt:'#a59a6c',pk:1};
