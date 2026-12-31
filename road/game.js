@@ -35,7 +35,7 @@ const WHO={maria:{hat:'updo',fem:1,a:'#e9e2d0',b:'#bdb39c',c:'#2b2430',belt:'#e9
  simchang:{hat:'short',a:'#2c3040',b:'#1c1f2c',c:'#8f8aa0',bg:['#5a4a80','#3c3258']},
  gu:{hat:'short',gl:1,a:'#e9e2d0',b:'#bdb39c',c:'#3a3a48',m:'stern',bg:['#6a5a34','#4a3e22']},
  changho:{hat:'short',neat:1,a:'#38505a',b:'#26383f',c:'#e2dccb',bg:['#3f7a78','#2a5452']},
- jwajin:{hat:'army',neat:1,a:'#5a6478',b:'#3e4656',c:'#c9b06a',belt:'#5a3d22',m:'stern',bg:['#44588a','#2e3c62']},
+ jwajin:{hat:'army',neat:1,a:'#6b6a4c',b:'#4c4b34',c:'#c9b06a',belt:'#5a3d22',m:'stern',bg:['#44588a','#2e3c62']},
  cheongcheon:{hat:'army',gl:1,a:'#7f7a55',b:'#5a563b',c:'#c9b06a',belt:'#4a3220',bg:['#4a86a0','#305c70']},
  unhyeong:{hat:'fedora',neat:1,a:'#cfc6b2',b:'#a39a86',c:'#5a3a52',bg:['#6a4a80','#483058']},
  sangok:{hat:'short',a:'#3c3430',b:'#28221f',c:'#a8703c',scarf:'#a8703c',m:'stern',bg:['#9a5a34','#6a3c22']},
@@ -577,7 +577,7 @@ function naraEnd(r){S.over=1;D.nr={z:r.z,n:r.n};save();const s=KX.sc(KDG.nara.ho
  dlg(`<span class="tag alt">${s.y}</span><h2>${r.z=='w'?'목표 달성: ':''}${r.n}</h2><p class="res">${r.t}</p>${r.ep?`<p class="s">${r.ep}</p>`:''}<div class="card cmp"><h3>실제 역사</h3><p>${s.real}</p><p class="s">출처: ${src}</p></div><button class="hot" id="nt">처음 화면으로</button><button id="nr">마지막 미션 다시 하기</button>`);$('#nt').onclick=()=>{close();title()};$('#nr').onclick=()=>{close();naraStart()}}
 let KWR=null;
 function kdWar(id,auto){const w0=(window.WAR||{})[id],es=w0&&w0.esc&&ESC;if(auto){if(es){const r=ESC.sim(id);return Promise.resolve({r:r.r>0?'win':'time',v:Math.max(0,r.r)})}const r=BT.sim(id,{});return Promise.resolve({r:r&&r.r>0?'win':'lose',v:r&&r.r})}return new Promise(res=>{KWR=res;S.kwar={id,r:null,it0:S.it||[]};save();close();es?ESC.intro(id):BT.intro(id)})}
-function kwQuiz(t,got,plain){const s=KX.sc(S.p),id=S.kwar.id,k='kw'+id+'_'+t,Q=(s.wq&&s.wq[id]||[]).concat(s.qz||[]),done=Object.keys(S.xq||{}).filter(x=>x.startsWith('kw'+id+'_')).length,q=Q[(done+((S.kq&&S.kq.t)||0))%Q.length];if(!q)return plain();
+function kwQuiz(t,got,plain){const s=KX.sc(S.p),id=S.kwar.id,k='kw'+id+'_'+t,Q=(s.wq&&s.wq[id]||[]).concat(((window.WAR||{})[id]||{}).q||[]).concat(s.qz||[]),done=Object.keys(S.xq||{}).filter(x=>x.startsWith('kw'+id+'_')).length,q=Q[(done+((S.kq&&S.kq.t)||0))%Q.length];if(!q)return plain();
  quiz({q,k,back:null,lab:'싸움으로 돌아가기',wrong:()=>BT.draw()},()=>{const st=S.kq,C=(s.qi||[]).filter(i=>!(st.got||{})[i]&&s.IT[i]);if(!C.length||!st)return plain();const P=C.sort(()=>Math.random()-.5).slice(0,3);
   dlg(`<h2>맞았습니다. 물건을 하나 고르세요</h2><p class="s">고른 물건은 바로 ‘모은 것 쓰기’에 들어갑니다. 쓰면 사라집니다.</p>${P.map(i=>{const x=s.IT[i];return`<button data-q="${i}"><b>${x.n}</b><small>${BU[kd(x)]}</small></button>`}).join('')}`);
   document.querySelectorAll('#mbox [data-q]').forEach(b=>b.onclick=()=>{const i=b.dataset.q,x=s.IT[i];st.got=st.got||{};st.got[i]=1;const o={id:i,n:x.n,d:x.d,k:x.k,u:1,v:x.v?1:0,how:'역사 문제',t:x.d,use:''};st.bag=st.bag||[];st.bag.push(o);S.it.push(o);save();close();sfx('ok');got(`역사 문제를 맞혀 ${jo(x.n,'을','를')} 얻었습니다`)})},'물건을 하나 고릅니다')}
