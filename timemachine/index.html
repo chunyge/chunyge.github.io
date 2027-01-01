@@ -774,7 +774,7 @@ $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const id=
   if(r&&r.ok&&!r.fresh&&r.code){try{const o=await unpack(r.code);if(o&&o.s&&(!S.t||(o.s.t||0)>=(S.t||0))){S=Object.assign(blank(),o.s);save(true)}}catch(x){}}
   setWho(who);pushSoon(200);toast(r&&r.fresh?nm+' 님, 첫 모험을 시작해요! 비밀번호를 꼭 기억하세요.':nm+' 님, 기록을 불러왔어요!');return}
  setWho(id+' '+nm);toast(nm+' 님, 한국사 도감 모험을 시작해요!')});
-$('#logout').onclick=async()=>{if(API&&dirty)await push();leaveWorld();cur.era=null;who='';PIN='';try{localStorage.removeItem('chunsam-kh-who');localStorage.removeItem('chunsam-kh-pin')}catch(e){}$('#lPin').value='';S=blank();coinUI();$('#lId').value='';$('#lName').value='';$('#lErr').textContent='';$('#login').classList.remove('hide');show('hub')};
+$('#logout').onclick=async()=>{if(API&&dirty)await push();leaveWorld();cur.era=null;who='';PIN='';try{localStorage.removeItem('chunsam-kh-who');localStorage.removeItem('chunsam-kh-pin')}catch(e){}if(window.ChunLogin)ChunLogin.clear();$('#lPin').value='';S=blank();coinUI();$('#lId').value='';$('#lName').value='';$('#lErr').textContent='';$('#login').classList.remove('hide');show('hub')};
 $('#lCode').onclick=()=>importView(true);
 function shuffle(a,r=Math.random){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function seeded(str){let h=1779033703;for(const c of str)h=Math.imul(h^c.charCodeAt(0),3432918353),h=h<<13|h>>>19;return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
