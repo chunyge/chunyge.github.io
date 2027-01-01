@@ -1304,7 +1304,7 @@ function book(){const tabs=[['me','내 기록·저장'],['uni','한국사 도감
 
 // ---------- 시작 ----------
 function boot(){if(API){$('#pinBox').classList.remove('hide');$('#lAdmin').classList.remove('hide');$('#rankBtn').classList.remove('hide');$('#lNote').textContent='내 기록은 선생님의 구글 시트 저장소와 이 기기에 함께 저장돼요. 휴대폰·태블릿·PC 어디서든 학번·닉네임·비밀번호로 입장하면 이어져요.';$('#lPin').required=true}
- let w='';try{w=localStorage.getItem('chunsam-kh-who')||'';PIN=localStorage.getItem('chunsam-kh-pin')||''}catch(e){}if(API&&w&&!PIN)w='';if(!w&&!API&&window.ChunLogin&&ChunLogin.get()){w=ChunLogin.label()}else if(!w&&window.ChunLogin&&ChunLogin.get()){const m=ChunLogin.get();$('#lId').value=m.id;$('#lName').value=m.nick}
+ let w='';try{w=localStorage.getItem('chunsam-kh-who')||'';PIN=localStorage.getItem('chunsam-kh-pin')||''}catch(e){}if(API&&w&&!PIN)w='';const CL=window.ChunLogin&&ChunLogin.get();if(CL&&!API){w=ChunLogin.label()}else if(CL&&API){if(w&&w!==ChunLogin.label())w='';if(!w){$('#lId').value=CL.id;$('#lName').value=CL.nick}}
  if(w){who=w;load();$('#whoName').textContent=who;$('#login').classList.add('hide');if(API)syncUI(dirty?'저장 대기…':'저장소 연결됨','ok')}else{who='';$('#login').classList.remove('hide')}drawHub()}
 boot();
 $('#rankCard').onclick=()=>rankView();if(API)$('#rankHint').textContent='눌러서 보기';
