@@ -50,6 +50,10 @@ const EVS=o=>[
    {t:'그 동지가 아는 집과 길을 모두 바꾼다',e:{mem:-1,eye:-1},r:'[가상] 거처를 모두 옮깁니다. 붙잡힌 동지의 자리는 비어 있습니다.'},
    {t:'아무 일 없던 듯 하던 일을 잇는다',e:{eye:2,go:1},r:'[가상] 일은 이어지지만, 그 동지가 아는 집 앞에 낯선 사람이 서성입니다.'}]}];
 
+/* 밀정·붙잡힌 동지 사건을 인물의 운동 갈래에 맞게 바꾼다 (pv.js). 때와 구조는 그대로, 말과 해결 방법은 갈래마다 다르다 */
+const EVX=(k,L)=>{const V=window.PV;if(!V)return L;const g=V.g(k),p=V.p(k);return L.map(ev=>{const x=(V.EV[ev.id]||{})[g];if(!x)return ev;
+ const t={spy:`${p.org} 안에 밀정이 있다`,arr:`${p.org}의 동지가 붙잡혀 갔다`}[ev.id]||ev.t;
+ return {...ev,t,d:x.d,o:x.o.map(q=>({t:q.t,e:q.e,r:q.r,...(q.okm?{ok:st=>st.v.mem>=q.okm,why:'동지 '+q.okm+' 이상'}:{}),...(q.okf?{ok:st=>st.v.fund>=q.okf,why:'자금 '+q.okf+' 이상'}:{})}))}})};
 /* 인물 하나를 장면형으로 세운다 */
 const ORG=(k,o)=>{const s0=G[k]||{},N=o.S.length,need=o.need||[7,3],FC=Object.assign({},{lost:{n:'붙잡힌 동지',d:'잠입에서 시간을 넘겨 겨우 빠져나왔습니다. 뒤를 막던 동지가 붙잡혔고, 돌아오지 않는 그 이름이 결말에 남습니다(목표를 이뤄도 절반의 성공).',end:e=>e.z=='w'?{z:'p',n:e.n+', 그러나 빈자리',t:e.t+' 잠입 때 붙잡힌 동지는 끝내 돌아오지 못했습니다.'}:{}}},o.SCR||{}),
  dn=st=>(st.sc||[]).some(id=>FC[id]&&FC[id].down),ok=st=>st.v.go>=need[0]&&st.v.mem>=need[1]&&st.v.eye<8;
@@ -61,7 +65,7 @@ const ORG=(k,o)=>{const s0=G[k]||{},N=o.S.length,need=o.need||[7,3],FC=Object.as
   pr:['eye'],map:o.map||s0.map,IT:o.IT||{},SCR:FC,qi:o.qi||[],
   qb:(st,n)=>{st.v.eye=Math.max(0,st.v.eye-n);return`일제의 감시 −${n}`},
   pw:st=>[st.v.go+st.v.mem+st.v.fund,st.v.eye*2+6],
-  ev:EVS({pol:o.pol||'일본 경찰',N}).concat(o.ev||[]),
+  ev:EVX(k,EVS({pol:o.pol||'일본 경찰',N})).concat(o.ev||[]),pol:o.pol||'일본 경찰',
   fail:st=>st.fl.escX?'esc':st.v.eye>=10?'caught':st.v.mem<=0?'broken':null,
   F:{esc:{n:o.F.esc[0],t:o.F.esc[1],h:o.realF,rec:o.F.esc[2]||'떨어뜨린 짐 하나'},caught:{n:'붙잡힌 몸',t:`[가상] ${jo(o.pol||'일본 경찰','이','가')} 들이닥칩니다. ${jo(o.who||s0.who,'은','는')} 끝내 붙잡혀 갑니다.`,h:o.realF,rec:'압수된 서류 한 묶음'},
    broken:{n:'흩어진 동지들',t:`[가상] 서로를 믿지 못하게 된 동지들이 하나둘 떠납니다. ${o.who||s0.who} 곁에 남은 사람이 없습니다.`,h:o.realF,rec:'답장이 오지 않는 편지'}},
