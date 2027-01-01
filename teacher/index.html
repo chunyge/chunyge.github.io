@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>선생님 화면 · 반 전체 소감</title>
+<style>
+body{font-family:system-ui,"Noto Sans KR",sans-serif;margin:0;background:#f6f3ec;color:#222}
+header{background:#1c3562;color:#fff;padding:16px 20px}header a{color:#ffd54f}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.box{background:#fff;border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+input,button,select{font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid #bbb}
+button{background:#1c3562;color:#fff;border:0;cursor:pointer}button.warn{background:#b23a1e}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid #ddd;padding:6px;vertical-align:top;text-align:left}
+th{background:#eef2f8;position:sticky;top:0}.muted{color:#666;font-size:14px}
+</style></head><body>
+<header><a href="../">← 자료실</a><h1 style="margin:6px 0 0;font-size:1.3rem">👩‍🏫 선생님 화면 · 반 전체 소감</h1></header>
+<main>
+<div class="box" id="noStore" hidden><b>아직 저장소가 연결되지 않았어요.</b><p class="muted">apps-script/chunssam-store.gs 를 선생님 구글 시트에 배포하고, 그 주소를 store-config.js 의 STORE_URL 에 넣으면 열려요.</p></div>
+<div class="box"><label>선생님 비밀번호 <input id="key" type="password" autocomplete="off"></label>
+ <label>반 <input id="cls" maxlength="3" placeholder="예) 203 (비우면 전체)" style="width:150px"></label>
+ <button id="load">불러오기</button> <button id="csv" disabled>CSV 내려받기</button>
+ <p class="muted">학번순으로 보여요. 채점 기준은 정답이 아니라 선택 이유의 근거와 실제 역사와의 비교예요.</p><p id="msg" class="muted" role="alert"></p></div>
+<div class="box" style="overflow:auto;max-height:70vh"><table id="tbl"></table></div>
+<div class="box"><b>관리</b>
+ <p class="muted">닉네임을 잊은 학생: 학번 등록만 지우면 새 닉네임으로 다시 입장할 수 있어요(소감은 남아요).</p>
+ <input id="rid" maxlength="5" placeholder="학번"> <button id="reset">학번 등록 초기화</button>
+ <p class="muted">학기 종료 후: 학생 명단과 소감을 모두 지워요. 되돌릴 수 없어요.</p>
+ <button class="warn" id="purge">전체 삭제</button></div>
+</main>
+<script src="../store-config.js"></script>
+<script>
+const URL_=(window.STORE_URL||'').trim(),$=s=>document.querySelector(s);let DATA=null;
+if(!URL_){$('#noStore').hidden=false;['#load','#reset','#purge'].forEach(s=>$(s).disabled=true)}
+async function call(body){const r=await fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action:'teacher',key:$('#key').value},body))});return r.json()}
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function rows(){if(!DATA)return[];const c=$('#cls').value.trim();return DATA.rows.filter(r=>!c||String(r[1]).startsWith(c))}
+function draw(){const rs=rows();$('#tbl').innerHTML='<tr>'+DATA.head.map(h=>`<th>${esc(h)}</th>`).join('')+'</tr>'+rs.map(r=>'<tr>'+r.map((v,i)=>`<td>${esc(i===0?new Date(v).toLocaleString('ko-KR'):v)}</td>`).join('')+'</tr>').join('');$('#msg').textContent=rs.length+'개 소감';$('#csv').disabled=!rs.length}
+$('#load').onclick=async()=>{$('#msg').textContent='불러오는 중…';try{const j=await call({op:'list'});if(!j.ok)throw new Error(j.err==='key'?'비밀번호가 달라요.':j.err);DATA=j;draw()}catch(e){$('#msg').textContent='불러오지 못했어요: '+e.message}};
+$('#cls').oninput=()=>DATA&&draw();
+$('#csv').onclick=()=>{const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const lines=[DATA.head,...rows()].map(r=>r.map(q).join(','));const b=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='소감_'+($('#cls').value.trim()||'전체')+'_'+new Date().toISOString().slice(0,10)+'.csv';a.click()};
+$('#reset').onclick=async()=>{const t=$('#rid').value.trim();if(!/^\d{4,5}$/.test(t))return alert('학번을 확인해 주세요.');if(!confirm(t+' 학생의 닉네임 등록을 지울까요?'))return;const j=await call({op:'reset',target:t});alert(j.ok?'초기화했어요.':'실패: '+j.err)};
+$('#purge').onclick=async()=>{const w=prompt("학생 명단과 소감을 모두 지워요. 되돌릴 수 없어요.\n계속하려면 '전체 삭제'라고 써 주세요.");if(w!=='전체 삭제')return;const j=await call({op:'purge',confirm:'전체 삭제'});alert(j.ok?'모두 지웠어요.':'실패: '+j.err);DATA=null;$('#tbl').innerHTML=''};
+</script></body></html>

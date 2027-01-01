@@ -106,6 +106,15 @@
   .today .q3 .ic{font-size:1.6rem}
   .today .q3 em{margin-top:6px}
   #activity,.tabs{scroll-margin-top:60px}
+  #loginBox{margin:4px 0 16px}
+  #loginBox .lg-form,#loginBox .lg-in{background:#fff;border:3px solid #1c3562;border-radius:18px;padding:12px 14px}
+  #loginBox .lg-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+  #loginBox input{flex:1 1 140px;font-size:1rem;padding:10px 12px;border:2px solid #cfd8e3;border-radius:12px}
+  #loginBox button{background:#1c3562;color:#fff;border:0;border-radius:12px;padding:10px 16px;font-weight:800;font-size:1rem;cursor:pointer}
+  #loginBox .lg-consent{margin:6px 0 0;font-size:.82rem;color:#555;line-height:1.5}
+  #loginBox .lg-err{margin:4px 0 0;color:#b23a1e;font-size:.88rem;min-height:1.2em}
+  #loginBox .lg-in{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:.95rem}
+  #loginBox .lg-in button{background:#eee;color:#333;padding:6px 12px;font-size:.85rem}
 </style>
 </head>
 <body>
@@ -130,6 +139,7 @@
 </nav>
 
 <main class="wrap">
+  <section id="loginBox" aria-label="학번·닉네임 입장"></section>
   <section class="today" id="today" hidden></section>
   <div class="tabs" id="lectures">
     <button class="on" data-p="p1">한국사 1 · 고대~근대</button>
@@ -160,7 +170,7 @@
     <p class="lead">타임머신을 타고 시대별 대륙을 돌아다니며 인물·국가유산·미션으로 한국사 도감을 완성해요.</p>
     <div class="q3" style="margin-bottom:22px">
       <a href="timemachine/" target="_blank" rel="noopener" style="background:#283593">
-        <div class="ic">🚀</div><b>춘쌤의 한국사 타임머신 <small style="background:#ffd54f;color:#333;border-radius:8px;padding:1px 6px;font-size:.7rem">NEW</small></b><span>학번·이름으로 입장 · 시대 도감을 모아 통일까지!</span><em>시작하기 ▶</em></a>
+        <div class="ic">🚀</div><b>춘쌤의 한국사 타임머신 <small style="background:#ffd54f;color:#333;border-radius:8px;padding:1px 6px;font-size:.7rem">NEW</small></b><span>학번·닉네임으로 입장 · 시대 도감을 모아 통일까지!</span><em>시작하기 ▶</em></a>
     </div>
     <h3 style="margin:10px 0 4px">역사 게임 · 시대순</h3>
     <p class="lead">배운 시대의 게임을 골라 직접 선택하고, 실제 역사와 무엇이 달랐는지 비교해요.</p>
@@ -229,6 +239,8 @@
   </div>
 </div>
 
+<script src="store-config.js"></script>
+<script src="login.js"></script>
 <script src="today.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>

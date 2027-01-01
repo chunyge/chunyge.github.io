@@ -67,14 +67,14 @@ textarea{min-height:76px;resize:vertical}
 </style>
 <div class="login" id="login"><form class="lbox" id="loginForm" autocomplete="off">
  <div class="gds"><img src="img/hyeonmu.webp" alt=""><img src="img/cheongryong.webp" alt=""><img src="img/baekho.webp" alt=""><img src="img/jujak.webp" alt=""></div>
- <h1>춘쌤의 한국사 타임머신</h1><p>한국사 도감을 완성해 통일을 이루자! 학번과 이름을 넣고 입장하세요.</p>
+ <h1>춘쌤의 한국사 타임머신</h1><p>한국사 도감을 완성해 통일을 이루자! 학번과 닉네임을 넣고 입장하세요.</p>
  <div class="fl"><label for="lId">학번</label><input id="lId" inputmode="numeric" maxlength="6" placeholder="예) 10101" required></div>
- <div class="fl"><label for="lName">이름</label><input id="lName" maxlength="12" placeholder="예) 홍길동" required></div>
+ <div class="fl"><label for="lName">닉네임</label><input id="lName" maxlength="12" placeholder="예) 별빛 (실명은 쓰지 않아요)" required></div>
  <div class="fl hide" id="pinBox"><label for="lPin">비밀번호 (숫자 4자리)</label><input id="lPin" type="password" inputmode="numeric" maxlength="4" placeholder="처음이면 새로 정해요"><div class="hint" style="font-size:12.5px">처음 입장할 때 정한 비밀번호로 어느 기기에서든 내 기록을 불러와요. 잊으면 선생님께 말씀하세요.</div></div>
  <div class="fl hide" id="joinBox"><label for="lJoin">입장 코드</label><input id="lJoin" maxlength="20" placeholder="선생님이 알려 준 코드"></div>
  <p class="err" id="lErr" role="alert"></p>
  <button class="bbtn" type="submit">입장하기</button>
- <div class="small"><span id="lNote">내 기록은 이 기기에 학번·이름별로 저장돼요. 다른 기기에서 이어 하려면 <b>도감 · 상점 → 내 기록·저장</b>의 이어하기 코드를 써요.</span><br><button type="button" id="lCode">이어하기 코드로 입장</button> <button type="button" id="lAdmin" class="hide">선생님 관리 화면</button></div>
+ <div class="small"><span id="lNote">내 기록은 이 기기에 학번·닉네임별로 저장돼요. 다른 기기에서 이어 하려면 <b>도감 · 상점 → 내 기록·저장</b>의 이어하기 코드를 써요.</span><br><button type="button" id="lCode">이어하기 코드로 입장</button> <button type="button" id="lAdmin" class="hide">선생님 관리 화면</button></div>
 </form></div>
 
 <style>
@@ -297,6 +297,8 @@ table.ad td button{border:1px solid var(--line);background:var(--paper);border-r
 <div class="ending hide" id="ending"></div>
 <div class="toast hide" id="toast"></div>
 
+<script src="../store-config.js"></script>
+<script src="../login.js"></script>
 <script src="config.js"></script>
 <script src="data.js"></script>
 <script>
@@ -762,7 +764,7 @@ function addCoin(n,msg){S.coins=Math.max(0,S.coins+n);coinUI();save();if(msg)toa
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),2300)}
 function setWho(n){who=n;try{localStorage.setItem('chunsam-kh-who',who)}catch(e){}load();$('#whoName').textContent=who;$('#login').classList.add('hide');drawHub();route()}
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const id=$('#lId').value.trim(),nm=$('#lName').value.trim(),pin=$('#lPin').value.trim(),err=m=>$('#lErr').textContent=m;
- if(!/^\d{3,6}$/.test(id))return err('학번은 숫자 3~6자리로 써 주세요.');if(nm.length<2)return err('이름을 2글자 이상 써 주세요.');
+ if(!/^\d{3,6}$/.test(id))return err('학번은 숫자 3~6자리로 써 주세요.');if(nm.length<2)return err('닉네임을 2글자 이상 써 주세요.');
  if(API){if(!/^\d{4}$/.test(pin))return err('비밀번호를 숫자 4자리로 써 주세요.');err('저장소에서 내 기록을 찾는 중…');
   const r=await api('POST',{action:'load',id,name:nm,pin});
   if(!r){err('');toast('저장소에 연결하지 못했어요. 이 기기에만 저장하며 시작해요.')}
@@ -1168,7 +1170,7 @@ function b64(u){let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.a
 function ub64(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 async function exportView(){const code=await pack({w:who,s:S});modal(`<h2>이어하기 코드</h2><p class="lead">이 코드를 복사해 패들렛이나 메모에 보관하세요. 다른 기기(휴대폰·태블릿·PC)에서 「이어하기 코드로 입장」에 붙여 넣으면 도감과 결과물이 그대로 이어져요.</p><textarea id="exT" readonly style="min-height:180px;font-size:13px;word-break:break-all">${code}</textarea><div class="save"><button class="bbtn" id="exCp">코드 복사</button><span class="hint">${code.length.toLocaleString()}자</span></div>`);
  $('#exCp').onclick=async()=>{try{await navigator.clipboard.writeText(code);toast('이어하기 코드를 복사했어요')}catch(e){$('#exT').select();toast('코드를 길게 눌러 복사하세요')}}}
-function importView(fromLogin){modal(`<h2>이어하기 코드 넣기</h2><p class="lead">다른 기기에서 만든 이어하기 코드를 붙여 넣으세요. ${fromLogin?'코드 속 학번·이름으로 바로 입장해요.':'지금 이 기기의 '+esc(who)+' 기록이 코드 내용으로 바뀌어요.'}</p><textarea id="imT" style="min-height:160px;font-size:13px"></textarea><p class="err" id="imE" style="color:var(--acc)"></p><div class="save"><button class="bbtn" id="imGo">불러오기</button></div>`);
+function importView(fromLogin){modal(`<h2>이어하기 코드 넣기</h2><p class="lead">다른 기기에서 만든 이어하기 코드를 붙여 넣으세요. ${fromLogin?'코드 속 학번·닉네임으로 바로 입장해요.':'지금 이 기기의 '+esc(who)+' 기록이 코드 내용으로 바뀌어요.'}</p><textarea id="imT" style="min-height:160px;font-size:13px"></textarea><p class="err" id="imE" style="color:var(--acc)"></p><div class="save"><button class="bbtn" id="imGo">불러오기</button></div>`);
  if(fromLogin)$('#ov').style.zIndex=95;
  $('#imGo').onclick=async()=>{try{const o=await unpack($('#imT').value.trim());if(!o||!o.w||!o.s)throw 0;who=o.w;S=Object.assign(blank(),o.s);save();$('#ov').style.zIndex='';closeM();setWho(o.w);toast(o.w+' 님, 기록을 이어서 시작해요!')}catch(e){$('#imE').textContent='코드를 읽지 못했어요. 처음부터 끝까지 빠짐없이 붙여 넣었는지 확인해 주세요.'}}}
 
@@ -1265,7 +1267,7 @@ $('#openBook').onclick=()=>book();
 function book(){const tabs=[['me','내 기록·저장'],['uni','한국사 도감'],['heritage','국가유산 스티커'],['heroes','캐릭터'],['cards','근대 인물 카드'],['wanted','체포 리스트'],['abroad','돌아오지 못한 유산'],['wallet','카드 지갑']];
  let body='';const owned=i=>S.seenImg.includes(i);
  if(bookTab==='me'){const ls=D.L.filter(l=>S.les[l.id]);const nd=D.ERAS.filter(e=>eraDone(e.id)).length;
-  body=`<p class="lead"><b>${esc(who)}</b> 님의 기록이에요. ${API?'선생님 구글 시트 저장소에 자동으로 저장돼요. 다른 기기에서는 학번·이름·비밀번호로 입장하면 이어져요.':'이 기기 브라우저에 학번·이름별로 저장돼요. 다른 기기에서 이어 하려면 이어하기 코드를 복사해 두세요.'}</p>
+  body=`<p class="lead"><b>${esc(who)}</b> 님의 기록이에요. ${API?'선생님 구글 시트 저장소에 자동으로 저장돼요. 다른 기기에서는 학번·닉네임·비밀번호로 입장하면 이어져요.':'이 기기 브라우저에 학번·닉네임별로 저장돼요. 다른 기기에서 이어 하려면 이어하기 코드를 복사해 두세요.'}</p>
   <div class="row2"><div class="st"><b style="font-family:Jua;font-size:22px">${nd} / 6권</b><span>완성한 한국사 도감</span></div><div class="st"><b style="font-family:Jua;font-size:22px">${S.coins}</b><span>코인</span></div></div>
   <div class="save"><button class="bbtn" id="cpAll">내 결과물 전체 복사 (패들렛 제출용)</button><button class="bbtn" style="background:var(--sea)" id="exCode">이어하기 코드 만들기</button><button class="bbtn" style="background:#6a4fb5" id="imCode">이어하기 코드 넣기</button></div>
   <div class="step"><h4>차시별 결과물</h4>${ls.length?ls.map(l=>{const s=LS(l.id),ms=markers(l),n=ms.filter((m,i)=>s.npc[i]).length,a=Object.values(s.a).filter(Boolean).length;return `<div class="hint" style="font-size:14px;margin:4px 0">${l.book} ${l.no} ${esc(l.title)} — 도감 ${n}/${ms.length} · 글쓰기 ${QW.filter(q=>s.done[q[0]]).length}/${QW.length} · 저장된 답 ${a}칸</div>`}).join(''):'<div class="hint">아직 기록이 없어요. 대륙으로 출발해 보세요!</div>'}</div>`}
@@ -1301,8 +1303,9 @@ function book(){const tabs=[['me','내 기록·저장'],['uni','한국사 도감
 }
 
 // ---------- 시작 ----------
-function boot(){if(API){$('#pinBox').classList.remove('hide');$('#lAdmin').classList.remove('hide');$('#rankBtn').classList.remove('hide');$('#lNote').textContent='내 기록은 선생님의 구글 시트 저장소와 이 기기에 함께 저장돼요. 휴대폰·태블릿·PC 어디서든 학번·이름·비밀번호로 입장하면 이어져요.';$('#lPin').required=true}
- let w='';try{w=localStorage.getItem('chunsam-kh-who')||'';PIN=localStorage.getItem('chunsam-kh-pin')||''}catch(e){}if(API&&w&&!PIN)w='';if(w){who=w;load();$('#whoName').textContent=who;$('#login').classList.add('hide');if(API)syncUI(dirty?'저장 대기…':'저장소 연결됨','ok')}else{who='';$('#login').classList.remove('hide')}drawHub()}
+function boot(){if(API){$('#pinBox').classList.remove('hide');$('#lAdmin').classList.remove('hide');$('#rankBtn').classList.remove('hide');$('#lNote').textContent='내 기록은 선생님의 구글 시트 저장소와 이 기기에 함께 저장돼요. 휴대폰·태블릿·PC 어디서든 학번·닉네임·비밀번호로 입장하면 이어져요.';$('#lPin').required=true}
+ let w='';try{w=localStorage.getItem('chunsam-kh-who')||'';PIN=localStorage.getItem('chunsam-kh-pin')||''}catch(e){}if(API&&w&&!PIN)w='';if(!w&&!API&&window.ChunLogin&&ChunLogin.get()){w=ChunLogin.label()}else if(!w&&window.ChunLogin&&ChunLogin.get()){const m=ChunLogin.get();$('#lId').value=m.id;$('#lName').value=m.nick}
+ if(w){who=w;load();$('#whoName').textContent=who;$('#login').classList.add('hide');if(API)syncUI(dirty?'저장 대기…':'저장소 연결됨','ok')}else{who='';$('#login').classList.remove('hide')}drawHub()}
 boot();
 $('#rankCard').onclick=()=>rankView();if(API)$('#rankHint').textContent='눌러서 보기';
 function route(){const h=location.hash.slice(1),l=D.L.find(x=>x.id===h);if(l)openEra(l.era,l.id);else{const e=D.ERAS.find(x=>x.id===h);if(e)openEra(e.id);else show('hub')}}

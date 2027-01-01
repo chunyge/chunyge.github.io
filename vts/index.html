@@ -49,6 +49,8 @@
 </header>
 <main class="wrap" id="app"></main>
 
+<script src="../store-config.js"></script>
+<script src="../login.js"></script>
 <script src="../submit.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
@@ -91,14 +93,14 @@ function home(){
       <p style="text-align:center;margin:0;color:#7a6a5a;font-size:.92rem">정답을 맞히는 활동이 아니에요. 보이는 것과 근거가 중요해요!</p>
       <label>📚 오늘 배우는 강좌</label>
       <select id="lec">${LECTURES.map(l => `<option ${l===last.lec?"selected":""}>${esc(l)}</option>`).join("")}</select>
-      <label>🙋 학번·이름 <small>(또는 모둠)</small></label>
-      <input id="name" maxlength="30" placeholder="예: 20301 홍길동" value="${esc(store.get("name")||"")}">
+      <label>🙋 학번·닉네임 <small>(또는 모둠)</small></label>
+      <input id="name" maxlength="30" placeholder="예: 20301 별빛" value="${esc(store.get("name")||(window.ChunLogin?ChunLogin.label():""))}">
       <div class="row"><button class="btn" onclick="start()">돋보기 시작 🔍</button></div>
     </div>`;
 }
 function start(){
   const lec = document.getElementById("lec").value, pic = "", name = document.getElementById("name").value.trim();
-  if (!name) { toast("학번·이름을 써 주세요!"); return; }
+  if (!name) { toast("학번·닉네임을 써 주세요!"); return; }
   store.set("name", name); store.set("last", { lec });
   S = { lec, pic, name, id: (lec + "|" + pic) };
   Object.assign(S, store.get("ans:" + S.id) || {});

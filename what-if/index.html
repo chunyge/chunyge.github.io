@@ -82,6 +82,8 @@
 <script src="../top10.js"></script>
 <script>SCENARIOS.forEach(s => s.keywords = withTop10(s.id, s.keywords));</script>
 <script src="../evidence.js"></script>
+<script src="../store-config.js"></script>
+<script src="../login.js"></script>
 <script src="../submit.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
@@ -241,7 +243,7 @@ function real(){
 /* ⑤ 학습지 Quest 2 정리 */
 const Q3 = "이 갈림길이 오늘 우리에게 주는 의미는 무엇일까?";
 const FIELDS = [
-  ["name","학번·이름 (또는 모둠)","input",""],
+  ["name","학번·닉네임 (또는 모둠)","input",""],
   ["a1","1차 질문 · 답변 정리","area","내가 고른 길대로라면 역사는 어떻게 흘러갔을까? 이유와 함께 정리해요."],
   ["a2","2차 질문 · 답변 정리","area","실제 역사는 왜 그렇게 흘러가지 않았을까? 실제 사실(연도, 인물, 사건)을 근거로 써요."],
   ["a3","3차 질문 · 답변 정리","area","이 갈림길이 오늘 우리에게 주는 의미는? (현재와 연결하기)"],
@@ -250,7 +252,7 @@ const FIELDS = [
 ];
 function sheet(){
   window.scrollTo(0,0);
-  const saved = (store.get(cur.id+":sheet") || {}); if (!saved.name) saved.name = store.get("name") || "";
+  const saved = (store.get(cur.id+":sheet") || {}); if (!saved.name) saved.name = store.get("name") || (window.ChunLogin?ChunLogin.label():"");
   const qOf = k => k==="a1" ? "1차 질문 : " + cur.question : k==="a2" ? "2차 질문 : 왜 실제 역사는 다르게 흘러갔을까?" : k==="a3" ? "3차 질문 : " + Q3 : "";
   app.innerHTML = `
     ${steps(4)}
@@ -258,8 +260,8 @@ function sheet(){
       <b style="font-size:1.15rem">✏️ Quest 2 · 핵심 대화 질문 정리하기</b>
       <p style="margin:4px 0 0;color:#666;font-size:.9rem">논리적으로 쓸수록 등급이 올라가요. 👑 역사왕에 도전!</p>
       ${FIELDS.map(([k,t,type,ph])=>`<label>${t}</label>${qOf(k)?`<div class="fixed">${esc(qOf(k))}</div>`:""}
-        ${type==="input" ? `<input id="f_${k}" value="${esc(saved[k]||"")}" placeholder="예: 20301 홍길동">`
-                         : `<textarea id="f_${k}" rows="${k==="new"||k==="qa"?2:3}" placeholder="${esc(ph)}">${esc(saved[k]||"")}</textarea>`}`).join("")}
+        ${type==="input" ? `<input id="f_${k}" value="${esc(saved[k]||(k==="name"?(window.ChunLogin?ChunLogin.label():""):""))}" placeholder="예: 20301 별빛">`
+                         : `<textarea id="f_${k}" rows="${k==="new"||k==="qa"?2:3}" placeholder="${esc(ph)}">${esc(saved[k]||(k==="name"?(window.ChunLogin?ChunLogin.label():""):""))}</textarea>`}`).join("")}
       <div id="live" style="margin-top:16px"></div>
       <div class="row"><button class="btn ghost" onclick="${cur.custom?"startCustomBack()":"real()"}">← 이전</button><button class="btn" onclick="finish()">🏅 등급 받고 정리 카드 만들기 →</button></div>
     </div>`;

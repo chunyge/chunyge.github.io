@@ -56,6 +56,8 @@
 </header>
 <main class="wrap" id="app"></main>
 
+<script src="../store-config.js"></script>
+<script src="../login.js"></script>
 <script src="../submit.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
@@ -146,8 +148,8 @@ function home(){
       <label>❓ 출발 질문 <small>(강좌별 추천 질문이 들어가 있어요. 내 질문으로 바꿔도 돼요)</small></label>
       <input id="q0" maxlength="80">
       <p class="help">좋은 출발 질문은 <b>구체적인 사건</b>을 가리켜요. "왜 ○○○은 △△△했을까?" 꼴로 써 보세요.</p>
-      <label>🙋 학번·이름</label>
-      <input id="name" maxlength="30" placeholder="예: 20301 홍길동" value="${esc(store.get("name")||"")}">
+      <label>🙋 학번·닉네임</label>
+      <input id="name" maxlength="30" placeholder="예: 20301 별빛" value="${esc(store.get("name")||(window.ChunLogin?ChunLogin.label():""))}">
       <div class="row"><button class="btn" onclick="start()">뿌리 찾기 시작 🌱</button></div>
     </div>`;
   fillQ();
@@ -156,7 +158,7 @@ function fillQ(){ const l = document.getElementById("lec").value; document.getEl
 function start(){
   const lec = document.getElementById("lec").value, q0 = document.getElementById("q0").value.trim(), name = document.getElementById("name").value.trim();
   if (q0.length < 6) { toast("출발 질문을 써 주세요!"); return; }
-  if (!name) { toast("학번·이름을 써 주세요!"); return; }
+  if (!name) { toast("학번·닉네임을 써 주세요!"); return; }
   store.set("name", name); store.set("last", { lec });
   S = Object.assign({ lec, q0, name, w:[{},{},{}] }, store.get("ans:" + lec + "|" + q0) || {}, { lec, q0, name });
   S.id = lec + "|" + q0; step(0);

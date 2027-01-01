@@ -84,6 +84,8 @@
 <script src="people.js"></script>
 <script src="../top10.js"></script>
 <script>if (window.withTop10) PEOPLE.forEach(p => p.keywords = withTop10(p.id, p.keywords));</script>
+<script src="../store-config.js"></script>
+<script src="../login.js"></script>
 <script src="../submit.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
@@ -166,13 +168,13 @@ let book = 1, P = null, ST = "yo", log = [], asked = [], used = {}, pendingBack 
 
 function home(){
   P = null; window.scrollTo(0, 0);
-  const nm = store.get("name") || "";
+  const nm = store.get("name") || (window.ChunLogin?ChunLogin.label():"");
   app.innerHTML = `
     <ul class="steps"><li><b>①</b> 인물 고르기</li><li><b>②</b> 자유롭게 3번 이상 묻기</li><li><b>③</b> 근거 확인 · 내 생각 쓰기</li></ul>
     <a class="box" href="https://getgpt.app/play/RLAut2Uri7" target="_blank" rel="noopener" style="display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;border:2px solid #26a69a">
       <span style="font-size:2rem">🕰️</span><span style="flex:1"><b style="display:block;font-size:1.02rem">AI 타임머신 수다방 열기</b><span style="font-size:.84rem;color:#6b7686">아래 14명 말고 다른 인물과도 AI로 자유롭게 대화해요 (로그인 없이)</span></span><span style="font-weight:900;color:#26a69a">열기 →</span></a>
-    <div class="box"><label style="margin-top:0">학번 · 이름 <small>(선생님께 제출할 때 필요해요)</small></label>
-      <input id="nm" placeholder="예: 10101 홍길동" value="${esc(nm)}" oninput="store.set('name', this.value.trim())"></div>
+    <div class="box"><label style="margin-top:0">학번 · 닉네임 <small>(선생님께 제출할 때 필요해요)</small></label>
+      <input id="nm" placeholder="예: 10101 별빛" value="${esc(nm)}" oninput="store.set('name', this.value.trim())"></div>
     <div class="tabs"><button class="${book===1?"on":""}" onclick="book=1;home()">한국사 1</button><button class="${book===2?"on":""}" onclick="book=2;home()">한국사 2</button></div>
     <div class="grid">${PEOPLE.filter(p => p.book === book).map(p => `
       <button class="card" style="--k:${p.c}" onclick="open_('${p.id}')">
@@ -267,7 +269,7 @@ function finish(){
       <textarea id="t1" rows="2" placeholder="예: 나는 ${esc(P.name)}이(가) … 했다고 생각한다.">${esc(s.t1 || "")}</textarea>
       <label>왜냐하면 <small>(근거 자료나 교과서 쪽수를 넣어 보세요)</small></label>
       <textarea id="t2" rows="3" placeholder="예: 왜냐하면 (연도) (사건)을 통해 알 수 있기 때문이다. (교과서 ○○쪽)">${esc(s.t2 || "")}</textarea>
-      <label>학번 · 이름</label><input id="nm2" value="${esc(store.get("name") || "")}" placeholder="예: 10101 홍길동">
+      <label>학번 · 닉네임</label><input id="nm2" value="${esc(store.get("name") || (window.ChunLogin?ChunLogin.label():""))}" placeholder="예: 10101 별빛">
       <div class="row"><button class="btn" onclick="result()">결과 카드 만들기</button></div>
     </div>`;
 }
