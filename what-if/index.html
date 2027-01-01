@@ -252,7 +252,7 @@ const FIELDS = [
 ];
 function sheet(){
   window.scrollTo(0,0);
-  const saved = (store.get(cur.id+":sheet") || {}); if (!saved.name) saved.name = store.get("name") || (window.ChunLogin?ChunLogin.label():"");
+  const saved = (store.get(cur.id+":sheet") || {}); if (!saved.name) saved.name = (window.ChunLogin&&ChunLogin.label()) || store.get("name") || "";
   const qOf = k => k==="a1" ? "1차 질문 : " + cur.question : k==="a2" ? "2차 질문 : 왜 실제 역사는 다르게 흘러갔을까?" : k==="a3" ? "3차 질문 : " + Q3 : "";
   app.innerHTML = `
     ${steps(4)}
@@ -260,8 +260,8 @@ function sheet(){
       <b style="font-size:1.15rem">✏️ Quest 2 · 핵심 대화 질문 정리하기</b>
       <p style="margin:4px 0 0;color:#666;font-size:.9rem">논리적으로 쓸수록 등급이 올라가요. 👑 역사왕에 도전!</p>
       ${FIELDS.map(([k,t,type,ph])=>`<label>${t}</label>${qOf(k)?`<div class="fixed">${esc(qOf(k))}</div>`:""}
-        ${type==="input" ? `<input id="f_${k}" value="${esc(saved[k]||(k==="name"?(window.ChunLogin?ChunLogin.label():""):""))}" placeholder="예: 20301 별빛">`
-                         : `<textarea id="f_${k}" rows="${k==="new"||k==="qa"?2:3}" placeholder="${esc(ph)}">${esc(saved[k]||(k==="name"?(window.ChunLogin?ChunLogin.label():""):""))}</textarea>`}`).join("")}
+        ${type==="input" ? `<input id="f_${k}" value="${esc((k==="name"&&window.ChunLogin&&ChunLogin.label())||saved[k]||"")}" placeholder="예: 20301 별빛">`
+                         : `<textarea id="f_${k}" rows="${k==="new"||k==="qa"?2:3}" placeholder="${esc(ph)}">${esc((k==="name"&&window.ChunLogin&&ChunLogin.label())||saved[k]||"")}</textarea>`}`).join("")}
       <div id="live" style="margin-top:16px"></div>
       <div class="row"><button class="btn ghost" onclick="${cur.custom?"startCustomBack()":"real()"}">← 이전</button><button class="btn" onclick="finish()">🏅 등급 받고 정리 카드 만들기 →</button></div>
     </div>`;

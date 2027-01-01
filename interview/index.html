@@ -168,7 +168,7 @@ let book = 1, P = null, ST = "yo", log = [], asked = [], used = {}, pendingBack 
 
 function home(){
   P = null; window.scrollTo(0, 0);
-  const nm = store.get("name") || (window.ChunLogin?ChunLogin.label():"");
+  const nm = (window.ChunLogin&&ChunLogin.label()) || store.get("name") || "";
   app.innerHTML = `
     <ul class="steps"><li><b>①</b> 인물 고르기</li><li><b>②</b> 자유롭게 3번 이상 묻기</li><li><b>③</b> 근거 확인 · 내 생각 쓰기</li></ul>
     <a class="box" href="https://getgpt.app/play/RLAut2Uri7" target="_blank" rel="noopener" style="display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;border:2px solid #26a69a">
@@ -269,7 +269,7 @@ function finish(){
       <textarea id="t1" rows="2" placeholder="예: 나는 ${esc(P.name)}이(가) … 했다고 생각한다.">${esc(s.t1 || "")}</textarea>
       <label>왜냐하면 <small>(근거 자료나 교과서 쪽수를 넣어 보세요)</small></label>
       <textarea id="t2" rows="3" placeholder="예: 왜냐하면 (연도) (사건)을 통해 알 수 있기 때문이다. (교과서 ○○쪽)">${esc(s.t2 || "")}</textarea>
-      <label>학번 · 닉네임</label><input id="nm2" value="${esc(store.get("name") || (window.ChunLogin?ChunLogin.label():""))}" placeholder="예: 10101 별빛">
+      <label>학번 · 닉네임</label><input id="nm2" value="${esc((window.ChunLogin&&ChunLogin.label()) || store.get("name") || "")}" placeholder="예: 10101 별빛">
       <div class="row"><button class="btn" onclick="result()">결과 카드 만들기</button></div>
     </div>`;
 }

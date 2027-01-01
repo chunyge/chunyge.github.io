@@ -149,7 +149,7 @@ function home(){
       <input id="q0" maxlength="80">
       <p class="help">좋은 출발 질문은 <b>구체적인 사건</b>을 가리켜요. "왜 ○○○은 △△△했을까?" 꼴로 써 보세요.</p>
       <label>🙋 학번·닉네임</label>
-      <input id="name" maxlength="30" placeholder="예: 20301 별빛" value="${esc(store.get("name")||(window.ChunLogin?ChunLogin.label():""))}">
+      <input id="name" maxlength="30" placeholder="예: 20301 별빛" value="${esc((window.ChunLogin&&ChunLogin.label())||store.get("name")||"")}">
       <div class="row"><button class="btn" onclick="start()">뿌리 찾기 시작 🌱</button></div>
     </div>`;
   fillQ();

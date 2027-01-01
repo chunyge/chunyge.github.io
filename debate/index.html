@@ -229,7 +229,7 @@ const FIELDS = [["name","학번·닉네임 (또는 모둠)"],["a1","1차 질문 
 function sheet(){
   window.scrollTo(0,0); const q = Q();
   const saved = store.get(T.id+":sheet") || { a1:said[0]||"", a2:said[1]||"", a3:said[2]||"" };
-  if (!saved.name) saved.name = store.get("name") || (window.ChunLogin?ChunLogin.label():"");
+  if (!saved.name) saved.name = (window.ChunLogin&&ChunLogin.label()) || store.get("name") || "";
   const qOf = k => k==="a1"?"1차 질문 : "+q.q1 : k==="a2"?"2차 질문 : "+q.q2 : k==="a3"?"3차 질문 : "+q.q3 : "";
   app.innerHTML = `
     <div class="panel">
@@ -237,8 +237,8 @@ function sheet(){
       <p style="margin:4px 0 0;color:#666;font-size:.9rem">토론에서 한 말이 미리 들어가 있어요. 다듬어서 더 논리적으로 고치면 등급이 올라가요!</p>
       <div class="fixed" style="margin-top:10px">⚖️ "${esc(T.motion)}" · 나의 입장: ${sideName(side)}</div>
       ${FIELDS.map(([k,t])=>`<label>${t}</label>${qOf(k)?`<div class="fixed">${esc(qOf(k))}</div>`:""}
-        ${k==="name" ? `<input id="f_${k}" value="${esc(saved[k]||(k==="name"?(window.ChunLogin?ChunLogin.label():""):""))}" placeholder="예: 20301 별빛">`
-                     : `<textarea id="f_${k}" rows="${k==="new"||k==="qa"?2:3}" placeholder="${k==="qa"?"Q. 더 알고 싶은 점  /  A. 찾아본 답":""}">${esc(saved[k]||(k==="name"?(window.ChunLogin?ChunLogin.label():""):""))}</textarea>`}`).join("")}
+        ${k==="name" ? `<input id="f_${k}" value="${esc((k==="name"&&window.ChunLogin&&ChunLogin.label())||saved[k]||"")}" placeholder="예: 20301 별빛">`
+                     : `<textarea id="f_${k}" rows="${k==="new"||k==="qa"?2:3}" placeholder="${k==="qa"?"Q. 더 알고 싶은 점  /  A. 찾아본 답":""}">${esc((k==="name"&&window.ChunLogin&&ChunLogin.label())||saved[k]||"")}</textarea>`}`).join("")}
       <div id="live" style="margin-top:16px"></div>
       <div class="row"><button class="btn ghost" onclick="chat()">← 대화 보기</button><button class="btn" onclick="finish()">🏅 등급 받고 정리 카드 만들기 →</button></div>
     </div>`;
