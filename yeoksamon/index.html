@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>역사몬 — 평택에서 만나는 역사 인물과 떠나간 유산</title>
+<meta name="description" content="현장에 가야 만나는 역사 인물, 바다 건너 떠나간 문화유산의 길을 찾는 야외 탐사 게임. 발견·인연·계승.">
+<meta name="theme-color" content="#1c2a2a">
+<style>
+:root{color-scheme:dark;--bg:#162222;--p:#213333;--p2:#2e4a48;--d:#0f1818;--ink:#f6f1e4;--dim:#c6d3cf;--gold:#f2c86b;--hot:#e0653f;--ok:#8fd19e;--line:#4f6e6a;--warn:#ffb36b}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:var(--ink);background:var(--p2);border:0;border-bottom:3px solid #0b1212;border-radius:8px;min-height:46px;padding:8px 14px;cursor:pointer;text-align:center;touch-action:manipulation}
+button:hover:not(:disabled){filter:brightness(1.12)}button:disabled{opacity:.5;cursor:not-allowed}
+button.hot{background:var(--hot);color:#fff;font-weight:700}button.gold{background:var(--gold);color:#2b2108;font-weight:700}
+button small{display:block;font-weight:400;font-size:13px;opacity:.92}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}h2{font-size:21px;line-height:1.3}h3{font-size:17px;color:var(--gold)}small,.s{font-size:14px;color:var(--dim)}a{color:#9fd8ff}
+textarea,select{font:inherit;color:var(--ink);background:var(--d);border:1px solid var(--line);border-radius:6px;padding:8px;width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>button{flex:1 1 140px}.col{display:grid;gap:10px}
+.tag{display:inline-block;font-size:13px;line-height:1.5;padding:0 7px;border-radius:4px;margin-right:4px;vertical-align:1px;font-weight:700}
+.g사실{background:#e9dfc6;color:#2a2010}.g추정{background:#3c6e98;color:#fff}.g가상{background:#8a3f6a;color:#fff}.g회상{background:#555;color:#fff}
+.card{background:var(--p);border-radius:10px;padding:12px;display:grid;gap:8px;border-left:4px solid var(--line)}
+.card.on{border-left-color:var(--gold)}.card.ok{border-left-color:var(--ok)}
+.src{font-size:13px;color:var(--dim)}
+.cost{display:block;font-size:13px;font-weight:400;color:#ffe7b8}
+.stg{display:flex;gap:3px}.stg i{flex:1;height:8px;border-radius:2px;background:#0b1212}.stg i.on{background:var(--gold)}
+#app{height:100%;display:flex;flex-direction:column}
+#top{background:var(--p);padding:6px 10px;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;border-bottom:3px solid var(--gold)}
+#top b.t{font-size:17px}#res{display:flex;flex-wrap:wrap;gap:0 12px;font-size:15px}#res b{font-variant-numeric:tabular-nums}
+#modeb{margin-left:auto;min-height:34px;padding:2px 10px;font-size:14px}
+#goal{display:block;text-align:left;width:100%;min-height:46px;padding:6px 12px;border-radius:0;border:0;border-left:5px solid var(--gold);background:#27403e;font-size:15px;line-height:1.4}
+#goal b{color:var(--gold);margin-right:4px}#goal.done{border-left-color:var(--ok);background:#264a35}
+#warn{background:#5a3a17;color:#ffe3c2;font-size:14px;padding:5px 12px}
+#main{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+#mapbox{flex:1;min-height:160px;position:relative;background:#1f3b3f;overflow:hidden;touch-action:none}
+#mapbox svg{width:100%;height:100%;display:block}
+#mapbox text{font-family:inherit;pointer-events:none;text-anchor:middle;paint-order:stroke;stroke:#0d1616;stroke-width:4px;fill:#fff}
+.mk{cursor:pointer}.pulse{animation:pu 1.6s infinite}@keyframes pu{50%{opacity:.35}}
+#mtools{position:absolute;right:8px;top:8px;display:grid;gap:6px}#mtools button{width:46px;padding:0;font-size:20px}
+#mtools .wide{width:auto;font-size:14px;padding:0 8px}
+#panel{background:var(--p);max-height:56vh;overflow:auto;padding:10px 12px;display:grid;gap:10px;align-content:start;border-top:3px solid #0b1212}
+#panel.fold{max-height:none}
+#ptog{width:100%;min-height:34px;padding:2px;border-radius:0;font-size:14px;background:#1a2b2b}
+#view{flex:1;overflow:auto;padding:12px;display:grid;gap:10px;align-content:start}
+#nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:#0b1212}
+#nav button{padding:4px 2px;font-size:15px}#nav button.on{background:var(--gold);color:#2b2108;font-weight:700}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;max-width:92vw;background:#0b1212;border:2px solid var(--gold);border-radius:10px;padding:10px 14px;z-index:9;font-size:15px}
+#modal{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:8;padding:12px}
+#modal>div{background:var(--bg);border:2px solid var(--gold);border-radius:12px;max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:16px;display:grid;gap:10px}
+#intro{position:fixed;inset:0;background:linear-gradient(#1d3432,#101a1a);z-index:7;overflow:auto;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));display:grid;gap:12px;align-content:start;justify-items:center}
+#intro>*{width:100%;max-width:560px}#intro h1{font-size:34px;text-align:center;color:var(--gold);letter-spacing:2px}
+.lead{text-align:center;color:var(--dim)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.mini{background:var(--d);border-radius:8px;padding:8px;font-size:14px;display:grid;gap:4px}
+.mini b{font-size:15px}.lock{opacity:.6}
+.ord{display:flex;gap:6px;align-items:center;background:var(--d);border-radius:6px;padding:6px}.ord span{flex:1}.ord button{min-height:38px;padding:0 10px}
+@media (min-width:900px){#main{flex-direction:row}#panel{width:400px;max-height:none;border-top:0;border-left:3px solid #0b1212}#ptog{display:none}}
+</style></head>
+<body>
+<div id="app">
+  <div id="top"><b class="t">역사몬</b><div id="res"></div><button id="modeb" type="button"></button></div>
+  <button id="goal" type="button"></button>
+  <div id="warn" hidden></div>
+  <div id="main">
+    <div id="mapbox"><svg id="map" role="img" aria-label="탐사 지도"></svg>
+      <div id="mtools"><button type="button" id="zin" aria-label="확대">+</button><button type="button" id="zout" aria-label="축소">−</button><button type="button" id="zfit" class="wide">목표 비추기</button></div>
+    </div>
+    <div id="pwrap" style="display:flex;flex-direction:column;min-height:0"><button id="ptog" type="button">패널 접기 ▼</button><div id="panel"></div></div>
+    <div id="view" hidden></div>
+  </div>
+  <nav id="nav"><button type="button" data-v="map">지도</button><button type="button" data-v="dex">인연 도감</button><button type="button" data-v="mus">나의 박물관</button><button type="button" data-v="lab">기록실</button><button type="button" data-v="help">도움말</button></nav>
+</div>
+<div id="intro"></div>
+<div id="modal" hidden><div id="mbody"></div></div>
+<div id="toast" hidden></div>
+<script src="data.js"></script>
+<script src="game.js"></script>
+</body></html>
