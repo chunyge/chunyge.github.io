@@ -160,7 +160,7 @@ function focus(){
   var t=g.pl&&PL[g.pl]&&!PL[g.pl].indoor?PL[g.pl]:(R.sel&&PL[R.sel]&&!PL[R.sel].indoor?PL[R.sel]:null);
   if(t) pts.push(px(t.lat,t.lng));
   if(!pts.length){R.vb=fitAll();return;}
-  if(pts.length===1){R.vb={cx:pts[0].x,cy:pts[0].y,w:14};return;}
+  if(pts.length===1){R.vb={cx:pts[0].x,cy:pts[0].y,w:S.mode==='field'?8:30};return;}
   var dx=Math.abs(pts[0].x-pts[1].x),dy=Math.abs(pts[0].y-pts[1].y);
   R.vb={cx:(pts[0].x+pts[1].x)/2, cy:(pts[0].y+pts[1].y)/2, w:Math.max(8,Math.max(dx,dy)*1.6)};
 }
