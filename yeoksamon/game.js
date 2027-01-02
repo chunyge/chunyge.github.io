@@ -225,7 +225,7 @@ function placePanel(){
 function findBlock(pe){
   var s=S.P[pe.id], h='<div class="card on">';
   if(s.st>0){
-    h+='<h3>'+esc(pe.n)+' ('+esc(pe.y)+')</h3>'+stgBar(s.st)+'<p>'+tag('회상')+'“'+esc(pe.meet)+'”</p>';
+    h+='<h3>'+esc(pe.n)+' ('+esc(pe.y)+')</h3>'+stgBar(s.st)+'<p>'+tag('회상')+tag('가상')+'“'+esc(pe.meet)+'”</p>';
     if(R.meet===pe.id) h+='<p style="color:var(--ok)"><b>목표 달성! 인연 1단계 「만남」</b></p>';
     if(pe.road) h+='<p class="s">🔗 「독립운동가의 길」 연결이 열렸어요: <a href="../road/">독립운동가의 길에서 이어 보기</a></p>';
     h+='<button type="button" data-pe="'+pe.id+'">인연 이어 가기(도감)</button></div>';
