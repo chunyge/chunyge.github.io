@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>소감 저장 시험</title>
+<script src="../store-config.js"></script><script src="../login.js"></script>
+<body style="font:16px sans-serif;padding:20px">
+<p id="st"></p>
+<button id="in">입장 99998 시험로드</button> <button id="sv">소감 저장(독립운동가의 길 형식)</button> <button id="out">이 기기에서 나가기</button> <button id="mine">내 소감 보기</button>
+<pre id="o" style="white-space:pre-wrap"></pre>
+<script>
+const o=t=>document.getElementById('o').textContent+=t+'\n',st=()=>document.getElementById('st').textContent='입장: '+JSON.stringify(ChunLogin.get())+' / 시트 연결: '+ChunLogin.hasStore();st();
+document.getElementById('in').onclick=async()=>{o('login '+JSON.stringify(await ChunLogin.login('99998','시험로드')));st()};
+document.getElementById('sv').onclick=async()=>{o('reflect '+JSON.stringify(await ChunLogin.call('reflect',{game:'독립운동가의 길',who:'이광춘',why1:'[시험] 1929년 10월 30일: 박준채에게 알린다 — 시험 까닭',why2:'[시험] 결단 둘',why3:'[시험] 결단 셋',diff:'[시험] 실제 역사와 다른 까닭',source:'(사실) [시험] 출처 확인',play:'[시험 기록] 지워도 됩니다'})))};
+document.getElementById('out').onclick=()=>{ChunLogin.clear();st();o('cleared')};
+document.getElementById('mine').onclick=async()=>{const r=await ChunLogin.call('mine');o('mine ok='+r.ok+' rows='+(r.rows||[]).length+' '+JSON.stringify((r.rows||[]).slice(-1)))};
+</script>
